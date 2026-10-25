@@ -1,0 +1,82 @@
+package de.waterdu.aquagyms.gym.queue;
+
+import com.pixelmonmod.pixelmon.battles.BattleRegistry;
+import de.waterdu.aquagyms.gym.structures.data.GymData;
+import de.waterdu.aquagyms.gym.structures.data.Player;
+import de.waterdu.aquagyms.helper.ChatFormatting;
+import de.waterdu.aquagyms.helper.Config;
+import de.waterdu.aquagyms.helper.Gyms;
+import de.waterdu.aquagyms.helper.PlayerHelper;
+import de.waterdu.atlantis.ui.api.Button;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import net.minecraft.server.level.ServerPlayer;
+
+import java.util.UUID;
+
+@Setter
+@Getter
+@NoArgsConstructor
+public class Challenge {
+
+    private UUID leader;
+    private String leaderName;
+    private String gym;
+    private UUID challenger;
+    private String challengerName;
+
+    private long createdAt = System.currentTimeMillis();
+
+    public Challenge(UUID leader, String leaderName, String gym, UUID challenger, String challengerName) {
+        this.leader = leader;
+        this.leaderName = leaderName;
+        this.gym = gym;
+        this.challenger = challenger;
+        this.challengerName = challengerName;
+    }
+
+    public ServerPlayer getLeaderPlayer() {
+        return PlayerHelper.getPlayerForUUID(this.leader);
+    }
+
+    public ServerPlayer getChallengerPlayer() {
+        return PlayerHelper.getPlayerForUUID(this.challenger);
+    }
+
+    public String getChallengerPlayerName() {
+        return this.challengerName;
+    }
+
+    public GymData getGymData() {
+        return Gyms.getData(this.gym);
+    }
+
+    public Player getLeaderPlayerObject() {
+        return this.getGymData().getLeaderPlayerObject(this.leader);
+    }
+
+    public boolean canBeAccepted() {
+        if (this.leader != null) {
+            if (BattleRegistry.getBattle(this.getLeaderPlayer()) != null) {
+                return false;
+            }
+        } else {
+            if (this.getGymData().isNPCInBattle()) {
+                return false;
+            }
+        }
+        ServerPlayer challenger = this.getChallengerPlayer();
+        return challenger != null && BattleRegistry.getBattle(challenger) == null;
+    }
+
+    public Button getButton(int index) {
+        String r = ChatFormatting.RESET + "" + ChatFormatting.GRAY;
+        return Button.of(ChatFormatting.AQUA + this.challengerName,
+                r + Config.format("inChallenger") + "\n" +
+                        r + this.getGymData().getVenueName() + "\n\n" +
+                        r + Config.format("acceptChallengeButton").prepend(ChatFormatting.DARK_GRAY) + "\n" +
+                        r + Config.format("declineChallengeButton").prepend(ChatFormatting.DARK_GRAY),
+                PlayerHelper.getSkull(this.challenger), index).build();
+    }
+}

@@ -1,0 +1,60 @@
+package de.waterdu.aquagyms.editor;
+
+import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
+import de.waterdu.aquagyms.AquaGyms;
+import de.waterdu.atlantis.file.auto.AtlantisConfig;
+import de.waterdu.atlantis.file.datatypes.Configuration;
+import de.waterdu.atlantis.ui.api.Page;
+import de.waterdu.atlantis.util.entity.PlayerReference;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+import java.util.List;
+import java.util.Map;
+
+@Getter
+@Setter
+@AtlantisConfig(modID = AquaGyms.MODID, path = "perms.json")
+public class PermGates implements Configuration {
+
+    private Map<String, List<Gate>> gates = Maps.newHashMap();
+
+    public PermGates() {
+        this.gates.put("StartUI", Lists.newArrayList(
+                new Gate(0, 10, "aquagyms.editor.config"),
+                new Gate(0, 12, "aquagyms.editor.lang"),
+                new Gate(0, 14, "aquagyms.editor.gym"),
+                new Gate(0, 16, "aquagyms.editor.elitefour")
+        ));
+    }
+
+    public static boolean hasPermission(PlayerReference player, Page instance, int index) {
+        return PermGates.hasPermission(player, instance, 0, index);
+    }
+
+    public static boolean hasPermission(PlayerReference player, Page instance, int page, int index) {
+        List<Gate> gates = AquaGyms.CONFIG.get(PermGates.class).gates.get(instance.getClass().getSimpleName());
+        if(gates != null) {
+            for(Gate gate : gates) {
+                if(gate.page == page && gate.index == index) {
+                    return player.permission(gate.perm);
+                }
+            }
+        }
+        return true;
+    }
+
+    @Getter
+    @Setter
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class Gate {
+
+        private int page;
+        private int index;
+        private String perm;
+    }
+}

@@ -1,0 +1,9 @@
+{
+  "$schema": "https://waterdu.de/atlantis/schemas/tine.schema.json",
+  "id": "aquagyms",
+  "version": "${version}",
+  "name": "AquaGyms",
+  "authors": ["Atlantis Development"],
+  "atlantis": ">=${atlantisVersion}",
+  "mixins": ["aquagyms.mixins.json"]
+}
