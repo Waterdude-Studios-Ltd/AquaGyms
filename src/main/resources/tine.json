@@ -4,6 +4,5 @@
   "version": "${version}",
   "name": "AquaGyms",
   "authors": ["Atlantis Development"],
-  "atlantis": ">=${atlantisVersion}",
-  "mixins": ["aquagyms.mixins.json"]
+  "atlantis": ">=${atlantisVersion}"
 }
