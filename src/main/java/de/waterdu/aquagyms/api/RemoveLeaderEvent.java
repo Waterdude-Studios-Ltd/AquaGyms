@@ -2,11 +2,12 @@ package de.waterdu.aquagyms.api;
 
 import de.waterdu.aquagyms.file.Player;
 import de.waterdu.aquagyms.gym.structures.data.GymData;
+import de.waterdu.atlantis.mod.impl.common.event.EventPayload;
+import de.waterdu.atlantis.util.config.Key;
 import lombok.Getter;
-import net.minecraftforge.eventbus.api.Event;
 
 @Getter
-public class RemoveLeaderEvent extends Event {
+public class RemoveLeaderEvent implements EventPayload {
 
     /** The {@link Player} object representing the entity. */
     private final Player player;
@@ -17,5 +18,10 @@ public class RemoveLeaderEvent extends Event {
     public RemoveLeaderEvent(Player player, GymData data) {
         this.player = player;
         this.data = data;
+    }
+
+    @Override
+    public Key<?> type() {
+        return AquaGymsEvents.REMOVE_LEADER;
     }
 }

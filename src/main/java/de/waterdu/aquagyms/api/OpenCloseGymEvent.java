@@ -1,12 +1,13 @@
 package de.waterdu.aquagyms.api;
 
 import de.waterdu.aquagyms.file.Player;
+import de.waterdu.atlantis.mod.impl.common.event.EventPayload;
+import de.waterdu.atlantis.util.config.Key;
 import lombok.Getter;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraftforge.eventbus.api.Event;
 
 @Getter
-public class OpenCloseGymEvent extends Event {
+public class OpenCloseGymEvent implements EventPayload {
 
     /** The {@link ServerPlayer} who is the leader who opened/closed their gyms. */
     private final ServerPlayer leader;
@@ -17,5 +18,10 @@ public class OpenCloseGymEvent extends Event {
     public OpenCloseGymEvent(ServerPlayer leader, Player player) {
         this.leader = leader;
         this.player = player;
+    }
+
+    @Override
+    public Key<?> type() {
+        return AquaGymsEvents.OPEN_CLOSE_GYM;
     }
 }

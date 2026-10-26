@@ -1,11 +1,12 @@
 package de.waterdu.aquagyms.api;
 
 import de.waterdu.aquagyms.gym.queue.Challenge;
+import de.waterdu.atlantis.mod.impl.common.event.EventPayload;
+import de.waterdu.atlantis.util.config.Key;
 import lombok.Getter;
-import net.minecraftforge.eventbus.api.Event;
 
 @Getter
-public class CancelChallengeEvent extends Event {
+public class CancelChallengeEvent implements EventPayload {
 
     /** The {@link Challenge} which got cancelled. */
     private final Challenge challenge;
@@ -18,5 +19,10 @@ public class CancelChallengeEvent extends Event {
     public CancelChallengeEvent(Challenge challenge, boolean isLeader) {
         this.challenge = challenge;
         this.isLeader = isLeader;
+    }
+
+    @Override
+    public Key<?> type() {
+        return AquaGymsEvents.CANCEL_CHALLENGE;
     }
 }

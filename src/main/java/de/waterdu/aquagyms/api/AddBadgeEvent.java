@@ -2,14 +2,16 @@ package de.waterdu.aquagyms.api;
 
 import de.waterdu.aquagyms.file.Player;
 import de.waterdu.aquagyms.gym.structures.data.GymData;
+import de.waterdu.atlantis.mod.impl.common.event.Cancellable;
+import de.waterdu.atlantis.mod.impl.common.event.EventPayload;
+import de.waterdu.atlantis.util.config.Key;
 import lombok.Getter;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraftforge.eventbus.api.Cancelable;
-import net.minecraftforge.eventbus.api.Event;
 
 @Getter
-@Cancelable
-public class AddBadgeEvent extends Event {
+public class AddBadgeEvent implements EventPayload, Cancellable {
+
+    private boolean cancelled = false;
 
     /** The {@link ServerPlayer} who received the badge. */
     private final ServerPlayer entity;
@@ -32,5 +34,20 @@ public class AddBadgeEvent extends Event {
 
     public void setGrantor(String grantor) {
         this.grantor = grantor;
+    }
+
+    @Override
+    public Key<?> type() {
+        return AquaGymsEvents.ADD_BADGE;
+    }
+
+    @Override
+    public void cancel() {
+        this.cancelled = true;
+    }
+
+    @Override
+    public boolean cancelled() {
+        return this.cancelled;
     }
 }
