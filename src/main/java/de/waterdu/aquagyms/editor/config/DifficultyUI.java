@@ -9,7 +9,8 @@ import de.waterdu.aquagyms.helper.Config;
 import de.waterdu.aquagyms.helper.GuiHelper;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
-import de.waterdu.atlantis.ui.api.ClickState;
+import de.waterdu.atlantis.ui.api.ButtonCollector;
+import de.waterdu.atlantis.ui.api.Click;
 import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
@@ -20,7 +21,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 
 import java.util.List;
-import java.util.Set;
 
 public class DifficultyUI implements Page {
 
@@ -41,13 +41,13 @@ public class DifficultyUI implements Page {
     }
 
     @Override
-    public PageOptions getPageOptions(PlayerReference player) {
-        return PageOptions.builder().setRows(this.selection == null ? 4 : 3).setTitle("Difficulty Editor").setInventoryHidden(true).build();
+    public PageOptions options(PlayerReference player) {
+        return PageOptions.builder().rows(this.selection == null ? 4 : 3).title("Difficulty Editor").inventoryHidden(true).build();
     }
 
     @SneakyThrows
     @Override
-    public void addButtons(PlayerReference player, Set<Button> buttons) {
+    public void addButtons(PlayerReference player, ButtonCollector buttons) {
         Settings config = Config.settings();
         
         Item item = config.getRulesButtonItem().stack().getItem();
@@ -92,7 +92,7 @@ public class DifficultyUI implements Page {
 
     @SneakyThrows
     @Override
-    public void onButtonClick(PlayerReference player, int index, ClickState clickState) {
+    public void onButtonClick(PlayerReference player, int index, Click click) {
         if(index == -999) {
             LastEditorUI.saveLastUI(player, this);
             return;
@@ -126,15 +126,15 @@ public class DifficultyUI implements Page {
                     AtlantisUI.open(player, new DifficultyUI(this));
                     break;
                 case 12:
-                    if(clickState.getStyle() == ClickState.ClickStyle.NORMAL) {
+                    if(click.style().isNormal()) {
                         this.selection.setWinsForReward(this.selection.getWinsForReward() + 1);
-                    } else if(clickState.getStyle() == ClickState.ClickStyle.SHIFT) {
+                    } else if(click.style().isShift()) {
                         this.selection.setWinsForReward(this.selection.getWinsForReward() - 1);
                     }
                     AtlantisUI.open(player, new DifficultyUI(this));
                     break;
                 case 15:
-                    if(clickState.getStyle() == ClickState.ClickStyle.SHIFT) {
+                    if(click.style().isShift()) {
                         if (this.e4) {
                             if(config.getE4Difficulties().size() <= 1) {
                                 return;

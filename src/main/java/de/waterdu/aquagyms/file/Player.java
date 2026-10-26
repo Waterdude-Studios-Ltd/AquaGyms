@@ -1,18 +1,13 @@
 package de.waterdu.aquagyms.file;
 
 import com.google.common.collect.Lists;
-import com.pixelmonmod.pixelmon.api.pokemon.Pokemon;
-import com.pixelmonmod.pixelmon.api.storage.PlayerPartyStorage;
-import com.pixelmonmod.pixelmon.api.storage.StorageProxy;
-import com.pixelmonmod.pixelmon.quests.exceptions.InvalidQuestArgsException;
 import de.waterdu.aquagyms.AquaGyms;
 import de.waterdu.aquagyms.api.AddBadgeEvent;
 import de.waterdu.aquagyms.api.AddLeaderEvent;
+import de.waterdu.aquagyms.api.AquaGymsEvents;
 import de.waterdu.aquagyms.api.OpenCloseGymEvent;
 import de.waterdu.aquagyms.api.RemoveBadgeEvent;
 import de.waterdu.aquagyms.api.RemoveLeaderEvent;
-import de.waterdu.aquagyms.api.quests.BecomeLeaderObjective;
-import de.waterdu.aquagyms.api.quests.HasBadgesObjective;
 import de.waterdu.aquagyms.gym.EliteFour;
 import de.waterdu.aquagyms.gym.Gym;
 import de.waterdu.aquagyms.gym.rewards.Badge;
@@ -31,10 +26,12 @@ import de.waterdu.aquagyms.helper.Position;
 import de.waterdu.aquagyms.helper.TextHelper;
 import de.waterdu.atlantis.file.DatabaseEncoders;
 import de.waterdu.atlantis.file.DatabaseSerializable;
-import de.waterdu.atlantis.file.auto.AtlantisConfig;
+import de.waterdu.atlantis.file.auto.FileBackedObject;
 import de.waterdu.atlantis.file.datatypes.PlayerData;
-import de.waterdu.atlantis.util.entity.PermissionUtils;
-import de.waterdu.atlantis.util.level.LazyLevel;
+import de.waterdu.atlantis.mod.Mods;
+import de.waterdu.atlantis.permission.Permissions;
+import de.waterdu.atlantis.util.entity.PlayerReference;
+import de.waterdu.atlantis.util.level.ConfigurableLevel;
 import de.waterdu.atlantis.util.text.MessageUtils;
 import de.waterdu.atlantis.util.text.Text;
 import lombok.Getter;
@@ -53,7 +50,7 @@ import java.util.UUID;
 @Getter
 @Setter
 @NoArgsConstructor
-@AtlantisConfig(modID = AquaGyms.MODID, path = "players", storageProviderClass = Settings.class, storageProviderMethod = "getPlayerStorage")
+@FileBackedObject(mod = AquaGyms.ID, path = "players", providerClass = Settings.class, providerMethod = "getPlayerStorage")
 public class Player implements PlayerData {
 
     @DatabaseSerializable(type = DatabaseEncoders.Defaults.INT, encoder = DatabaseEncoders.Defaults.INT, autoIncrement = true, primaryKey = true)
@@ -103,7 +100,7 @@ public class Player implements PlayerData {
 
     public void onLogin(ServerPlayer player) {
         if(!this.name.isEmpty()) {
-            AquaGyms.CONFIG.getFor(Player.class, this.name).whenComplete((doubleUUID, err) -> {
+            AquaGyms.CONFIG.get(Player.class, this.name).whenComplete((doubleUUID, err) -> {
                 UUID toRemove = null;
                 if(doubleUUID != null && !this.getUUID().equals(doubleUUID.getUUID())) {
                     for(GymData gd : Gyms.getEverything()) {
@@ -158,8 +155,6 @@ public class Player implements PlayerData {
                 champ.getLeaderPlayerObject(this).onLogin(this);
             }
         }
-
-        PlayerHelper.clearTempTeam(player);
 
         this.save();
     }
@@ -229,7 +224,7 @@ public class Player implements PlayerData {
     }
 
     public boolean hasRole() {
-        return this.isLeader() || this.isEliteFour() || this.isChampion() || PermissionUtils.hasPermission(this.getPlayerEntity(), "aquagyms.admin");
+        return this.isLeader() || this.isEliteFour() || this.isChampion() || Permissions.hasPermission(this.getPlayerEntity(), "aquagyms.admin");
     }
 
     public boolean hasRoleNotAdmin() {
@@ -272,7 +267,7 @@ public class Player implements PlayerData {
                             player.getName(), data.getVenueName(), data.getParent().getQualifiedName(), data.getDifficulty().getFormattedName()));
                 }
             }
-            AquaGyms.EVENT_BUS.post(new OpenCloseGymEvent(player, this));
+            AquaGymsEvents.post(new OpenCloseGymEvent(player, this));
         }
     }
 
@@ -301,16 +296,8 @@ public class Player implements PlayerData {
             }
             this.leaderOf.add(data.getUUID());
 
-            ServerPlayer player = this.getPlayerEntity();
-            if(player != null) {
-                PlayerPartyStorage pps = StorageProxy.getParty(player);
-                try {
-                    pps.getQuestData().receive(BecomeLeaderObjective.IDENTIFIER, data.getUUID());
-                } catch (InvalidQuestArgsException ignored) {}
-            }
-
             this.save();
-            AquaGyms.EVENT_BUS.post(new AddLeaderEvent(this, data));
+            AquaGymsEvents.post(new AddLeaderEvent(this, data));
         }
     }
 
@@ -318,7 +305,7 @@ public class Player implements PlayerData {
         if(this.leaderOf.removeIf(gym -> gym.equals(data.getUUID()))) {
             this.send(Config.neutral("demotedGymMessage", data.getParent().getName()));
             this.save();
-            AquaGyms.EVENT_BUS.post(new RemoveLeaderEvent(this, data));
+            AquaGymsEvents.post(new RemoveLeaderEvent(this, data));
         }
     }
 
@@ -337,14 +324,14 @@ public class Player implements PlayerData {
         }
         this.eliteFourOf.add(data.getUUID());
         this.save();
-        AquaGyms.EVENT_BUS.post(new AddLeaderEvent(this, data));
+        AquaGymsEvents.post(new AddLeaderEvent(this, data));
     }
 
     public void removeEliteFour(GymData data) {
         if(this.eliteFourOf.removeIf(gym -> gym.equals(data.getUUID()))) {
             this.send(Config.neutral("demotedE4Message", data.getParent().getName()));
             this.save();
-            AquaGyms.EVENT_BUS.post(new RemoveLeaderEvent(this, data));
+            AquaGymsEvents.post(new RemoveLeaderEvent(this, data));
         }
     }
 
@@ -363,7 +350,7 @@ public class Player implements PlayerData {
                     }
                 }
             }
-            champion.setTeam(new Team(StorageProxy.getParty(this.getPlayerEntity()).getAll(), champion.getTeam().isLocked()));
+            champion.setTeam(Team.of(Mods.pokemon().party(this.reference()).all(), champion.getTeam().isLocked()));
             if(messages) {
                 this.send(Config.neutral("promotedChampLeader", champion.getParent().getName()));
                 this.send(Config.neutral("promotedLeader2"));
@@ -379,9 +366,9 @@ public class Player implements PlayerData {
         this.championSince = champion != null ? System.currentTimeMillis() : -1;
         this.save();
         if(this.champion != null) {
-            AquaGyms.EVENT_BUS.post(new AddLeaderEvent(this, champion));
+            AquaGymsEvents.post(new AddLeaderEvent(this, champion));
         } else {
-            AquaGyms.EVENT_BUS.post(new RemoveLeaderEvent(this, champion));
+            AquaGymsEvents.post(new RemoveLeaderEvent(this, champion));
         }
     }
 
@@ -415,7 +402,7 @@ public class Player implements PlayerData {
     }
 
     public boolean removeBadge(GymData data) {
-        if(!AquaGyms.EVENT_BUS.post(new RemoveBadgeEvent(this, data))) {
+        if(!AquaGymsEvents.post(new RemoveBadgeEvent(this, data))) {
             boolean result = this.badgeStrings.removeIf(badgeString -> {
                 Badge badge = new Badge(badgeString);
                 badge.deserialize();
@@ -437,33 +424,26 @@ public class Player implements PlayerData {
             return false;
         }
         AddBadgeEvent event = new AddBadgeEvent(this.getPlayerEntity(), this, data, grantor);
-        if(!AquaGyms.EVENT_BUS.post(event)) {
+        if(!AquaGymsEvents.post(event)) {
             this.send(Config.neutral("badgeAdded", data.getBadgeName(), data.getParent().getQualifiedName()));
             ServerPlayer player = this.getPlayerEntity();
-            PlayerPartyStorage pps = null;
             String team = "?";
             if(player != null) {
-                pps = StorageProxy.getParty(player);
                 StringBuilder builder = new StringBuilder();
-                for(Pokemon pokemon : pps.getAll()) {
+                for(var pokemon : Mods.pokemon().party(this.reference()).all()) {
+                    if(pokemon.isEgg()) {
+                        continue;
+                    }
                     if(builder.length() != 0) {
                         builder.append(ChatFormatting.RESET).append(ChatFormatting.GRAY).append(" - ");
                     }
-                    if(pokemon != null && !pokemon.isEgg()) {
-                        builder.append(ChatFormatting.WHITE).append(pokemon.getSpecies().getLocalizedName());
-                    }
+                    builder.append(ChatFormatting.WHITE).append(pokemon.species().displayName().getString());
                 }
                 team = builder.toString();
             }
             Badge badge = new Badge(data, event.getGrantor(), team);
             this.badges.add(badge);
             this.badgeStrings.add(badge.serialize());
-
-            if(player != null) {
-                try {
-                    pps.getQuestData().receive(HasBadgesObjective.IDENTIFIER, this);
-                } catch (InvalidQuestArgsException ignored) {}
-            }
 
             this.save();
             return true;
@@ -483,7 +463,7 @@ public class Player implements PlayerData {
     }
 
     public EliteFour getActiveE4Challenge() {
-        return AquaGyms.CONFIG.getFor(EliteFour.class, this.activeE4Challenge).getNow(null);
+        return AquaGyms.CONFIG.get(EliteFour.class, this.activeE4Challenge).getNow(null);
     }
 
     public void setActiveE4Challenge(EliteFour eliteFour, Difficulty difficulty) {
@@ -584,7 +564,7 @@ public class Player implements PlayerData {
 
     public void teleportToLastLocation(GymData data) {
         if(data.isTeleportBack()) {
-            PlayerHelper.teleport(this.getPlayerEntity(), LevelHelper.getWorldOrOverworld(LazyLevel.of(this.lastDimension)), this.lastLocation);
+            PlayerHelper.teleport(this.getPlayerEntity(), LevelHelper.getWorldOrOverworld(ConfigurableLevel.of(this.lastDimension)), this.lastLocation);
         }
     }
 
@@ -602,7 +582,19 @@ public class Player implements PlayerData {
         }
     }
 
+    public ServerPlayer getPlayerEntity() {
+        return this.entity();
+    }
+
+    public PlayerReference getReference() {
+        return this.reference();
+    }
+
     @Override
+    public String name() {
+        return this.name;
+    }
+
     public String getName() {
         return this.name;
     }
@@ -613,6 +605,10 @@ public class Player implements PlayerData {
     }
 
     @Override
+    public UUID uuid() {
+        return this.uuid;
+    }
+
     public UUID getUUID() {
         return this.uuid;
     }
@@ -623,7 +619,7 @@ public class Player implements PlayerData {
     }
 
     @Override
-    public String getUniqueName() {
+    public String identifier() {
         return this.uuid.toString();
     }
 

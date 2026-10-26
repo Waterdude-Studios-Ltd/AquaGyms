@@ -7,7 +7,8 @@ import de.waterdu.aquagyms.editor.lang.LangUI;
 import de.waterdu.aquagyms.helper.Config;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
-import de.waterdu.atlantis.ui.api.ClickState;
+import de.waterdu.atlantis.ui.api.ButtonCollector;
+import de.waterdu.atlantis.ui.api.Click;
 import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
@@ -16,17 +17,15 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 
-import java.util.Set;
-
 public class StartUI implements Page {
     
     @Override
-    public PageOptions getPageOptions(PlayerReference player) {
-        return PageOptions.builder().setTitle("AquaGyms Editor").setInventoryHidden(true).build();
+    public PageOptions options(PlayerReference player) {
+        return PageOptions.builder().title("AquaGyms Editor").inventoryHidden(true).build();
     }
 
     @Override
-    public void addButtons(PlayerReference player, Set<Button> buttons) {
+    public void addButtons(PlayerReference player, ButtonCollector buttons) {
         if(!PermGates.hasPermission(player, this, 10)) {
             this.addNoPermButton(buttons, 10);
         } else {
@@ -52,12 +51,12 @@ public class StartUI implements Page {
         }
     }
 
-    private void addNoPermButton(Set<Button> buttons, int index) {
-        buttons.add(Button.builder().setIndex(index).setItem(Blocks.BARRIER).setName(Config.format("configNoPerms")).build());
+    private void addNoPermButton(ButtonCollector buttons, int index) {
+        buttons.add(Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build());
     }
 
     @Override
-    public void onButtonClick(PlayerReference player, int index, ClickState clickState) {
+    public void onButtonClick(PlayerReference player, int index, Click click) {
         if(!PermGates.hasPermission(player, this, index)) {
             return;
         }

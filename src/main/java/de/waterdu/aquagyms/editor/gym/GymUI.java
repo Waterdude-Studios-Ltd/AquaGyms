@@ -17,11 +17,12 @@ import de.waterdu.aquagyms.helper.GuiHelper;
 import de.waterdu.aquagyms.helper.Position;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
-import de.waterdu.atlantis.ui.api.ClickState;
+import de.waterdu.atlantis.ui.api.ButtonCollector;
+import de.waterdu.atlantis.ui.api.Click;
 import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
-import de.waterdu.atlantis.util.item.ParsedItemStack;
+import de.waterdu.atlantis.util.item.ConfigurableItemStack;
 import lombok.SneakyThrows;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -29,7 +30,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 
 import java.util.List;
-import java.util.Set;
 import java.util.UUID;
 
 public class GymUI implements Page {
@@ -48,13 +48,13 @@ public class GymUI implements Page {
     }
 
     @Override
-    public PageOptions getPageOptions(PlayerReference player) {
-        return PageOptions.builder().setTitle("Gym Editor").setInventoryHidden(true).build();
+    public PageOptions options(PlayerReference player) {
+        return PageOptions.builder().title("Gym Editor").inventoryHidden(true).build();
     }
 
     @SneakyThrows
     @Override
-    public void addButtons(PlayerReference player, Set<Button> buttons) {
+    public void addButtons(PlayerReference player, ButtonCollector buttons) {
         buttons.add(this.getStringButton(player, "Gym Name", this.gym.getName(), 0));
         buttons.add(this.getStringButton(player, "Scoreboard Name", this.gym.getScoreboardName(), 1));
         buttons.add(this.getColourButton(player, "Gym Colour", this.gym.getColour(), 2));
@@ -63,7 +63,7 @@ public class GymUI implements Page {
         buttons.add(this.getNumberButton(player, "Gym Weight", this.gym.getWeight(), 5));
         buttons.add(this.getLocationButton(player, "Leader Position", this.gym.getLeaderPosition(), 6));
         buttons.add(this.getLocationButton(player, "Challenger Position", this.gym.getChallengerPosition(), 7));
-        buttons.add(this.getSpecialButton(player, "Dimension", this.gym.getDimension().getKey().location().toString(), 8));
+        buttons.add(this.getSpecialButton(player, "Dimension", this.gym.getDimension().key().location().toString(), 8));
         buttons.add(this.getLocationButton(player, "Warp Position", this.gym.getWarpPosition(), 9));
         buttons.add(this.getSpecialButton(player, "Spectator Positions", "Count: " + this.gym.getSpectatorPositions().size(), 10));
         buttons.add(this.getSpecialButton(player, "Allowed Difficulties", this.getAllowedDifficulties(), 11));
@@ -106,7 +106,7 @@ public class GymUI implements Page {
 
     private Button getNumberButton(PlayerReference player, String name, int value, int index) {
         if(!PermGates.hasPermission(player, this, index)) {
-            return Button.builder().setIndex(index).setItem(Blocks.BARRIER).setName(Config.format("configNoPerms")).build();
+            return Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build();
         }
         return Button.of(
                 ChatFormatting.YELLOW + name,
@@ -116,7 +116,7 @@ public class GymUI implements Page {
 
     private Button getVerySpecialButton(PlayerReference player, String name, int index) {
         if(!PermGates.hasPermission(player, this, index)) {
-            return Button.builder().setIndex(index).setItem(Blocks.BARRIER).setName(Config.format("configNoPerms")).build();
+            return Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build();
         }
         return Button.of(
                 ChatFormatting.GOLD + name, null,
@@ -125,7 +125,7 @@ public class GymUI implements Page {
 
     private Button getSpecialButton(PlayerReference player, String name, int index) {
         if(!PermGates.hasPermission(player, this, index)) {
-            return Button.builder().setIndex(index).setItem(Blocks.BARRIER).setName(Config.format("configNoPerms")).build();
+            return Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build();
         }
         return Button.of(
                 ChatFormatting.LIGHT_PURPLE + name, null,
@@ -134,7 +134,7 @@ public class GymUI implements Page {
 
     private Button getSpecialButton(PlayerReference player, String name, String value, int index) {
         if(!PermGates.hasPermission(player, this, index)) {
-            return Button.builder().setIndex(index).setItem(Blocks.BARRIER).setName(Config.format("configNoPerms")).build();
+            return Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build();
         }
         return Button.of(
                 ChatFormatting.LIGHT_PURPLE + name, ChatFormatting.RESET + "" + ChatFormatting.GRAY + value,
@@ -143,7 +143,7 @@ public class GymUI implements Page {
 
     private Button getCategoryButton(PlayerReference player, String name, Category value, int index) {
         if(!PermGates.hasPermission(player, this, index)) {
-            return Button.builder().setIndex(index).setItem(Blocks.BARRIER).setName(Config.format("configNoPerms")).build();
+            return Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build();
         }
         if(value != null) {
             return Button.of(
@@ -158,7 +158,7 @@ public class GymUI implements Page {
 
     private Button getStringButton(PlayerReference player, String name, Object value, int index) {
         if(!PermGates.hasPermission(player, this, index)) {
-            return Button.builder().setIndex(index).setItem(Blocks.BARRIER).setName(Config.format("configNoPerms")).build();
+            return Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build();
         }
         return Button.of(
                 ChatFormatting.DARK_PURPLE + name,
@@ -168,7 +168,7 @@ public class GymUI implements Page {
 
     private Button getColourButton(PlayerReference player, String name, ChatFormatting color, int index) {
         if(!PermGates.hasPermission(player, this, index)) {
-            return Button.builder().setIndex(index).setItem(Blocks.BARRIER).setName(Config.format("configNoPerms")).build();
+            return Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build();
         }
         return Button.of(
                 color + name,
@@ -178,7 +178,7 @@ public class GymUI implements Page {
 
     private Button getLocationButton(PlayerReference player, String name, Position value, int index) {
         if(!PermGates.hasPermission(player, this, index)) {
-            return Button.builder().setIndex(index).setItem(Blocks.BARRIER).setName(Config.format("configNoPerms")).build();
+            return Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build();
         }
         return Button.of(
                 ChatFormatting.DARK_AQUA + name,
@@ -186,9 +186,9 @@ public class GymUI implements Page {
                 new ItemStack(Blocks.CYAN_STAINED_GLASS_PANE), index).build();
     }
 
-    private Button getItemButton(PlayerReference player, String name, ParsedItemStack value, int index) {
+    private Button getItemButton(PlayerReference player, String name, ConfigurableItemStack value, int index) {
         if(!PermGates.hasPermission(player, this, index)) {
-            return Button.builder().setIndex(index).setItem(Blocks.BARRIER).setName(Config.format("configNoPerms")).build();
+            return Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build();
         }
         Item selected = value.stack().getItem();
         if(selected == null) {
@@ -202,7 +202,7 @@ public class GymUI implements Page {
 
     private Button getBooleanButton(PlayerReference player, String name, boolean value, int index) {
         if(!PermGates.hasPermission(player, this, index)) {
-            return Button.builder().setIndex(index).setItem(Blocks.BARRIER).setName(Config.format("configNoPerms")).build();
+            return Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build();
         }
         return Button.of(
                 ChatFormatting.GOLD + name,
@@ -212,7 +212,7 @@ public class GymUI implements Page {
 
     @SneakyThrows
     @Override
-    public void onButtonClick(PlayerReference player, int index, ClickState clickState) {
+    public void onButtonClick(PlayerReference player, int index, Click click) {
         if(!PermGates.hasPermission(player, this, index)) {
             return;
         }
@@ -279,7 +279,7 @@ public class GymUI implements Page {
                 AtlantisUI.open(player, new GymDatasUI(this.gym, this));
                 break;
             case 20:
-                if(clickState.getStyle() == ClickState.ClickStyle.SHIFT) {
+                if(click.style().isShift()) {
                     AquaGyms.CONFIG.remove(Gym.class, this.gym.getUUID());
                     AquaGyms.CONFIG.save(Gym.class);
                     AtlantisUI.open(player, new GymsUI(this.parent.page));

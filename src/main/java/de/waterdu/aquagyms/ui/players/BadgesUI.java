@@ -6,12 +6,11 @@ import de.waterdu.aquagyms.file.Player;
 import de.waterdu.aquagyms.helper.Config;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
-import de.waterdu.atlantis.ui.api.ClickState;
+import de.waterdu.atlantis.ui.api.ButtonCollector;
+import de.waterdu.atlantis.ui.api.Click;
 import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
-
-import java.util.Set;
 
 public class BadgesUI implements Page {
 
@@ -28,21 +27,21 @@ public class BadgesUI implements Page {
     }
 
     @Override
-    public PageOptions getPageOptions(PlayerReference player) {
+    public PageOptions options(PlayerReference player) {
         return PageOptions.builder()
-                .setInventoryHidden(true)
-                .setRows(Config.settings().getBadgeScreenRows())
-                .setTitle(Config.format("badgesUI",
+                .inventoryHidden(true)
+                .rows(Config.settings().getBadgeScreenRows())
+                .title(Config.format("badgesUI",
                         (player.is(this.player) ? "" : this.player.name() + " - ") + "Page " + (this.page + 1)))
                 .build();
     }
 
     @Override
-    public void addButtons(PlayerReference player, Set<Button> buttons) {
-        Player gp = AquaGyms.CONFIG.getFor(Player.class, this.player.uuid()).getNow(null);
+    public void addButtons(PlayerReference player, ButtonCollector buttons) {
+        Player gp = AquaGyms.CONFIG.get(Player.class, this.player.uuid()).getNow(null);
         AquaGyms.CONFIG.get(Decorations.class).createDecorations(buttons, 2);
 
-        int rows = this.getPageOptions(player).getRows();
+        int rows = this.options(player).rows();
         int size = 9 * (rows - 1);
         int count = gp.getBadges().size();
         int maxPage = (count - 1) / size;
@@ -63,20 +62,20 @@ public class BadgesUI implements Page {
         }
 
         buttons.add(Button.builder()
-                .setName(Config.format("prevPage").prepend(Config.settings().getLeftRightButtonColour().toString()))
-                .setItem(Config.settings().getLeftButtonItem())
-                .setIndex(size)
+                .name(Config.format("prevPage").prepend(Config.settings().getLeftRightButtonColour().toString()))
+                .item(Config.settings().getLeftButtonItem())
+                .index(size)
                 .build());
         buttons.add(Button.builder()
-                .setName(Config.format("nextPage").prepend(Config.settings().getLeftRightButtonColour().toString()))
-                .setItem(Config.settings().getRightButtonItem())
-                .setIndex(size + 8)
+                .name(Config.format("nextPage").prepend(Config.settings().getLeftRightButtonColour().toString()))
+                .item(Config.settings().getRightButtonItem())
+                .index(size + 8)
                 .build());
     }
 
     @Override
-    public void onButtonClick(PlayerReference player, int index, ClickState clickState) {
-        int rows = this.getPageOptions(player).getRows();
+    public void onButtonClick(PlayerReference player, int index, Click click) {
+        int rows = this.options(player).rows();
         int size = 9 * (rows - 1);
         if(index == size) {
             AtlantisUI.open(player, new BadgesUI(this.player, this.page - 1));

@@ -1,8 +1,8 @@
 package de.waterdu.aquagyms.helper;
 
 import org.apache.commons.lang3.text.WordUtils;
+import org.jspecify.annotations.Nullable;
 
-import javax.annotation.Nullable;
 import java.util.Locale;
 import java.util.regex.Pattern;
 

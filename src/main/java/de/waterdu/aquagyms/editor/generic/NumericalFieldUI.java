@@ -5,7 +5,8 @@ import de.waterdu.aquagyms.helper.ChatFormatting;
 import de.waterdu.atlantis.file.datatypes.Configuration;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
-import de.waterdu.atlantis.ui.api.ClickState;
+import de.waterdu.atlantis.ui.api.ButtonCollector;
+import de.waterdu.atlantis.ui.api.Click;
 import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
@@ -14,7 +15,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 
 import java.lang.reflect.Field;
-import java.util.Set;
 
 public class NumericalFieldUI implements Page {
 
@@ -53,13 +53,13 @@ public class NumericalFieldUI implements Page {
     }
 
     @Override
-    public PageOptions getPageOptions(PlayerReference player) {
-        return PageOptions.builder().setRows(4).setTitle("Numerical Field").setInventoryHidden(true).build();
+    public PageOptions options(PlayerReference player) {
+        return PageOptions.builder().rows(4).title("Numerical Field").inventoryHidden(true).build();
     }
 
     @SneakyThrows
     @Override
-    public void addButtons(PlayerReference player, Set<Button> buttons) {
+    public void addButtons(PlayerReference player, ButtonCollector buttons) {
         Object o = this.instance != null ? this.instance : AquaGyms.CONFIG.get(this.clazz);
         
         buttons.add(Button.of(ChatFormatting.YELLOW + this.name,
@@ -76,7 +76,7 @@ public class NumericalFieldUI implements Page {
 
     @SneakyThrows
     @Override
-    public void onButtonClick(PlayerReference player, int index, ClickState clickState) {
+    public void onButtonClick(PlayerReference player, int index, Click click) {
         if(index == -999) {
             LastEditorUI.saveLastUI(player, this);
             return;

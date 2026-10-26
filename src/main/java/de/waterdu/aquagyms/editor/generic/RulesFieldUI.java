@@ -16,7 +16,8 @@ import de.waterdu.aquagyms.helper.Config;
 import de.waterdu.aquagyms.helper.Gyms;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
-import de.waterdu.atlantis.ui.api.ClickState;
+import de.waterdu.atlantis.ui.api.ButtonCollector;
+import de.waterdu.atlantis.ui.api.Click;
 import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
@@ -25,8 +26,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
-
-import java.util.Set;
 
 public class RulesFieldUI implements Page {
 
@@ -50,13 +49,13 @@ public class RulesFieldUI implements Page {
     }
 
     @Override
-    public PageOptions getPageOptions(PlayerReference player) {
-        return PageOptions.builder().setRows(5).setTitle("Rules Field").setInventoryHidden(true).build();
+    public PageOptions options(PlayerReference player) {
+        return PageOptions.builder().rows(5).title("Rules Field").inventoryHidden(true).build();
     }
 
     @SneakyThrows
     @Override
-    public void addButtons(PlayerReference player, Set<Button> buttons) {
+    public void addButtons(PlayerReference player, ButtonCollector buttons) {
         buttons.add(Button.of(ChatFormatting.GREEN + "Add Clause", null,
                 new ItemStack(Blocks.LIME_STAINED_GLASS_PANE), 10).build());
         buttons.add(Button.of(ChatFormatting.RED + "Clear Clauses", null,
@@ -113,7 +112,7 @@ public class RulesFieldUI implements Page {
 
     @SneakyThrows
     @Override
-    public void onButtonClick(PlayerReference player, int index, ClickState clickState) {
+    public void onButtonClick(PlayerReference player, int index, Click click) {
         if(index == -999) {
             LastEditorUI.saveLastUI(player, this);
             return;
@@ -132,7 +131,7 @@ public class RulesFieldUI implements Page {
                     trueE4 = champ.getParent();
                 }
             }
-            if(clickState.getButton() == ClickState.MouseButton.MIDDLE) {
+            if(click.button().isMiddle()) {
                 Difficulty difficulty = this.parent.getData().getDifficulty();
                 for(GymData gd : Gyms.getEverything()) {
                     if(gd.getDifficulty() == difficulty) {
@@ -143,7 +142,7 @@ public class RulesFieldUI implements Page {
                         }
                     }
                 }
-            } else if(clickState.getStyle() == ClickState.ClickStyle.NORMAL) {
+            } else if(click.style().isNormal()) {
                 if (isGym) {
                     for (GymData data : gym.getGymData()) {
                         if (this.npc) {
@@ -168,7 +167,7 @@ public class RulesFieldUI implements Page {
                         }
                     }
                 }
-            } else if(clickState.getStyle() == ClickState.ClickStyle.SHIFT) {
+            } else if(click.style().isShift()) {
                 Category category = parent.getCategoryObject();
                 for(Gym g : Gyms.getGymsForCategory(category)) {
                     for(GymData data : g.getGymData()) {
@@ -249,7 +248,7 @@ public class RulesFieldUI implements Page {
                 AtlantisUI.open(player, new RulesFieldUI(this));
                 break;
             case 16:
-                if(clickState.getStyle() == ClickState.ClickStyle.SHIFT) {
+                if(click.style().isShift()) {
                     this.instance.enforcedCap += 5;
                 } else {
                     this.instance.enforcedCap += 1;
@@ -257,7 +256,7 @@ public class RulesFieldUI implements Page {
                 AtlantisUI.open(player, new RulesFieldUI(this));
                 break;
             case 25:
-                if(clickState.getStyle() == ClickState.ClickStyle.SHIFT) {
+                if(click.style().isShift()) {
                     this.instance.enforcedCap -= 5;
                 } else {
                     this.instance.enforcedCap -= 1;

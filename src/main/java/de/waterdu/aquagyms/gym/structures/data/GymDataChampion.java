@@ -9,7 +9,7 @@ import de.waterdu.aquagyms.helper.Config;
 import de.waterdu.aquagyms.helper.PlayerHelper;
 import de.waterdu.aquagyms.helper.Position;
 import de.waterdu.aquagyms.helper.RandomHelper;
-import de.waterdu.atlantis.util.level.LazyLevel;
+import de.waterdu.atlantis.util.level.ConfigurableLevel;
 import de.waterdu.atlantis.util.text.Text;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -30,7 +30,7 @@ public class GymDataChampion implements NPCGym {
     public long crownedAt = -1;
     public Position leaderPosition;
     public Position challengerPosition;
-    public LazyLevel dimension;
+    public ConfigurableLevel dimension;
     public List<Position> spectatorPositions = Lists.newArrayList();
     public transient EliteFour eliteFour = null;
 
@@ -39,14 +39,14 @@ public class GymDataChampion implements NPCGym {
         this.data = new GymData(difficulty, this);
         this.leaderPosition = player == null ? new Position() : new Position(player.blockPosition(), player.getYRot(), player.getXRot());
         this.challengerPosition = player == null ? new Position() : new Position(player.blockPosition().offset(5, 0, 5), player.getYRot(), player.getXRot());
-        this.dimension = player == null ? LazyLevel.of(Level.OVERWORLD) : LazyLevel.of(player.serverLevel());
+        this.dimension = player == null ? ConfigurableLevel.of(Level.OVERWORLD) : ConfigurableLevel.of(player.serverLevel());
     }
 
     public GymDataChampion(Difficulty difficulty) {
         this.data = new GymData(difficulty, this);
         this.leaderPosition = new Position(0, 0, 0, 0, 0);
         this.challengerPosition = new Position(0, 0, 0, 0, 0);
-        this.dimension = LazyLevel.of(Level.OVERWORLD);
+        this.dimension = ConfigurableLevel.of(Level.OVERWORLD);
     }
 
     @Override
@@ -71,7 +71,7 @@ public class GymDataChampion implements NPCGym {
 
     public EliteFour getParent() {
         if(this.eliteFour == null) {
-            for(EliteFour eliteFour : AquaGyms.CONFIG.getAll(EliteFour.class)) {
+            for(EliteFour eliteFour : AquaGyms.CONFIG.all(EliteFour.class)) {
                 for (GymDataChampion championData : eliteFour.getChampionData()) {
                     if (this.equals(championData)) {
                         this.eliteFour = eliteFour;
@@ -105,26 +105,26 @@ public class GymDataChampion implements NPCGym {
 
     @Override
     public ServerPlayer teleportToLeaderPos(ServerPlayer player) {
-        Player gp = AquaGyms.CONFIG.getFor(Player.class, player.getUUID()).getNow(null);
+        Player gp = AquaGyms.CONFIG.get(Player.class, player.getUUID()).getNow(null);
         gp.setLastLocation();
-        PlayerHelper.teleport(player, this.dimension.getLevel(), this.leaderPosition);
+        PlayerHelper.teleport(player, this.dimension.get(), this.leaderPosition);
         return player;
     }
 
     @Override
     public ServerPlayer teleportToChallengerPos(ServerPlayer player) {
-        Player gp = AquaGyms.CONFIG.getFor(Player.class, player.getUUID()).getNow(null);
+        Player gp = AquaGyms.CONFIG.get(Player.class, player.getUUID()).getNow(null);
         gp.setLastLocation();
-        PlayerHelper.teleport(player, this.dimension.getLevel(), this.challengerPosition);
+        PlayerHelper.teleport(player, this.dimension.get(), this.challengerPosition);
         return player;
     }
 
     @Override
     public ServerPlayer teleportToSpectatorPos(ServerPlayer player) {
-        Player gp = AquaGyms.CONFIG.getFor(Player.class, player.getUUID()).getNow(null);
+        Player gp = AquaGyms.CONFIG.get(Player.class, player.getUUID()).getNow(null);
         gp.setLastLocation();
         Position position = RandomHelper.getRandomElementFromCollection(this.spectatorPositions);
-        PlayerHelper.teleport(player, this.dimension.getLevel(), position);
+        PlayerHelper.teleport(player, this.dimension.get(), position);
         return player;
     }
 

@@ -9,6 +9,7 @@ import de.waterdu.aquagyms.gym.structures.data.Difficulty;
 import de.waterdu.aquagyms.gym.structures.data.GymData;
 import de.waterdu.aquagyms.gym.structures.data.GymDataChampion;
 import de.waterdu.aquagyms.gym.structures.data.GymDataE4;
+import de.waterdu.atlantis.trident.TridentLogger;
 
 import java.io.File;
 import java.util.UUID;
@@ -43,7 +44,7 @@ public class FileHelper {
                     }
                 }
 
-                for (Gym gym : AquaGyms.CONFIG.getAll(Gym.class)) {
+                for (Gym gym : AquaGyms.CONFIG.all(Gym.class)) {
                     gym.getCategoryObject();
                     for (Difficulty difficulty : config.getDifficulties()) {
                         GymData data = gym.getData(difficulty);
@@ -69,7 +70,7 @@ public class FileHelper {
                     }
                 }
 
-                for (EliteFour e4 : AquaGyms.CONFIG.getAll(EliteFour.class)) {
+                for (EliteFour e4 : AquaGyms.CONFIG.all(EliteFour.class)) {
                     e4.getCategoryObject();
                     for (GymDataE4 gde4 : e4.getEliteFourData()) {
                         gde4.getData().getDifficulty();
@@ -90,7 +91,7 @@ public class FileHelper {
                 AquaGyms.CONFIG.save(Gym.class);
                 AquaGyms.CONFIG.save(EliteFour.class);
             } catch (Exception e) {
-                AquaGyms.LOG.error("Failed to tidy gyms: difficulties/categories need reassignment!");
+                TridentLogger.error("Failed to tidy gyms: difficulties/categories need reassignment!");
             }
         });
     }

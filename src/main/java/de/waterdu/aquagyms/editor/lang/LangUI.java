@@ -7,7 +7,8 @@ import de.waterdu.aquagyms.file.Messages;
 import de.waterdu.aquagyms.helper.ChatFormatting;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
-import de.waterdu.atlantis.ui.api.ClickState;
+import de.waterdu.atlantis.ui.api.ButtonCollector;
+import de.waterdu.atlantis.ui.api.Click;
 import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
@@ -16,7 +17,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 
 import java.lang.reflect.Field;
-import java.util.Set;
 
 public class LangUI implements Page {
 
@@ -31,20 +31,20 @@ public class LangUI implements Page {
     }
 
     @Override
-    public PageOptions getPageOptions(PlayerReference player) {
-        return PageOptions.builder().setRows(6).setTitle("Lang Editor").setInventoryHidden(true).build();
+    public PageOptions options(PlayerReference player) {
+        return PageOptions.builder().rows(6).title("Lang Editor").inventoryHidden(true).build();
     }
 
     @SneakyThrows
     @Override
-    public void addButtons(PlayerReference player, Set<Button> buttons) {
+    public void addButtons(PlayerReference player, ButtonCollector buttons) {
         Messages messages = AquaGyms.CONFIG.get(Messages.class);
 
         buttons.add(Button.of(ChatFormatting.BLUE + "Go Back", null, new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE), 49).build());
 
         Field[] fields = messages.getClass().getDeclaredFields();
 
-        int rows = this.getPageOptions(player).getRows();
+        int rows = this.options(player).rows();
         int size = 9 * (rows - 1);
         int count = fields.length - 1;
         int maxPage = (count - 1) / size;
@@ -82,7 +82,7 @@ public class LangUI implements Page {
 
     @SneakyThrows
     @Override
-    public void onButtonClick(PlayerReference player, int index, ClickState clickState) {
+    public void onButtonClick(PlayerReference player, int index, Click click) {
         if(index == -999) {
             LastEditorUI.saveLastUI(player, this);
             return;
@@ -94,7 +94,7 @@ public class LangUI implements Page {
         } else if(index == 53) {
             AtlantisUI.open(player, new LangUI(this.page + 1));
         } else {
-            int rows = this.getPageOptions(player).getRows();
+            int rows = this.options(player).rows();
             int size = 9 * (rows - 1);
             Messages messages = AquaGyms.CONFIG.get(Messages.class);
             Field[] fields = messages.getClass().getDeclaredFields();

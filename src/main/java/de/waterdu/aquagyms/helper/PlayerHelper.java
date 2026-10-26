@@ -1,12 +1,7 @@
 package de.waterdu.aquagyms.helper;
 
-import com.google.common.collect.Lists;
-import com.pixelmonmod.pixelmon.api.pokemon.Pokemon;
-import com.pixelmonmod.pixelmon.api.pokemon.export.exception.PokemonImportException;
-import com.pixelmonmod.pixelmon.api.storage.PCStorage;
-import com.pixelmonmod.pixelmon.api.storage.PlayerPartyStorage;
-import com.pixelmonmod.pixelmon.api.storage.StorageProxy;
 import de.waterdu.aquagyms.AquaGyms;
+import de.waterdu.aquagyms.exceptions.PokemonImportException;
 import de.waterdu.aquagyms.file.Player;
 import de.waterdu.aquagyms.gym.EliteFour;
 import de.waterdu.aquagyms.gym.Gym;
@@ -14,19 +9,20 @@ import de.waterdu.aquagyms.gym.rewards.RewardCommand;
 import de.waterdu.aquagyms.gym.structures.NPCGym;
 import de.waterdu.aquagyms.gym.structures.data.GymData;
 import de.waterdu.aquagyms.gym.structures.data.GymDataChampion;
-import de.waterdu.aquagyms.gym.structures.pokemon.PokemonData;
 import de.waterdu.aquagyms.gym.structures.pokemon.Team;
 import de.waterdu.atlantis.file.AtlantisData;
-import de.waterdu.atlantis.playerdata.PlayerData;
+import de.waterdu.atlantis.mod.Mods;
+import de.waterdu.atlantis.mod.wrapper.pokemon.pokemon.UPokemon;
+import de.waterdu.atlantis.util.entity.PlayerReference;
 import de.waterdu.atlantis.util.server.ServerUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 
-import java.awt.Color;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -45,9 +41,9 @@ public class PlayerHelper {
         } catch (Exception ignored) {}
 
         if(uuid != null) {
-            return AquaGyms.CONFIG.getFor(Player.class, uuid);
+            return AquaGyms.CONFIG.get(Player.class, uuid);
         } else {
-            return AquaGyms.CONFIG.getFor(Player.class, name);
+            return AquaGyms.CONFIG.get(Player.class, name);
         }
     }
 
@@ -69,144 +65,63 @@ public class PlayerHelper {
         return player != null && !player.hasDisconnected() ? player : null;
     }
 
-    public static void swapInTeam(Pokemon[] team, ServerPlayer player) {
-        PlayerPartyStorage pps = StorageProxy.getParty(player);
-        pps.setInTemporaryMode(true, Color.CYAN, team);
+    /**
+     * Every Pokémon the player owns, in their party and their PC.
+     */
+    public static List<UPokemon<?>> allPokemon(UUID player) {
+        var reference = PlayerReference.get(player);
+        var all = new ArrayList<UPokemon<?>>(Mods.pokemon().party(reference).all());
+        all.addAll(Mods.pokemon().pc(reference).all());
+        return all;
     }
 
-    public static void clearTempTeam(ServerPlayer player) {
-        PlayerPartyStorage pps = StorageProxy.getParty(player);
-        pps.retrieveAll(AquaGyms.MODNAME);
-        pps.setInTemporaryMode(false, Color.CYAN);
-    }
-
-    public static Object[] getMarkedTeam(Player player, GymData data, boolean leader) throws PokemonImportException {
-        Object[] team = new Object[]{null, null, null, null, null, null};
-        PlayerPartyStorage pps = StorageProxy.getParty(player.getUUID());
-        PCStorage pc = StorageProxy.getPCForPlayer(player.getUUID());
+    public static List<UPokemon<?>> getMarkedTeam(Player player, GymData data, boolean leader) throws PokemonImportException {
         NPCGym parent = data.getParent();
         boolean championTeam = parent instanceof GymDataChampion && Config.settings().isChampionsMustUseTeamFromE4();
         if((data.getParent().hasVirtualPokemon() || championTeam) && leader) {
             de.waterdu.aquagyms.gym.structures.data.Player p = data.getLeaderPlayerObject(player);
-            team = p.getTeam().get(data);
-        } else {
-            int index = 0;
-            for (Pokemon pokemon : pps.getAll()) {
-                if (pokemon != null) {
-                    if (PlayerHelper.checkForMark(pokemon, data)) {
-                        team[index++] = pokemon;
-                    }
-                }
-            }
-            for (Pokemon pokemon : pc.getAll()) {
-                if (pokemon != null) {
-                    if (PlayerHelper.checkForMark(pokemon, data)) {
-                        team[index++] = pokemon;
-                    }
-                }
+            return p.getTeam().get(data);
+        }
+        return PlayerHelper.marked(player.getUUID(), data.getID());
+    }
+
+    public static List<UPokemon<?>> getMarkedTeam(Player player, EliteFour e4) {
+        return PlayerHelper.marked(player.getUUID(), e4.getId().toString());
+    }
+
+    private static List<UPokemon<?>> marked(UUID player, String key) {
+        var team = new ArrayList<UPokemon<?>>();
+        for (var pokemon : PlayerHelper.allPokemon(player)) {
+            if (team.size() < 6 && pokemon.persistentData().contains(key)) {
+                team.add(pokemon);
             }
         }
         return team;
     }
 
-    public static Pokemon[] getMarkedTeam(Player player, EliteFour e4) {
-        Pokemon[] team = new Pokemon[]{null, null, null, null, null, null};
-        PlayerPartyStorage pps = StorageProxy.getParty(player.getUUID());
-        PCStorage pc = StorageProxy.getPCForPlayer(player.getUUID());
-        int index = 0;
-        for(Pokemon pokemon : pps.getAll()) {
-            if(pokemon != null) {
-                if (PlayerHelper.checkForMark(pokemon, e4)) {
-                    team[index++] = pokemon;
-                }
-            }
-        }
-        for(Pokemon pokemon : pc.getAll()) {
-            if(pokemon != null) {
-                if (PlayerHelper.checkForMark(pokemon, e4)) {
-                    team[index++] = pokemon;
-                }
-            }
-        }
-        return team;
-    }
-
-    private static boolean checkForMark(Pokemon pokemon, GymData data) {
-        return pokemon.getPersistentData().contains(data.getID());
-    }
-
-    private static boolean checkForMark(Pokemon pokemon, EliteFour e4) {
-        return pokemon.getPersistentData().contains(e4.getId().toString());
-    }
-
-    public static void markTeam(Object[] objTeam, Player player, GymData data, boolean leader) {
+    public static void markTeam(List<? extends UPokemon<?>> team, Player player, GymData data, boolean leader) {
         de.waterdu.aquagyms.gym.structures.data.Player p = data.getLeaderPlayerObject(player);
-        if(data.getParent().hasVirtualPokemon() && leader) {
-            List<PokemonData> team = Lists.newArrayList();
-            for(Object obj : objTeam) {
-                if(obj != null) {
-                    team.add(obj instanceof PokemonData ? (PokemonData) obj : new PokemonData((Pokemon) obj));
-                }
-            }
-            p.setTeam(new Team(team, p.getTeam().isLocked()));
-        } else {
-            Pokemon[] team = new Pokemon[]{null, null, null, null, null, null};
-            int index = 0;
-            for(Object obj : objTeam) {
-                if(obj != null) {
-                    team[index++] = (Pokemon) obj;
-                }
-            }
-            PlayerPartyStorage pps = StorageProxy.getParty(player.getUUID());
-            PCStorage pc = StorageProxy.getPCForPlayer(player.getUUID());
-            for (Pokemon pokemon : pps.getAll()) {
-                PlayerHelper.markPokemon(pokemon, team, data);
-            }
-            for (Pokemon pokemon : pc.getAll()) {
-                PlayerHelper.markPokemon(pokemon, team, data);
-            }
-            p.setTeam(new Team(team, p.getTeam().isLocked()));
+        if(!(data.getParent().hasVirtualPokemon() && leader)) {
+            PlayerHelper.mark(player.getUUID(), team, data.getID());
         }
+        p.setTeam(Team.of(team, p.getTeam().isLocked()));
         AquaGyms.CONFIG.save(Gym.class);
     }
 
-    private static void markPokemon(Pokemon pokemon, Pokemon[] team, GymData data) {
-        if(pokemon != null) {
-            boolean marked = false;
-            for(Pokemon teamPokemon : team) {
-                if(pokemon == teamPokemon) {
-                    pokemon.getPersistentData().putBoolean(data.getID(), true);
-                    marked = true;
-                }
-            }
-            if(!marked) {
-                pokemon.getPersistentData().remove(data.getID());
-            }
-        }
+    public static void markTeam(List<? extends UPokemon<?>> team, Player player, EliteFour e4) {
+        PlayerHelper.mark(player.getUUID(), team, e4.getId().toString());
     }
 
-    public static void markTeam(Pokemon[] team, Player player, EliteFour e4) {
-        PlayerPartyStorage pps = StorageProxy.getParty(player.getUUID());
-        PCStorage pc = StorageProxy.getPCForPlayer(player.getUUID());
-        for(Pokemon pokemon : pps.getAll()) {
-            PlayerHelper.markPokemon(pokemon, team, e4);
+    private static void mark(UUID player, List<? extends UPokemon<?>> team, String key) {
+        var uuids = new HashSet<UUID>();
+        for (var pokemon : team) {
+            uuids.add(pokemon.uuid());
         }
-        for(Pokemon pokemon : pc.getAll()) {
-            PlayerHelper.markPokemon(pokemon, team, e4);
-        }
-    }
-
-    private static void markPokemon(Pokemon pokemon, Pokemon[] team, EliteFour e4) {
-        if(pokemon != null) {
-            boolean marked = false;
-            for(Pokemon teamPokemon : team) {
-                if(pokemon == teamPokemon) {
-                    pokemon.getPersistentData().putBoolean(e4.getId().toString(), true);
-                    marked = true;
-                }
-            }
-            if(!marked) {
-                pokemon.getPersistentData().remove(e4.getId().toString());
+        for (var pokemon : PlayerHelper.allPokemon(player)) {
+            if (uuids.contains(pokemon.uuid())) {
+                pokemon.persistentData().putBoolean(key, true);
+            } else {
+                pokemon.persistentData().remove(key);
             }
         }
     }
@@ -263,7 +178,6 @@ public class PlayerHelper {
     }
 
     public static ItemStack getSkull(UUID uuid) {
-        PlayerData pd = AtlantisData.getPlayer(uuid).getNow(null);
-        return pd == null ? new ItemStack(Items.PLAYER_HEAD) : pd.getSkullItemStack();
+        return AtlantisData.headItem(uuid);
     }
 }

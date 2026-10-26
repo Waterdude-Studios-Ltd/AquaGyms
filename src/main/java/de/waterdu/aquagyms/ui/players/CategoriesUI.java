@@ -10,12 +10,11 @@ import de.waterdu.aquagyms.ui.players.elitefour.EliteFoursUI;
 import de.waterdu.aquagyms.ui.players.gym.GymsUI;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
-import de.waterdu.atlantis.ui.api.ClickState;
+import de.waterdu.atlantis.ui.api.ButtonCollector;
+import de.waterdu.atlantis.ui.api.Click;
 import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
-
-import java.util.Set;
 
 public class CategoriesUI implements Page {
 
@@ -26,16 +25,16 @@ public class CategoriesUI implements Page {
     }
 
     @Override
-    public PageOptions getPageOptions(PlayerReference player) {
+    public PageOptions options(PlayerReference player) {
         return PageOptions.builder()
-                .setInventoryHidden(true)
-                .setRows(Config.settings().getCategoryScreenRows())
-                .setTitle(this.mode == Mode.GYM ? Config.format("gyms") : Config.format("eliteFours"))
+                .inventoryHidden(true)
+                .rows(Config.settings().getCategoryScreenRows())
+                .title(this.mode == Mode.GYM ? Config.format("gyms") : Config.format("eliteFours"))
                 .build();
     }
 
     @Override
-    public void addButtons(PlayerReference player, Set<Button> buttons) {
+    public void addButtons(PlayerReference player, ButtonCollector buttons) {
         AquaGyms.CONFIG.get(Decorations.class).createDecorations(buttons, 1);
 
         Settings settings = Config.settings();
@@ -44,9 +43,9 @@ public class CategoriesUI implements Page {
             if(category.getDisplayIndex() > -1) {
                 if ((this.mode == Mode.GYM && category.isGym()) || (this.mode == Mode.E4 && category.isE4())) {
                     buttons.add(Button.builder()
-                            .setName(category.getName())
-                            .setItem(category.generateDisplayItem())
-                            .setIndex(category.getDisplayIndex())
+                            .name(category.getName())
+                            .item(category.generateDisplayItem())
+                            .index(category.getDisplayIndex())
                             .build());
                 }
             }
@@ -55,15 +54,15 @@ public class CategoriesUI implements Page {
         int i = settings.getCategoryPageGoBackIndex();
         if(i > -1) {
             buttons.add(Button.builder()
-                    .setName(Config.format("back").prepend(ChatFormatting.RED.toString()))
-                    .setItem(settings.goBackButton)
-                    .setIndex(i)
+                    .name(Config.format("back").prepend(ChatFormatting.RED.toString()))
+                    .item(settings.goBackButton)
+                    .index(i)
                     .build());
         }
     }
 
     @Override
-    public void onButtonClick(PlayerReference player, int index, ClickState clickState) {
+    public void onButtonClick(PlayerReference player, int index, Click click) {
         for(Category category : Config.settings().getCategories()) {
             if(category.getDisplayIndex() == index && ((this.mode == Mode.GYM && category.isGym()) || (this.mode == Mode.E4 && category.isE4()))) {
                 AtlantisUI.open(player, this.mode == Mode.GYM ? new GymsUI(category, player) : new EliteFoursUI(category, player));

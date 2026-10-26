@@ -1,6 +1,5 @@
 package de.waterdu.aquagyms.editor.e4;
 
-import com.pixelmonmod.pixelmon.entities.npcs.NPCTrainer;
 import de.waterdu.aquagyms.AquaGyms;
 import de.waterdu.aquagyms.editor.PermGates;
 import de.waterdu.aquagyms.editor.generic.LastEditorUI;
@@ -18,16 +17,16 @@ import de.waterdu.aquagyms.helper.Config;
 import de.waterdu.aquagyms.helper.Position;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
-import de.waterdu.atlantis.ui.api.ClickState;
+import de.waterdu.atlantis.ui.api.ButtonCollector;
+import de.waterdu.atlantis.ui.api.Click;
 import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
+import de.waterdu.atlantis.util.entity.EntityUtils;
 import de.waterdu.atlantis.util.entity.PlayerReference;
 import lombok.SneakyThrows;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
-
-import java.util.Set;
 
 public class E4DatasUI implements Page {
 
@@ -49,13 +48,13 @@ public class E4DatasUI implements Page {
     }
 
     @Override
-    public PageOptions getPageOptions(PlayerReference player) {
-        return PageOptions.builder().setRows(6).setTitle("Elite Four Data Editor").setInventoryHidden(true).build();
+    public PageOptions options(PlayerReference player) {
+        return PageOptions.builder().rows(6).title("Elite Four Data Editor").inventoryHidden(true).build();
     }
 
     @SneakyThrows
     @Override
-    public void addButtons(PlayerReference player, Set<Button> buttons) {
+    public void addButtons(PlayerReference player, ButtonCollector buttons) {
         for(int i = 0; i < 4; i++) {
             GymDataE4 data = this.e4.getDataEliteFour(this.difficulty, i);
             buttons.add(Button.of(ChatFormatting.GOLD + "Elite Four " + (i + 1), null, new ItemStack(Items.NETHER_STAR), i + 10).build());
@@ -94,7 +93,7 @@ public class E4DatasUI implements Page {
 
     @SneakyThrows
     @Override
-    public void onButtonClick(PlayerReference player, int index, ClickState clickState) {
+    public void onButtonClick(PlayerReference player, int index, Click click) {
         if(!PermGates.hasPermission(player, this, index)) {
             return;
         }
@@ -119,11 +118,10 @@ public class E4DatasUI implements Page {
                 if(this.e4.getAllowedDifficultyIDs().contains(gde4.getData().getDifficultyID())) {
                     GymData data = gde4.getData();
                     data.killNPC();
-                    NPCTrainer npc = data.spawnNPC(true);
-                    data.setNpc(npc.getUUID());
-                    data.setupNPC(null, npc, true);
-                    npc.getPersistentData().putUUID(EliteFour.PERMANENT_NPC_ID, this.e4.getUUID());
-                    npc.getPersistentData().putInt(EliteFour.PERMANENT_NPC_ID_ORDINAL, gde4.ordinal);
+                    var npc = data.spawnNPC();
+                    data.setupNPC(null, npc, false);
+                    EntityUtils.persistentData(npc.entity()).putUUID(EliteFour.PERMANENT_NPC_ID, this.e4.getUUID());
+                    EntityUtils.persistentData(npc.entity()).putInt(EliteFour.PERMANENT_NPC_ID_ORDINAL, gde4.ordinal);
                 }
             }
             AquaGyms.CONFIG.save(this.e4);

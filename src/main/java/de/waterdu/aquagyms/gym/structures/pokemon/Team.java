@@ -1,26 +1,22 @@
 package de.waterdu.aquagyms.gym.structures.pokemon;
 
 import com.google.common.collect.Lists;
-import com.pixelmonmod.pixelmon.api.pokemon.Pokemon;
-import com.pixelmonmod.pixelmon.api.pokemon.export.PokemonConverterFactory;
-import com.pixelmonmod.pixelmon.api.pokemon.export.exception.PokemonImportException;
-import com.pixelmonmod.pixelmon.api.storage.PlayerPartyStorage;
-import com.pixelmonmod.pixelmon.api.storage.StorageProxy;
-import com.pixelmonmod.pixelmon.api.storage.TrainerPartyStorage;
-import com.pixelmonmod.pixelmon.entities.npcs.NPCTrainer;
-import de.waterdu.aquagyms.AquaGyms;
+import de.waterdu.aquagyms.exceptions.PokemonImportException;
 import de.waterdu.aquagyms.gym.structures.data.GymData;
+import de.waterdu.atlantis.mod.Mods;
+import de.waterdu.atlantis.mod.wrapper.pokemon.entity.UTrainer;
+import de.waterdu.atlantis.mod.wrapper.pokemon.pokemon.UPokemon;
+import de.waterdu.atlantis.trident.TridentLogger;
 import de.waterdu.atlantis.util.entity.PlayerReference;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.awt.Color;
-import java.io.BufferedReader;
-import java.io.InputStreamReader;
-import java.net.URL;
-import java.util.Arrays;
+import java.io.InputStream;
+import java.net.URI;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.List;
 
 @Setter
@@ -39,13 +35,12 @@ public class Team {
         this.locked = locked;
     }
 
-    public Team(Pokemon[] team, boolean locked) {
-        for(Pokemon pokemon : team) {
-            if(pokemon != null) {
-                this.pokemon.add(new PokemonData(pokemon));
-            }
+    public static Team of(List<? extends UPokemon<?>> team, boolean locked) {
+        var pokemon = new ArrayList<PokemonData>();
+        for(var member : team) {
+            pokemon.add(new PokemonData(member));
         }
-        this.locked = locked;
+        return new Team(pokemon, locked);
     }
 
     public Team(Team copyTeam) {
@@ -67,42 +62,20 @@ public class Team {
                 this.pokepaste = this.pokepaste + "/raw";
             }
             if(this.pokepaste.endsWith("/raw")) {
-                try {
+                try (InputStream stream = URI.create(this.pokepaste).toURL().openStream()) {
+                    var text = new String(stream.readAllBytes(), StandardCharsets.UTF_8);
                     if(clear) {
                         this.pokemon.clear();
                     }
-                    URL url = new URL(this.pokepaste);
-                    try(BufferedReader reader = new BufferedReader(new InputStreamReader(url.openStream()))) {
-                        String line;
-                        StringBuilder builder = new StringBuilder();
-                        while ((line = reader.readLine()) != null) {
-                            if (line.trim().isEmpty()) {
-                                Pokemon pokemon = PokemonConverterFactory.importText(builder.toString());
-                                if (pokemon != null) {
-                                    this.pokemon.add(new PokemonData(pokemon));
-                                }
-                                builder = new StringBuilder();
-                            } else {
-                                if (builder.length() > 0) {
-                                    builder.append("\n");
-                                }
-                                builder.append(line);
-                            }
-                        }
-                        String last = builder.toString();
-                        if(!last.isEmpty() && last.split("\n").length > 0) {
-                            Pokemon pokemon = PokemonConverterFactory.importText(builder.toString());
-                            if (pokemon != null) {
-                                this.pokemon.add(new PokemonData(pokemon));
-                            }
-                        }
-                        this.pokepaste = "";
+                    for (var pokemon : PokemonData.importAll(text)) {
+                        this.pokemon.add(new PokemonData(pokemon));
                     }
+                    this.pokepaste = "";
                 } catch (Exception ex) {
-                    ex.printStackTrace();
+                    TridentLogger.error("Unable to read PokePaste " + this.pokepaste, ex);
                 }
             } else {
-                AquaGyms.LOG.error("Invalid PokePaste URL!");
+                TridentLogger.error("Invalid PokePaste URL!");
             }
         }
     }
@@ -115,54 +88,26 @@ public class Team {
         this.pokemon.add(data);
     }
 
-    public Pokemon[] get(GymData data) throws PokemonImportException {
-        Pokemon[] pokemon = new Pokemon[data.getTeamSize()];
-        Arrays.fill(pokemon, null);
-        int index = 0;
+    public List<UPokemon<?>> get(GymData data) throws PokemonImportException {
+        var pokemon = new ArrayList<UPokemon<?>>();
         for(PokemonData pd : this.pokemon) {
-            pokemon[index] = pd.create(data);
-            index++;
-            if(index >= data.getTeamSize()) {
+            if(pokemon.size() >= data.getTeamSize()) {
                 break;
             }
+            pokemon.add(pd.create(data));
         }
         return pokemon;
     }
 
-    public void apply(NPCTrainer trainer, GymData gymData) throws PokemonImportException {
-        TrainerPartyStorage tps = trainer.getPokemonStorage();
-        tps.set(5, null);
-        tps.set(4, null);
-        tps.set(3, null);
-        tps.set(2, null);
-        tps.set(1, null);
-        tps.set(0, null);
-        int index = 0;
-        for(PokemonData data : this.pokemon) {
-            Pokemon pokemon = data.create(gymData);
-            tps.set(index, pokemon);
-            index++;
-            if(index >= gymData.getTeamSize()) {
-                break;
-            }
-        }
-    }
-
-    public void apply(PlayerReference player) throws PokemonImportException {
-        PlayerPartyStorage pps = StorageProxy.getParty(player.uuid());
-        Pokemon[] pokemon = new Pokemon[this.pokemon.size()];
-        for(int i = 0; i < this.pokemon.size(); i++) {
-            pokemon[i] = this.pokemon.get(i).create();
-        }
-        pps.setInTemporaryMode(true, Color.CYAN, pokemon);
+    public void apply(UTrainer<?> trainer, GymData gymData) throws PokemonImportException {
+        trainer.setTeam(this.get(gymData));
     }
 
     public void copy(PlayerReference player, boolean clear) {
-        PlayerPartyStorage pps = StorageProxy.getParty(player.uuid());
         if(clear) {
             this.pokemon.clear();
         }
-        for(Pokemon pokemon : pps.getTeam()) {
+        for(var pokemon : Mods.pokemon().party(player).all()) {
             this.pokemon.add(new PokemonData(pokemon));
         }
     }

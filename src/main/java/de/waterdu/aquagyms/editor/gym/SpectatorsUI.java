@@ -7,7 +7,8 @@ import de.waterdu.aquagyms.helper.Position;
 import de.waterdu.atlantis.file.datatypes.Configuration;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
-import de.waterdu.atlantis.ui.api.ClickState;
+import de.waterdu.atlantis.ui.api.ButtonCollector;
+import de.waterdu.atlantis.ui.api.Click;
 import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
@@ -18,7 +19,6 @@ import net.minecraft.world.level.block.Blocks;
 import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
 
 public class SpectatorsUI implements Page {
 
@@ -53,13 +53,13 @@ public class SpectatorsUI implements Page {
     }
 
     @Override
-    public PageOptions getPageOptions(PlayerReference player) {
-        return PageOptions.builder().setTitle("Spectators Editor").setInventoryHidden(true).build();
+    public PageOptions options(PlayerReference player) {
+        return PageOptions.builder().title("Spectators Editor").inventoryHidden(true).build();
     }
 
     @SneakyThrows
     @Override
-    public void addButtons(PlayerReference player, Set<Button> buttons) {
+    public void addButtons(PlayerReference player, ButtonCollector buttons) {
         Object o = this.instance != null ? this.instance : AquaGyms.CONFIG.get(this.clazz);
 
         ArrayList<Position> pos = (ArrayList<Position>)this.field.get(o);
@@ -82,7 +82,7 @@ public class SpectatorsUI implements Page {
 
     @SneakyThrows
     @Override
-    public void onButtonClick(PlayerReference player, int index, ClickState clickState) {
+    public void onButtonClick(PlayerReference player, int index, Click click) {
         if(index == -999) {
             LastEditorUI.saveLastUI(player, this);
             return;
@@ -97,7 +97,7 @@ public class SpectatorsUI implements Page {
                 break;
             case 10:
                 List<Position> pos = (ArrayList<Position>) this.field.get(o);
-                pos.add(new Position(player.entityDirect(), clickState.getStyle() == ClickState.ClickStyle.SHIFT));
+                pos.add(new Position(player.entityDirect(), click.style().isShift()));
                 AtlantisUI.open(player, new SpectatorsUI(this));
                 break;
             case 12:

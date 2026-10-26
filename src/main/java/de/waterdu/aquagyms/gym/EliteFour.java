@@ -1,9 +1,6 @@
 package de.waterdu.aquagyms.gym;
 
 import com.google.common.collect.Lists;
-import com.pixelmonmod.pixelmon.api.pokemon.Element;
-import com.pixelmonmod.pixelmon.battles.BattleRegistry;
-import com.pixelmonmod.pixelmon.entities.npcs.NPCTrainer;
 import de.waterdu.aquagyms.AquaGyms;
 import de.waterdu.aquagyms.file.Player;
 import de.waterdu.aquagyms.file.Settings;
@@ -15,15 +12,17 @@ import de.waterdu.aquagyms.gym.structures.data.GymDataChampion;
 import de.waterdu.aquagyms.gym.structures.data.GymDataE4;
 import de.waterdu.aquagyms.helper.ChatFormatting;
 import de.waterdu.aquagyms.helper.Config;
+import de.waterdu.aquagyms.helper.ModItems;
 import de.waterdu.aquagyms.helper.PlayerHelper;
 import de.waterdu.aquagyms.helper.Position;
 import de.waterdu.aquagyms.helper.TextHelper;
 import de.waterdu.aquagyms.helper.TypeHelper;
-import de.waterdu.atlantis.file.auto.AtlantisConfig;
+import de.waterdu.atlantis.file.auto.FileBackedObject;
 import de.waterdu.atlantis.file.datatypes.Data;
+import de.waterdu.atlantis.mod.Mods;
 import de.waterdu.atlantis.ui.api.Button;
-import de.waterdu.atlantis.util.item.ParsedItemStack;
-import de.waterdu.atlantis.util.level.LazyLevel;
+import de.waterdu.atlantis.util.item.ConfigurableItemStack;
+import de.waterdu.atlantis.util.level.ConfigurableLevel;
 import de.waterdu.atlantis.util.text.MessageUtils;
 import de.waterdu.atlantis.util.text.Text;
 import lombok.Getter;
@@ -44,7 +43,7 @@ import java.util.UUID;
 @Setter
 @Getter
 @NoArgsConstructor
-@AtlantisConfig(modID = AquaGyms.MODID, path = "e4s")
+@FileBackedObject(mod = AquaGyms.ID, path = "e4s")
 public class EliteFour implements Data {
 
     public static final String PERMANENT_NPC_ID = "PermanentNPCE4Id";
@@ -52,11 +51,11 @@ public class EliteFour implements Data {
 
     public UUID id = UUID.randomUUID();
     public Text name;
-    public List<List<Element>> types = Lists.newArrayList();
+    public List<List<TypeHelper>> types = Lists.newArrayList();
     public int category;
     public UUID categoryID;
     public int weight = 0;
-    public ParsedItemStack displayItem = ParsedItemStack.of("pixelmon:thunder_stone");
+    public ConfigurableItemStack displayItem = ModItems.shared("thunder_stone", "minecraft:lightning_rod");
     public ChatFormatting colour = ChatFormatting.AQUA;
     public Set<Integer> checkpoints = new HashSet<>();
     public List<Integer> allowedDifficulties = Lists.newArrayList();
@@ -64,7 +63,7 @@ public class EliteFour implements Data {
     public boolean permanentNPCs = false;
     public boolean useLeaderNPCs = true;
     public boolean virtualPokemon = true;
-    public LazyLevel dimension;
+    public ConfigurableLevel dimension;
     public Position warpPosition = null;
 
     public List<GymDataE4> eliteFourData = Lists.newArrayList();
@@ -84,15 +83,15 @@ public class EliteFour implements Data {
             GymDataChampion gymData2 = new GymDataChampion(this, difficulty, player);
             this.championData.add(gymData2);
         }
-        this.dimension = player == null ? LazyLevel.of(Level.OVERWORLD) : LazyLevel.of(player.serverLevel());
+        this.dimension = player == null ? ConfigurableLevel.of(Level.OVERWORLD) : ConfigurableLevel.of(player.serverLevel());
         this.types.add(Lists.newArrayList());
-        this.types.get(0).add(Element.FIRE);
+        this.types.get(0).add(TypeHelper.Fire);
         this.types.add(Lists.newArrayList());
-        this.types.get(1).add(Element.WATER);
+        this.types.get(1).add(TypeHelper.Water);
         this.types.add(Lists.newArrayList());
-        this.types.get(2).add(Element.GRASS);
+        this.types.get(2).add(TypeHelper.Grass);
         this.types.add(Lists.newArrayList());
-        this.types.get(3).add(Element.ELECTRIC);
+        this.types.get(3).add(TypeHelper.Electric);
     }
 
     public boolean canFight(int ordinal, Player pd) {
@@ -130,13 +129,12 @@ public class EliteFour implements Data {
         if(ordinal < 4) {
             for (GymDataE4 data : this.eliteFourData) {
                 if (data.getOrdinal() == ordinal) {
-                    NPCTrainer npc = data.getData().getNPCEntity();
-                    if (npc != null && npc.getBattleController() != null) {
+                    if (data.getData().isNPCInBattle()) {
                         return true;
                     } else if (!this.hasPermanentNPCs()) {
                         for (de.waterdu.aquagyms.gym.structures.data.Player leader : data.getData().getLeaders()) {
                             ServerPlayer leaderPlayer = leader.getPlayer();
-                            if (leaderPlayer != null && BattleRegistry.getBattle(leaderPlayer) != null) {
+                            if (leaderPlayer != null && Mods.pokemon().isInBattle(leaderPlayer)) {
                                 return true;
                             }
                         }
@@ -145,13 +143,12 @@ public class EliteFour implements Data {
             }
         } else {
             for (GymDataChampion data : this.championData) {
-                NPCTrainer npc = data.getData().getNPCEntity();
-                if (npc != null && npc.getBattleController() != null) {
+                if (data.getData().isNPCInBattle()) {
                     return true;
                 } else if (!this.hasPermanentNPCs()) {
                     for (de.waterdu.aquagyms.gym.structures.data.Player leader : data.getData().getLeaders()) {
                         ServerPlayer leaderPlayer = leader.getPlayer();
-                        if (leaderPlayer != null && BattleRegistry.getBattle(leaderPlayer) != null) {
+                        if (leaderPlayer != null && Mods.pokemon().isInBattle(leaderPlayer)) {
                             return true;
                         }
                     }
@@ -171,7 +168,7 @@ public class EliteFour implements Data {
 
     public String getTypeString() {
         StringBuilder builder = new StringBuilder();
-        for(List<Element> typeList : this.types) {
+        for(List<TypeHelper> typeList : this.types) {
             if(!builder.toString().isEmpty()) {
                 builder.append(ChatFormatting.GRAY);
                 builder.append(", ");
@@ -181,12 +178,12 @@ public class EliteFour implements Data {
                 builder.append(ChatFormatting.WHITE);
                 builder.append(Config.format("any"));
             } else {
-                for (Element type : typeList) {
+                for (TypeHelper type : typeList) {
                     if (!first) {
                         builder.append(ChatFormatting.GRAY);
                         builder.append(" + ");
                     }
-                    builder.append(TypeHelper.getElementForType(type).getName());
+                    builder.append(type.getName());
                     first = false;
                 }
             }
@@ -217,17 +214,17 @@ public class EliteFour implements Data {
             return Config.format("any").prepend(ChatFormatting.WHITE).get();
         }
         StringBuilder builder = new StringBuilder();
-        List<Element> typeList = this.types.get(ordinal);
+        List<TypeHelper> typeList = this.types.get(ordinal);
         if(typeList.isEmpty()) {
             builder.append(ChatFormatting.WHITE);
             builder.append(Config.format("any"));
         } else {
-            for (Element type : typeList) {
+            for (TypeHelper type : typeList) {
                 if (!builder.toString().isEmpty()) {
                     builder.append(ChatFormatting.GRAY);
                     builder.append(" + ");
                 }
-                builder.append(TypeHelper.getElementForType(type).getName());
+                builder.append(type.getName());
             }
         }
         return builder.toString();
@@ -400,7 +397,7 @@ public class EliteFour implements Data {
         if(this.hasWarp()) {
             player.level().playSound(null, player.blockPosition(), SoundEvents.PORTAL_TRAVEL, SoundSource.MASTER, 1F, 1F);
             MessageUtils.send(Config.neutral("onWarp", this.getQualifiedName()), player);
-            PlayerHelper.teleport(player, this.dimension.getLevel(), this.warpPosition);
+            PlayerHelper.teleport(player, this.dimension.get(), this.warpPosition);
             player.level().playSound(null, player.blockPosition(), SoundEvents.PORTAL_TRAVEL, SoundSource.MASTER, 1F, 1F);
             return true;
         }
@@ -416,6 +413,10 @@ public class EliteFour implements Data {
     }
 
     @Override
+    public UUID uuid() {
+        return this.getUUID();
+    }
+
     public UUID getUUID() {
         return this.id;
     }
@@ -426,7 +427,7 @@ public class EliteFour implements Data {
     }
 
     @Override
-    public String getUniqueName() {
+    public String identifier() {
         return this.getUUID().toString();
     }
 

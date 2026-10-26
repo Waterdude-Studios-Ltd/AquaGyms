@@ -1,8 +1,5 @@
 package de.waterdu.aquagyms.editor.gymdata;
 
-import com.pixelmonmod.pixelmon.api.pokemon.boss.BossTierRegistry;
-import com.pixelmonmod.pixelmon.api.registries.PixelmonItems;
-import com.pixelmonmod.pixelmon.enums.EnumOldGenMode;
 import de.waterdu.aquagyms.AquaGyms;
 import de.waterdu.aquagyms.editor.PermGates;
 import de.waterdu.aquagyms.editor.generic.ItemFieldUI;
@@ -12,7 +9,6 @@ import de.waterdu.aquagyms.editor.generic.RulesFieldUI;
 import de.waterdu.aquagyms.editor.generic.TeamFieldUI;
 import de.waterdu.aquagyms.editor.gym.BadgeRequirementUI;
 import de.waterdu.aquagyms.editor.gym.LeadersUI;
-import de.waterdu.aquagyms.editor.gym.QuestRequirementUI;
 import de.waterdu.aquagyms.editor.gym.RewardsUI;
 import de.waterdu.aquagyms.gym.structures.data.Category;
 import de.waterdu.aquagyms.gym.structures.data.GymData;
@@ -22,20 +18,25 @@ import de.waterdu.aquagyms.helper.ChatFormatting;
 import de.waterdu.aquagyms.helper.Config;
 import de.waterdu.aquagyms.helper.GuiHelper;
 import de.waterdu.aquagyms.helper.Position;
+import de.waterdu.atlantis.mod.Mods;
+import de.waterdu.atlantis.mod.proxy.delegate.PokemonFeature;
+import de.waterdu.atlantis.mod.wrapper.pokemon.battle.UBattleFormat;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
-import de.waterdu.atlantis.ui.api.ClickState;
+import de.waterdu.atlantis.ui.api.ButtonCollector;
+import de.waterdu.atlantis.ui.api.Click;
 import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
-import de.waterdu.atlantis.util.item.ParsedItemStack;
+import de.waterdu.atlantis.util.item.ConfigurableItemStack;
 import lombok.SneakyThrows;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 
-import java.util.Set;
+import java.util.ArrayList;
+import java.util.List;
 
 public class GymDataUI implements Page {
     
@@ -57,24 +58,24 @@ public class GymDataUI implements Page {
     }
 
     @Override
-    public PageOptions getPageOptions(PlayerReference player) {
-        return PageOptions.builder().setRows(6).setTitle("GymData Editor").setInventoryHidden(true).build();
+    public PageOptions options(PlayerReference player) {
+        return PageOptions.builder().rows(6).title("GymData Editor").inventoryHidden(true).build();
     }
 
     @SneakyThrows
     @Override
-    public void addButtons(PlayerReference player, Set<Button> buttons) {
+    public void addButtons(PlayerReference player, ButtonCollector buttons) {
         int i = 0;
         buttons.add(this.getNumberButton(player, "Level Cap", this.data.getLevelCap(), i++));
         buttons.add(this.getNumberButton(player, "Team Size", this.data.getTeamSize(), i++));
         buttons.add(this.getBooleanButton(player, "Raise to Level Cap", this.data.isRaiseToLevelCap(), i++));
         buttons.add(this.getBooleanButton(player, "Raise to Level Cap (Leaders Only)", this.data.isRaiseToLevelCapLeadersOnly(), i++));
-        buttons.add(this.getBooleanButton(player, "Preview Teams", this.data.isPreviewTeams(), i++));
-        buttons.add(this.getSpecialButton(player, "Battle AI", this.data.getAi().name(), i++));
+        buttons.add(this.supported(PokemonFeature.TEAM_PREVIEW) ? this.getBooleanButton(player, "Preview Teams", this.data.isPreviewTeams(), i++) : this.getUnsupportedButton("Preview Teams", i++));
+        buttons.add(this.supported(PokemonFeature.BATTLE_AI) ? this.getSpecialButton(player, "Battle AI", GymDataUI.orDefault(this.data.getAi()), i++) : this.getUnsupportedButton("Battle AI", i++));
         buttons.add(this.getTeamButton(player, "Base Team", this.data.getTeam(), i++));
         buttons.add(this.getBooleanButton(player, "Leaders Copy Base Team", this.data.isCopyBaseTeam(), i++));
         buttons.add(this.getBooleanButton(player, "NPCs Use Player Teams", this.data.isUsePlayerTeams(), i++));
-        buttons.add(this.getSpecialButton(player, "Boss Mode", this.data.getBossMode(), i++));
+        buttons.add(this.supported(PokemonFeature.BOSS_TIERS) ? this.getSpecialButton(player, "Boss Mode", GymDataUI.orDefault(this.data.getBossMode()), i++) : this.getUnsupportedButton("Boss Mode", i++));
         buttons.add(this.getRulesButton(player, "Vs Player Battle Rules", this.data.getBattleRulesPlayer(), i++));
         buttons.add(this.getRulesButton(player, "Vs NPC Battle Rules", this.data.getBattleRulesNPC(), i++));
         buttons.add(this.getBooleanButton(player, "Enforce Typing", this.data.isEnforceTyping(), i++));
@@ -96,20 +97,20 @@ public class GymDataUI implements Page {
         buttons.add(this.getStringButton(player, "NPC Greeting", this.data.getGreeting(), i++));
         buttons.add(this.getStringButton(player, "NPC Victory", this.data.getWinMessage(), i++));
         buttons.add(this.getStringButton(player, "NPC Defeat", this.data.getLoseMessage(), i++));
-        buttons.add(this.getStringButton(player, "NPC Texture", this.data.getTexture(), i++));
-        buttons.add(this.getNumberButton(player, "NPC Texture Index", this.data.getTextureIndex(), i++));
+        buttons.add(this.getStringButton(player, "NPC Skin (Player Name)", this.data.getSkin(), i++));
+        buttons.add(this.getUnsupportedButton("NPC Texture Index", i++));
         buttons.add(this.getStringButton(player, "Rules Lore", this.data.getRuleString(), i++));
-        buttons.add(this.getSpecialButton(player, "Quest Requirements", i++));
+        buttons.add(this.getUnsupportedButton("Quest Requirements", i++));
         buttons.add(this.getSpecialButton(player, "Vs Player On Challenge Commands", i++));
         buttons.add(this.getSpecialButton(player, "Vs NPC On Challenge Commands", i++));
         buttons.add(this.getNumberButton(player, "Battle Fee", this.data.getFee(), i++));
         buttons.add(this.getNumberButton(player, "Battle Fee (Rebattle)", this.data.getRebattleFee(), i++));
-        buttons.add(this.getSpecialButton(player, "Battle Mode", this.data.getBattleType().name(), i++));
+        buttons.add(this.getSpecialButton(player, "Battle Mode", this.data.getFormat().name(), i++));
         buttons.add(this.getStringButton(player, "Hologram", this.data.hologram, i++));
         buttons.add(this.getNumberButton(player, "Minimum Level Requirement", this.data.minLevel, i++));
         buttons.add(this.getBooleanButton(player, "Can Rebattle After Winning", this.data.allowRebattle, i++));
         buttons.add(this.getBooleanButton(player, "Give Fee to Leader", this.data.giveFeeToLeader, i++));
-        buttons.add(this.getSpecialButton(player, "Battle Gimmick Mode", this.data.battleGimmick.name(), i++));
+        buttons.add(this.supported(PokemonFeature.BATTLE_GIMMICKS) ? this.getSpecialButton(player, "Battle Gimmick Mode", GymDataUI.orDefault(this.data.battleGimmick), i++) : this.getUnsupportedButton("Battle Gimmick Mode", i++));
         buttons.add(this.getBooleanButton(player, "Maximize PP", this.data.maxPP, i++));
 
         buttons.add(this.data.getStats().getButton(66));
@@ -118,7 +119,7 @@ public class GymDataUI implements Page {
 
     private Button getNumberButton(PlayerReference player, String name, int value, int index) {
         if(!PermGates.hasPermission(player, this, index)) {
-            return Button.builder().setIndex(index).setItem(Blocks.BARRIER).setName(Config.format("configNoPerms")).build();
+            return Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build();
         }
         return Button.of(
                 ChatFormatting.YELLOW + name,
@@ -128,16 +129,45 @@ public class GymDataUI implements Page {
 
     private Button getSpecialButton(PlayerReference player, String name, int index) {
         if(!PermGates.hasPermission(player, this, index)) {
-            return Button.builder().setIndex(index).setItem(Blocks.BARRIER).setName(Config.format("configNoPerms")).build();
+            return Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build();
         }
         return Button.of(
                 ChatFormatting.LIGHT_PURPLE + name, null,
                 new ItemStack(Blocks.MAGENTA_STAINED_GLASS_PANE), index).build();
     }
 
+    private boolean supported(PokemonFeature feature) {
+        return Mods.pokemon().supports(feature);
+    }
+
+    private Button getUnsupportedButton(String name, int index) {
+        return Button.of(ChatFormatting.DARK_GRAY + name, ChatFormatting.RESET + "" + ChatFormatting.GRAY + "Not supported by this Pokémon mod",
+                new ItemStack(Blocks.GRAY_STAINED_GLASS_PANE), index).build();
+    }
+
+    private static String orDefault(String value) {
+        return value == null || value.isBlank() ? "Default" : value;
+    }
+
+    /**
+     * Cycles to the option after the current one, passing through the mod's default (empty) when {@code allowDefault}.
+     */
+    private static String next(List<String> options, String current, boolean allowDefault) {
+        var cycle = new ArrayList<String>();
+        if (allowDefault) {
+            cycle.add("");
+        }
+        cycle.addAll(options);
+        if (cycle.isEmpty()) {
+            return "";
+        }
+        var index = cycle.indexOf(current == null ? "" : current);
+        return cycle.get((index + 1) % cycle.size());
+    }
+
     private Button getSpecialButton(PlayerReference player, String name, String value, int index) {
         if(!PermGates.hasPermission(player, this, index)) {
-            return Button.builder().setIndex(index).setItem(Blocks.BARRIER).setName(Config.format("configNoPerms")).build();
+            return Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build();
         }
         return Button.of(
                 ChatFormatting.LIGHT_PURPLE + name, ChatFormatting.RESET + "" + ChatFormatting.GRAY + value,
@@ -146,7 +176,7 @@ public class GymDataUI implements Page {
 
     private Button getLeadersButton(PlayerReference player, String name, int value, int index) {
         if(!PermGates.hasPermission(player, this, index)) {
-            return Button.builder().setIndex(index).setItem(Blocks.BARRIER).setName(Config.format("configNoPerms")).build();
+            return Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build();
         }
         return Button.of(
                 ChatFormatting.AQUA + name, ChatFormatting.RESET + "" + ChatFormatting.GRAY + value + " player leader" + (value == 1 ? "" : "s"),
@@ -155,17 +185,17 @@ public class GymDataUI implements Page {
 
     private Button getTeamButton(PlayerReference player, String name, Team value, int index) {
         if(!PermGates.hasPermission(player, this, index)) {
-            return Button.builder().setIndex(index).setItem(Blocks.BARRIER).setName(Config.format("configNoPerms")).build();
+            return Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build();
         }
         return Button.of(
                 ChatFormatting.LIGHT_PURPLE + name, ChatFormatting.RESET + "" + ChatFormatting.GRAY + value.getPokemon().size() + " Pokémon\n" +
                 ChatFormatting.RESET + "" + ChatFormatting.GRAY + (value.isLocked() ? "Locked" : "Unlocked"),
-                new ItemStack(PixelmonItems.poke_ball), index).build();
+                Mods.pokemon().pokeBallItem("poke_ball"), index).build();
     }
 
     private Button getRulesButton(PlayerReference player, String name, BattleRulesAG value, int index) {
         if(!PermGates.hasPermission(player, this, index)) {
-            return Button.builder().setIndex(index).setItem(Blocks.BARRIER).setName(Config.format("configNoPerms")).build();
+            return Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build();
         }
         Item item = Config.settings().getRulesButtonItem().stack().getItem();
         if(item == null) {
@@ -178,7 +208,7 @@ public class GymDataUI implements Page {
 
     private Button getCategoryButton(PlayerReference player, String name, Category value, int index) {
         if(!PermGates.hasPermission(player, this, index)) {
-            return Button.builder().setIndex(index).setItem(Blocks.BARRIER).setName(Config.format("configNoPerms")).build();
+            return Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build();
         }
         if(value != null) {
             return Button.of(
@@ -193,7 +223,7 @@ public class GymDataUI implements Page {
 
     private Button getStringButton(PlayerReference player, String name, Object value, int index) {
         if(!PermGates.hasPermission(player, this, index)) {
-            return Button.builder().setIndex(index).setItem(Blocks.BARRIER).setName(Config.format("configNoPerms")).build();
+            return Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build();
         }
         return Button.of(
                 ChatFormatting.DARK_PURPLE + name,
@@ -203,7 +233,7 @@ public class GymDataUI implements Page {
 
     private Button getColourButton(PlayerReference player, String name, ChatFormatting color, int index) {
         if(!PermGates.hasPermission(player, this, index)) {
-            return Button.builder().setIndex(index).setItem(Blocks.BARRIER).setName(Config.format("configNoPerms")).build();
+            return Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build();
         }
         return Button.of(
                 color + name,
@@ -213,7 +243,7 @@ public class GymDataUI implements Page {
 
     private Button getLocationButton(PlayerReference player, String name, Position value, int index) {
         if(!PermGates.hasPermission(player, this, index)) {
-            return Button.builder().setIndex(index).setItem(Blocks.BARRIER).setName(Config.format("configNoPerms")).build();
+            return Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build();
         }
         return Button.of(
                 ChatFormatting.DARK_AQUA + name,
@@ -221,9 +251,9 @@ public class GymDataUI implements Page {
                 new ItemStack(Blocks.CYAN_STAINED_GLASS_PANE), index).build();
     }
 
-    private Button getItemButton(PlayerReference player, String name, ParsedItemStack value, int index) {
+    private Button getItemButton(PlayerReference player, String name, ConfigurableItemStack value, int index) {
         if(!PermGates.hasPermission(player, this, index)) {
-            return Button.builder().setIndex(index).setItem(Blocks.BARRIER).setName(Config.format("configNoPerms")).build();
+            return Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build();
         }
         Item selected = value.stack().getItem();
         if(selected == null) {
@@ -237,7 +267,7 @@ public class GymDataUI implements Page {
 
     private Button getBooleanButton(PlayerReference player, String name, boolean value, int index) {
         if(!PermGates.hasPermission(player, this, index)) {
-            return Button.builder().setIndex(index).setItem(Blocks.BARRIER).setName(Config.format("configNoPerms")).build();
+            return Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build();
         }
         return Button.of(
                 ChatFormatting.GOLD + name,
@@ -247,7 +277,7 @@ public class GymDataUI implements Page {
 
     @SneakyThrows
     @Override
-    public void onButtonClick(PlayerReference player, int index, ClickState clickState) {
+    public void onButtonClick(PlayerReference player, int index, Click click) {
         if(!PermGates.hasPermission(player, this, index)) {
             return;
         }
@@ -272,11 +302,17 @@ public class GymDataUI implements Page {
                 AtlantisUI.open(player, new GymDataUI(this));
                 break;
             case 4:
+                if(!this.supported(PokemonFeature.TEAM_PREVIEW)) {
+                    break;
+                }
                 this.data.previewTeams = !this.data.previewTeams;
                 AtlantisUI.open(player, new GymDataUI(this));
                 break;
             case 5:
-                this.data.ai = this.data.ai.getNextMode();
+                if(!this.supported(PokemonFeature.BATTLE_AI)) {
+                    break;
+                }
+                this.data.ai = GymDataUI.next(Mods.pokemon().trainerAIs(), this.data.ai, false);
                 AtlantisUI.open(player, new GymDataUI(this));
                 break;
             case 6:
@@ -291,15 +327,10 @@ public class GymDataUI implements Page {
                 AtlantisUI.open(player, new GymDataUI(this));
                 break;
             case 9:
-                if(this.data.bossMode == null) {
-                    this.data.bossMode = BossTierRegistry.getRandomBossTier().getID();
-                } else {
-                    int bossModeIndex = BossTierRegistry.getBossTiers().indexOf(BossTierRegistry.getBossTierUnsafe(this.data.bossMode));
-                    if(++bossModeIndex >= BossTierRegistry.getBossTiers().size()) {
-                        bossModeIndex = 0;
-                    }
-                    this.data.bossMode = BossTierRegistry.getBossTiers().get(bossModeIndex).getID();
+                if(!this.supported(PokemonFeature.BOSS_TIERS)) {
+                    break;
                 }
+                this.data.bossMode = GymDataUI.next(Mods.pokemon().bossTiers(), this.data.bossMode, true);
                 AtlantisUI.open(player, new GymDataUI(this));
                 break;
             case 10:
@@ -371,17 +402,14 @@ public class GymDataUI implements Page {
                 AquaGyms.TEXT_LISTENER.put(player, this.data, clazz.getDeclaredField("loseMessage"), this);
                 break;
             case 31:
-                AquaGyms.TEXT_LISTENER.put(player, this.data, clazz.getDeclaredField("texture"), this);
+                AquaGyms.TEXT_LISTENER.put(player, this.data, clazz.getDeclaredField("skin"), this);
                 break;
             case 32:
-                AtlantisUI.open(player, new NumericalFieldUI("NPC Texture Index", this, this.data,
-                        clazz.getDeclaredField("textureIndex"), 1, 2, 3));
                 break;
             case 33:
                 AquaGyms.TEXT_LISTENER.put(player, this.data, clazz.getDeclaredField("ruleString"), this);
                 break;
             case 34:
-                AtlantisUI.open(player, new QuestRequirementUI("Quest Requirements", this, this.data));
                 break;
             case 35:
                 AtlantisUI.open(player, new RewardsUI(this, this.data.challengeCommandsPlayer));
@@ -398,7 +426,7 @@ public class GymDataUI implements Page {
                         clazz.getDeclaredField("rebattleFee"), 1, 10, 100));
                 break;
             case 39:
-                this.data.battleType = this.data.battleType.next();
+                this.data.format = UBattleFormat.values()[(this.data.format.ordinal() + 1) % UBattleFormat.values().length];
                 AtlantisUI.open(player, new GymDataUI(this));
                 break;
             case 40:
@@ -417,8 +445,10 @@ public class GymDataUI implements Page {
                 AtlantisUI.open(player, new GymDataUI(this));
                 break;
             case 44:
-                this.data.battleGimmick = this.data.battleGimmick == EnumOldGenMode.Both ?
-                        EnumOldGenMode.World : EnumOldGenMode.values()[this.data.battleGimmick.ordinal() + 1];
+                if(!this.supported(PokemonFeature.BATTLE_GIMMICKS)) {
+                    break;
+                }
+                this.data.battleGimmick = GymDataUI.next(Mods.pokemon().battleGimmicks(), this.data.battleGimmick, true);
                 AtlantisUI.open(player, new GymDataUI(this));
                 break;
             case 45:
@@ -426,7 +456,7 @@ public class GymDataUI implements Page {
                 AtlantisUI.open(player, new GymDataUI(this));
                 break;
             case 66:
-                if(clickState.getStyle() == ClickState.ClickStyle.SHIFT) {
+                if(click.style().isShift()) {
                     this.data.getStats().reset();
                     AtlantisUI.open(player, new GymDataUI(this));
                 }

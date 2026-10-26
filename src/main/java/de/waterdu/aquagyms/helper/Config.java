@@ -37,15 +37,15 @@ public class Config {
     }
     
     public static CompletableFuture<Player> player(UUID uuid) {
-        return AquaGyms.CONFIG.getFor(Player.class, uuid);
+        return AquaGyms.CONFIG.get(Player.class, uuid);
     }
     
     public static CompletableFuture<Player> player(String name) {
-        return AquaGyms.CONFIG.getFor(Player.class, name);
+        return AquaGyms.CONFIG.get(Player.class, name);
     }
     
     public static CompletableFuture<Player> player(ServerPlayer player) {
-        return AquaGyms.CONFIG.getFor(Player.class, player);
+        return AquaGyms.CONFIG.get(Player.class, player);
     }
     
     public static void player(Player player) {

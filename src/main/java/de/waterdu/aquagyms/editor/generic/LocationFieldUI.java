@@ -6,7 +6,8 @@ import de.waterdu.aquagyms.helper.Position;
 import de.waterdu.atlantis.file.datatypes.Configuration;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
-import de.waterdu.atlantis.ui.api.ClickState;
+import de.waterdu.atlantis.ui.api.ButtonCollector;
+import de.waterdu.atlantis.ui.api.Click;
 import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
@@ -15,7 +16,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 
 import java.lang.reflect.Field;
-import java.util.Set;
 
 public class LocationFieldUI implements Page {
 
@@ -50,13 +50,13 @@ public class LocationFieldUI implements Page {
     }
 
     @Override
-    public PageOptions getPageOptions(PlayerReference player) {
-        return PageOptions.builder().setTitle("Location Field").setInventoryHidden(true).build();
+    public PageOptions options(PlayerReference player) {
+        return PageOptions.builder().title("Location Field").inventoryHidden(true).build();
     }
 
     @SneakyThrows
     @Override
-    public void addButtons(PlayerReference player, Set<Button> buttons) {
+    public void addButtons(PlayerReference player, ButtonCollector buttons) {
         Object o = this.instance != null ? this.instance : AquaGyms.CONFIG.get(this.clazz);
         
 
@@ -80,7 +80,7 @@ public class LocationFieldUI implements Page {
 
     @SneakyThrows
     @Override
-    public void onButtonClick(PlayerReference player, int index, ClickState clickState) {
+    public void onButtonClick(PlayerReference player, int index, Click click) {
         if(index == -999) {
             LastEditorUI.saveLastUI(player, this);
             return;
@@ -94,7 +94,7 @@ public class LocationFieldUI implements Page {
                 }
                 break;
             case 10:
-                this.field.set(o, new Position(player.entityDirect(), clickState.getStyle() == ClickState.ClickStyle.SHIFT));
+                this.field.set(o, new Position(player.entityDirect(), click.style().isShift()));
                 AtlantisUI.open(player, new LocationFieldUI(this));
                 break;
             case 12:

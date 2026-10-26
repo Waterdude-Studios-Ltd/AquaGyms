@@ -2,7 +2,7 @@ package de.waterdu.aquagyms.gym.structures;
 
 import de.waterdu.aquagyms.gym.structures.data.Category;
 import de.waterdu.aquagyms.helper.Position;
-import de.waterdu.atlantis.util.level.LazyLevel;
+import de.waterdu.atlantis.util.level.ConfigurableLevel;
 import de.waterdu.atlantis.util.text.Text;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -12,7 +12,7 @@ public interface NPCGym {
 
     Position getLeaderPosition();
     Position getChallengerPosition();
-    LazyLevel getDimension();
+    ConfigurableLevel getDimension();
     List<Position> getSpectatorPositions();
     String getID();
     Text getName();

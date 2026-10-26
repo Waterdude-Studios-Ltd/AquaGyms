@@ -1,6 +1,5 @@
 package de.waterdu.aquagyms.editor.gymdata;
 
-import com.pixelmonmod.pixelmon.entities.npcs.NPCTrainer;
 import de.waterdu.aquagyms.AquaGyms;
 import de.waterdu.aquagyms.editor.PermGates;
 import de.waterdu.aquagyms.editor.generic.LastEditorUI;
@@ -10,15 +9,15 @@ import de.waterdu.aquagyms.helper.ChatFormatting;
 import de.waterdu.aquagyms.helper.GuiHelper;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
-import de.waterdu.atlantis.ui.api.ClickState;
+import de.waterdu.atlantis.ui.api.ButtonCollector;
+import de.waterdu.atlantis.ui.api.Click;
 import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
+import de.waterdu.atlantis.util.entity.EntityUtils;
 import de.waterdu.atlantis.util.entity.PlayerReference;
 import lombok.SneakyThrows;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
-
-import java.util.Set;
 
 public class GymDatasUI implements Page {
 
@@ -38,13 +37,13 @@ public class GymDatasUI implements Page {
     }
 
     @Override
-    public PageOptions getPageOptions(PlayerReference player) {
-        return PageOptions.builder().setTitle("GymDatas Editor").setInventoryHidden(true).build();
+    public PageOptions options(PlayerReference player) {
+        return PageOptions.builder().title("GymDatas Editor").inventoryHidden(true).build();
     }
 
     @SneakyThrows
     @Override
-    public void addButtons(PlayerReference player, Set<Button> buttons) {
+    public void addButtons(PlayerReference player, ButtonCollector buttons) {
         int i = 0;
         for(GymData data : this.gym.gymData) {
             buttons.add(data.getButton(i++));
@@ -64,7 +63,7 @@ public class GymDatasUI implements Page {
 
     @SneakyThrows
     @Override
-    public void onButtonClick(PlayerReference player, int index, ClickState clickState) {
+    public void onButtonClick(PlayerReference player, int index, Click click) {
         if(!PermGates.hasPermission(player, this, index)) {
             return;
         }
@@ -78,10 +77,9 @@ public class GymDatasUI implements Page {
         } else if(this.gym.hasPermanentNPCs() && index == 21) {
             GymData data = this.gym.getFirstData();
             data.killNPC();
-            NPCTrainer npc = data.spawnNPC(true);
-            data.setNpc(npc.getUUID());
-            data.setupNPC(null, npc, true);
-            npc.getPersistentData().putUUID(Gym.PERMANENT_NPC_ID, this.gym.getUUID());
+            var npc = data.spawnNPC();
+            data.setupNPC(null, npc, false);
+            EntityUtils.persistentData(npc.entity()).putUUID(Gym.PERMANENT_NPC_ID, this.gym.getUUID());
             AquaGyms.CONFIG.save(this.gym);
         } else {
             if(index >= 0 && index < this.gym.gymData.size()) {

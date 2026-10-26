@@ -2,19 +2,18 @@ package de.waterdu.aquagyms.file;
 
 import com.google.common.collect.Lists;
 import de.waterdu.aquagyms.AquaGyms;
-import de.waterdu.atlantis.file.auto.AtlantisConfig;
+import de.waterdu.atlantis.file.auto.FileBackedObject;
 import de.waterdu.atlantis.file.datatypes.Configuration;
-import de.waterdu.atlantis.ui.api.Button;
+import de.waterdu.atlantis.ui.api.ButtonCollector;
 import de.waterdu.atlantis.ui.api.Decoration;
 import lombok.Getter;
 import lombok.Setter;
 
 import java.util.List;
-import java.util.Set;
 
 @Getter
 @Setter
-@AtlantisConfig(modID = AquaGyms.MODID, path = "decorations.json")
+@FileBackedObject(mod = AquaGyms.ID, path = "decorations.json")
 public class Decorations implements Configuration {
 
     private List<String> mainMenuDecorations = Lists.newArrayList();
@@ -28,7 +27,7 @@ public class Decorations implements Configuration {
     private List<String> eliteFoursDecorations = Lists.newArrayList();
     private List<String> eliteFourPreviewDecorations = Lists.newArrayList();
 
-    public void createDecorations(Set<Button> buttons, int page) {
+    public void createDecorations(ButtonCollector buttons, int page) {
         List<String> strings;
         switch (page) {
             case 0:

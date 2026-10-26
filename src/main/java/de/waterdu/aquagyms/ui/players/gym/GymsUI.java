@@ -1,6 +1,5 @@
 package de.waterdu.aquagyms.ui.players.gym;
 
-import com.pixelmonmod.pixelmon.api.registries.PixelmonItems;
 import de.waterdu.aquagyms.AquaGyms;
 import de.waterdu.aquagyms.file.Decorations;
 import de.waterdu.aquagyms.file.Settings;
@@ -9,19 +8,18 @@ import de.waterdu.aquagyms.gym.structures.data.Category;
 import de.waterdu.aquagyms.helper.ChatFormatting;
 import de.waterdu.aquagyms.helper.Config;
 import de.waterdu.aquagyms.helper.Gyms;
-import de.waterdu.aquagyms.helper.ItemHelper;
 import de.waterdu.aquagyms.helper.TextHelper;
 import de.waterdu.aquagyms.ui.players.CategoriesUI;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
-import de.waterdu.atlantis.ui.api.ClickState;
+import de.waterdu.atlantis.ui.api.ButtonCollector;
+import de.waterdu.atlantis.ui.api.Click;
 import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
 
 import java.util.Comparator;
 import java.util.List;
-import java.util.Set;
 
 public class GymsUI implements Page {
     
@@ -45,16 +43,16 @@ public class GymsUI implements Page {
     }
 
     @Override
-    public PageOptions getPageOptions(PlayerReference player) {
+    public PageOptions options(PlayerReference player) {
         return PageOptions.builder()
-                .setTitle(Config.format("gymsUI", this.category.getNameNoFormatting(), this.page + 1))
-                .setInventoryHidden(true)
-                .setRows(Config.settings().getGymScreenRows())
+                .title(Config.format("gymsUI", this.category.getNameNoFormatting(), this.page + 1))
+                .inventoryHidden(true)
+                .rows(Config.settings().getGymScreenRows())
                 .build();
     }
 
     @Override
-    public void addButtons(PlayerReference player, Set<Button> buttons) {
+    public void addButtons(PlayerReference player, ButtonCollector buttons) {
         AquaGyms.CONFIG.get(Decorations.class).createDecorations(buttons, 6);
 
         Settings settings = Config.settings();
@@ -86,20 +84,17 @@ public class GymsUI implements Page {
         }
 
         buttons.add(Button.of(Config.format("prevPage").prepend(Config.settings().getLeftRightButtonColour()), null,
-                ItemHelper.getStackFromString(Config.settings().getLeftButtonItem(),
-                        PixelmonItems.psychic_gem), settings.prevPageGymsIndex).build());
+                Config.settings().getLeftButtonItem().newStack(), settings.prevPageGymsIndex).build());
         buttons.add(Button.of(Config.format("nextPage").prepend(Config.settings().getLeftRightButtonColour()), null,
-                ItemHelper.getStackFromString(Config.settings().getRightButtonItem(),
-                        PixelmonItems.psychic_gem), settings.nextPageGymsIndex).build());
+                Config.settings().getRightButtonItem().newStack(), settings.nextPageGymsIndex).build());
         if(Config.settings().getOnlyCategory(false) == null) {
             buttons.add(Button.of(Config.format("categories").prepend(Config.settings().getCategoryButtonColour()), null,
-                    ItemHelper.getStackFromString(Config.settings().getCategoryButtonItem(),
-                            PixelmonItems.electric_gem), settings.categoriesGymsIndex).build());
+                    Config.settings().getCategoryButtonItem().newStack(), settings.categoriesGymsIndex).build());
         }
     }
 
     @Override
-    public void onButtonClick(PlayerReference player, int index, ClickState clickState) {
+    public void onButtonClick(PlayerReference player, int index, Click click) {
         Settings settings = Config.settings();
         if(index == settings.prevPageGymsIndex) {
             AtlantisUI.open(player, new GymsUI(this.category, this.gyms, this.page - 1, player));

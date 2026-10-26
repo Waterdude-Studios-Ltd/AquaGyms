@@ -1,13 +1,14 @@
 package de.waterdu.aquagyms.gym.structures.rules;
 
-import com.pixelmonmod.pixelmon.items.PixelmonItem;
-import com.pixelmonmod.pixelmon.items.medicine.MedicineItem;
+import de.waterdu.aquagyms.helper.ModItems;
+import de.waterdu.atlantis.util.item.ItemUtils;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
+
+import java.util.Set;
 
 @Setter
 @Getter
@@ -15,7 +16,14 @@ import net.minecraft.world.item.ItemStack;
 @AllArgsConstructor
 public class PotionRestriction implements Cloneable {
 
-    private String item = "pixelmon:potion";
+    private static final Set<String> MEDICINE = Set.of(
+            "potion", "super_potion", "hyper_potion", "max_potion", "full_restore", "full_heal", "revive", "max_revive",
+            "ether", "max_ether", "elixir", "max_elixir", "fresh_water", "soda_pop", "lemonade", "moomoo_milk",
+            "antidote", "awakening", "burn_heal", "ice_heal", "paralyze_heal", "paralyse_heal", "energy_powder",
+            "energy_root", "heal_powder", "revival_herb", "medicinal_leek", "berry_juice", "remedy", "fine_remedy", "superb_remedy"
+    );
+
+    private String item = ModItems.namespace() + ":potion";
     private int allowed = 3;
 
     public PotionRestriction(String toParse) {
@@ -35,15 +43,19 @@ public class PotionRestriction implements Cloneable {
         return restriction;
     }
 
-    public boolean isBanned(ItemStack stack) {
-        if(stack.getItem() instanceof PixelmonItem) {
-            PixelmonItem item = (PixelmonItem) stack.getItem();
-            ResourceLocation rl = item.builtInRegistryHolder().key().location();
-            if(rl != null) {
-                return (rl.toString().equalsIgnoreCase(this.item) || (this.item.equalsIgnoreCase("*") && item instanceof MedicineItem)) &&
-                        stack.getCount() > this.allowed;
-            }
+    /**
+     * Whether the stack is one this restriction counts, regardless of how many there are.
+     */
+    public boolean matches(ItemStack stack) {
+        var id = ItemUtils.id(stack.getItem());
+        var namespace = id.substring(0, Math.max(id.indexOf(':'), 0));
+        if (!namespace.equals(ModItems.PIXELMON) && !namespace.equals(ModItems.COBBLEMON)) {
+            return false;
         }
-        return false;
+        return id.equalsIgnoreCase(this.item) || (this.item.equals("*") && PotionRestriction.MEDICINE.contains(id.substring(id.indexOf(':') + 1)));
+    }
+
+    public boolean isBanned(ItemStack stack) {
+        return this.matches(stack) && stack.getCount() > this.allowed;
     }
 }

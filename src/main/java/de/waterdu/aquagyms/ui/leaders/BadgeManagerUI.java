@@ -6,18 +6,18 @@ import de.waterdu.aquagyms.gym.structures.data.GymData;
 import de.waterdu.aquagyms.helper.ChatFormatting;
 import de.waterdu.aquagyms.helper.Config;
 import de.waterdu.aquagyms.helper.Gyms;
+import de.waterdu.atlantis.permission.Permissions;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
-import de.waterdu.atlantis.ui.api.ClickState;
+import de.waterdu.atlantis.ui.api.ButtonCollector;
+import de.waterdu.atlantis.ui.api.Click;
 import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
-import de.waterdu.atlantis.util.entity.PermissionUtils;
 import de.waterdu.atlantis.util.entity.PlayerReference;
 import de.waterdu.atlantis.util.text.MessageUtils;
 import net.minecraft.server.level.ServerPlayer;
 
 import java.util.List;
-import java.util.Set;
 
 public class BadgeManagerUI implements Page {
 
@@ -36,27 +36,27 @@ public class BadgeManagerUI implements Page {
     }
 
     @Override
-    public PageOptions getPageOptions(PlayerReference player) {
+    public PageOptions options(PlayerReference player) {
         return PageOptions.builder()
-                .setInventoryHidden(true)
-                .setRows(Config.settings().getBadgeScreenRows())
-                .setTitle(Config.format(this.mode == Mode.GIVE ? "giveBadgesUI" : "takeBadgesUI", this.target.getName()))
+                .inventoryHidden(true)
+                .rows(Config.settings().getBadgeScreenRows())
+                .title(Config.format(this.mode == Mode.GIVE ? "giveBadgesUI" : "takeBadgesUI", this.target.getName()))
                 .build();
     }
 
     @Override
-    public void addButtons(PlayerReference player, Set<Button> buttons) {
-        Player leader = AquaGyms.CONFIG.getFor(Player.class, player.uuid()).getNow(null);
-        Player target = AquaGyms.CONFIG.getFor(Player.class, this.target.getUUID()).getNow(null);
+    public void addButtons(PlayerReference player, ButtonCollector buttons) {
+        Player leader = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
+        Player target = AquaGyms.CONFIG.get(Player.class, this.target.getUUID()).getNow(null);
 
         List<GymData> badges;
-        if(PermissionUtils.hasPermission(player, "aquagyms.admin")) {
+        if(Permissions.hasPermission(player, "aquagyms.admin")) {
             badges = Gyms.getEverything();
         } else {
             badges = leader.getLeaderOfAll();
         }
 
-        int rows = this.getPageOptions(player).getRows();
+        int rows = this.options(player).rows();
         int size = 9 * (rows - 1);
         int count = badges.size();
         int maxPage = (count - 1) / size;
@@ -94,7 +94,7 @@ public class BadgeManagerUI implements Page {
     }
 
     @Override
-    public void onButtonClick(PlayerReference player, int index, ClickState clickState) {
+    public void onButtonClick(PlayerReference player, int index, Click click) {
         if(player == null || this.target == null || player.entityDirect().hasDisconnected() || this.target.hasDisconnected()) {
             if(player != null) {
                 MessageUtils.send(Config.negative("goneOffline"), player);
@@ -102,20 +102,20 @@ public class BadgeManagerUI implements Page {
             AtlantisUI.open(player, null);
             return;
         }
-        Player leader = AquaGyms.CONFIG.getFor(Player.class, player.uuid()).getNow(null);
-        Player target = AquaGyms.CONFIG.getFor(Player.class, this.target.getUUID()).getNow(null);
+        Player leader = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
+        Player target = AquaGyms.CONFIG.get(Player.class, this.target.getUUID()).getNow(null);
         if(leader == null || target == null) {
             MessageUtils.send(Config.negative("goneOffline"), player);
             AtlantisUI.open(player, null);
             return;
         }
         List<GymData> badges;
-        if(PermissionUtils.hasPermission(player, "aquagyms.admin")) {
+        if(Permissions.hasPermission(player, "aquagyms.admin")) {
             badges = Gyms.getEverything();
         } else {
             badges = leader.getLeaderOfAll();
         }
-        int rows = this.getPageOptions(player).getRows();
+        int rows = this.options(player).rows();
         int size = 9 * (rows - 1);
         if(index == size) {
             AtlantisUI.open(player, new BadgeManagerUI(this.target, this.mode, this.page - 1));

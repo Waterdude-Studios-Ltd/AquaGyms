@@ -1,12 +1,8 @@
 package de.waterdu.aquagyms.gym;
 
 import com.google.common.collect.Lists;
-import com.pixelmonmod.pixelmon.api.pokemon.Element;
-import com.pixelmonmod.pixelmon.api.pokemon.export.exception.PokemonImportException;
-import com.pixelmonmod.pixelmon.battles.BattleRegistry;
-import com.pixelmonmod.pixelmon.battles.controller.BattleController;
-import com.pixelmonmod.pixelmon.entities.npcs.NPCTrainer;
 import de.waterdu.aquagyms.AquaGyms;
+import de.waterdu.aquagyms.exceptions.PokemonImportException;
 import de.waterdu.aquagyms.file.Player;
 import de.waterdu.aquagyms.file.Settings;
 import de.waterdu.aquagyms.gym.structures.NPCGym;
@@ -19,10 +15,11 @@ import de.waterdu.aquagyms.helper.PlayerHelper;
 import de.waterdu.aquagyms.helper.Position;
 import de.waterdu.aquagyms.helper.RandomHelper;
 import de.waterdu.aquagyms.helper.TypeHelper;
-import de.waterdu.atlantis.file.auto.AtlantisConfig;
+import de.waterdu.atlantis.file.auto.FileBackedObject;
 import de.waterdu.atlantis.file.datatypes.Data;
 import de.waterdu.atlantis.ui.api.Button;
-import de.waterdu.atlantis.util.level.LazyLevel;
+import de.waterdu.atlantis.util.entity.EntityUtils;
+import de.waterdu.atlantis.util.level.ConfigurableLevel;
 import de.waterdu.atlantis.util.text.MessageUtils;
 import de.waterdu.atlantis.util.text.Text;
 import lombok.Getter;
@@ -39,7 +36,7 @@ import java.util.UUID;
 @Setter
 @Getter
 @NoArgsConstructor
-@AtlantisConfig(modID = AquaGyms.MODID, path = "gyms")
+@FileBackedObject(mod = AquaGyms.ID, path = "gyms")
 public class Gym implements NPCGym, Data {
 
     public static final String PERMANENT_NPC_ID = "PermanentNPCGymId";
@@ -48,13 +45,13 @@ public class Gym implements NPCGym, Data {
     public Text name;
     public Text scoreboardName = Text.empty();
     public ChatFormatting colour = ChatFormatting.AQUA;
-    public List<Element> types = Lists.newArrayList();
+    public List<TypeHelper> types = Lists.newArrayList();
     public int category;
     public UUID categoryID;
     public int weight = 0;
     public Position leaderPosition;
     public Position challengerPosition;
-    public LazyLevel dimension;
+    public ConfigurableLevel dimension;
     public Position warpPosition = null;
     public List<Position> spectatorPositions = Lists.newArrayList();
     public List<Integer> allowedDifficulties = Lists.newArrayList();
@@ -65,18 +62,18 @@ public class Gym implements NPCGym, Data {
 
     public List<GymData> gymData = Lists.newArrayList();
 
-    public Gym(String name, Element mainType) {
+    public Gym(String name, TypeHelper mainType) {
         this();
         this.name = Text.of(name);
         this.types.add(mainType);
         this.categoryID = Config.settings().getFirstCategory().getUuid();
     }
 
-    public Gym(String name, Element mainType, ServerPlayer player) {
+    public Gym(String name, TypeHelper mainType, ServerPlayer player) {
         this(name, mainType);
         this.leaderPosition = new Position(player.blockPosition(), player.getYRot(), player.getXRot());
         this.challengerPosition = new Position(player.blockPosition().offset(5, 0, 5), player.getYRot(), player.getXRot());
-        this.dimension = LazyLevel.of(player.serverLevel());
+        this.dimension = ConfigurableLevel.of(player.serverLevel());
         for(Difficulty difficulty : Config.settings().getDifficulties()) {
             this.allowedDifficultyIDs.add(difficulty.getUuid());
             GymData gymData = new GymData(difficulty, this);
@@ -106,7 +103,7 @@ public class Gym implements NPCGym, Data {
         this.weight = gym.weight;
         this.leaderPosition = new Position(gym.leaderPosition);
         this.challengerPosition = new Position(gym.challengerPosition);
-        this.dimension = LazyLevel.of(gym.dimension.getKey());
+        this.dimension = ConfigurableLevel.of(gym.dimension.key());
         this.warpPosition = gym.warpPosition == null ? null : new Position(gym.warpPosition);
         this.spectatorPositions = Lists.newArrayList();
         for(Position spectatorPosition : gym.spectatorPositions) {
@@ -191,10 +188,9 @@ public class Gym implements NPCGym, Data {
             GymData data = this.getData(iterator.next());
             if(!data.isNPCInBattle()) {
                 data.killNPC();
-                NPCTrainer npc = data.spawnNPC(false);
-                data.setNpc(npc.getUUID());
+                var npc = data.spawnNPC();
                 data.setupNPC(null, npc, false);
-                npc.getPersistentData().putUUID(Gym.PERMANENT_NPC_ID, this.getUUID());
+                EntityUtils.persistentData(npc.entity()).putUUID(Gym.PERMANENT_NPC_ID, this.getUUID());
             }
             this.getGymData().clear();
             this.getGymData().add(data);
@@ -204,15 +200,12 @@ public class Gym implements NPCGym, Data {
     @Override
     public boolean isInUse() {
         for(GymData data : this.gymData) {
-            NPCTrainer npc = data.getNPCEntity();
-            if(npc != null && npc.getBattleController() != null && !npc.getBattleController().battleEnded) {
+            if(data.isNPCInBattle()) {
                 return true;
             } else if(!this.hasPermanentNPCs()) {
                 for(de.waterdu.aquagyms.gym.structures.data.Player leader : data.getLeaders()) {
-                    ServerPlayer leaderPlayer = leader.getPlayer();
-                    BattleController bc = BattleRegistry.getBattle(leaderPlayer);
-                    if(leaderPlayer != null && bc != null && !bc.battleEnded &&
-                            leaderPlayer.getPersistentData().getString(GymData.GYM_ID).equalsIgnoreCase(data.getID())) {
+                    var context = GymBattles.of(leader.getUuid());
+                    if(context.isPresent() && context.get().data().getID().equalsIgnoreCase(data.getID())) {
                         return true;
                     }
                 }
@@ -233,26 +226,26 @@ public class Gym implements NPCGym, Data {
 
     @Override
     public ServerPlayer teleportToLeaderPos(ServerPlayer player) {
-        Player gp = AquaGyms.CONFIG.getFor(Player.class, player.getUUID()).getNow(null);
+        Player gp = AquaGyms.CONFIG.get(Player.class, player.getUUID()).getNow(null);
         gp.setLastLocation();
-        PlayerHelper.teleport(player, this.dimension.getLevel(), this.leaderPosition);
+        PlayerHelper.teleport(player, this.dimension.get(), this.leaderPosition);
         return player;
     }
 
     @Override
     public ServerPlayer teleportToChallengerPos(ServerPlayer player) {
-        Player gp = AquaGyms.CONFIG.getFor(Player.class, player.getUUID()).getNow(null);
+        Player gp = AquaGyms.CONFIG.get(Player.class, player.getUUID()).getNow(null);
         gp.setLastLocation();
-        PlayerHelper.teleport(player, this.dimension.getLevel(), this.challengerPosition);
+        PlayerHelper.teleport(player, this.dimension.get(), this.challengerPosition);
         return player;
     }
 
     @Override
     public ServerPlayer teleportToSpectatorPos(ServerPlayer player) {
-        Player gp = AquaGyms.CONFIG.getFor(Player.class, player.getUUID()).getNow(null);
+        Player gp = AquaGyms.CONFIG.get(Player.class, player.getUUID()).getNow(null);
         gp.setLastLocation();
         Position position = RandomHelper.getRandomElementFromCollection(this.spectatorPositions);
-        PlayerHelper.teleport(player, this.dimension.getLevel(), position);
+        PlayerHelper.teleport(player, this.dimension.get(), position);
         return player;
     }
 
@@ -270,12 +263,12 @@ public class Gym implements NPCGym, Data {
             builder.append(ChatFormatting.WHITE);
             builder.append(Config.format("any"));
         } else {
-            for (Element type : this.types) {
+            for (TypeHelper type : this.types) {
                 if (!builder.toString().isEmpty()) {
                     builder.append(ChatFormatting.GRAY);
                     builder.append(" + ");
                 }
-                builder.append(TypeHelper.getElementForType(type).getName());
+                builder.append(type.getName());
             }
         }
         return builder.toString();
@@ -342,7 +335,7 @@ public class Gym implements NPCGym, Data {
         if(this.hasWarp()) {
             player.level().playSound(null, player.blockPosition(), SoundEvents.PORTAL_TRAVEL, SoundSource.MASTER, 1F, 1F);
             MessageUtils.send(Config.neutral("onWarp", this.getQualifiedName()), player);
-            PlayerHelper.teleport(player, this.dimension.getLevel(), this.warpPosition);
+            PlayerHelper.teleport(player, this.dimension.get(), this.warpPosition);
             player.level().playSound(null, player.blockPosition(), SoundEvents.PORTAL_TRAVEL, SoundSource.MASTER, 1F, 1F);
             return true;
         }
@@ -358,6 +351,10 @@ public class Gym implements NPCGym, Data {
     }
 
     @Override
+    public UUID uuid() {
+        return this.getUUID();
+    }
+
     public UUID getUUID() {
         return this.id;
     }
@@ -368,7 +365,7 @@ public class Gym implements NPCGym, Data {
     }
 
     @Override
-    public String getUniqueName() {
+    public String identifier() {
         return this.getUUID().toString();
     }
 

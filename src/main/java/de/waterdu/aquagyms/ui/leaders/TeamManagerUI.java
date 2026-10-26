@@ -1,15 +1,7 @@
 package de.waterdu.aquagyms.ui.leaders;
 
-import com.google.common.collect.Lists;
-import com.pixelmonmod.pixelmon.api.pokemon.Element;
-import com.pixelmonmod.pixelmon.api.pokemon.Pokemon;
-import com.pixelmonmod.pixelmon.api.pokemon.export.exception.PokemonImportException;
-import com.pixelmonmod.pixelmon.api.registries.PixelmonItems;
-import com.pixelmonmod.pixelmon.api.storage.PCStorage;
-import com.pixelmonmod.pixelmon.api.storage.PlayerPartyStorage;
-import com.pixelmonmod.pixelmon.api.storage.StorageProxy;
-import com.pixelmonmod.pixelmon.api.util.helpers.SpriteItemHelper;
 import de.waterdu.aquagyms.AquaGyms;
+import de.waterdu.aquagyms.exceptions.PokemonImportException;
 import de.waterdu.aquagyms.file.Player;
 import de.waterdu.aquagyms.gym.EliteFour;
 import de.waterdu.aquagyms.gym.Gym;
@@ -21,11 +13,18 @@ import de.waterdu.aquagyms.gym.structures.pokemon.PokemonData;
 import de.waterdu.aquagyms.gym.structures.rules.BattleRulesAG;
 import de.waterdu.aquagyms.helper.ChatFormatting;
 import de.waterdu.aquagyms.helper.Config;
+import de.waterdu.aquagyms.helper.ModItems;
 import de.waterdu.aquagyms.helper.PlayerHelper;
 import de.waterdu.aquagyms.helper.TextHelper;
+import de.waterdu.aquagyms.helper.TypeHelper;
+import de.waterdu.atlantis.mod.Mods;
+import de.waterdu.atlantis.mod.impl.util.ShowdownFormat;
+import de.waterdu.atlantis.mod.wrapper.pokemon.pokemon.UPokemon;
+import de.waterdu.atlantis.trident.TridentLogger;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
-import de.waterdu.atlantis.ui.api.ClickState;
+import de.waterdu.atlantis.ui.api.ButtonCollector;
+import de.waterdu.atlantis.ui.api.Click;
 import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
@@ -34,13 +33,15 @@ import lombok.SneakyThrows;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
-import java.util.Set;
+import java.util.Objects;
 
 public class TeamManagerUI implements Page {
 
     private int page;
-    private final Object[] team;
+    private final UPokemon<?>[] team;
     private final GymData data;
     private final boolean virtual;
 
@@ -51,13 +52,17 @@ public class TeamManagerUI implements Page {
     public TeamManagerUI(GymData data, int page, Player player) throws PokemonImportException {
         this.data = data;
         this.page = page;
-        this.team = PlayerHelper.getMarkedTeam(player, data, true);
+        this.team = new UPokemon<?>[6];
+        var marked = PlayerHelper.getMarkedTeam(player, data, true);
+        for(int i = 0; i < Math.min(marked.size(), this.team.length); i++) {
+            this.team[i] = marked.get(i);
+        }
         NPCGym parent = this.data.getParent();
         boolean canEdit = !(parent instanceof GymDataChampion && Config.settings().isChampionsMustUseTeamFromE4());
         this.virtual = this.data.getParent().hasVirtualPokemon() || !canEdit;
     }
 
-    public TeamManagerUI(GymData data, int page, Object[] team, boolean virtual) {
+    public TeamManagerUI(GymData data, int page, UPokemon<?>[] team, boolean virtual) {
         this.data = data;
         this.page = page;
         this.team = team;
@@ -65,44 +70,23 @@ public class TeamManagerUI implements Page {
     }
 
     @Override
-    public PageOptions getPageOptions(PlayerReference player) {
+    public PageOptions options(PlayerReference player) {
         return PageOptions.builder()
-                .setInventoryHidden(true)
-                .setRows(6)
-                .setTitle(Config.format("selectTeam"))
+                .inventoryHidden(true)
+                .rows(6)
+                .title(Config.format("selectTeam"))
                 .build();
     }
 
     @Override
-    public void addButtons(PlayerReference player, Set<Button> buttons) {
-        PlayerPartyStorage pps = StorageProxy.getParty(player.uuid());
-        PCStorage pc = StorageProxy.getPCForPlayer(player.uuid());
-        BattleRulesAG rules = this.data.getBattleRulesPlayer();
+    public void addButtons(PlayerReference player, ButtonCollector buttons) {
         NPCGym parent = this.data.getParent();
         boolean canEdit = !(parent instanceof GymDataChampion && Config.settings().isChampionsMustUseTeamFromE4());
-        Player playerData = AquaGyms.CONFIG.getFor(Player.class, player.uuid()).getNow(null);
+        Player playerData = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
 
-        List<Object> validPokemon = Lists.newArrayList();
-        if(this.virtual) {
-            for(PokemonData data : this.data.getTeam().getPokemon()) {
-                if(data != null) {
-                    Pokemon p = null;
-                    try {
-                        p = data.create(this.data);
-                        if (!p.isEgg() && rules.validateSingle(p).isEmpty() && this.checkTyping(p)) {
-                            validPokemon.add(data);
-                        }
-                    } catch (PokemonImportException e) {
-                        e.printStackTrace();
-                    }
-                }
-            }
-        } else {
-            validPokemon.addAll(pps.findAll(p -> !p.isEgg() && rules.validateSingle(p).isEmpty() && this.checkTyping(p)));
-            validPokemon.addAll(pc.findAll(p -> !p.isEgg() && rules.validateSingle(p).isEmpty() && this.checkTyping(p)));
-        }
+        List<UPokemon<?>> validPokemon = this.validPokemon(player);
 
-        int rows = this.getPageOptions(player).getRows();
+        int rows = this.options(player).rows();
         int size = 9 * (rows - 3);
         int count = validPokemon.size();
         int maxPage = (count - 1) / size;
@@ -118,7 +102,7 @@ public class TeamManagerUI implements Page {
             if(index >= count) {
                 break;
             }
-            Object pokemon = validPokemon.get(index);
+            UPokemon<?> pokemon = validPokemon.get(index);
             try {
                 buttons.add(this.getButtonForPokemon(pokemon, i));
             } catch (PokemonImportException e) {
@@ -129,18 +113,17 @@ public class TeamManagerUI implements Page {
 
         for(int k = 0; k < this.data.getTeamSize(); k++) {
             int index3 = 39 + k + (k > 2 ? 6 : 0);
-            Object obj = this.team[k];
-            Pokemon pokemon = (Pokemon) obj;
+            UPokemon<?> pokemon = this.team[k];
             if(pokemon != null) {
                 PokemonData pd = new PokemonData(pokemon);
                 try {
-                    buttons.add(Button.of(ChatFormatting.GOLD + pd.getLoreName(), pd.getLoreString(), SpriteItemHelper.getPhoto(pokemon), index3).build());
+                    buttons.add(Button.of(ChatFormatting.GOLD + pd.getLoreName(), pd.getLoreString(), pokemon.toItem(), index3).build());
                 } catch (PokemonImportException e) {
                     e.printStackTrace();
                 }
             } else {
                 buttons.add(Button.of(Config.format("noPokemon").prepend(ChatFormatting.YELLOW),
-                        null, new ItemStack(PixelmonItems.poke_ball), index3).build());
+                        null, Mods.pokemon().pokeBallItem("poke_ball"), index3).build());
             }
         }
 
@@ -155,7 +138,7 @@ public class TeamManagerUI implements Page {
                         new ItemStack(Blocks.BEDROCK), 52).build());
             } else {
                 boolean validTeam = false;
-                for (Object pokemon : this.team) {
+                for (UPokemon<?> pokemon : this.team) {
                     if (pokemon != null) {
                         validTeam = true;
                         break;
@@ -198,41 +181,57 @@ public class TeamManagerUI implements Page {
         }
 
         buttons.add(Button.of(Config.format("goBack").prepend(ChatFormatting.BLUE), null,
-                new ItemStack(PixelmonItems.eject_button), size + 5).build());
+                ModItems.shared("eject_button", "minecraft:red_dye").newStack(), size + 5).build());
     }
 
-    private Button getButtonForPokemon(Object pokemon, int index) throws PokemonImportException {
+    private Button getButtonForPokemon(UPokemon<?> pokemon, int index) throws PokemonImportException {
         if(pokemon != null) {
-            if(pokemon instanceof Pokemon) {
-                Pokemon pd = (Pokemon)pokemon;
-                return Button.of(ChatFormatting.AQUA + pd.getDisplayName(),
-                        new PokemonData(pd).getLoreString(), SpriteItemHelper.getPhoto(pd), index).build();
-            } else {
-                PokemonData pd = (PokemonData) pokemon;
-                return Button.of(ChatFormatting.AQUA + pd.getLoreName(),
-                        pd.getLoreString(), SpriteItemHelper.getPhoto(pd.create(this.data)), index).build();
-            }
+            return Button.of(ChatFormatting.AQUA + pokemon.displayName().getString(),
+                    new PokemonData(pokemon).getLoreString(), pokemon.toItem(), index).build();
         } else {
             return Button.of(Config.format("noPokemon").prepend(ChatFormatting.YELLOW), null, new ItemStack(Blocks.BARRIER), index).build();
         }
     }
 
-    private boolean checkTyping(Pokemon pokemon) {
-        NPCGym parent = this.data.getParent();
-        for(Element type : pokemon.getForm().getTypes()) {
-            if(type != null) {
-                if(parent instanceof Gym) {
-                    Gym gym = (Gym) parent;
-                    if(gym.getTypes().contains(type) || gym.getTypes().isEmpty() || !this.data.isEnforceTyping()) {
-                        return true;
-                    }
-                } else if(parent instanceof GymDataE4) {
-                    GymDataE4 gde4 = (GymDataE4) parent;
-                    List<Element> e4Types = gde4.getParent().getTypes().get(gde4.getOrdinal());
-                    if(e4Types.contains(type) || e4Types.isEmpty() || !this.data.isEnforceTyping()) {
-                        return true;
-                    }
+    private List<UPokemon<?>> validPokemon(PlayerReference player) {
+        BattleRulesAG rules = this.data.getBattleRulesPlayer();
+        var candidates = new ArrayList<UPokemon<?>>();
+        if(this.virtual) {
+            for(PokemonData data : this.data.getTeam().getPokemon()) {
+                try {
+                    candidates.add(data.create(this.data));
+                } catch (PokemonImportException e) {
+                    TridentLogger.error("Unable to read a virtual team member", e);
                 }
+            }
+        } else {
+            candidates.addAll(PlayerHelper.allPokemon(player.uuid()));
+        }
+        return candidates.stream().filter(p -> !p.isEgg() && rules.validateSingle(p).isEmpty() && this.checkTyping(p)).toList();
+    }
+
+    /**
+     * Virtual Pokémon are recreated with new UUIDs each time, so they are told apart by their Showdown text.
+     */
+    private String key(UPokemon<?> pokemon) {
+        return this.virtual ? ShowdownFormat.write(pokemon) : pokemon.uuid().toString();
+    }
+
+    private boolean checkTyping(UPokemon<?> pokemon) {
+        NPCGym parent = this.data.getParent();
+        for(var elementalType : pokemon.types()) {
+            var type = TypeHelper.getElementForType(elementalType);
+            if(parent instanceof Gym gym) {
+                if(gym.getTypes().contains(type) || gym.getTypes().isEmpty() || !this.data.isEnforceTyping()) {
+                    return true;
+                }
+            } else if(parent instanceof GymDataE4 gde4) {
+                List<TypeHelper> e4Types = gde4.getParent().getTypes().get(gde4.getOrdinal());
+                if(e4Types.contains(type) || e4Types.isEmpty() || !this.data.isEnforceTyping()) {
+                    return true;
+                }
+            } else {
+                return true;
             }
         }
         return false;
@@ -247,16 +246,13 @@ public class TeamManagerUI implements Page {
 
     @SneakyThrows
     @Override
-    public void onButtonClick(PlayerReference player, int index, ClickState clickState) {
-        PlayerPartyStorage pps = StorageProxy.getParty(player.uuid());
-        PCStorage pc = StorageProxy.getPCForPlayer(player.uuid());
-        BattleRulesAG rules = this.data.getBattleRulesPlayer();
+    public void onButtonClick(PlayerReference player, int index, Click click) {
         NPCGym parent = this.data.getParent();
-        Player playerData = AquaGyms.CONFIG.getFor(Player.class, player.uuid()).getNow(null);
+        Player playerData = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
         boolean canEdit = !(parent instanceof GymDataChampion && Config.settings().isChampionsMustUseTeamFromE4()) &&
                 !this.isLocked(playerData);
 
-        int rows = this.getPageOptions(player).getRows();
+        int rows = this.options(player).rows();
         int size = 9 * (rows - 3);
         if(index == size) {
             AtlantisUI.open(player, new TeamManagerUI(this.data, this.page - 1, this.team, this.virtual));
@@ -270,14 +266,14 @@ public class TeamManagerUI implements Page {
         } else if(index == 52) {
             if(canEdit) {
                 boolean validTeam = false;
-                for (Object pokemon : this.team) {
+                for (UPokemon<?> pokemon : this.team) {
                     if (pokemon != null) {
                         validTeam = true;
                         break;
                     }
                 }
                 if (validTeam) {
-                    PlayerHelper.markTeam(this.team, playerData, this.data, true);
+                    PlayerHelper.markTeam(Arrays.stream(this.team).filter(Objects::nonNull).toList(), playerData, this.data, true);
                     MessageUtils.send(Config.format("prefixNeutral").append("Updated your team!"), player);
                     AtlantisUI.open(player, new GymManagerUI());
                 }
@@ -294,24 +290,10 @@ public class TeamManagerUI implements Page {
         } else if(index <= size - 1) {
             if(canEdit) {
                 int i = (this.page * size) + index;
-                List<Object> validPokemon = Lists.newArrayList();
-
-                if (this.virtual) {
-                    for (PokemonData data : this.data.getTeam().getPokemon()) {
-                        if(data != null) {
-                            Pokemon p = data.create(this.data);
-                            if (!p.isEgg() && rules.validateSingle(p).isEmpty() && this.checkTyping(p)) {
-                                validPokemon.add(data);
-                            }
-                        }
-                    }
-                } else {
-                    validPokemon.addAll(pps.findAll(p -> !p.isEgg() && rules.validateSingle(p).isEmpty() && this.checkTyping(p)));
-                    validPokemon.addAll(pc.findAll(p -> !p.isEgg() && rules.validateSingle(p).isEmpty() && this.checkTyping(p)));
-                }
+                List<UPokemon<?>> validPokemon = this.validPokemon(player);
 
                 if (i < validPokemon.size() && i >= 0) {
-                    Object pokemon = validPokemon.get(i);
+                    UPokemon<?> pokemon = validPokemon.get(i);
                     if (pokemon != null) {
                         this.setPokemonOnTeam(pokemon);
                         AtlantisUI.open(player, this);
@@ -321,11 +303,10 @@ public class TeamManagerUI implements Page {
         }
     }
 
-    private void setPokemonOnTeam(Object o) throws PokemonImportException {
-        Pokemon pokemon = o instanceof Pokemon ? (Pokemon) o : ((PokemonData) o).create(this.data);
+    private void setPokemonOnTeam(UPokemon<?> pokemon) {
         boolean set = false;
         for(int t = 0; t < this.data.getTeamSize(); t++) {
-            if(this.team[t] == pokemon) {
+            if(this.team[t] != null && this.key(this.team[t]).equals(this.key(pokemon))) {
                 this.team[t] = null;
                 set = true;
                 break;

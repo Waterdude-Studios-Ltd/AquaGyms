@@ -2,23 +2,8 @@ package de.waterdu.aquagyms.gym.structures.data;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
-import com.pixelmonmod.pixelmon.api.battles.BattleAIMode;
-import com.pixelmonmod.pixelmon.api.battles.BattleType;
-import com.pixelmonmod.pixelmon.api.pokemon.boss.BossTierRegistry;
-import com.pixelmonmod.pixelmon.api.pokemon.boss.BossTiers;
-import com.pixelmonmod.pixelmon.api.pokemon.export.exception.PokemonImportException;
-import com.pixelmonmod.pixelmon.api.storage.PlayerPartyStorage;
-import com.pixelmonmod.pixelmon.api.storage.StorageProxy;
-import com.pixelmonmod.pixelmon.entities.npcs.NPCTrainer;
-import com.pixelmonmod.pixelmon.entities.npcs.registry.NPCRegistryTrainers;
-import com.pixelmonmod.pixelmon.enums.EnumEncounterMode;
-import com.pixelmonmod.pixelmon.enums.EnumMegaItemsUnlocked;
-import com.pixelmonmod.pixelmon.enums.EnumOldGenMode;
-import com.pixelmonmod.pixelmon.enums.EnumTrainerAI;
-import com.pixelmonmod.pixelmon.quests.QuestProgress;
-import com.pixelmonmod.pixelmon.quests.QuestRegistry;
-import com.pixelmonmod.pixelmon.quests.quest.Quest;
 import de.waterdu.aquagyms.AquaGyms;
+import de.waterdu.aquagyms.exceptions.PokemonImportException;
 import de.waterdu.aquagyms.file.Player;
 import de.waterdu.aquagyms.file.Settings;
 import de.waterdu.aquagyms.gym.EliteFour;
@@ -32,25 +17,31 @@ import de.waterdu.aquagyms.helper.ChatFormatting;
 import de.waterdu.aquagyms.helper.Config;
 import de.waterdu.aquagyms.helper.Gyms;
 import de.waterdu.aquagyms.helper.LevelHelper;
+import de.waterdu.aquagyms.helper.ModItems;
 import de.waterdu.aquagyms.helper.PlayerHelper;
 import de.waterdu.aquagyms.helper.Position;
 import de.waterdu.aquagyms.helper.RandomHelper;
 import de.waterdu.aquagyms.helper.TextHelper;
+import de.waterdu.atlantis.mod.Mods;
+import de.waterdu.atlantis.mod.wrapper.pokemon.battle.TrainerSettings;
+import de.waterdu.atlantis.mod.wrapper.pokemon.battle.UBattleFormat;
+import de.waterdu.atlantis.mod.wrapper.pokemon.entity.UTrainer;
+import de.waterdu.atlantis.trident.TridentLogger;
 import de.waterdu.atlantis.ui.api.Button;
-import de.waterdu.atlantis.util.concurrency.Concurrency;
+import de.waterdu.atlantis.util.entity.EntityUtils;
+import de.waterdu.atlantis.util.item.ConfigurableItemStack;
 import de.waterdu.atlantis.util.item.ItemUtils;
-import de.waterdu.atlantis.util.item.ParsedItemStack;
-import de.waterdu.atlantis.util.level.LazyLevel;
+import de.waterdu.atlantis.util.level.ConfigurableLevel;
 import de.waterdu.atlantis.util.text.Text;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.HashSet;
 import java.util.Iterator;
@@ -63,10 +54,8 @@ import java.util.UUID;
 @NoArgsConstructor
 public class GymData {
 
-    public static final String GYM_CHALLENGER = "GymChallenger";
     public static final String GYM_ID = "GymID";
     public static final String IS_GYM_NPC = "IsGymNPC";
-    public static final String GYM_TEMP_POKEMON = "GymTempPokemon";
 
     public UUID uniqueID = UUID.randomUUID();
     public int difficulty;
@@ -74,24 +63,23 @@ public class GymData {
     public int minLevel = 0;
     public int levelCap = 50;
     public int teamSize = 6;
-    public BattleType battleType = BattleType.SINGLE;
+    public UBattleFormat format = UBattleFormat.SINGLES;
     public boolean raiseToLevelCap = true;
     public boolean raiseToLevelCapLeadersOnly = false;
     public boolean previewTeams = true;
-    public BattleAIMode ai = BattleAIMode.ADVANCED;
+    public String ai = ModItems.isPixelmon() ? "advanced" : "5";
     public Team team = new Team();
     public boolean copyBaseTeam = false;
     public boolean usePlayerTeams = false;
-    public String bossMode = BossTiers.NOT_BOSS;
+    public String bossMode = "";
     public BattleRulesAG battleRulesPlayer = new BattleRulesAG();
     public BattleRulesAG battleRulesNPC = new BattleRulesAG();
     public boolean enforceTyping = true;
     public int cooldown = 43200000;
-    public ParsedItemStack badge = ParsedItemStack.of("pixelmon:thunder_badge");
+    public ConfigurableItemStack badge = ModItems.pick("pixelmon:thunder_badge", null, "minecraft:gold_nugget");
     public Text badgeName = Text.of("&eThunder Badge");
     public int displayIndex = 0;
     public List<String> requirements = Lists.newArrayList();
-    public List<String> questRequirements = Lists.newArrayList();
     public int fee = 0;
     public int rebattleFee = 0;
     public boolean giveFeeToLeader = false;
@@ -113,13 +101,12 @@ public class GymData {
     public Text greeting = Text.of("Hey, kid! What do you think you're doing here?");
     public Text winMessage = Text.of("Lt. Surge doesn't lose challenges, kid!");
     public Text loseMessage = Text.of("Whoa! You're the real deal, kid!");
-    public String texture = "Isi";
-    public int textureIndex = 5;
+    public String skin = "";
     public Text ruleString = Text.of(TextHelper.START + "Rule 1: You do not talk about AquaGyms" +
             TextHelper.NEWLINE + "Rule 2: " + ChatFormatting.ITALIC + "You do not talk about AquaGyms" +
             TextHelper.NEWLINE + "Rule 3: Someone yells 'Forfeit!', Struggles, blacks out, the fight is over");
     public boolean allowRebattle = false;
-    public EnumOldGenMode battleGimmick = EnumOldGenMode.World;
+    public String battleGimmick = "";
     public boolean maxPP = true;
     private GymStats stats = new GymStats();
 
@@ -136,12 +123,12 @@ public class GymData {
         } else if(parent instanceof GymDataChampion) {
             this.champion = (GymDataChampion) parent;
         }
-        this.playerWinCommandsPlayer.add(new RewardCommand("give @p pixelmon:rare_candy 5", "You have won 5 Rare Candy!", "5x Rare Candy"));
+        this.playerWinCommandsPlayer.add(new RewardCommand("give @p " + ModItems.namespace() + ":rare_candy 5", "You have won 5 Rare Candy!", "5x Rare Candy"));
     }
 
     public GymData(Difficulty difficultyID) {
         this.difficultyID = difficultyID.getUuid();
-        this.playerWinCommandsPlayer.add(new RewardCommand("give @p pixelmon:rare_candy 5", "You have won 5 Rare Candy!", "5x Rare Candy"));
+        this.playerWinCommandsPlayer.add(new RewardCommand("give @p " + ModItems.namespace() + ":rare_candy 5", "You have won 5 Rare Candy!", "5x Rare Candy"));
     }
 
     public GymData(GymData data) {
@@ -151,7 +138,7 @@ public class GymData {
         this.minLevel = data.minLevel;
         this.levelCap = data.levelCap;
         this.teamSize = data.teamSize;
-        this.battleType = data.battleType;
+        this.format = data.format;
         this.raiseToLevelCap = data.raiseToLevelCap;
         this.raiseToLevelCapLeadersOnly = data.raiseToLevelCapLeadersOnly;
         this.previewTeams = data.previewTeams;
@@ -164,11 +151,10 @@ public class GymData {
         this.battleRulesNPC = data.battleRulesNPC.clone();
         this.enforceTyping = data.enforceTyping;
         this.cooldown = data.cooldown;
-        this.badge = ParsedItemStack.of(data.badge.originalString());
+        this.badge = ConfigurableItemStack.of(data.badge.originalString());
         this.badgeName = data.badgeName.copy();
         this.displayIndex = data.displayIndex;
         this.requirements = Lists.newArrayList(data.requirements);
-        this.questRequirements = Lists.newArrayList(data.questRequirements);
         this.fee = data.fee;
         this.rebattleFee = data.rebattleFee;
         this.giveFeeToLeader = data.giveFeeToLeader;
@@ -207,8 +193,7 @@ public class GymData {
         this.greeting = data.greeting.copy();
         this.winMessage = data.winMessage.copy();
         this.loseMessage = data.loseMessage.copy();
-        this.texture = data.texture;
-        this.textureIndex = data.textureIndex;
+        this.skin = data.skin;
         this.ruleString = data.ruleString.copy();
         this.allowRebattle = data.allowRebattle;
         this.battleGimmick = data.battleGimmick;
@@ -245,7 +230,7 @@ public class GymData {
             return this.champion;
         }
 
-        for (Gym gym : AquaGyms.CONFIG.getAll(Gym.class)) {
+        for (Gym gym : AquaGyms.CONFIG.all(Gym.class)) {
             for (GymData gymData : gym.getGymData()) {
                 if (this.getUUID().equals(gymData.getUUID())) {
                     this.gym = gym;
@@ -253,7 +238,7 @@ public class GymData {
                 }
             }
         }
-        for(EliteFour eliteFour : AquaGyms.CONFIG.getAll(EliteFour.class)) {
+        for(EliteFour eliteFour : AquaGyms.CONFIG.all(EliteFour.class)) {
             for(GymDataE4 e4Data : eliteFour.getEliteFourData()) {
                 if(this.getUUID().equals(e4Data.getData().getUUID())) {
                     this.e4 = e4Data;
@@ -286,7 +271,7 @@ public class GymData {
         }
     }
 
-    public LazyLevel getDimension() {
+    public ConfigurableLevel getDimension() {
         return this.getParent().getDimension();
     }
 
@@ -298,14 +283,6 @@ public class GymData {
         this.requirements.removeIf(id -> id.equals(data.getID()));
     }
 
-    public void addQuestRequirement(Quest quest) {
-        this.questRequirements.add(quest.getIdentityName());
-    }
-
-    public void removeQuestRequirement(Quest quest) {
-        this.questRequirements.removeIf(id -> id.equalsIgnoreCase(quest.getIdentityName()));
-    }
-
     public boolean hasRequirements(Player gp) {
         for(Iterator<String> iterator = this.requirements.iterator(); iterator.hasNext();) {
             String requirement = iterator.next();
@@ -315,26 +292,6 @@ public class GymData {
                 continue;
             }
             if(!gp.hasBadge(rq, true)) {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    public boolean hasQuestRequirements(Player gp) {
-        ServerPlayer player = gp.getPlayerEntity();
-        if(player == null) {
-            return false;
-        }
-        PlayerPartyStorage pps = StorageProxy.getParty(player);
-        for(Iterator<String> iterator = this.questRequirements.iterator(); iterator.hasNext();) {
-            String requirement = iterator.next();
-            QuestProgress quest = pps.getQuestData().getProgressForQuest(requirement);
-            if(quest == null) {
-                iterator.remove();
-                continue;
-            }
-            if(!quest.isComplete()) {
                 return false;
             }
         }
@@ -408,46 +365,6 @@ public class GymData {
         return builder.toString();
     }
 
-    public String getQuestRequirementsLore(boolean start) {
-        return this.getQuestRequirementsLore(start, false);
-    }
-
-    public String getQuestRequirementsLore(boolean start, boolean trim) {
-        StringBuilder builder = new StringBuilder();
-        if(!trim) {
-            builder.append(start ? TextHelper.START : TextHelper.NEWLINE);
-            builder.append(Config.format("questRequirements"));
-        } else {
-            builder.append(TextHelper.START);
-        }
-        if(this.questRequirements.isEmpty()) {
-            if(!trim) {
-                builder.append(TextHelper.NEWLINE);
-            }
-            builder.append(Config.format("none"));
-        } else {
-            if(!trim) {
-                builder.append(TextHelper.NEWLINE);
-            }
-            boolean first = true;
-            for(Iterator<String> iterator = this.questRequirements.iterator(); iterator.hasNext();) {
-                String requirement = iterator.next();
-                Quest quest = QuestRegistry.getInstance().getQuest(requirement);
-                if (quest != null) {
-                    if(!trim || !first) {
-                        builder.append(TextHelper.NEWLINE);
-                    }
-                    first = false;
-                    String key = quest.getUnlocalizedString("name");
-                    builder.append(Component.translatable(key).getString());
-                } else {
-                    iterator.remove();
-                }
-            }
-        }
-        return builder.toString();
-    }
-
     public Difficulty getDifficulty() {
         Settings config = Config.settings();
         NPCGym parent = this.getParent();
@@ -489,7 +406,7 @@ public class GymData {
             ItemUtils.setDisplayLore(stack, this.getItemLore(gym).split("\n"));
             return stack;
         }
-        AquaGyms.LOG.error("Invalid badge {}", this.badge);
+        TridentLogger.error("Invalid badge {}", this.badge);
         return ItemStack.EMPTY;
     }
 
@@ -549,14 +466,12 @@ public class GymData {
         return this.hologram;
     }
 
-    public void setupNPC(Player challenger, NPCTrainer trainer, boolean async) throws PokemonImportException {
+    public void setupNPC(Player challenger, UTrainer<?> trainer, boolean async) throws PokemonImportException {
         if(trainer == null) {
             trainer = this.getNPCEntity();
         }
         if(trainer != null) {
-            this.npc = trainer.getUUID();
-        } else {
-            this.npc = this.spawnNPC(async).getUUID();
+            this.npc = trainer.entity().getUUID();
         }
         this.updateNPC(trainer, challenger, async);
     }
@@ -565,77 +480,38 @@ public class GymData {
     //  0 = In battle
     // -1 = Already dead
     public int killNPC() {
-        NPCTrainer trainer = this.getNPCEntity();
+        UTrainer<?> trainer = this.getNPCEntity();
         if(trainer != null) {
-            trainer.getPersistentData().putBoolean("Unloaded", true);
-            trainer.remove(Entity.RemovalReason.DISCARDED);
+            trainer.entity().remove(Entity.RemovalReason.DISCARDED);
             return 1;
         }
         return -1;
     }
 
-    public NPCTrainer spawnNPC(boolean async) {
+    public UTrainer<?> spawnNPC() {
         ServerLevel world = LevelHelper.getWorldOrOverworld(this.getParent().getDimension());
-        world.getBlockState(this.getParent().getLeaderPosition().getBlockPos());
-        return this.spawnNPC(world, this.getParent().getLeaderPosition(), this.getNPCName(), async);
+        return this.spawnNPC(world, this.getParent().getLeaderPosition(), this.getNPCName());
     }
 
-    public NPCTrainer spawnNPC(ServerLevel w, Position pos, Text name, boolean async) {
-        NPCTrainer trainer = new NPCTrainer(w);
-        trainer.init(NPCRegistryTrainers.Steve);
-        trainer.greeting = this.greeting.get();
-        trainer.winMessage = this.winMessage.get();
-        trainer.loseMessage = this.loseMessage.get();
-        trainer.winMoney = 0;
-        trainer.setAIMode(EnumTrainerAI.StandStill);
-        trainer.setPersistenceRequired();
-        trainer.initAI();
-        trainer.absMoveTo(pos.getX(), pos.getY() + 1, pos.getZ());
-        trainer.setName(name.get());
-        if(!this.hologram.isEmpty()) {
-            trainer.setCustomName(this.getHologram().compile());
-            trainer.setCustomNameVisible(true);
-        } else {
-            trainer.setCustomName(name.compile());
+    public UTrainer<?> spawnNPC(ServerLevel level, Position pos, Text name) {
+        var displayName = this.hologram.isEmpty() ? name.compile() : this.getHologram().compile();
+        var trainer = Mods.pokemon().spawnTrainer(level, new Vec3(pos.getX(), pos.getY() + 1, pos.getZ()), pos.getYaw(), displayName);
+        var data = EntityUtils.persistentData(trainer.entity());
+        data.putString(GymData.GYM_ID, this.getID());
+        data.putBoolean(GymData.IS_GYM_NPC, true);
+        if(!this.skin.isBlank()) {
+            trainer.setSkin(this.skin);
         }
-        trainer.setEncounterMode(EnumEncounterMode.Unlimited);
-        trainer.getPersistentData().putString(GymData.GYM_ID, this.getID());
-        trainer.getPersistentData().putBoolean(GymData.IS_GYM_NPC, true);
-        trainer.setBossTier(BossTierRegistry.getBossTierOrNotBoss(this.bossMode));
-        trainer.setTextureIndex(this.textureIndex);
-        trainer.setCustomSteveTexture(this.texture);
-        trainer.setOldGenMode(this.battleGimmick);
-        trainer.battleRules = this.getBattleRulesNPC().getPixelmonBattleRulesObject(this);
-        if(this.battleGimmick == EnumOldGenMode.Dynamax) {
-            trainer.setMegaItem(EnumMegaItemsUnlocked.Dynamax);
-        } else if(this.battleGimmick == EnumOldGenMode.Mega) {
-            trainer.setMegaItem(EnumMegaItemsUnlocked.Mega);
-        } else {
-            trainer.setMegaItem(EnumMegaItemsUnlocked.Both);
-        }
-        Runnable spawn = () -> {
-            trainer.absMoveTo(pos.getX(), pos.getY() + 1, pos.getZ());
-            w.addFreshEntity(trainer);
-            trainer.absMoveTo(pos.getX(), pos.getY() + 1, pos.getZ());
-        };
-        if(async) {
-            Concurrency.mainThread(spawn);
-        } else {
-            spawn.run();
-        }
-        this.setNpc(trainer.getUUID());
+        this.setNpc(trainer.entity().getUUID());
         this.getParent().save();
         return trainer;
     }
 
-    public void updateNPC(NPCTrainer trainer, Player challenger, boolean async) throws PokemonImportException {
+    public void updateNPC(UTrainer<?> trainer, Player challenger, boolean async) throws PokemonImportException {
         if(trainer == null) {
-            trainer = this.spawnNPC(LevelHelper.getWorldOrOverworld(this.getParent().getDimension()), this.getParent().getLeaderPosition(), this.getNPCName(), async);
-            this.npc = trainer.getUUID();
+            trainer = this.spawnNPC(LevelHelper.getWorldOrOverworld(this.getParent().getDimension()), this.getParent().getLeaderPosition(), this.getNPCName());
+            this.npc = trainer.entity().getUUID();
         }
-        trainer.setPokemonLevel(this.levelCap);
-        trainer.setBattleAIMode(this.ai);
-        trainer.battleRules = this.battleRulesNPC.getPixelmonBattleRulesObject(this);
         if(!this.leaders.isEmpty() && this.usePlayerTeams) {
             de.waterdu.aquagyms.gym.structures.data.Player randomLeader = RandomHelper.getRandomElementFromCollection(this.leaders);
             if(randomLeader.getTeam().valid()) {
@@ -646,44 +522,22 @@ public class GymData {
         } else {
             this.team.apply(trainer, this);
         }
-        if(challenger != null) {
-            trainer.getPersistentData().putUUID(GymData.GYM_CHALLENGER, challenger.getUUID());
-        }
-        trainer.getPersistentData().putString(GymData.GYM_ID, this.getID());
-        trainer.getPersistentData().putBoolean(GymData.IS_GYM_NPC, true);
-        trainer.greeting = this.greeting.get();
-        trainer.winMessage = this.winMessage.get();
-        trainer.loseMessage = this.loseMessage.get();
-        trainer.usingDefaultName = false;
-        trainer.usingDefaultGreeting = false;
-        trainer.usingDefaultWin = false;
-        trainer.usingDefaultLose = false;
-        trainer.setEncounterMode(EnumEncounterMode.Unlimited);
-        trainer.setBossTier(BossTierRegistry.getBossTierOrNotBoss(this.bossMode));
-        trainer.setTextureIndex(this.textureIndex);
-        trainer.setCustomSteveTexture(this.texture);
-        trainer.setOldGenMode(this.battleGimmick);
-        if(this.battleGimmick == EnumOldGenMode.Dynamax) {
-            trainer.setMegaItem(EnumMegaItemsUnlocked.Dynamax);
-        } else if(this.battleGimmick == EnumOldGenMode.Mega) {
-            trainer.setMegaItem(EnumMegaItemsUnlocked.Mega);
-        } else {
-            trainer.setMegaItem(EnumMegaItemsUnlocked.Both);
-        }
-        if(!trainer.isAddedToWorld() && trainer.level() != null) {
-            trainer.level().addFreshEntity(trainer);
+        var data = EntityUtils.persistentData(trainer.entity());
+        data.putString(GymData.GYM_ID, this.getID());
+        data.putBoolean(GymData.IS_GYM_NPC, true);
+        if(!this.skin.isBlank()) {
+            trainer.setSkin(this.skin);
         }
         this.getParent().save();
     }
 
+    public TrainerSettings getTrainerSettings() {
+        return new TrainerSettings(this.ai.isBlank() ? null : this.ai, this.bossMode.isBlank() ? null : this.bossMode);
+    }
+
     public boolean isNPCInBattle() {
-        NPCTrainer trainer = this.getNPCEntity();
-        if(trainer != null) {
-            if(trainer.battleController != null) {
-                return true;
-            }
-        }
-        return false;
+        UTrainer<?> trainer = this.getNPCEntity();
+        return trainer != null && trainer.isInBattle();
     }
 
     public boolean isALeaderOnline(Player ignore) {
@@ -691,7 +545,7 @@ public class GymData {
             ServerPlayer player = leader.getPlayer();
             if(player != null) {
                 if(ignore == null || !player.getUUID().equals(ignore.getUUID())) {
-                    Player gp = AquaGyms.CONFIG.getFor(Player.class, player.getUUID()).getNow(null);
+                    Player gp = AquaGyms.CONFIG.get(Player.class, player.getUUID()).getNow(null);
                     if (gp.isOpen(this)) {
                         return true;
                     }
@@ -716,7 +570,7 @@ public class GymData {
             player.addEliteFour(this);
         } else {
             for(de.waterdu.aquagyms.gym.structures.data.Player champion : this.leaders) {
-                Player data = AquaGyms.CONFIG.getFor(Player.class, champion.getUuid()).getNow(null);
+                Player data = AquaGyms.CONFIG.get(Player.class, champion.getUuid()).getNow(null);
                 if(data != null) {
                     data.setChampion(null);
                 }
@@ -809,9 +663,12 @@ public class GymData {
         return names;
     }
 
-    public NPCTrainer getNPCEntity() {
+    public UTrainer<?> getNPCEntity() {
+        if(this.npc == null) {
+            return null;
+        }
         Entity e = LevelHelper.getWorldOrOverworld(this.getDimension()).getEntity(this.npc);
-        return (NPCTrainer) e;
+        return e == null || e.isRemoved() ? null : Mods.pokemon().trainer(e);
     }
 
     public boolean canRebattle() {

@@ -1,23 +1,21 @@
 package de.waterdu.aquagyms.editor.generic;
 
-import com.pixelmonmod.pixelmon.api.pokemon.export.exception.PokemonImportException;
-import com.pixelmonmod.pixelmon.api.util.helpers.SpriteItemHelper;
 import de.waterdu.aquagyms.AquaGyms;
+import de.waterdu.aquagyms.exceptions.PokemonImportException;
 import de.waterdu.aquagyms.gym.structures.pokemon.PokemonData;
 import de.waterdu.aquagyms.gym.structures.pokemon.Team;
 import de.waterdu.aquagyms.helper.ChatFormatting;
 import de.waterdu.aquagyms.helper.Config;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
-import de.waterdu.atlantis.ui.api.ClickState;
+import de.waterdu.atlantis.ui.api.ButtonCollector;
+import de.waterdu.atlantis.ui.api.Click;
 import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
 import lombok.SneakyThrows;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
-
-import java.util.Set;
 
 public class TeamFieldUI implements Page {
 
@@ -42,13 +40,13 @@ public class TeamFieldUI implements Page {
     }
 
     @Override
-    public PageOptions getPageOptions(PlayerReference player) {
-        return PageOptions.builder().setRows(6).setTitle("Team Field").setInventoryHidden(true).build();
+    public PageOptions options(PlayerReference player) {
+        return PageOptions.builder().rows(6).title("Team Field").inventoryHidden(true).build();
     }
 
     @SneakyThrows
     @Override
-    public void addButtons(PlayerReference player, Set<Button> buttons) {
+    public void addButtons(PlayerReference player, ButtonCollector buttons) {
         int i = 0;
         for (PokemonData pokemon : this.instance.getPokemon()) {
             buttons.add(this.getButtonForPokemon(pokemon, i++));
@@ -70,7 +68,7 @@ public class TeamFieldUI implements Page {
         if(pokemon != null) {
                 return Button.of(ChatFormatting.AQUA + pokemon.getLoreName(),
                         pokemon.getLoreString() + "\n\n" + ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Shift click to remove from team",
-                        SpriteItemHelper.getPhoto(pokemon.create()), index).build();
+                        (pokemon.create()).toItem(), index).build();
         } else {
             return Button.of(Config.format("noPokemon").prepend(ChatFormatting.YELLOW),
                     null, new ItemStack(Blocks.BARRIER), index).build();
@@ -79,10 +77,10 @@ public class TeamFieldUI implements Page {
 
     @SneakyThrows
     @Override
-    public void onButtonClick(PlayerReference player, int index, ClickState clickState) {
+    public void onButtonClick(PlayerReference player, int index, Click click) {
         if(index == -999) {
             LastEditorUI.saveLastUI(player, this);
-        } else if(index >= 0 && index <= 44 && clickState.getStyle() == ClickState.ClickStyle.SHIFT) {
+        } else if(index >= 0 && index <= 44 && click.style().isShift()) {
             if(index < this.instance.pokemon.size()) {
                 this.instance.pokemon.remove(index);
                 AtlantisUI.open(player, new TeamFieldUI(this));
@@ -96,13 +94,11 @@ public class TeamFieldUI implements Page {
                     AtlantisUI.open(player, this.parent);
                     break;
                 case 82:
-                    if (clickState.getButton() == ClickState.MouseButton.MIDDLE) {
+                    if (click.button().isMiddle()) {
                         AquaGyms.TEXT_LISTENER.put(player, this.instance, this.instance.getClass().getDeclaredField("pokepaste"), this);
-                    } else if (clickState.getStyle() == ClickState.ClickStyle.NORMAL) {
+                    } else if (click.style().isNormal()) {
                         this.instance.copy(player, !this.addMode);
                         AtlantisUI.open(player, new TeamFieldUI(this));
-                    } else if (clickState.getStyle() == ClickState.ClickStyle.SHIFT) {
-                        this.instance.apply(player);
                     }
                     break;
                 case 86:

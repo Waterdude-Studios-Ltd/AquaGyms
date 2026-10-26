@@ -1,6 +1,5 @@
 package de.waterdu.aquagyms.gym.structures.data;
 
-import com.pixelmonmod.pixelmon.battles.BattleRegistry;
 import de.waterdu.aquagyms.AquaGyms;
 import de.waterdu.aquagyms.gym.rewards.RewardCommand;
 import de.waterdu.aquagyms.gym.structures.pokemon.Team;
@@ -10,6 +9,7 @@ import de.waterdu.aquagyms.helper.Gyms;
 import de.waterdu.aquagyms.helper.PlayerHelper;
 import de.waterdu.atlantis.file.DatabaseEncoders;
 import de.waterdu.atlantis.file.DatabaseSerializable;
+import de.waterdu.atlantis.mod.Mods;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -127,12 +127,12 @@ public class Player {
     }
 
     public de.waterdu.aquagyms.file.Player getPlayerData() {
-        return AquaGyms.CONFIG.getFor(de.waterdu.aquagyms.file.Player.class, this.uuid).getNow(null);
+        return AquaGyms.CONFIG.get(de.waterdu.aquagyms.file.Player.class, this.uuid).getNow(null);
     }
 
     public boolean isInBattle() {
         ServerPlayer player = this.getPlayer();
-        return player != null && BattleRegistry.getBattle(player) != null;
+        return player != null && Mods.pokemon().isInBattle(player);
     }
 
     @SuppressWarnings("cast")

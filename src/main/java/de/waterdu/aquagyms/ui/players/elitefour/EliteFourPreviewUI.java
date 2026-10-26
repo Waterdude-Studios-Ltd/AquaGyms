@@ -1,6 +1,5 @@
 package de.waterdu.aquagyms.ui.players.elitefour;
 
-import com.pixelmonmod.pixelmon.api.registries.PixelmonItems;
 import de.waterdu.aquagyms.AquaGyms;
 import de.waterdu.aquagyms.file.Decorations;
 import de.waterdu.aquagyms.file.Player;
@@ -10,18 +9,15 @@ import de.waterdu.aquagyms.gym.structures.data.GymData;
 import de.waterdu.aquagyms.gym.structures.data.GymDataE4;
 import de.waterdu.aquagyms.helper.ChatFormatting;
 import de.waterdu.aquagyms.helper.Config;
-import de.waterdu.aquagyms.helper.ItemHelper;
 import de.waterdu.aquagyms.helper.TextHelper;
 import de.waterdu.aquagyms.helper.TimeHelper;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
-import de.waterdu.atlantis.ui.api.ClickState;
+import de.waterdu.atlantis.ui.api.ButtonCollector;
+import de.waterdu.atlantis.ui.api.Click;
 import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
-import net.minecraft.world.item.Items;
-
-import java.util.Set;
 
 public class EliteFourPreviewUI implements Page {
 
@@ -47,17 +43,17 @@ public class EliteFourPreviewUI implements Page {
     }
 
     @Override
-    public PageOptions getPageOptions(PlayerReference player) {
+    public PageOptions options(PlayerReference player) {
         return PageOptions.builder()
-                .setInventoryHidden(true)
-                .setTitle(this.eliteFour.getQualifiedNameNoColour())
+                .inventoryHidden(true)
+                .title(this.eliteFour.getQualifiedNameNoColour())
                 .build();
     }
 
     @Override
-    public void addButtons(PlayerReference player, Set<Button> buttons) {
+    public void addButtons(PlayerReference player, ButtonCollector buttons) {
         AquaGyms.CONFIG.get(Decorations.class).createDecorations(buttons, 9);
-        Player gp = AquaGyms.CONFIG.getFor(Player.class, player.uuid()).getNow(null);
+        Player gp = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
 
         if(gp.hasBadge(this.eliteFour.getDataChampion(this.difficulty).getData(), false)) {
             buttons.add(Button.of(Config.format("alreadyDefeated").prepend(ChatFormatting.GOLD),
@@ -88,30 +84,30 @@ public class EliteFourPreviewUI implements Page {
                 TextHelper.START + TextHelper.NEWLINE + this.first.getRuleString() +
                         (this.eliteFour.getAllowedDifficultyIDs().size() == 1 || Config.settings().getE4Difficulties().size() == 1 ? "" : TextHelper.NEWLINE +
                                 TextHelper.NEWLINE + Config.format("difficultyCycle")),
-                ItemHelper.getStackFromString(Config.settings().getRulesButtonItem(), Items.BOOK), 13).build());
+                Config.settings().getRulesButtonItem().newStack(), 13).build());
 
         if(this.first.getParent().hasWarp()) {
             if(!this.first.isMeetRequirementsToWarp() || this.first.hasRequirements(gp)) {
                 buttons.add(Button.of(Config.format("warpE4").prepend(ChatFormatting.LIGHT_PURPLE), null,
-                        ItemHelper.getStackFromString(Config.settings().getWarpButtonItem(), Items.ENDER_EYE), 14).build());
+                        Config.settings().getWarpButtonItem().newStack(), 14).build());
             } else {
                 buttons.add(Button.of(Config.format("warpE4").prepend(ChatFormatting.RED),
                         TextHelper.START + Config.format("warpE4Badges"),
-                        ItemHelper.getStackFromString(Config.settings().getCantWarpButtonItem(), Items.ENDER_PEARL), 14).build());
+                        Config.settings().getCantWarpButtonItem().newStack(), 14).build());
             }
         } else {
             buttons.add(Button.of(Config.format("warpE4").prepend(ChatFormatting.RED),
                     TextHelper.START + Config.format("warpE4Cant"),
-                    ItemHelper.getStackFromString(Config.settings().getCantWarpButtonItem(), Items.ENDER_PEARL), 14).build());
+                    Config.settings().getCantWarpButtonItem().newStack(), 14).build());
         }
 
         buttons.add(Button.of(Config.format("showE4s").prepend(Config.settings().getE4ButtonColour()), null,
-                ItemHelper.getStackFromString(Config.settings().getE4ButtonItem(), PixelmonItems.dragon_gem), 16).build());
+                Config.settings().getE4ButtonItem().newStack(), 16).build());
     }
 
     @Override
-    public void onButtonClick(PlayerReference player, int index, ClickState clickState) {
-        Player gp = AquaGyms.CONFIG.getFor(Player.class, player.uuid()).getNow(null);
+    public void onButtonClick(PlayerReference player, int index, Click click) {
+        Player gp = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
         switch (index) {
             case 13:
                 AtlantisUI.open(player, new EliteFourPreviewUI(this.parent, this.eliteFour, Config.settings().getNextE4Difficulty(this.difficulty)));

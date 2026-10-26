@@ -3,7 +3,7 @@ package de.waterdu.aquagyms.editor;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import de.waterdu.aquagyms.AquaGyms;
-import de.waterdu.atlantis.file.auto.AtlantisConfig;
+import de.waterdu.atlantis.file.auto.FileBackedObject;
 import de.waterdu.atlantis.file.datatypes.Configuration;
 import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.util.entity.PlayerReference;
@@ -17,17 +17,17 @@ import java.util.Map;
 
 @Getter
 @Setter
-@AtlantisConfig(modID = AquaGyms.MODID, path = "perms.json")
+@FileBackedObject(mod = AquaGyms.ID, path = "perms.json")
 public class PermGates implements Configuration {
 
     private Map<String, List<Gate>> gates = Maps.newHashMap();
 
     public PermGates() {
         this.gates.put("StartUI", Lists.newArrayList(
-                new Gate(0, 10, "aquagyms.editor.config"),
-                new Gate(0, 12, "aquagyms.editor.lang"),
-                new Gate(0, 14, "aquagyms.editor.gym"),
-                new Gate(0, 16, "aquagyms.editor.elitefour")
+                new Gate(0, 10, "aquagyms.admin.editor.config"),
+                new Gate(0, 12, "aquagyms.admin.editor.lang"),
+                new Gate(0, 14, "aquagyms.admin.editor.gym"),
+                new Gate(0, 16, "aquagyms.admin.editor.elitefour")
         ));
     }
 

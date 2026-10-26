@@ -1,7 +1,5 @@
 package de.waterdu.aquagyms.editor.generic;
 
-import com.pixelmonmod.pixelmon.api.pokemon.species.Species;
-import com.pixelmonmod.pixelmon.api.registries.PixelmonSpecies;
 import de.waterdu.aquagyms.AquaGyms;
 import de.waterdu.aquagyms.file.Player;
 import de.waterdu.aquagyms.gym.rewards.RewardCommand;
@@ -14,24 +12,23 @@ import de.waterdu.aquagyms.gym.structures.rules.SpeciesAG;
 import de.waterdu.aquagyms.helper.Config;
 import de.waterdu.aquagyms.helper.PlayerHelper;
 import de.waterdu.atlantis.file.datatypes.Configuration;
+import de.waterdu.atlantis.mod.Mods;
+import de.waterdu.atlantis.mod.impl.common.event.player.ChatEventPayload;
+import de.waterdu.atlantis.mod.wrapper.modloader.event.UEvent;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.util.entity.PlayerReference;
-import de.waterdu.atlantis.util.level.LazyLevel;
+import de.waterdu.atlantis.util.level.ConfigurableLevel;
 import de.waterdu.atlantis.util.text.MessageUtils;
 import de.waterdu.atlantis.util.text.Text;
 import lombok.SneakyThrows;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.ServerChatEvent;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraft.world.InteractionResult;
 import org.apache.commons.lang3.StringUtils;
 
 import java.lang.reflect.Field;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.UUID;
 
 public class TextListener {
@@ -39,7 +36,11 @@ public class TextListener {
     private final Map<UUID, TextField> map = new HashMap<>();
 
     public TextListener() {
-        MinecraftForge.EVENT_BUS.register(this);
+        Mods.modLoader().event(UEvent.CHAT).listen(UEvent.Priority.HIGHEST, this::onChat);
+        Mods.modLoader().event(UEvent.LOG_OUT).listen(payload -> {
+            this.map.remove(payload.player().getUUID());
+            return InteractionResult.PASS;
+        });
     }
 
     public void put(PlayerReference player, Class<? extends Configuration> clazz, Field field, Page page) {
@@ -71,11 +72,8 @@ public class TextListener {
         MessageUtils.send(Config.format("prefixNeutral").append("Type the new value:"), player);
     }
 
-    @SubscribeEvent
-    public void onChat(ServerChatEvent event) {
-        if(this.feedText(PlayerReference.get(event.getPlayer()), event.getMessage().getString())) {
-            event.setCanceled(true);
-        }
+    private InteractionResult onChat(ChatEventPayload payload) {
+        return this.feedText(PlayerReference.get(payload.player()), payload.text()) ? InteractionResult.FAIL : InteractionResult.PASS;
     }
 
     public boolean feedText(PlayerReference player, String message) {
@@ -87,10 +85,6 @@ public class TextListener {
         return false;
     }
 
-    @SubscribeEvent
-    public void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
-        this.map.remove(event.getEntity().getUUID());
-    }
 
     private static class TextField {
 
@@ -193,7 +187,7 @@ public class TextListener {
                             if(StringUtils.isNumeric(split[0])) {
                                 int count = Integer.parseInt(split[0]);
                                 String heldItem = "";
-                                int ability = -1;
+                                String ability = "";
                                 if(split.length == 3) {
                                     heldItem = split[2];
                                 } else if(split.length == 4) {
@@ -201,17 +195,14 @@ public class TextListener {
                                     if(heldItem.equalsIgnoreCase("-")) {
                                         heldItem = "";
                                     }
-                                    if(StringUtils.isNumeric(split[3])) {
-                                        ability = Integer.parseInt(split[3]);
-                                    }
+                                    ability = split[3].replace('_', ' ');
                                 }
                                 if(count >= 0) {
                                     String species;
                                     String form;
                                     if(split[1].contains("-")) {
                                         String[] innerSplit = split[1].split("-");
-                                        Optional<Species> tester = PixelmonSpecies.fromName(split[1]).getValue();
-                                        if(innerSplit.length == 2 && tester.isPresent()) {
+                                        if(innerSplit.length == 2 && Mods.pokemon().hasSpecies(split[1])) {
                                             species = split[1];
                                             form = "";
                                         } else {
@@ -222,9 +213,8 @@ public class TextListener {
                                         species = split[1];
                                         form = "";
                                     }
-                                    Optional<Species> enumSpecies = PixelmonSpecies.fromName(species).getValue();
-                                    if(enumSpecies.isPresent()) {
-                                        SpeciesAG s = new SpeciesAG(enumSpecies.get().getName(), ability, form, heldItem);
+                                    if(Mods.pokemon().hasSpecies(species)) {
+                                        SpeciesAG s = new SpeciesAG(Mods.pokemon().species(species).name(), ability, form, heldItem);
                                         boolean added = false;
                                         for(Allowance allowance : list) {
                                             if(allowance.getCount() == count) {
@@ -247,8 +237,8 @@ public class TextListener {
                     } else {
                         if(this.field.getType().equals(String.class)) {
                             this.field.set(o, text);
-                        } else if(this.field.getType().equals(LazyLevel.class)) {
-                            this.field.set(o, LazyLevel.of(text));
+                        } else if(this.field.getType().equals(ConfigurableLevel.class)) {
+                            this.field.set(o, ConfigurableLevel.of(text));
                         } else {
                             this.field.set(o, Text.of(text));
                         }

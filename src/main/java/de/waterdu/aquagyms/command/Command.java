@@ -2,28 +2,18 @@ package de.waterdu.aquagyms.command;
 
 import com.google.common.collect.Lists;
 import com.mojang.brigadier.context.CommandContext;
-import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import com.mojang.brigadier.suggestion.SuggestionsBuilder;
-import com.pixelmonmod.pixelmon.api.battles.BattleEndCause;
-import com.pixelmonmod.pixelmon.api.pokemon.export.exception.PokemonImportException;
-import com.pixelmonmod.pixelmon.api.pokemon.species.Species;
-import com.pixelmonmod.pixelmon.api.pokemon.species.Stats;
-import com.pixelmonmod.pixelmon.api.registries.PixelmonSpecies;
-import com.pixelmonmod.pixelmon.battles.BattleRegistry;
-import com.pixelmonmod.pixelmon.battles.api.rules.clauses.BattleClause;
-import com.pixelmonmod.pixelmon.battles.api.rules.clauses.BattleClauseRegistry;
-import com.pixelmonmod.pixelmon.battles.controller.BattleController;
-import com.pixelmonmod.pixelmon.battles.controller.participants.BattleParticipant;
 import de.waterdu.aquagyms.AquaGyms;
 import de.waterdu.aquagyms.editor.PermGates;
 import de.waterdu.aquagyms.editor.StartUI;
 import de.waterdu.aquagyms.editor.generic.LastEditorUI;
+import de.waterdu.aquagyms.exceptions.PokemonImportException;
 import de.waterdu.aquagyms.file.Decorations;
 import de.waterdu.aquagyms.file.Messages;
 import de.waterdu.aquagyms.file.Player;
 import de.waterdu.aquagyms.file.Settings;
 import de.waterdu.aquagyms.gym.EliteFour;
 import de.waterdu.aquagyms.gym.Gym;
+import de.waterdu.aquagyms.gym.GymBattles;
 import de.waterdu.aquagyms.gym.queue.Challenge;
 import de.waterdu.aquagyms.gym.rewards.RewardCommand;
 import de.waterdu.aquagyms.gym.structures.data.Category;
@@ -47,13 +37,13 @@ import de.waterdu.aquagyms.ui.players.InQueueUI;
 import de.waterdu.aquagyms.ui.players.elitefour.EliteFourUI;
 import de.waterdu.aquagyms.ui.players.elitefour.EliteFoursUI;
 import de.waterdu.aquagyms.ui.players.gym.GymsUI;
-import de.waterdu.atlantis.command.AtlantisCommand;
+import de.waterdu.atlantis.mod.Mods;
+import de.waterdu.atlantis.permission.Permissions;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
-import de.waterdu.atlantis.util.entity.PermissionUtils;
 import de.waterdu.atlantis.util.entity.PlayerReference;
+import de.waterdu.atlantis.util.server.ArgumentCommand;
 import de.waterdu.atlantis.util.server.ServerUtils;
 import de.waterdu.atlantis.util.text.Text;
-import net.minecraft.commands.CommandRuntimeException;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.HoverEvent;
@@ -61,37 +51,27 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.LivingEntity;
 import org.apache.commons.lang3.math.NumberUtils;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
-public class Command extends AtlantisCommand {
+public class Command extends ArgumentCommand {
 
-    @Override
-    public String getName() {
-        return Config.settings().command;
+    /**
+     * Commands are first built before configs load, so this falls back to the defaults until they have.
+     */
+    private static Settings settings() {
+        return AquaGyms.CONFIG.orElse(Settings.class, new Settings());
     }
 
     @Override
-    public String getUsage(CommandSourceStack sender) {
-        return "/" + Config.settings().command + " ?";
+    public String name() {
+        return Command.settings().command;
     }
 
     @Override
-    public int getRequiredPermissionLevel() {
-        return 0;
-    }
-
-    @Override
-    public boolean checkPermission(MinecraftServer server, CommandSourceStack sender) {
-        return true;
-    }
-
-    @Override
-    public void execute(CommandContext<CommandSourceStack> context, String... args) throws CommandRuntimeException {
+    public void execute(CommandContext<CommandSourceStack> context, String... args) {
         CommandSourceStack sender = context.getSource();
         MinecraftServer server = ServerUtils.server();
         
@@ -102,10 +82,10 @@ public class Command extends AtlantisCommand {
         Text notPlayer = Config.negative("notAPlayer");
         Text noRole = Config.negative("notALeader");
         
-        boolean isAdmin = args.length > 0 ? PermissionUtils.canUse(sender, "aquagyms.admin." + args[0]) : PermissionUtils.canUse(sender, "aquagyms.admin");
+        boolean isAdmin = args.length > 0 ? Permissions.canUse(sender, "aquagyms.admin." + args[0]) : Permissions.canUse(sender, "aquagyms.admin");
         boolean isPlayer = sender.getEntity() instanceof ServerPlayer;
         ServerPlayer player = isPlayer ? (ServerPlayer)sender.getEntity() : null;
-        Player gp = isPlayer ? AquaGyms.CONFIG.getFor(Player.class, player.getUUID()).getNow(null) : null;
+        Player gp = isPlayer ? AquaGyms.CONFIG.get(Player.class, player.getUUID()).getNow(null) : null;
 
         if (args.length == 1) {
             if (this.match(args[0], "reload")) {
@@ -124,11 +104,11 @@ public class Command extends AtlantisCommand {
                 if(isAdmin) {
                     StringBuilder builder = new StringBuilder();
                     boolean first = true;
-                    for(BattleClause clause : BattleClauseRegistry.getClauseList()) {
+                    for(var clause : Mods.pokemon().battleClauses()) {
                         if(!first) {
                             builder.append(", ");
                         }
-                        builder.append(clause.getID());
+                        builder.append(clause.id());
                         first = false;
                     }
                     this.send(sender, Config.neutral("clausesList", builder.toString()));
@@ -158,7 +138,7 @@ public class Command extends AtlantisCommand {
                     this.send(sender, noPerms);
                 }
             } else if(this.match(args[0], "about")) {
-                this.send(sender, Config.format("prefixNeutral").append(AquaGyms.MODVERSION));
+                this.send(sender, Config.format("prefixNeutral").append(AquaGyms.version()));
                 this.send(sender, ChatFormatting.AQUA + "By Waterdude - https://www.discord.gg/Ff3bEwb");
                 this.send(sender, Config.format("aboutHelp").prepend(ChatFormatting.AQUA));
             } else if(this.match(args[0], "?") || this.match(args[0], "help")) {
@@ -213,30 +193,26 @@ public class Command extends AtlantisCommand {
             } else if(this.match(args[0], "disqualify")) {
                 if(isPlayer) {
                     if(gp.hasRoleNotAdmin()) {
-                        BattleController bc = BattleRegistry.getBattleExcludeSpectate(player);
-                        if(bc != null) {
-                            BattleParticipant pp = bc.getParticipantForEntity(player);
-                            ArrayList<BattleParticipant> opl = bc.getOpponents(pp);
-                            if(opl.size() == 1) {
-                                BattleParticipant op = opl.get(0);
-                                LivingEntity elb = op.getEntity();
-                                if(elb instanceof ServerPlayer) {
-                                    if(player.getPersistentData().hasUUID(GymData.GYM_CHALLENGER) &&
-                                            player.getPersistentData().getUUID(GymData.GYM_CHALLENGER).equals(elb.getUUID())) {
-                                        bc.endBattle(BattleEndCause.FLEE);
-                                        this.send(elb.createCommandSourceStack(), Config.neutral("disqualified", player.getName()));
-                                        this.send(sender, Config.positive("disqualify", elb.getName()));
-                                    } else {
-                                        this.send(sender, Config.negative("invalidBattle"));
-                                    }
+                        var battle = Mods.pokemon().battle(player);
+                        var gymBattle = GymBattles.of(player.getUUID());
+                        if(battle == null) {
+                            this.send(sender, Config.negative("notInBattle"));
+                        } else if(gymBattle.isPresent() && !gymBattle.get().npc() && gymBattle.get().leader().equals(player.getUUID())) {
+                            var challenger = gymBattle.get().challengerPlayer().orElse(null);
+                            var participant = challenger == null ? null : battle.participant(challenger);
+                            if(participant != null) {
+                                if(config.isChallengerLoseOnDisqualify() && !config.isStalemateOnDisqualify()) {
+                                    battle.forfeit(participant);
                                 } else {
-                                    this.send(sender, Config.negative("invalidBattle"));
+                                    battle.end();
                                 }
+                                this.send(challenger.createCommandSourceStack(), Config.neutral("disqualified", player.getName()));
+                                this.send(sender, Config.positive("disqualify", challenger.getName()));
                             } else {
                                 this.send(sender, Config.negative("invalidBattle"));
                             }
                         } else {
-                            this.send(sender, Config.negative("notInBattle"));
+                            this.send(sender, Config.negative("invalidBattle"));
                         }
                     } else {
                         this.send(sender, noRole);
@@ -270,14 +246,13 @@ public class Command extends AtlantisCommand {
                 }
             } else if(this.match(args[0], "listforms")) {
                 if(isAdmin) {
-                    Optional<Species> species = PixelmonSpecies.fromName(args[1]).getValue();
-                    if(species.isPresent()) {
+                    if(Mods.pokemon().hasSpecies(args[1])) {
                         StringBuilder builder = new StringBuilder();
-                        for(Stats form : species.get().getForms(true)) {
+                        for(var form : Mods.pokemon().species(args[1]).forms()) {
                             if(builder.length() > 0) {
                                 builder.append(", ");
                             }
-                            builder.append(form.getName().replace("-", ""));
+                            builder.append(form.name().replace("-", ""));
                         }
                         this.send(sender, Config.neutral("formList", args[1], builder.toString()));
                     } else {
@@ -324,12 +299,12 @@ public class Command extends AtlantisCommand {
                 if(isAdmin || leaderAccess) {
                     ServerPlayer target = server.getPlayerList().getPlayerByName(args[1]);
                     if (target != null) {
-                        for(Gym gym : AquaGyms.CONFIG.getAll(Gym.class)) {
+                        for(Gym gym : AquaGyms.CONFIG.all(Gym.class)) {
                             for(GymData data : gym.getGymData()) {
                                 data.getLastFought().removeIf(lastFought -> lastFought.getPlayer().equals(target.getUUID()));
                             }
                         }
-                        for(EliteFour e4 : AquaGyms.CONFIG.getAll(EliteFour.class)) {
+                        for(EliteFour e4 : AquaGyms.CONFIG.all(EliteFour.class)) {
                             for(GymDataE4 gde4 : e4.getEliteFourData()) {
                                 gde4.getData().getLastFought().removeIf(lastFought -> lastFought.getPlayer().equals(target.getUUID()));
                             }
@@ -468,7 +443,7 @@ public class Command extends AtlantisCommand {
                     }
                 }
             } else if(this.match(args[0], "viewteam")) {
-                if(PermissionUtils.canUse(sender, "aquagyms.viewteams")) {
+                if(Permissions.canUse(sender, "aquagyms.admin.viewteams")) {
                     if(isPlayer) {
                         Gym gym = Gyms.getGym(args[1]);
                         Difficulty difficulty = Config.settings().getGymDifficulty(args[2]);
@@ -652,7 +627,7 @@ public class Command extends AtlantisCommand {
                     this.send(sender, noPerms);
                 }
             } else if(this.match(args[0], "viewteam")) {
-                if(PermissionUtils.canUse(sender, "aquagyms.viewteams")) {
+                if(Permissions.canUse(sender, "aquagyms.admin.viewteams")) {
                     if(isPlayer) {
                         EliteFour e4 = Gyms.getEliteFour(args[1]);
                         int stage = -1;
@@ -795,14 +770,14 @@ public class Command extends AtlantisCommand {
                 } else if (gp.hasActiveE4Challenge()) {
                     AtlantisUI.open(player, new EliteFourUI(player));
                 } else {
-                    if(AquaGyms.CONFIG.getAll(Gym.class).size() == 0 || Config.settings().isSkipToEliteFours()) {
+                    if(AquaGyms.CONFIG.all(Gym.class).size() == 0 || Config.settings().isSkipToEliteFours()) {
                         Category category = Config.settings().getOnlyCategory(true);
                         if(category != null) {
                             AtlantisUI.open(player, new EliteFoursUI(category, PlayerReference.get(player)));
                         } else {
                             AtlantisUI.open(player, new CategoriesUI(CategoriesUI.Mode.E4));
                         }
-                    } else if(AquaGyms.CONFIG.getAll(EliteFour.class).size() == 0 || Config.settings().isSkipToGyms()) {
+                    } else if(AquaGyms.CONFIG.all(EliteFour.class).size() == 0 || Config.settings().isSkipToGyms()) {
                         Category category = Config.settings().getOnlyCategory(false);
                         if(category != null) {
                             AtlantisUI.open(player, new GymsUI(category, PlayerReference.get(player)));
@@ -822,14 +797,14 @@ public class Command extends AtlantisCommand {
     }
 
     @Override
-    public List<String> getTabCompletions(CommandContext<CommandSourceStack> context, SuggestionsBuilder builder, String[] args) throws CommandSyntaxException {
+    public List<String> suggestions(CommandContext<CommandSourceStack> context, String... args) {
         CommandSourceStack sender = context.getSource();
         MinecraftServer server = ServerUtils.server();
 
-        boolean isAdmin = args.length > 0 ? PermissionUtils.canUse(sender, "aquagyms.admin." + args[0]) : PermissionUtils.canUse(sender, "aquagyms.admin");
+        boolean isAdmin = args.length > 0 ? Permissions.canUse(sender, "aquagyms.admin." + args[0]) : Permissions.canUse(sender, "aquagyms.admin");
         boolean isPlayer = sender.getEntity() instanceof ServerPlayer;
         ServerPlayer player = isPlayer ? (ServerPlayer)sender.getEntity() : null;
-        Player gp = isPlayer ? AquaGyms.CONFIG.getFor(Player.class, player.getUUID()).getNow(null) : null;
+        Player gp = isPlayer ? AquaGyms.CONFIG.get(Player.class, player.getUUID()).getNow(null) : null;
 
         List<String> possibleArgs = Lists.newArrayList();
         switch (args.length) {
@@ -885,8 +860,8 @@ public class Command extends AtlantisCommand {
                         possibleArgs.add("2");
                         possibleArgs.add("3");
                     } else if(this.match(args[0], "listforms")) {
-                        for(Species species : PixelmonSpecies.getAll()) {
-                            possibleArgs.add(species.getName());
+                        for(var species : Mods.pokemon().allSpecies()) {
+                            possibleArgs.add(species.name());
                         }
                     }
                 }
@@ -1052,8 +1027,9 @@ public class Command extends AtlantisCommand {
         return possibleArgs;
     }
 
-    public List<String> getAliases() {
-        String value = Config.settings().aliases;
+    @Override
+    public List<String> aliases() {
+        String value = Command.settings().aliases;
         String[] values = value.split(",");
         return new ArrayList<>(Lists.newArrayList(values));
     }

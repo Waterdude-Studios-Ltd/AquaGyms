@@ -9,11 +9,12 @@ import de.waterdu.aquagyms.helper.ChatFormatting;
 import de.waterdu.aquagyms.helper.Config;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
-import de.waterdu.atlantis.ui.api.ClickState;
+import de.waterdu.atlantis.ui.api.ButtonCollector;
+import de.waterdu.atlantis.ui.api.Click;
 import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
-import de.waterdu.atlantis.util.item.ParsedItemStack;
+import de.waterdu.atlantis.util.item.ConfigurableItemStack;
 import lombok.SneakyThrows;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -22,7 +23,6 @@ import net.minecraft.world.level.block.Blocks;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Set;
 
 public class EliteFoursUI implements Page {
 
@@ -30,13 +30,13 @@ public class EliteFoursUI implements Page {
     protected int page;
 
     public EliteFoursUI() {
-        this.e4s = new ArrayList<>(AquaGyms.CONFIG.getAll(EliteFour.class));
+        this.e4s = new ArrayList<>(AquaGyms.CONFIG.all(EliteFour.class));
         this.e4s.sort(Comparator.comparing(EliteFour::getWeight));
         this.page = 0;
     }
 
     public EliteFoursUI(int page) {
-        this.e4s = new ArrayList<>(AquaGyms.CONFIG.getAll(EliteFour.class));
+        this.e4s = new ArrayList<>(AquaGyms.CONFIG.all(EliteFour.class));
         this.e4s.sort(Comparator.comparing(EliteFour::getWeight));
         this.page = page;
     }
@@ -47,14 +47,14 @@ public class EliteFoursUI implements Page {
     }
 
     @Override
-    public PageOptions getPageOptions(PlayerReference player) {
-        return PageOptions.builder().setRows(6).setTitle("Elite Fours Editor").setInventoryHidden(true).build();
+    public PageOptions options(PlayerReference player) {
+        return PageOptions.builder().rows(6).title("Elite Fours Editor").inventoryHidden(true).build();
     }
 
     @SneakyThrows
     @Override
-    public void addButtons(PlayerReference player, Set<Button> buttons) {
-        int rows = this.getPageOptions(player).getRows();
+    public void addButtons(PlayerReference player, ButtonCollector buttons) {
+        int rows = this.options(player).rows();
         int size = 9 * (rows - 1);
         int count = this.e4s.size();
         int maxPage = (count - 1) / size;
@@ -82,14 +82,14 @@ public class EliteFoursUI implements Page {
         }
 
         if(!PermGates.hasPermission(player, this, 48)) {
-            buttons.add(Button.builder().setIndex(48).setItem(Blocks.BARRIER).setName(Config.format("configNoPerms")).build());
+            buttons.add(Button.builder().index(48).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build());
         } else {
             buttons.add(Button.of(ChatFormatting.GREEN + "Create New Elite Four", null, new ItemStack(Blocks.LIME_STAINED_GLASS_PANE), 48).build());
         }
         buttons.add(Button.of(ChatFormatting.BLUE + "Save and Go Back", null, new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE), 50).build());
     }
 
-    private Button getItemButton(String name, ParsedItemStack value, int index) {
+    private Button getItemButton(String name, ConfigurableItemStack value, int index) {
         Item selected = value.stack().getItem();
         if(selected == null) {
             selected = Item.BY_BLOCK.get(Blocks.BARRIER);
@@ -109,7 +109,7 @@ public class EliteFoursUI implements Page {
 
     @SneakyThrows
     @Override
-    public void onButtonClick(PlayerReference player, int index, ClickState clickState) {
+    public void onButtonClick(PlayerReference player, int index, Click click) {
         if(index == -999) {
             LastEditorUI.saveLastUI(player, this);
             return;
@@ -128,7 +128,7 @@ public class EliteFoursUI implements Page {
         } else if(index == 53) {
             AtlantisUI.open(player, new EliteFoursUI(this, this.page + 1));
         } else {
-            int rows = this.getPageOptions(player).getRows();
+            int rows = this.options(player).rows();
             int size = 9 * (rows - 1);
             int i = (this.page * size) + index;
             if(i >= 0 && i < this.e4s.size()) {

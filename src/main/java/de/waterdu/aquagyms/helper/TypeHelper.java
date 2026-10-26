@@ -1,12 +1,13 @@
 package de.waterdu.aquagyms.helper;
 
 import com.google.common.collect.Lists;
-import com.pixelmonmod.pixelmon.api.pokemon.Element;
-import com.pixelmonmod.pixelmon.api.registries.PixelmonItems;
+import de.waterdu.atlantis.mod.wrapper.pokemon.pokemon.properties.UElementalType;
+import de.waterdu.atlantis.util.item.ConfigurableItemStack;
 import de.waterdu.atlantis.util.text.Text;
 import net.minecraft.world.item.Item;
 
 import java.util.ArrayList;
+import java.util.Locale;
 
 public enum TypeHelper {
 
@@ -79,87 +80,34 @@ public enum TypeHelper {
     }
 
     public Item getItem() {
-        switch (this) {
-            case Fire:
-                return PixelmonItems.fire_gem;
-            case Grass:
-                return PixelmonItems.grass_gem;
-            case Normal:
-                return PixelmonItems.normal_gem;
-            case Fighting:
-                return PixelmonItems.fighting_gem;
-            case Flying:
-                return PixelmonItems.flying_gem;
-            case Ground:
-                return PixelmonItems.ground_gem;
-            case Psychic:
-                return PixelmonItems.psychic_gem;
-            case Electric:
-                return PixelmonItems.electric_gem;
-            case Water:
-                return PixelmonItems.water_gem;
-            case Ice:
-                return PixelmonItems.ice_gem;
-            case Bug:
-                return PixelmonItems.bug_gem;
-            case Dark:
-                return PixelmonItems.dark_gem;
-            case Rock:
-                return PixelmonItems.rock_gem;
-            case Fairy:
-                return PixelmonItems.fairy_gem;
-            case Ghost:
-                return PixelmonItems.ghost_gem;
-            case Steel:
-                return PixelmonItems.steel_gem;
-            case Dragon:
-                return PixelmonItems.dragon_gem;
-            case Poison:
-                return PixelmonItems.poison_gem;
-        }
-        return PixelmonItems.normal_gem;
+        return ConfigurableItemStack.of(ModItems.namespace() + ":" + this.name().toLowerCase(Locale.ROOT) + "_gem").stack().getItem();
     }
 
     public Item getZCrystal() {
-        switch (this) {
-            case Fire:
-                return PixelmonItems.firium_z;
-            case Grass:
-                return PixelmonItems.grassium_z;
-            case Normal:
-                return PixelmonItems.normalium_z;
-            case Fighting:
-                return PixelmonItems.fightinium_z;
-            case Flying:
-                return PixelmonItems.flyinium_z;
-            case Ground:
-                return PixelmonItems.groundium_z;
-            case Psychic:
-                return PixelmonItems.psychium_z;
-            case Electric:
-                return PixelmonItems.electrium_z;
-            case Water:
-                return PixelmonItems.waterium_z;
-            case Ice:
-                return PixelmonItems.icium_z;
-            case Bug:
-                return PixelmonItems.buginium_z;
-            case Dark:
-                return PixelmonItems.darkinium_z;
-            case Rock:
-                return PixelmonItems.rockium_z;
-            case Fairy:
-                return PixelmonItems.fairium_z;
-            case Ghost:
-                return PixelmonItems.ghostium_z;
-            case Steel:
-                return PixelmonItems.steelium_z;
-            case Dragon:
-                return PixelmonItems.dragonium_z;
-            case Poison:
-                return PixelmonItems.poisonium_z;
+        if (!ModItems.isPixelmon()) {
+            return this.getItem();
         }
-        return PixelmonItems.normal_gem;
+        var name = switch (this) {
+            case Fire -> "firium";
+            case Grass -> "grassium";
+            case Normal -> "normalium";
+            case Fighting -> "fightinium";
+            case Flying -> "flyinium";
+            case Ground -> "groundium";
+            case Psychic -> "psychium";
+            case Electric -> "electrium";
+            case Water -> "waterium";
+            case Ice -> "icium";
+            case Bug -> "buginium";
+            case Dark -> "darkinium";
+            case Rock -> "rockium";
+            case Fairy -> "fairium";
+            case Ghost -> "ghostium";
+            case Steel -> "steelium";
+            case Dragon -> "dragonium";
+            case Poison -> "poisonium";
+        };
+        return ConfigurableItemStack.of(ModItems.PIXELMON + ":" + name + "_z").stack().getItem();
     }
 
     public String getChatFormattingCode() {
@@ -171,52 +119,19 @@ public enum TypeHelper {
     }
 
     public static TypeHelper getElementForType(String type) {
-        return TypeHelper.getElementForType(Element.valueOf(type));
-    }
-
-    public static TypeHelper getElementForType(Element type) {
-        switch (type) {
-            case POISON:
-                return TypeHelper.Poison;
-            case DRAGON:
-                return TypeHelper.Dragon;
-            case STEEL:
-                return TypeHelper.Steel;
-            case GHOST:
-                return TypeHelper.Ghost;
-            case FAIRY:
-                return TypeHelper.Fairy;
-            case ROCK:
-                return TypeHelper.Rock;
-            case DARK:
-                return TypeHelper.Dark;
-            case BUG:
-                return TypeHelper.Bug;
-            case FIRE:
-                return TypeHelper.Fire;
-            case ICE:
-                return TypeHelper.Ice;
-            case GRASS:
-                return TypeHelper.Grass;
-            case WATER:
-                return TypeHelper.Water;
-            case FLYING:
-                return TypeHelper.Flying;
-            case GROUND:
-                return TypeHelper.Ground;
-            case NORMAL:
-                return TypeHelper.Normal;
-            case ELECTRIC:
-                return TypeHelper.Electric;
-            case PSYCHIC:
-                return TypeHelper.Psychic;
-            case FIGHTING:
-                return TypeHelper.Fighting;
+        for (var helper : TypeHelper.values()) {
+            if (helper.name().equalsIgnoreCase(type)) {
+                return helper;
+            }
         }
         return TypeHelper.Normal;
     }
 
-    public static Text getName(Element type) {
+    public static TypeHelper getElementForType(UElementalType<?> type) {
+        return TypeHelper.getElementForType(type.name());
+    }
+
+    public static Text getName(UElementalType<?> type) {
         return TypeHelper.getElementForType(type).getName();
     }
 

@@ -1,12 +1,12 @@
 package de.waterdu.aquagyms.gym.structures.data;
 
-import de.waterdu.aquagyms.AquaGyms;
 import de.waterdu.aquagyms.file.interfaces.ItemFields;
 import de.waterdu.aquagyms.helper.ChatFormatting;
+import de.waterdu.atlantis.trident.TridentLogger;
+import de.waterdu.atlantis.util.item.ConfigurableItemStack;
 import de.waterdu.atlantis.util.item.ItemUtils;
-import de.waterdu.atlantis.util.item.ParsedItemStack;
-import de.waterdu.atlantis.util.text.Text;
 import de.waterdu.atlantis.util.text.Text.Immutable;
+import de.waterdu.atlantis.util.text.Text;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -23,7 +23,7 @@ public class Category implements ItemFields {
     public UUID uuid;
     public Text name;
     public ChatFormatting color;
-    public ParsedItemStack displayItem = ParsedItemStack.of("pixelmon:poke_ball");
+    public ConfigurableItemStack displayItem = ConfigurableItemStack.of("pixelmon:poke_ball");
     public int displayIndex = 0;
     public boolean gym;
     public boolean e4;
@@ -52,7 +52,7 @@ public class Category implements ItemFields {
             ItemUtils.setDisplayName(stack, this.getName());
             return stack;
         }
-        AquaGyms.LOG.error("Invalid categoryID item {}", this.displayItem);
+        TridentLogger.error("Invalid categoryID item {}", this.displayItem);
         return ItemStack.EMPTY;
     }
 
@@ -68,6 +68,6 @@ public class Category implements ItemFields {
 
     @Override
     public void setItemField(int ordinal, Item item) {
-        this.displayItem = ParsedItemStack.of(item);
+        this.displayItem = ConfigurableItemStack.of(item);
     }
 }

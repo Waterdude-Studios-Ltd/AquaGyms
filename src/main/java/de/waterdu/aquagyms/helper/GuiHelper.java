@@ -1,10 +1,9 @@
 package de.waterdu.aquagyms.helper;
 
 import de.waterdu.atlantis.ui.api.Button;
+import de.waterdu.atlantis.ui.api.ButtonCollector;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-
-import java.util.Set;
 
 public class GuiHelper {
 
@@ -12,8 +11,8 @@ public class GuiHelper {
         throw new IllegalStateException("Cannot instantiate this class");
     }
 
-    public static void addNoPermButton(Set<Button> buttons, int index) {
-        buttons.add(Button.builder().setIndex(index).setItem(Blocks.BARRIER).setName(Config.format("configNoPerms")).build());
+    public static void addNoPermButton(ButtonCollector buttons, int index) {
+        buttons.add(Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build());
     }
 
     public static Block getWoolForMetadata(int metadata) {

@@ -1,8 +1,6 @@
 package de.waterdu.aquagyms.ui.leaders;
 
-import com.pixelmonmod.pixelmon.api.pokemon.export.exception.PokemonImportException;
-import com.pixelmonmod.pixelmon.api.registries.PixelmonItems;
-import com.pixelmonmod.pixelmon.api.util.helpers.SpriteItemHelper;
+import de.waterdu.aquagyms.exceptions.PokemonImportException;
 import de.waterdu.aquagyms.gym.EliteFour;
 import de.waterdu.aquagyms.gym.Gym;
 import de.waterdu.aquagyms.gym.structures.NPCGym;
@@ -15,15 +13,15 @@ import de.waterdu.aquagyms.gym.structures.pokemon.Team;
 import de.waterdu.aquagyms.helper.ChatFormatting;
 import de.waterdu.aquagyms.helper.Config;
 import de.waterdu.aquagyms.helper.TextHelper;
+import de.waterdu.atlantis.mod.Mods;
 import de.waterdu.atlantis.ui.api.Button;
+import de.waterdu.atlantis.ui.api.ButtonCollector;
 import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
 import de.waterdu.atlantis.util.text.Text;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
-
-import java.util.Set;
 
 public class ViewTeamOtherUI implements Page {
 
@@ -38,16 +36,16 @@ public class ViewTeamOtherUI implements Page {
     }
 
     @Override
-    public PageOptions getPageOptions(PlayerReference player) {
+    public PageOptions options(PlayerReference player) {
         return PageOptions.builder()
-                .setInventoryHidden(true)
-                .setRows(6)
-                .setTitle(this.getDisplayName())
+                .inventoryHidden(true)
+                .rows(6)
+                .title(this.getDisplayName())
                 .build();
     }
 
     @Override
-    public void addButtons(PlayerReference player, Set<Button> buttons) {
+    public void addButtons(PlayerReference player, ButtonCollector buttons) {
         for(int k = 0; k < this.data.getTeamSize(); k++) {
             int index = 30 + k + (k > 2 ? 6 : 0);
             PokemonData data = null;
@@ -57,13 +55,13 @@ public class ViewTeamOtherUI implements Page {
             if(data != null) {
                 try {
                     buttons.add(Button.of(ChatFormatting.GOLD + data.getLoreName(),
-                            data.getLoreString(), SpriteItemHelper.getPhoto(data.create()), index).build());
+                            data.getLoreString(), (data.create()).toItem(), index).build());
                 } catch (PokemonImportException e) {
                     e.printStackTrace();
                 }
             } else {
                 buttons.add(Button.of(Config.format("noPokemon").prepend(ChatFormatting.YELLOW),
-                        null, new ItemStack(PixelmonItems.poke_ball), index).build());
+                        null, Mods.pokemon().pokeBallItem("poke_ball"), index).build());
             }
         }
 

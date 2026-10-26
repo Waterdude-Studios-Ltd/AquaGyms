@@ -1,40 +1,24 @@
 package de.waterdu.aquagyms.gym.structures.rules;
 
 import com.google.common.collect.Lists;
-import com.pixelmonmod.pixelmon.api.config.PixelmonConfigProxy;
-import com.pixelmonmod.pixelmon.api.pokemon.Pokemon;
-import com.pixelmonmod.pixelmon.api.pokemon.ability.Ability;
-import com.pixelmonmod.pixelmon.api.registries.PixelmonItems;
-import com.pixelmonmod.pixelmon.api.storage.PlayerPartyStorage;
-import com.pixelmonmod.pixelmon.api.storage.StorageProxy;
-import com.pixelmonmod.pixelmon.battles.api.rules.BattleRuleRegistry;
-import com.pixelmonmod.pixelmon.battles.api.rules.BattleRules;
-import com.pixelmonmod.pixelmon.battles.api.rules.clauses.BattleClause;
-import com.pixelmonmod.pixelmon.battles.api.rules.clauses.BattleClauseRegistry;
-import com.pixelmonmod.pixelmon.battles.attacks.Attack;
-import com.pixelmonmod.pixelmon.items.HeldItem;
-import com.pixelmonmod.pixelmon.items.PixelmonItem;
-import com.pixelmonmod.pixelmon.items.PokeBagItem;
-import de.waterdu.aquagyms.api.GymBattleProperty;
 import de.waterdu.aquagyms.gym.structures.data.GymData;
 import de.waterdu.aquagyms.helper.ChatFormatting;
 import de.waterdu.aquagyms.helper.Config;
+import de.waterdu.aquagyms.helper.ModItems;
+import de.waterdu.atlantis.mod.Mods;
+import de.waterdu.atlantis.mod.wrapper.pokemon.battle.BattleSettings;
+import de.waterdu.atlantis.mod.wrapper.pokemon.pokemon.UPokemon;
+import de.waterdu.atlantis.util.entity.PlayerReference;
+import de.waterdu.atlantis.util.item.ConfigurableItemStack;
 import de.waterdu.atlantis.util.item.ItemUtils;
-import de.waterdu.atlantis.util.item.ParsedItemStack;
 import lombok.Getter;
 import lombok.Setter;
-import net.minecraft.core.NonNullList;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.ShulkerBoxBlock;
 
+import java.util.ArrayList;
 import java.util.List;
-import java.util.function.IntFunction;
 
 @Setter
 @Getter
@@ -82,18 +66,20 @@ public class BattleRulesAG implements Cloneable {
     }
 
     private void init() {
-        this.clauses.add("ohko");
-        this.clauses.add("batonpass");
+        var pixelmon = ModItems.isPixelmon();
+        var namespace = ModItems.namespace();
+        this.clauses.add("ohko_clause");
+        this.clauses.add(pixelmon ? "ban/baton_pass_clause" : "baton_pass_clause");
         this.bannedPokemon.add(new Allowance(0, new SpeciesAG("Rayquaza"), new SpeciesAG("Xerneas"),
-                new SpeciesAG("Groudon"), new SpeciesAG("Kyogre"), new SpeciesAG("Necrozma", -1, "", "ultranecrozium_z"),
-                new SpeciesAG("Necrozma", -1, "duskmane", ""), new SpeciesAG("Blaziken", 2, "", "")));
+                new SpeciesAG("Groudon"), new SpeciesAG("Kyogre"), new SpeciesAG("Necrozma", "", "", "ultranecrozium_z"),
+                new SpeciesAG("Necrozma", "", "duskmane", ""), new SpeciesAG("Blaziken", "Speed Boost", "", "")));
         this.bannedPokemon.add(new Allowance(1, new SpeciesAG("Arceus"), new SpeciesAG("Deoxys"),
                 new SpeciesAG("Darkrai"), new SpeciesAG("Mewtwo")));
         this.bannedMoves.add("Sketch");
-        this.bannedItems.add("held@pixelmon:soul_dew");
-        this.bannedItems.add("inventory@pixelmon:x_attack");
-        this.potionRestrictions.add(new PotionRestriction("pixelmon:potion", 3));
-        this.potionRestrictions.add(new PotionRestriction("pixelmon:super_potion", 1));
+        this.bannedItems.add("held@" + namespace + ":soul_dew");
+        this.bannedItems.add("inventory@" + namespace + ":x_attack");
+        this.potionRestrictions.add(new PotionRestriction(namespace + ":potion", 3));
+        this.potionRestrictions.add(new PotionRestriction(namespace + ":super_potion", 1));
         this.potionRestrictions.add(new PotionRestriction("*", 0));
     }
 
@@ -109,131 +95,105 @@ public class BattleRulesAG implements Cloneable {
     }
 
     public String validate(ServerPlayer player, boolean skipSpecies) {
-        return this.validate(player, StorageProxy.getParty(player), skipSpecies);
+        return this.validate(player, Mods.pokemon().party(PlayerReference.get(player)).all(), skipSpecies);
     }
 
-    private String validate(ServerPlayer player, PlayerPartyStorage pps, boolean skipSpecies) {
+    public String validate(ServerPlayer player, List<? extends UPokemon<?>> team, boolean skipSpecies) {
         for(Allowance allowance : this.bannedPokemon) {
-            String validation = allowance.checkValidity(pps);
+            String validation = allowance.checkValidity(team);
             if(!validation.isEmpty()) {
                 return validation;
             }
         }
 
-        for(Pokemon pokemon : pps.getAll()) {
-            if(pokemon != null) {
-                String validation = this.validateSingle(pokemon, skipSpecies);
-                if(!validation.isEmpty()) {
-                    return validation;
-                }
+        for(var pokemon : team) {
+            String validation = this.validateSingle(pokemon, skipSpecies);
+            if(!validation.isEmpty()) {
+                return validation;
             }
         }
 
-        String validation = this.validatePlayer(player, pps);
-        if(!validation.isEmpty()) {
-            return validation;
-        }
-
-        return "";
+        return this.validatePlayer(player, team);
     }
 
-    public String validateSingle(Pokemon pokemon) {
+    public String validateSingle(UPokemon<?> pokemon) {
         return this.validateSingle(pokemon, false);
     }
 
-    public String validateSingle(Pokemon pokemon, boolean skipSpecies) {
-        HeldItem heldItem = pokemon.getHeldItemAsItemHeld();
-        String ability = pokemon.getAbilityName();
+    public String validateSingle(UPokemon<?> pokemon, boolean skipSpecies) {
+        var heldItem = pokemon.heldItem();
+        var ability = pokemon.ability();
 
         for(String bannedMove : this.bannedMoves) {
-            for(Attack attack : pokemon.getMoveset().attacks) {
-                if(attack != null) {
-                    if(attack.getActualMove().getAttackName().equalsIgnoreCase(bannedMove)) {
-                        return Config.format("moveViolation", attack.getActualMove().getAttackName()).get();
-                    }
+            for(var move : pokemon.moveset().moves()) {
+                var name = move.template().displayName().getString();
+                if(name.equalsIgnoreCase(bannedMove) || move.name().equalsIgnoreCase(bannedMove)) {
+                    return Config.format("moveViolation", name).get();
                 }
             }
         }
 
         for(String bannedAbility : this.bannedAbilities) {
-            if(ability.equalsIgnoreCase(bannedAbility)) {
-                return Config.format("abilityViolation", ability).get();
+            if(ability.name().equalsIgnoreCase(bannedAbility) || ability.displayName().getString().equalsIgnoreCase(bannedAbility)) {
+                return Config.format("abilityViolation", ability.displayName().getString()).get();
             }
         }
 
-        if(heldItem != null && heldItem != PixelmonItems.no_item) {
-            if(this.isItemBanned(heldItem, true)) {
-                return Config.format("heldItemViolation", heldItem.getLocalizedName()).get();
-            }
+        if(!heldItem.isEmpty() && this.isItemBanned(heldItem.getItem(), true)) {
+            return Config.format("heldItemViolation", heldItem.getHoverName().getString()).get();
         }
 
-        if(pokemon.getPokemonLevel() > this.enforcedCap) {
+        if(pokemon.level() > this.enforcedCap) {
             return Config.format("levelViolation", Integer.toString(this.enforcedCap)).get();
         }
 
         return "";
     }
 
-    public String validatePlayer(ServerPlayer player, PlayerPartyStorage pps) {
+    public String validatePlayer(ServerPlayer player, List<? extends UPokemon<?>> team) {
         if(player.isCreative()) {
             return "";
         }
 
         for(String clause : this.clauses) {
-            BattleClause bc = BattleClauseRegistry.getClause(clause);
-            if(bc != null) {
-                if(!bc.validateTeam(pps.getTeam())) {
-                    return Config.format("clauseViolation", bc.getLocalizedName()).get();
-                }
+            var battleClause = Mods.pokemon().battleClause(clause);
+            if(battleClause != null && !battleClause.validate(team).isEmpty()) {
+                return Config.format("clauseViolation", battleClause.displayName().getString()).get();
             }
         }
 
-        return this.validateInventory(player, player.getInventory()::getItem, player.getInventory().getContainerSize());
+        var items = new ArrayList<ItemStack>();
+        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+            this.collectItems(player.getInventory().getItem(i), items);
+        }
+        return this.validateInventory(items);
     }
 
-    private String validateInventory(ServerPlayer player, IntFunction<ItemStack> items, int size) {
-        boolean firstPass = true;
+    private void collectItems(ItemStack stack, List<ItemStack> into) {
+        if (stack.isEmpty()) {
+            return;
+        }
+        into.add(stack);
+        for (var contained : Mods.pokemon().containedItems(stack)) {
+            this.collectItems(contained, into);
+        }
+    }
+
+    private String validateInventory(List<ItemStack> items) {
+        for (var stack : items) {
+            if (this.isItemBanned(stack.getItem(), false)) {
+                return Config.format("itemViolation", stack.getHoverName().getString()).get();
+            }
+        }
         for(PotionRestriction pr : this.potionRestrictions) {
-            for (int i = 0; i < size; i++) {
-                ItemStack stack = items.apply(i);
-
-                if (Block.byItem(stack.getItem()) instanceof ShulkerBoxBlock) {
-                    CompoundTag tag = stack.getTagElement("BlockEntityTag");
-                    if (tag != null && tag.contains("Items")) {
-                        NonNullList<ItemStack> contents = NonNullList.withSize(27, ItemStack.EMPTY);
-                        ContainerHelper.loadAllItems(tag, contents);
-                        String validation = this.validateInventory(player, contents::get, contents.size());
-                        if(!validation.isEmpty()) {
-                            return validation;
-                        }
-                    }
-                } else if (stack.getItem() instanceof PixelmonItem) {
-                    PixelmonItem item = (PixelmonItem) stack.getItem();
-
-                    if(firstPass && this.isItemBanned(item, false)) {
-                        return Config.format("itemViolation", item.getLocalizedName()).get();
-                    }
-
-                    if(item instanceof PokeBagItem) {
-                        PokeBagItem.PokeBag pokeBag = PokeBagItem.PokeBag.readFromItemStack(player, stack);
-                        if (pokeBag != null) {
-                            String validation = this.validateInventory(player, pokeBag.inventory::getItem, pokeBag.inventory.getContainerSize());
-                            if(!validation.isEmpty()) {
-                                return validation;
-                            }
-                        }
-                    }
-
-                    int count = pr.getAllowed();
-                    if(pr.isBanned(stack)) {
-                        count -= stack.getCount();
-                        if(count < 0) {
-                            return Config.format("potionViolation", item.getLocalizedName()).get();
-                        }
+            int count = pr.getAllowed();
+            for (var stack : items) {
+                if(pr.matches(stack)) {
+                    count -= stack.getCount();
+                    if(count < 0) {
+                        return Config.format("potionViolation", stack.getHoverName().getString()).get();
                     }
                 }
-
-                firstPass = false;
             }
         }
         return "";
@@ -263,27 +223,22 @@ public class BattleRulesAG implements Cloneable {
         return false;
     }
 
-    public BattleRules getPixelmonBattleRulesObject(GymData data) {
-        BattleRules rules = new BattleRules();
-        rules.set(BattleRuleRegistry.RAISE_TO_CAP, data.isRaiseToLevelCap());
-        rules.set(BattleRuleRegistry.LEVEL_CAP, data.isRaiseToLevelCap() ? data.getLevelCap() : PixelmonConfigProxy.getGeneral().getMaxLevel());
-        rules.set(BattleRuleRegistry.TEAM_SELECT, Config.settings().getTeamSelectTime());
-        rules.set(BattleRuleRegistry.TURN_TIME, Config.settings().getTurnTime());
-        rules.set(BattleRuleRegistry.FULL_HEAL, true);
-        rules.set(BattleRuleRegistry.TEAM_PREVIEW, data.isPreviewTeams());
-        rules.set(BattleRuleRegistry.BATTLE_TYPE, data.battleType);
-        rules.set(BattleRuleRegistry.NUM_POKEMON, data.teamSize);
-        rules.set(GymBattleProperty.PROPERTY, true);
-        List<BattleClause> clauses = Lists.newArrayList();
-        for(String clause : this.clauses) {
-            BattleClause c = BattleClauseRegistry.getClause(clause);
-            if(c != null) {
-                clauses.add(c);
-            }
-        }
-        rules.set(BattleRuleRegistry.GEN_MODE, data.battleGimmick);
-        rules.setNewClauses(clauses);
-        return rules;
+    public BattleSettings getBattleSettings(GymData data, boolean cloneTeams) {
+        var settings = Config.settings();
+        return BattleSettings.builder()
+                .raiseToCap(data.isRaiseToLevelCap())
+                .levelCap(data.isRaiseToLevelCap() ? data.getLevelCap() : BattleSettings.NONE)
+                .teamSelectTime(settings.getTeamSelectTime())
+                .turnTime(settings.getTurnTime())
+                .fullHeal(true)
+                .teamPreview(data.isPreviewTeams())
+                .format(data.getFormat())
+                .teamSize(data.getTeamSize())
+                .clauses(this.clauses)
+                .gimmick(data.getBattleGimmick())
+                .cloneTeams(cloneTeams)
+                .experience(false)
+                .build();
     }
 
     private String stringListToString(List<String> list) {
@@ -309,22 +264,17 @@ public class BattleRulesAG implements Cloneable {
                     if (!first) {
                         allowances.append(", ");
                     }
-                    if (species.getAbility() > -1) {
-                        species.getPixelmonSpecies().ifPresent(s -> {
-                            Ability ability = s.getForm(species.getForm()).getAbilities().resolveFromOldStyleSlot(species.getAbility());
-                            if(ability != null) {
-                                allowances.append(ability.getLocalizedName()).append(" ");
-                            }
-                        });
+                    if (!species.getAbility().isEmpty()) {
+                        allowances.append(species.getAbility()).append(" ");
                     }
                     allowances.append(species.getSpecies());
                     if (!species.getForm().isEmpty()) {
                         allowances.append("-").append(species.getForm());
                     }
                     if (!species.getHeldItem().isEmpty()) {
-                        Item item = ParsedItemStack.of("pixelmon:" + species.getHeldItem()).stack().getItem();
-                        if(item != null) {
-                            allowances.append(" w/ ").append(Component.translatable(item.getDescriptionId()).getString());
+                        var item = ConfigurableItemStack.of(ModItems.namespace() + ":" + species.getHeldItem()).stack();
+                        if(!item.isEmpty()) {
+                            allowances.append(" w/ ").append(item.getHoverName().getString());
                         }
                     }
                     first = false;

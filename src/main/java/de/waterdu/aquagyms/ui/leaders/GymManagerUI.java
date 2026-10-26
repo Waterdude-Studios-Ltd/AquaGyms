@@ -1,21 +1,21 @@
 package de.waterdu.aquagyms.ui.leaders;
 
-import com.pixelmonmod.pixelmon.api.pokemon.export.exception.PokemonImportException;
 import de.waterdu.aquagyms.AquaGyms;
+import de.waterdu.aquagyms.exceptions.PokemonImportException;
 import de.waterdu.aquagyms.file.Player;
 import de.waterdu.aquagyms.gym.structures.data.GymData;
 import de.waterdu.aquagyms.helper.Config;
 import de.waterdu.aquagyms.helper.TextHelper;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
-import de.waterdu.atlantis.ui.api.ClickState;
+import de.waterdu.atlantis.ui.api.ButtonCollector;
+import de.waterdu.atlantis.ui.api.Click;
 import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
 import de.waterdu.atlantis.util.text.MessageUtils;
 
 import java.util.List;
-import java.util.Set;
 
 public class GymManagerUI implements Page {
 
@@ -32,20 +32,20 @@ public class GymManagerUI implements Page {
     }
 
     @Override
-    public PageOptions getPageOptions(PlayerReference player) {
+    public PageOptions options(PlayerReference player) {
         return PageOptions.builder()
-                .setInventoryHidden(true)
-                .setRows(Config.settings().getManageGymsScreenRows())
-                .setTitle(Config.format("management"))
+                .inventoryHidden(true)
+                .rows(Config.settings().getManageGymsScreenRows())
+                .title(Config.format("management"))
                 .build();
     }
 
     @Override
-    public void addButtons(PlayerReference player, Set<Button> buttons) {
-        Player gp = AquaGyms.CONFIG.getFor(Player.class, player.uuid()).getNow(null);
+    public void addButtons(PlayerReference player, ButtonCollector buttons) {
+        Player gp = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
         List<GymData> gyms = gp.getLeaderOfAll();
 
-        int rows = this.getPageOptions(player).getRows();
+        int rows = this.options(player).rows();
         int size = 9 * (rows - 1);
         int count = gyms.size();
         int maxPage = (count - 1) / size;
@@ -79,20 +79,20 @@ public class GymManagerUI implements Page {
     }
 
     @Override
-    public void onButtonClick(PlayerReference player, int index, ClickState clickState) {
+    public void onButtonClick(PlayerReference player, int index, Click click) {
         if(index < 0) {
             return;
         }
-        int rows = this.getPageOptions(player).getRows();
+        int rows = this.options(player).rows();
         int size = 9 * (rows - 1);
-        Player gp = AquaGyms.CONFIG.getFor(Player.class, player.uuid()).getNow(null);
+        Player gp = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
         List<GymData> gyms = gp.getLeaderOfAll();
         if(index == size) {
             AtlantisUI.open(player, new GymManagerUI(this.page - 1, this.count));
         } else if(index == size + 8) {
             AtlantisUI.open(player, new GymManagerUI(this.page + 1, this.count));
         } else if(index == size + 4) {
-            boolean open = clickState.getStyle() == ClickState.ClickStyle.NORMAL;
+            boolean open = click.style().isNormal();
             for(GymData data : gyms) {
                 gp.setOpen(data, open, false);
             }

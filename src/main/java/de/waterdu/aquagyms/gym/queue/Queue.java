@@ -1,47 +1,44 @@
 package de.waterdu.aquagyms.gym.queue;
 
 import com.google.common.collect.Lists;
-import com.pixelmonmod.pixelmon.api.pokemon.Pokemon;
-import com.pixelmonmod.pixelmon.api.pokemon.export.exception.PokemonImportException;
-import com.pixelmonmod.pixelmon.api.storage.PlayerPartyStorage;
-import com.pixelmonmod.pixelmon.api.storage.StorageProxy;
-import com.pixelmonmod.pixelmon.battles.BattleRegistry;
-import com.pixelmonmod.pixelmon.battles.api.rules.BattleRuleRegistry;
-import com.pixelmonmod.pixelmon.battles.api.rules.BattleRules;
-import com.pixelmonmod.pixelmon.battles.api.rules.teamselection.TeamSelectionRegistry;
-import com.pixelmonmod.pixelmon.battles.controller.participants.BattleParticipant;
-import com.pixelmonmod.pixelmon.battles.controller.participants.PlayerParticipant;
-import com.pixelmonmod.pixelmon.entities.npcs.NPCTrainer;
 import de.waterdu.aquagyms.AquaGyms;
 import de.waterdu.aquagyms.api.AddChallengeEvent;
+import de.waterdu.aquagyms.api.AquaGymsEvents;
 import de.waterdu.aquagyms.api.CancelChallengeEvent;
 import de.waterdu.aquagyms.api.JoinQueueEvent;
 import de.waterdu.aquagyms.api.LeaveQueueEvent;
 import de.waterdu.aquagyms.api.StartBattleEvent;
+import de.waterdu.aquagyms.exceptions.PokemonImportException;
 import de.waterdu.aquagyms.file.Player;
 import de.waterdu.aquagyms.gym.EliteFour;
 import de.waterdu.aquagyms.gym.Gym;
+import de.waterdu.aquagyms.gym.GymBattles;
 import de.waterdu.aquagyms.gym.rewards.RewardCommand;
 import de.waterdu.aquagyms.gym.structures.NPCGym;
 import de.waterdu.aquagyms.gym.structures.data.GymData;
 import de.waterdu.aquagyms.gym.structures.data.GymDataE4;
-import de.waterdu.aquagyms.gym.structures.pokemon.PokemonData;
 import de.waterdu.aquagyms.gym.structures.rules.BattleRulesAG;
 import de.waterdu.aquagyms.helper.ChatFormatting;
 import de.waterdu.aquagyms.helper.CommandExecutor;
 import de.waterdu.aquagyms.helper.Config;
+import de.waterdu.aquagyms.helper.EconomyHelper;
 import de.waterdu.aquagyms.helper.PlayerHelper;
 import de.waterdu.aquagyms.ui.players.gym.TeamSelectionUI;
-import de.waterdu.atlantis.pixelmon.util.EconomyUtils;
+import de.waterdu.atlantis.mod.Mods;
+import de.waterdu.atlantis.mod.impl.common.event.entity.PlayerEventPayload;
+import de.waterdu.atlantis.mod.impl.common.event.server.ServerTickEventPayload;
+import de.waterdu.atlantis.mod.wrapper.modloader.event.UEvent;
+import de.waterdu.atlantis.mod.wrapper.pokemon.entity.UTrainer;
+import de.waterdu.atlantis.mod.wrapper.pokemon.pokemon.UPokemon;
+import de.waterdu.atlantis.trident.TridentLogger;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
+import de.waterdu.atlantis.util.concurrency.Concurrency;
 import de.waterdu.atlantis.util.entity.PlayerReference;
 import de.waterdu.atlantis.util.text.MessageUtils;
 import de.waterdu.atlantis.util.text.Text;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.LivingEntity;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -56,7 +53,8 @@ public class Queue {
     private final CopyOnWriteArrayList<DelayedChallenge> delayedChallenges = new CopyOnWriteArrayList<>();
 
     public Queue() {
-        MinecraftForge.EVENT_BUS.register(this);
+        Mods.modLoader().event(UEvent.SERVER_TICK_PRE).listen(this::onTick);
+        Mods.modLoader().event(UEvent.LOG_OUT).listen(this::onLogOff);
     }
 
     // empty = OK
@@ -64,9 +62,9 @@ public class Queue {
     public String addToQueue(UUID uuid, String name, GymData data) {
         ServerPlayer player = PlayerHelper.getPlayerForUUID(uuid);
         JoinQueueEvent event = new JoinQueueEvent(player, data);
-        if(!AquaGyms.EVENT_BUS.post(event)) {
+        if(!AquaGymsEvents.post(event)) {
             if (player != null) {
-                Player gp = AquaGyms.CONFIG.getFor(Player.class, player.getUUID()).getNow(null);
+                Player gp = AquaGyms.CONFIG.get(Player.class, player.getUUID()).getNow(null);
                 BattleRulesAG rules = data.getRules(gp);
                 if (gp.hasBadge(data, false)) {
                     return Config.format("alreadyDefeatedGym").get();
@@ -137,7 +135,7 @@ public class Queue {
     public boolean removeFromQueue(ServerPlayer player) {
         boolean result = player != null && this.removeFromQueue(player.getUUID());
         if(result) {
-            AquaGyms.EVENT_BUS.post(new LeaveQueueEvent(player));
+            AquaGymsEvents.post(new LeaveQueueEvent(player));
         }
         return result;
     }
@@ -145,10 +143,10 @@ public class Queue {
     public void cancelChallenges(UUID uuid) {
         for(Challenge challenge : this.challenges) {
             if(challenge.getChallenger().equals(uuid)) {
-                AquaGyms.EVENT_BUS.post(new CancelChallengeEvent(challenge, false));
+                AquaGymsEvents.post(new CancelChallengeEvent(challenge, false));
                 this.challenges.remove(challenge);
             } else if(challenge.getLeader().equals(uuid)) {
-                AquaGyms.EVENT_BUS.post(new CancelChallengeEvent(challenge, true));
+                AquaGymsEvents.post(new CancelChallengeEvent(challenge, true));
                 this.addToQueue(challenge.getChallenger(), challenge.getChallengerPlayerName(), challenge.getGymData());
                 this.challenges.remove(challenge);
             }
@@ -174,11 +172,15 @@ public class Queue {
         return challenges;
     }
 
-    public boolean startBattle(Challenge challenge, Pokemon[] challengerTeam, boolean npc, Player gp, EliteFour eliteFour) throws PokemonImportException {
-        return this.startBattle(challenge, challengerTeam, npc, false, gp, eliteFour);
+    public boolean startBattle(Challenge challenge, List<? extends UPokemon<?>> challengerTeam, boolean npc, Player gp, EliteFour eliteFour) throws PokemonImportException {
+        return this.startBattle(challenge, challengerTeam, npc, false, false, gp, eliteFour);
     }
 
-    public boolean startBattle(Challenge challenge, Pokemon[] challengerTeam, boolean npc, boolean waited, Player gp, EliteFour eliteFour) throws PokemonImportException {
+    /**
+     * Starts a challenge. The first call takes the fee and teleports both sides; the battle itself starts from a
+     * delayed call once the teleport delay has passed, with {@code waited} set.
+     */
+    public boolean startBattle(Challenge challenge, List<? extends UPokemon<?>> challengerTeam, boolean npc, boolean waited, boolean feePaid, Player gp, EliteFour eliteFour) throws PokemonImportException {
         if(eliteFour != null) {
             PlayerHelper.markTeam(challengerTeam, gp, eliteFour);
         }
@@ -192,102 +194,93 @@ public class Queue {
         if (challenger != null) {
             if(!parent.isInUse()) {
                 int fee = data.getFee(gp);
-                if(!waited && fee > 0) {
-                    if (!EconomyUtils.deductBalance(challenger, fee)) {
-                        MessageUtils.send(Config.negative("battleFeeCantAfford", fee), challenger);
-                        this.cancelChallenges(challenger.getUUID());
-                        return false;
-                    } else {
-                        if(data.giveFeeToLeader) {
-                            EconomyUtils.addBalance(leader, fee);
-                            MessageUtils.send(Config.neutral("battleFeePaid", fee), leader);
+                if(!waited && !feePaid && fee > 0 && EconomyHelper.isAvailable()) {
+                    var payer = challenger;
+                    var payee = leader;
+                    EconomyHelper.withdraw(payer, fee).thenAccept(paid -> Concurrency.sync(() -> {
+                        if (!paid) {
+                            MessageUtils.send(Config.negative("battleFeeCantAfford", fee), payer);
+                            this.cancelChallenges(payer.getUUID());
+                            return;
                         }
-                        MessageUtils.send(Config.neutral("battleFee", fee), challenger);
-                    }
+                        if(data.giveFeeToLeader && payee != null) {
+                            EconomyHelper.deposit(payee, fee);
+                            MessageUtils.send(Config.neutral("battleFeePaid", fee), payee);
+                        }
+                        MessageUtils.send(Config.neutral("battleFee", fee), payer);
+                        try {
+                            this.startBattle(challenge, challengerTeam, npc, false, true, gp, eliteFour);
+                        } catch (PokemonImportException e) {
+                            TridentLogger.error("Unable to start gym battle", e);
+                        }
+                    }));
+                    return true;
                 }
 
                 if (npc && data.getParent().hasNPCLeaders()) {
-
-                    PlayerHelper.swapInTeam(challengerTeam, challenger);
-
-                    String validateChallenger = data.getBattleRulesNPC().validate(challenger, false);
+                    BattleRulesAG rules = data.getBattleRulesNPC();
+                    String validateChallenger = rules.validate(challenger, challengerTeam, false);
                     if(!validateChallenger.isEmpty()) {
                         MessageUtils.send(Config.negative("teamNotSuitable", validateChallenger), challenger);
-                        PlayerHelper.clearTempTeam(challenger);
                         this.cancelChallenges(challenger.getUUID());
                         return false;
                     }
 
-                    NPCTrainer trainer;
+                    UTrainer<?> trainer;
                     try {
                         challenger = parent.teleportToChallengerPos(challenger);
                         if(!waited) {
                             this.delayedChallenges.add(new DelayedChallenge(System.currentTimeMillis(), challenge, challengerTeam, true));
-                            PlayerHelper.clearTempTeam(challenger);
                             this.cancelChallenges(challenger.getUUID());
                             return false;
                         }
                         data.killNPC();
-                        trainer = data.spawnNPC(false);
-                        data.setNpc(trainer.getUUID());
+                        trainer = data.spawnNPC();
                         data.setupNPC(gp, trainer, false);
                     } catch (Exception e) {
-                        AquaGyms.LOG.error(e.toString());
-                        e.printStackTrace();
-                        PlayerHelper.clearTempTeam(challenger);
+                        TridentLogger.error("Unable to set up the gym NPC", e);
                         return false;
                     }
 
-                    if(!AquaGyms.EVENT_BUS.post(new StartBattleEvent(challenger, trainer, data))) {
-                        PlayerPartyStorage pps = StorageProxy.getParty(challenger);
-                        pps.retrieveAll(AquaGyms.MODNAME);
-                        BattleRules rules = data.getBattleRulesNPC().getPixelmonBattleRulesObject(data);
-                        trainer.setOldGenMode(rules.getOrDefault(BattleRuleRegistry.GEN_MODE));
-                        TeamSelectionRegistry.addTeamSelection(rules, true,
-                                trainer.getPokemonStorage(),
-                                pps
-                        );
-                        data.getStats().addMatch(true);
-                        MessageUtils.send(Config.positive("battleStart", trainer.getName(), parent.getQualifiedName()), challenger);
-                    } else {
-                        PlayerHelper.clearTempTeam(challenger);
+                    if(!(trainer.entity() instanceof LivingEntity trainerEntity) || AquaGymsEvents.post(new StartBattleEvent(challenger, trainerEntity, data))) {
                         gp.teleportToLastLocation(data);
+                        return false;
                     }
+                    Mods.pokemon().party(PlayerReference.get(challenger)).retrieveAll();
+                    var battleChallenger = challenger;
+                    GymBattles.expect(battleChallenger, trainerEntity, data, true);
+                    Mods.pokemon().startTrainerBattle(battleChallenger, challengerTeam, trainer, data.getTrainerSettings(), rules.getBattleSettings(data, true)).thenAccept(battle -> {
+                        if (battle == null) {
+                            GymBattles.forget(battleChallenger.getUUID());
+                            gp.teleportToLastLocation(data);
+                        } else {
+                            data.getStats().addMatch(true);
+                            MessageUtils.send(Config.positive("battleStart", data.getNPCName(), parent.getQualifiedName()), battleChallenger);
+                        }
+                    });
                 } else {
-                    PlayerHelper.swapInTeam(challengerTeam, challenger);
+                    Player lp = AquaGyms.CONFIG.now(Player.class, leader.getUUID());
+                    List<UPokemon<?>> leaderTeam = PlayerHelper.getMarkedTeam(lp, data, true);
 
-                    Player lp = AquaGyms.CONFIG.getFor(Player.class, leader.getUUID()).getNow(null);
-                    Object[] objects = PlayerHelper.getMarkedTeam(lp, data, true);
-                    Pokemon[] team = new Pokemon[]{null, null, null, null, null, null};
-                    int index = 0;
-                    for(Object obj : objects) {
-                        team[index++] = obj instanceof PokemonData ? ((PokemonData) obj).create(data) : (Pokemon) obj;
-                    }
-
-                    PlayerHelper.swapInTeam(team, leader);
-
-                    String validateChallenger = data.getBattleRulesPlayer().validate(challenger, false);
+                    BattleRulesAG rules = data.getBattleRulesPlayer();
+                    String validateChallenger = rules.validate(challenger, challengerTeam, false);
                     if(!validateChallenger.isEmpty()) {
                         MessageUtils.send(Config.negative("teamNotSuitable", validateChallenger), challenger);
                         MessageUtils.send(Config.neutral("teamNotSuitableC"), leader);
-                        PlayerHelper.clearTempTeam(leader);
-                        PlayerHelper.clearTempTeam(challenger);
                         return false;
                     }
 
                     if(!data.getParent().hasVirtualPokemon()) {
-                        String validateLeader = data.getBattleRulesPlayer().validate(leader, true);
+                        String validateLeader = rules.validate(leader, leaderTeam, true);
                         if (!validateLeader.isEmpty()) {
                             MessageUtils.send(Config.negative("teamNotSuitable", validateLeader), leader);
                             MessageUtils.send(Config.neutral("teamNotSuitableL"), challenger);
                             this.addToQueue(challenger, data);
-                            PlayerHelper.clearTempTeam(leader);
-                            PlayerHelper.clearTempTeam(challenger);
                             return false;
                         }
                     }
 
-                    if(!AquaGyms.EVENT_BUS.post(new StartBattleEvent(challenger, leader, data))) {
+                    if(!AquaGymsEvents.post(new StartBattleEvent(challenger, leader, data))) {
                         challenger = parent.teleportToChallengerPos(challenger);
                         data.killNPC();
                         leader = parent.teleportToLeaderPos(leader);
@@ -295,37 +288,21 @@ public class Queue {
                         if(!waited) {
                             this.delayedChallenges.add(new DelayedChallenge(System.currentTimeMillis(), challenge, challengerTeam, npc));
                             this.cancelChallenges(challenger.getUUID());
-                            PlayerHelper.clearTempTeam(leader);
-                            PlayerHelper.clearTempTeam(challenger);
                             return false;
                         }
 
-                        leader.getPersistentData().putUUID(GymData.GYM_CHALLENGER, challenger.getUUID());
-                        leader.getPersistentData().putString(GymData.GYM_ID, data.getID());
-
-                        BattleRules rules = data.getBattleRulesPlayer().getPixelmonBattleRulesObject(data);
-
-                        PlayerPartyStorage leaderStorage = StorageProxy.getParty(leader);
-                        PlayerPartyStorage challengerStorage = StorageProxy.getParty(challenger);
-                        leaderStorage.heal();
-                        challengerStorage.heal();
-
-                        if(Boolean.TRUE.equals(rules.getOrDefault(BattleRuleRegistry.TEAM_PREVIEW))) {
-                            TeamSelectionRegistry.addTeamSelection(rules, false, leaderStorage, challengerStorage);
-                        } else {
-                            PlayerParticipant leaderPart = new PlayerParticipant(leader, leaderStorage.getAndSendOutFirstAblePokemon(leader));
-                            PlayerParticipant challengerPart = new PlayerParticipant(challenger, challengerStorage.getAndSendOutFirstAblePokemon(challenger));
-                            challengerPart.startedBattle = true;
-                            BattleRegistry.startBattle(new BattleParticipant[]{leaderPart}, new BattleParticipant[]{challengerPart}, rules);
-                        }
-
-                        data.getStats().addMatch(false);
-
-                        MessageUtils.send(Config.positive("battleStart", leader.getName(), parent.getQualifiedName()), challenger);
-                        MessageUtils.send(Config.positive("battleStartL", challenger.getName()), leader);
-                    } else {
-                        PlayerHelper.clearTempTeam(challenger);
-                        PlayerHelper.clearTempTeam(leader);
+                        var battleLeader = leader;
+                        var battleChallenger = challenger;
+                        GymBattles.expect(battleChallenger, battleLeader, data, false);
+                        Mods.pokemon().startPlayerBattle(battleLeader, leaderTeam, battleChallenger, challengerTeam, rules.getBattleSettings(data, true)).thenAccept(battle -> {
+                            if (battle == null) {
+                                GymBattles.forget(battleChallenger.getUUID());
+                            } else {
+                                data.getStats().addMatch(false);
+                                MessageUtils.send(Config.positive("battleStart", battleLeader.getName(), parent.getQualifiedName()), battleChallenger);
+                                MessageUtils.send(Config.positive("battleStartL", battleChallenger.getName()), battleLeader);
+                            }
+                        });
                     }
                     this.cancelChallenges(challenger.getUUID());
                 }
@@ -346,9 +323,17 @@ public class Queue {
         return false;
     }
 
-    @SubscribeEvent
-    public void onTick(TickEvent.ServerTickEvent event) throws PokemonImportException {
-        if(event.phase == TickEvent.Phase.START) {
+    private InteractionResult onTick(ServerTickEventPayload.Pre payload) {
+        try {
+            this.tick();
+        } catch (PokemonImportException e) {
+            TridentLogger.error("Unable to process the gym queue", e);
+        }
+        return InteractionResult.PASS;
+    }
+
+    private void tick() throws PokemonImportException {
+        {
             this.interval++;
             if (this.interval >= Config.settings().getQueueCheckInterval()) {
                 this.interval = 0;
@@ -357,13 +342,13 @@ public class Queue {
                     GymData data = queueData.getData();
                     ServerPlayer challengerPlayer = PlayerHelper.getPlayerForUUID(uuid);
                     if (challengerPlayer != null) {
-                        Player cp = AquaGyms.CONFIG.getFor(Player.class, challengerPlayer.getUUID()).getNow(null);
+                        Player cp = AquaGyms.CONFIG.get(Player.class, challengerPlayer.getUUID()).getNow(null);
                         if (!data.getParent().isInUse()) {
                             if (data.isALeaderOnline(cp)) {
                                 for (de.waterdu.aquagyms.gym.structures.data.Player leader : data.getLeaders()) {
                                     ServerPlayer leaderPlayer = leader.getPlayer();
                                     if (leaderPlayer != null && leader.getTeam().valid()) {
-                                        Player gp = AquaGyms.CONFIG.getFor(Player.class, leaderPlayer.getUUID()).getNow(null);
+                                        Player gp = AquaGyms.CONFIG.get(Player.class, leaderPlayer.getUUID()).getNow(null);
                                         if(gp.isOpen(data)) {
                                             boolean busy = false;
                                             for(Challenge challenge : this.challenges) {
@@ -374,7 +359,7 @@ public class Queue {
                                             }
 
                                             if(!busy) {
-                                                if (!AquaGyms.EVENT_BUS.post(new AddChallengeEvent(challengerPlayer, leaderPlayer, data))) {
+                                                if (!AquaGymsEvents.post(new AddChallengeEvent(challengerPlayer, leaderPlayer, data))) {
                                                     this.challenges.add(new Challenge(leader.getUuid(), leader.getName(), data.getID(),
                                                             challengerPlayer.getUUID(), challengerPlayer.getName().getString()));
                                                     for(RewardCommand rc : data.getChallengeCommandsPlayer()) {
@@ -388,8 +373,7 @@ public class Queue {
                                     }
                                 }
                             } else if (data.getParent().hasNPCLeaders()) {
-                                NPCTrainer npc = data.getNPCEntity();
-                                if (npc == null || !data.isNPCInBattle()) {
+                                if (!data.isNPCInBattle()) {
                                     NPCGym parent = data.getParent();
                                     if (!parent.isInUse() && data.getTeam().valid()) {
                                         String message = Config.format("challengeAcceptedResponse",
@@ -406,13 +390,13 @@ public class Queue {
                                         }
                                         message = Config.format("prefixNeutral").get() + ChatFormatting.GRAY + message;
                                         MessageUtils.send(Text.of(message), challengerPlayer);
-                                        Player pd = AquaGyms.CONFIG.getFor(Player.class, challengerPlayer.getUUID()).getNow(null);
+                                        Player pd = AquaGyms.CONFIG.get(Player.class, challengerPlayer.getUUID()).getNow(null);
 
                                         Challenge challenge = new Challenge(null, "", data.getID(),
                                                 challengerPlayer.getUUID(), challengerPlayer.getName().getString());
 
                                         if(Config.settings().challengersSkipTeamSelection) {
-                                            AquaGyms.QUEUE.startBattle(challenge, StorageProxy.getParty(challengerPlayer).getAll(),
+                                            AquaGyms.QUEUE.startBattle(challenge, Mods.pokemon().party(PlayerReference.get(challengerPlayer)).all(),
                                                     true, pd, data.getEliteFourIfPresent());
                                         } else {
                                             AtlantisUI.open(challengerPlayer, new TeamSelectionUI(challenge, true), true);
@@ -436,8 +420,8 @@ public class Queue {
             for(DelayedChallenge delayedChallenge : this.delayedChallenges) {
                 if(delayedChallenge.getTime() + Config.settings().getQueueTeleportDelay() < System.currentTimeMillis()) {
                     GymData data = delayedChallenge.getChallenge().getGymData();
-                    this.startBattle(delayedChallenge.getChallenge(), delayedChallenge.getChallengerTeam(), delayedChallenge.isNpc(), true,
-                            AquaGyms.CONFIG.getFor(Player.class, delayedChallenge.getChallenge().getChallenger()).getNow(null), data.getEliteFourIfPresent());
+                    this.startBattle(delayedChallenge.getChallenge(), delayedChallenge.getChallengerTeam(), delayedChallenge.isNpc(), true, true,
+                            AquaGyms.CONFIG.get(Player.class, delayedChallenge.getChallenge().getChallenger()).getNow(null), data.getEliteFourIfPresent());
                     this.delayedChallenges.remove(delayedChallenge);
                 }
             }
@@ -478,11 +462,11 @@ public class Queue {
         return queue;
     }
 
-    @SubscribeEvent
-    public void onLogOff(PlayerEvent.PlayerLoggedOutEvent event) {
-        if(event.getEntity() instanceof ServerPlayer player) {
+    private InteractionResult onLogOff(PlayerEventPayload.LogOut payload) {
+        if(payload.player() instanceof ServerPlayer player) {
             this.cancelChallenges(player.getUUID());
             this.removeFromQueue(player);
         }
+        return InteractionResult.PASS;
     }
 }

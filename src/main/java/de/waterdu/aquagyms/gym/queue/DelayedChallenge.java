@@ -1,9 +1,11 @@
 package de.waterdu.aquagyms.gym.queue;
 
-import com.pixelmonmod.pixelmon.api.pokemon.Pokemon;
+import de.waterdu.atlantis.mod.wrapper.pokemon.pokemon.UPokemon;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.Setter;
+
+import java.util.List;
 
 @Getter
 @Setter
@@ -12,6 +14,6 @@ public class DelayedChallenge {
 
     private long time;
     private Challenge challenge;
-    private Pokemon[] challengerTeam;
+    private List<? extends UPokemon<?>> challengerTeam;
     private boolean npc;
 }

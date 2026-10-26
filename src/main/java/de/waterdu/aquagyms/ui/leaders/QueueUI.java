@@ -1,7 +1,7 @@
 package de.waterdu.aquagyms.ui.leaders;
 
-import com.pixelmonmod.pixelmon.api.pokemon.export.exception.PokemonImportException;
 import de.waterdu.aquagyms.AquaGyms;
+import de.waterdu.aquagyms.exceptions.PokemonImportException;
 import de.waterdu.aquagyms.file.Player;
 import de.waterdu.aquagyms.gym.queue.Challenge;
 import de.waterdu.aquagyms.gym.queue.QueueData;
@@ -11,7 +11,8 @@ import de.waterdu.aquagyms.helper.Config;
 import de.waterdu.aquagyms.helper.Gyms;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
-import de.waterdu.atlantis.ui.api.ClickState;
+import de.waterdu.atlantis.ui.api.ButtonCollector;
+import de.waterdu.atlantis.ui.api.Click;
 import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
@@ -21,7 +22,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.Blocks;
 
 import java.util.List;
-import java.util.Set;
 
 public class QueueUI implements Page {
 
@@ -47,17 +47,17 @@ public class QueueUI implements Page {
     }
 
     @Override
-    public PageOptions getPageOptions(PlayerReference player) {
+    public PageOptions options(PlayerReference player) {
         return PageOptions.builder()
-                .setInventoryHidden(true)
-                .setRows(2)
-                .setTitle(Config.format("queueUI"))
+                .inventoryHidden(true)
+                .rows(2)
+                .title(Config.format("queueUI"))
                 .build();
     }
 
     @Override
-    public void addButtons(PlayerReference player, Set<Button> buttons) {
-        int rows = this.getPageOptions(player).getRows();
+    public void addButtons(PlayerReference player, ButtonCollector buttons) {
+        int rows = this.options(player).rows();
         int size = 9 * (rows - 1);
         int count = this.queue.size();
         int maxPage = (count - 1) / size;
@@ -91,23 +91,23 @@ public class QueueUI implements Page {
             buttons.add(this.challenge.getButton(13));
         } else {
             buttons.add(new Button.Builder()
-                    .setName(Config.format("noChallenger").prepend(ChatFormatting.RED))
-                    .setItem(Blocks.BARRIER)
-                    .setIndex(13)
+                    .name(Config.format("noChallenger").prepend(ChatFormatting.RED))
+                    .item(Blocks.BARRIER)
+                    .index(13)
                     .build()
             );
         }
     }
 
     @Override
-    public void onButtonClick(PlayerReference player, int index, ClickState clickState) {
-        Player gp = AquaGyms.CONFIG.getFor(Player.class, player.uuid()).getNow(null);
+    public void onButtonClick(PlayerReference player, int index, Click click) {
+        Player gp = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
 
         if(index == -999) {
             AtlantisUI.open(player, new QueueUI(player));
         } else if(index == 13) {
             if(this.challenge != null) {
-                if(clickState.getStyle() == ClickState.ClickStyle.SHIFT) {
+                if(click.style().isShift()) {
                     ServerPlayer challenger = this.challenge.getChallengerPlayer();
                     if(challenger != null) {
                         MessageUtils.send(Config.neutral("cancelledChallengeByLeader", player.name(), this.challenge.getGymData().getVenueName()), challenger);
@@ -128,12 +128,12 @@ public class QueueUI implements Page {
         } else if(index == 17) {
             AtlantisUI.open(player, new QueueUI(this, this.page + 1));
         } else {
-            int rows = this.getPageOptions(player).getRows();
+            int rows = this.options(player).rows();
             int size = 9 * (rows - 1);
             int i = (this.page * size) + index;
             if(i >= 0 && i < this.queue.size()) {
                 QueueData data = this.queue.get(i);
-                if(clickState.getStyle() == ClickState.ClickStyle.SHIFT) {
+                if(click.style().isShift()) {
                     ServerPlayer challenger = data.getPlayerEntity();
                     if(challenger != null) {
                         MessageUtils.send(Config.neutral("removedFromQueue", player.name(), data.getData().getVenueName()), challenger);
@@ -149,7 +149,7 @@ public class QueueUI implements Page {
                     AquaGyms.QUEUE.addChallenge(new Challenge(player.uuid(), player.name(), data.getData().getID(),
                             data.getPlayer(), data.getName()));
                     for(RewardCommand rc : data.getData().getChallengeCommandsPlayer()) {
-                        CommandExecutor.run(rc, false, AquaGyms.CONFIG.getFor(Player.class, data.getPlayer()).getNow(null), data.getData(), player.entityDirect());
+                        CommandExecutor.run(rc, false, AquaGyms.CONFIG.get(Player.class, data.getPlayer()).getNow(null), data.getData(), player.entityDirect());
                     }
                 }
                 AquaGyms.QUEUE.removeFromQueue(data.getPlayer());

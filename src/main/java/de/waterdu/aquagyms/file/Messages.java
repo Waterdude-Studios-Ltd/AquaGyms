@@ -1,7 +1,7 @@
 package de.waterdu.aquagyms.file;
 
 import de.waterdu.aquagyms.AquaGyms;
-import de.waterdu.atlantis.file.auto.AtlantisConfig;
+import de.waterdu.atlantis.file.auto.FileBackedObject;
 import de.waterdu.atlantis.file.datatypes.Configuration;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -10,7 +10,7 @@ import lombok.Setter;
 @Setter
 @Getter
 @NoArgsConstructor
-@AtlantisConfig(modID = AquaGyms.MODID, path = "lang.json", lang = true)
+@FileBackedObject(mod = AquaGyms.ID, path = "lang.json", i18n = true)
 public class Messages implements Configuration {
 
     public String prefixNeutral = "&0[&#@55FFFF-00AAAAAquaGyms&#000000]&7 ";
@@ -128,7 +128,6 @@ public class Messages implements Configuration {
     public String teamNotSuitableL = "&7Your opponent doesn't have a valid team! You have been re-added to the queue.";
     public String battleCooldown = "&7You have recently fought against the %1&c! Time remaining: %2";
     public String battleRequirements = "&7You do not have the badge requirements to battle the %1&c!";
-    public String questRequirementsErr = "&7You have not completed the quests required to battle the %1&c!";
     public String battleFeeCantAfford = "&7You don't have $%1 for the battle fee!";
     public String battleFee = "&7You paid a fee of $%1.";
     public String battleFeePaid = "&7You collected a fee of $%1!";
@@ -160,7 +159,6 @@ public class Messages implements Configuration {
     public String onSpectate = "Spectating %1&7.";
 
     public String badgeRequirements = "Badge Requirements:";
-    public String questRequirements = "Quest Requirements:";
     public String difficulty = "Difficulty: ";
     public String givenBy = "Given By: ";
     public String obtained = "Obtained: ";

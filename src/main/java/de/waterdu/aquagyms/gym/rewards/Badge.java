@@ -73,10 +73,10 @@ public class Badge {
 
     public Button getBadgeButton(int index) {
         return Button.builder()
-                .setName(this.getGymData().getBadgeName())
-                .setLore(this.getGymData().getItemLore(this))
-                .setItem(this.getGymData().generateBadge())
-                .setIndex(index)
+                .name(this.getGymData().getBadgeName())
+                .lore(this.getGymData().getItemLore(this))
+                .item(this.getGymData().generateBadge())
+                .index(index)
                 .build();
     }
 

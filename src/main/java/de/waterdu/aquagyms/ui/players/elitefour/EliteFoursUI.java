@@ -1,6 +1,5 @@
 package de.waterdu.aquagyms.ui.players.elitefour;
 
-import com.pixelmonmod.pixelmon.api.registries.PixelmonItems;
 import de.waterdu.aquagyms.AquaGyms;
 import de.waterdu.aquagyms.file.Decorations;
 import de.waterdu.aquagyms.file.Settings;
@@ -8,19 +7,18 @@ import de.waterdu.aquagyms.gym.EliteFour;
 import de.waterdu.aquagyms.gym.structures.data.Category;
 import de.waterdu.aquagyms.helper.Config;
 import de.waterdu.aquagyms.helper.Gyms;
-import de.waterdu.aquagyms.helper.ItemHelper;
 import de.waterdu.aquagyms.helper.TextHelper;
 import de.waterdu.aquagyms.ui.players.CategoriesUI;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
-import de.waterdu.atlantis.ui.api.ClickState;
+import de.waterdu.atlantis.ui.api.ButtonCollector;
+import de.waterdu.atlantis.ui.api.Click;
 import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
 
 import java.util.Comparator;
 import java.util.List;
-import java.util.Set;
 
 public class EliteFoursUI implements Page {
 
@@ -44,16 +42,16 @@ public class EliteFoursUI implements Page {
     }
 
     @Override
-    public PageOptions getPageOptions(PlayerReference player) {
+    public PageOptions options(PlayerReference player) {
         return PageOptions.builder()
-                .setInventoryHidden(true)
-                .setRows(Config.settings().getE4ScreenRows())
-                .setTitle(Config.format("e4sUI", this.category.getNameNoFormatting(), this.page + 1))
+                .inventoryHidden(true)
+                .rows(Config.settings().getE4ScreenRows())
+                .title(Config.format("e4sUI", this.category.getNameNoFormatting(), this.page + 1))
                 .build();
     }
 
     @Override
-    public void addButtons(PlayerReference player, Set<Button> buttons) {
+    public void addButtons(PlayerReference player, ButtonCollector buttons) {
         AquaGyms.CONFIG.get(Decorations.class).createDecorations(buttons, 8);
 
         Settings settings = Config.settings();
@@ -88,13 +86,13 @@ public class EliteFoursUI implements Page {
                 settings.nextPageE4Index).build());
         if(Config.settings().getOnlyCategory(true) == null) {
             buttons.add(Button.of(Config.format("categories").prepend(Config.settings().getCategoryButtonColour()),
-                    ItemHelper.getStackFromString(Config.settings().getCategoryButtonItem(), PixelmonItems.electric_gem),
+                    Config.settings().getCategoryButtonItem().newStack(),
                     settings.categoriesE4Index).build());
         }
     }
 
     @Override
-    public void onButtonClick(PlayerReference player, int index, ClickState clickState) {
+    public void onButtonClick(PlayerReference player, int index, Click click) {
         Settings settings = Config.settings();
         if(index == settings.prevPageE4Index) {
             AtlantisUI.open(player, new EliteFoursUI(this.category, this.eliteFours, this.page - 1, player));

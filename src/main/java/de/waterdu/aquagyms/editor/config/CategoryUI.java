@@ -10,18 +10,18 @@ import de.waterdu.aquagyms.helper.Config;
 import de.waterdu.aquagyms.helper.GuiHelper;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
-import de.waterdu.atlantis.ui.api.ClickState;
+import de.waterdu.atlantis.ui.api.ButtonCollector;
+import de.waterdu.atlantis.ui.api.Click;
 import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
-import de.waterdu.atlantis.util.item.ParsedItemStack;
+import de.waterdu.atlantis.util.item.ConfigurableItemStack;
 import lombok.SneakyThrows;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 
 import java.util.List;
-import java.util.Set;
 
 public class CategoryUI implements Page {
 
@@ -39,13 +39,13 @@ public class CategoryUI implements Page {
     }
 
     @Override
-    public PageOptions getPageOptions(PlayerReference player) {
-        return PageOptions.builder().setRows(4).setTitle("Category Editor").setInventoryHidden(true).build();
+    public PageOptions options(PlayerReference player) {
+        return PageOptions.builder().rows(4).title("Category Editor").inventoryHidden(true).build();
     }
 
     @SneakyThrows
     @Override
-    public void addButtons(PlayerReference player, Set<Button> buttons) {
+    public void addButtons(PlayerReference player, ButtonCollector buttons) {
         Settings config = Config.settings();
 
         if(this.selection == null) {
@@ -89,7 +89,7 @@ public class CategoryUI implements Page {
         }
     }
 
-    private Button getItemButton(String name, ParsedItemStack value, int index) {
+    private Button getItemButton(String name, ConfigurableItemStack value, int index) {
         Item selected = value.stack().getItem();
         if(selected == null) {
             selected = Item.BY_BLOCK.get(Blocks.BARRIER);
@@ -109,7 +109,7 @@ public class CategoryUI implements Page {
 
     @SneakyThrows
     @Override
-    public void onButtonClick(PlayerReference player, int index, ClickState clickState) {
+    public void onButtonClick(PlayerReference player, int index, Click click) {
         if(index == -999) {
             LastEditorUI.saveLastUI(player, this);
             return;
@@ -142,9 +142,9 @@ public class CategoryUI implements Page {
                     AtlantisUI.open(player, new ItemFieldUI("Display Item", this, this.selection, this.selection.getClass().getDeclaredField("displayItem")));
                     break;
                 case 19:
-                    if(clickState.getStyle() == ClickState.ClickStyle.NORMAL) {
+                    if(click.style().isNormal()) {
                         this.selection.setDisplayIndex(this.selection.getDisplayIndex() + 1);
-                    } else if(clickState.getStyle() == ClickState.ClickStyle.SHIFT) {
+                    } else if(click.style().isShift()) {
                         this.selection.setDisplayIndex(this.selection.getDisplayIndex() - 1);
                     }
                     AtlantisUI.open(player, new CategoryUI(this));
@@ -158,7 +158,7 @@ public class CategoryUI implements Page {
                     AtlantisUI.open(player, new CategoryUI(this));
                     break;
                 case 16:
-                    if(config.categories.size() > 1 && clickState.getStyle() == ClickState.ClickStyle.SHIFT) {
+                    if(config.categories.size() > 1 && click.style().isShift()) {
                         config.getCategories().remove(this.selection);
                         AquaGyms.CONFIG.save(Settings.class);
                         AtlantisUI.open(player, new CategoryUI(this.page, null));

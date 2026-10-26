@@ -16,16 +16,15 @@ import de.waterdu.aquagyms.helper.Config;
 import de.waterdu.aquagyms.helper.GuiHelper;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
-import de.waterdu.atlantis.ui.api.ClickState;
+import de.waterdu.atlantis.ui.api.ButtonCollector;
+import de.waterdu.atlantis.ui.api.Click;
 import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
-import de.waterdu.atlantis.util.item.ParsedItemStack;
+import de.waterdu.atlantis.util.item.ConfigurableItemStack;
 import lombok.SneakyThrows;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
-
-import java.util.Set;
 
 public class ConfigUI implements Page {
 
@@ -40,12 +39,12 @@ public class ConfigUI implements Page {
     }
 
     @Override
-    public PageOptions getPageOptions(PlayerReference player) {
-        return PageOptions.builder().setRows(6).setTitle("Config Editor").setInventoryHidden(true).build();
+    public PageOptions options(PlayerReference player) {
+        return PageOptions.builder().rows(6).title("Config Editor").inventoryHidden(true).build();
     }
 
     @Override
-    public void addButtons(PlayerReference player, Set<Button> buttons) {
+    public void addButtons(PlayerReference player, ButtonCollector buttons) {
         
         Settings config = Config.settings();
 
@@ -153,7 +152,7 @@ public class ConfigUI implements Page {
     
     private Button getNumberButton(PlayerReference player, String name, int value, int index) {
         if(!PermGates.hasPermission(player, this, this.page, index)) {
-            return Button.builder().setIndex(index).setItem(Blocks.BARRIER).setName(Config.format("configNoPerms")).build();
+            return Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build();
         }
         return Button.of(
                 ChatFormatting.YELLOW + name,
@@ -163,7 +162,7 @@ public class ConfigUI implements Page {
 
     private Button getBooleanButton(PlayerReference player, String name, boolean value, int index) {
         if(!PermGates.hasPermission(player, this, this.page, index)) {
-            return Button.builder().setIndex(index).setItem(Blocks.BARRIER).setName(Config.format("configNoPerms")).build();
+            return Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build();
         }
         return Button.of(
                 ChatFormatting.GOLD + name,
@@ -173,16 +172,16 @@ public class ConfigUI implements Page {
 
     private Button getSpecialButton(PlayerReference player, String name, int index) {
         if(!PermGates.hasPermission(player, this, this.page, index)) {
-            return Button.builder().setIndex(index).setItem(Blocks.BARRIER).setName(Config.format("configNoPerms")).build();
+            return Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build();
         }
         return Button.of(
                 ChatFormatting.LIGHT_PURPLE + name, null,
                 new ItemStack(Blocks.MAGENTA_STAINED_GLASS_PANE), index).build();
     }
 
-    private Button getItemButton(PlayerReference player, String name, ParsedItemStack value, int index) {
+    private Button getItemButton(PlayerReference player, String name, ConfigurableItemStack value, int index) {
         if(!PermGates.hasPermission(player, this, this.page, index)) {
-            return Button.builder().setIndex(index).setItem(Blocks.BARRIER).setName(Config.format("configNoPerms")).build();
+            return Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build();
         }
         return Button.of(
                 ChatFormatting.AQUA + name,
@@ -192,7 +191,7 @@ public class ConfigUI implements Page {
 
     private Button getStringButton(PlayerReference player, String name, Object value, int index) {
         if(!PermGates.hasPermission(player, this, this.page, index)) {
-            return Button.builder().setIndex(index).setItem(Blocks.BARRIER).setName(Config.format("configNoPerms")).build();
+            return Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build();
         }
         return Button.of(
                 ChatFormatting.DARK_PURPLE + name,
@@ -202,7 +201,7 @@ public class ConfigUI implements Page {
 
     private Button getColourButton(PlayerReference player, String name, ChatFormatting color, int index) {
         if(!PermGates.hasPermission(player, this, this.page, index)) {
-            return Button.builder().setIndex(index).setItem(Blocks.BARRIER).setName(Config.format("configNoPerms")).build();
+            return Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build();
         }
         return Button.of(
                 color + name,
@@ -212,7 +211,7 @@ public class ConfigUI implements Page {
 
     @SneakyThrows
     @Override
-    public void onButtonClick(PlayerReference player, int index, ClickState clickState) {
+    public void onButtonClick(PlayerReference player, int index, Click click) {
         if(!PermGates.hasPermission(player, this, this.page, index)) {
             return;
         }

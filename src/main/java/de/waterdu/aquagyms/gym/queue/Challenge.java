@@ -1,12 +1,12 @@
 package de.waterdu.aquagyms.gym.queue;
 
-import com.pixelmonmod.pixelmon.battles.BattleRegistry;
 import de.waterdu.aquagyms.gym.structures.data.GymData;
 import de.waterdu.aquagyms.gym.structures.data.Player;
 import de.waterdu.aquagyms.helper.ChatFormatting;
 import de.waterdu.aquagyms.helper.Config;
 import de.waterdu.aquagyms.helper.Gyms;
 import de.waterdu.aquagyms.helper.PlayerHelper;
+import de.waterdu.atlantis.mod.Mods;
 import de.waterdu.atlantis.ui.api.Button;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -58,7 +58,7 @@ public class Challenge {
 
     public boolean canBeAccepted() {
         if (this.leader != null) {
-            if (BattleRegistry.getBattle(this.getLeaderPlayer()) != null) {
+            if (this.getLeaderPlayer() != null && Mods.pokemon().isInBattle(this.getLeaderPlayer())) {
                 return false;
             }
         } else {
@@ -67,7 +67,7 @@ public class Challenge {
             }
         }
         ServerPlayer challenger = this.getChallengerPlayer();
-        return challenger != null && BattleRegistry.getBattle(challenger) == null;
+        return challenger != null && !Mods.pokemon().isInBattle(challenger);
     }
 
     public Button getButton(int index) {

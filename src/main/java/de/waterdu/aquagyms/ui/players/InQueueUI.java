@@ -12,9 +12,11 @@ import de.waterdu.aquagyms.gym.structures.data.GymDataE4;
 import de.waterdu.aquagyms.gym.structures.data.Player;
 import de.waterdu.aquagyms.helper.ChatFormatting;
 import de.waterdu.aquagyms.helper.Config;
+import de.waterdu.atlantis.trident.TridentLogger;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
-import de.waterdu.atlantis.ui.api.ClickState;
+import de.waterdu.atlantis.ui.api.ButtonCollector;
+import de.waterdu.atlantis.ui.api.Click;
 import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
@@ -23,8 +25,6 @@ import de.waterdu.atlantis.util.text.Text;
 import lombok.AllArgsConstructor;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.Blocks;
-
-import java.util.Set;
 
 @AllArgsConstructor
 public class InQueueUI implements Page {
@@ -38,15 +38,15 @@ public class InQueueUI implements Page {
     }
 
     @Override
-    public PageOptions getPageOptions(PlayerReference player) {
+    public PageOptions options(PlayerReference player) {
         return PageOptions.builder()
-                .setInventoryHidden(true)
-                .setTitle(this.queuingFor != null ? Config.format("queuing") : Config.format("challengeSent"))
+                .inventoryHidden(true)
+                .title(this.queuingFor != null ? Config.format("queuing") : Config.format("challengeSent"))
                 .build();
     }
 
     @Override
-    public void addButtons(PlayerReference player, Set<Button> buttons) {
+    public void addButtons(PlayerReference player, ButtonCollector buttons) {
         AquaGyms.CONFIG.get(Decorations.class).createDecorations(buttons, 3);
         GymData data = this.queuingFor != null ? this.queuingFor : this.challenge.getGymData();
         NPCGym gym = data.getParent();
@@ -62,42 +62,42 @@ public class InQueueUI implements Page {
             typeString = e4.getTypeString();
         }
         buttons.add(Button.builder()
-                .setName(gym.getQualifiedName())
-                .addLoreLine(Config.format("typing").append(typeString))
-                .addLoreLine(Config.format("difficulty").append(data.getDifficulty().getFormattedName()))
-                .setItem(data.generateBadge())
-                .setIndex(10)
+                .name(gym.getQualifiedName())
+                .loreLine(Config.format("typing").append(typeString))
+                .loreLine(Config.format("difficulty").append(data.getDifficulty().getFormattedName()))
+                .item(data.generateBadge())
+                .index(10)
                 .build()
         );
         if(this.queuingFor != null) {
             buttons.add(Button.builder()
-                    .setName(Config.format("leaveQueue"))
-                    .setItem(Blocks.BARRIER)
-                    .setIndex(16)
+                    .name(Config.format("leaveQueue"))
+                    .item(Blocks.BARRIER)
+                    .index(16)
                     .build()
             );
         } else if(this.challenge != null) {
             Player p = this.challenge.getLeaderPlayerObject();
             buttons.add(Button.builder()
-                    .setName(Text.of(ChatFormatting.AQUA + p.getName()))
-                    .setItem(p.getSkull())
-                    .setIndex(11)
+                    .name(Text.of(ChatFormatting.AQUA + p.getName()))
+                    .item(p.getSkull())
+                    .index(11)
                     .build()
             );
             buttons.add(Button.builder()
-                    .setName(Config.format("withdrawChallenge"))
-                    .setItem(Blocks.BARRIER)
-                    .setIndex(16)
+                    .name(Config.format("withdrawChallenge"))
+                    .item(Blocks.BARRIER)
+                    .index(16)
                     .build()
             );
         } else {
-            AquaGyms.LOG.error("{} is viewing InQueueUI with neither a queue or challenge active!", player.name());
+            TridentLogger.error("{} is viewing InQueueUI with neither a queue or challenge active!", player.name());
             AtlantisUI.close(player);
         }
     }
 
     @Override
-    public void onButtonClick(PlayerReference player, int index, ClickState clickState) {
+    public void onButtonClick(PlayerReference player, int index, Click click) {
         if(index == 16) {
             if(this.queuingFor != null) {
                 AquaGyms.QUEUE.removeFromQueue(player);

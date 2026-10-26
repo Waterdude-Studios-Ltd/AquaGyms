@@ -8,42 +8,41 @@ import de.waterdu.aquagyms.ui.players.elitefour.EliteFoursUI;
 import de.waterdu.aquagyms.ui.players.gym.GymsUI;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
-import de.waterdu.atlantis.ui.api.ClickState;
+import de.waterdu.atlantis.ui.api.ButtonCollector;
+import de.waterdu.atlantis.ui.api.Click;
 import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
 
-import java.util.Set;
-
 public class GymOrE4UI implements Page {
 
     @Override
-    public void addButtons(PlayerReference player, Set<Button> buttons) {
+    public void addButtons(PlayerReference player, ButtonCollector buttons) {
         AquaGyms.CONFIG.get(Decorations.class).createDecorations(buttons, 0);
         buttons.add(Button.builder()
-                .setName(Config.format("gyms").prepend(Config.settings().getGymsButtonColour().toString()))
-                .setItem(Config.settings().getGymsButtonItem())
-                .setIndex(11)
+                .name(Config.format("gyms").prepend(Config.settings().getGymsButtonColour().toString()))
+                .item(Config.settings().getGymsButtonItem())
+                .index(11)
                 .build()
         );
         buttons.add(Button.builder()
-                .setName(Config.format("eliteFours").prepend(Config.settings().getE4ButtonColour().toString()))
-                .setItem(Config.settings().getE4ButtonItem())
-                .setIndex(15)
+                .name(Config.format("eliteFours").prepend(Config.settings().getE4ButtonColour().toString()))
+                .item(Config.settings().getE4ButtonItem())
+                .index(15)
                 .build()
         );
     }
 
     @Override
-    public PageOptions getPageOptions(PlayerReference player) {
+    public PageOptions options(PlayerReference player) {
         return PageOptions.builder()
-                .setInventoryHidden(true)
-                .setTitle(Config.format("mainUI"))
+                .inventoryHidden(true)
+                .title(Config.format("mainUI"))
                 .build();
     }
 
     @Override
-    public void onButtonClick(PlayerReference player, int index, ClickState clickState) {
+    public void onButtonClick(PlayerReference player, int index, Click click) {
         if(index == 11) {
             Category category = Config.settings().getOnlyCategory(false);
             if(category != null) {

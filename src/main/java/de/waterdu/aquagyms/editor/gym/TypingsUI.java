@@ -1,25 +1,23 @@
 package de.waterdu.aquagyms.editor.gym;
 
-import com.pixelmonmod.pixelmon.api.pokemon.Element;
-import com.pixelmonmod.pixelmon.api.registries.PixelmonItems;
 import de.waterdu.aquagyms.AquaGyms;
 import de.waterdu.aquagyms.editor.generic.LastEditorUI;
 import de.waterdu.aquagyms.gym.EliteFour;
 import de.waterdu.aquagyms.gym.Gym;
 import de.waterdu.aquagyms.helper.ChatFormatting;
+import de.waterdu.aquagyms.helper.TypeHelper;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
-import de.waterdu.atlantis.ui.api.ClickState;
+import de.waterdu.atlantis.ui.api.ButtonCollector;
+import de.waterdu.atlantis.ui.api.Click;
 import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
 import lombok.SneakyThrows;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 
 import java.util.List;
-import java.util.Set;
 
 public class TypingsUI implements Page {
 
@@ -54,14 +52,14 @@ public class TypingsUI implements Page {
     }
 
     @Override
-    public PageOptions getPageOptions(PlayerReference player) {
-        return PageOptions.builder().setRows(4).setTitle("Typings Editor").setInventoryHidden(true).build();
+    public PageOptions options(PlayerReference player) {
+        return PageOptions.builder().rows(4).title("Typings Editor").inventoryHidden(true).build();
     }
 
     @SneakyThrows
     @Override
-    public void addButtons(PlayerReference player, Set<Button> buttons) {
-        List<Element> typeList;
+    public void addButtons(PlayerReference player, ButtonCollector buttons) {
+        List<TypeHelper> typeList;
         if(this.gym != null) {
             buttons.add(Button.of(ChatFormatting.LIGHT_PURPLE + this.name,
                     ChatFormatting.RESET + "" + ChatFormatting.GRAY + this.gym.getTypeString(),
@@ -74,78 +72,24 @@ public class TypingsUI implements Page {
             typeList = this.e4.getTypes().get(this.e4Ordinal);
         }
 
-        Element[] values = Element.values();
+        TypeHelper[] values = TypeHelper.values();
         for(int i = 0; i < values.length; i++) {
-            Element type = values[i];
+            TypeHelper type = values[i];
             boolean contains = typeList.contains(type);
-            buttons.add(Button.of((contains ? ChatFormatting.GREEN : ChatFormatting.RED) + type.getName(),
-                    null, this.gemToStack(type), i).setEffect(contains).build());
+            buttons.add(Button.of((contains ? ChatFormatting.GREEN : ChatFormatting.RED) + type.getName().get(),
+                    null, this.gemToStack(type), i).effect(contains).build());
         }
 
         buttons.add(Button.of(ChatFormatting.BLUE + "Save and Go Back", null, new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE), 32).build());
     }
 
-    private ItemStack gemToStack(Element gem) {
-        Item item = PixelmonItems.normal_gem;
-        switch (gem) {
-            case BUG:
-                item = PixelmonItems.bug_gem;
-                break;
-            case ICE:
-                item = PixelmonItems.ice_gem;
-                break;
-            case DARK:
-                item = PixelmonItems.dark_gem;
-                break;
-            case FIRE:
-                item = PixelmonItems.fire_gem;
-                break;
-            case ROCK:
-                item = PixelmonItems.rock_gem;
-                break;
-            case FAIRY:
-                item = PixelmonItems.fairy_gem;
-                break;
-            case GHOST:
-                item = PixelmonItems.ghost_gem;
-                break;
-            case GRASS:
-                item = PixelmonItems.grass_gem;
-                break;
-            case STEEL:
-                item = PixelmonItems.steel_gem;
-                break;
-            case WATER:
-                item = PixelmonItems.water_gem;
-                break;
-            case DRAGON:
-                item = PixelmonItems.dragon_gem;
-                break;
-            case FLYING:
-                item = PixelmonItems.flying_gem;
-                break;
-            case GROUND:
-                item = PixelmonItems.ground_gem;
-                break;
-            case POISON:
-                item = PixelmonItems.poison_gem;
-                break;
-            case PSYCHIC:
-                item = PixelmonItems.psychic_gem;
-                break;
-            case ELECTRIC:
-                item = PixelmonItems.electric_gem;
-                break;
-            case FIGHTING:
-                item = PixelmonItems.fighting_gem;
-                break;
-        }
-        return new ItemStack(item);
+    private ItemStack gemToStack(TypeHelper gem) {
+        return new ItemStack(gem.getItem());
     }
 
     @SneakyThrows
     @Override
-    public void onButtonClick(PlayerReference player, int index, ClickState clickState) {
+    public void onButtonClick(PlayerReference player, int index, Click click) {
         if (index == -999) {
             LastEditorUI.saveLastUI(player, this);
             return;
@@ -158,9 +102,9 @@ public class TypingsUI implements Page {
             }
             AtlantisUI.open(player, this.parent);
         } else if (index >= 0 && index <= 18) {
-            Element type = Element.values()[index];
+            TypeHelper type = TypeHelper.values()[index];
 
-            List<Element> typeList;
+            List<TypeHelper> typeList;
             if (this.gym != null) {
                 typeList = this.gym.types;
             } else {

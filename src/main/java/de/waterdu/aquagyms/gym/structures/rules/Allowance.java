@@ -1,18 +1,16 @@
 package de.waterdu.aquagyms.gym.structures.rules;
 
 import com.google.common.collect.Lists;
-import com.pixelmonmod.pixelmon.api.pokemon.Pokemon;
-import com.pixelmonmod.pixelmon.api.pokemon.ability.Ability;
-import com.pixelmonmod.pixelmon.api.storage.PlayerPartyStorage;
-import de.waterdu.aquagyms.AquaGyms;
 import de.waterdu.aquagyms.helper.Config;
-import de.waterdu.atlantis.util.item.ParsedItemStack;
+import de.waterdu.aquagyms.helper.ModItems;
+import de.waterdu.atlantis.mod.Mods;
+import de.waterdu.atlantis.mod.wrapper.pokemon.pokemon.UPokemon;
+import de.waterdu.atlantis.trident.TridentLogger;
+import de.waterdu.atlantis.util.item.ConfigurableItemStack;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import net.minecraft.network.chat.Component;
-import net.minecraft.world.item.Item;
 
 import java.util.List;
 
@@ -40,27 +38,16 @@ public class Allowance implements Cloneable {
         return allowance;
     }
 
-    public String checkValidity(PlayerPartyStorage pps) {
+    public String checkValidity(List<? extends UPokemon<?>> team) {
         int seen = 0;
         outer:
-        for(Pokemon pokemon : pps.getAll()) {
-            if(pokemon != null && !pokemon.isEgg()) {
+        for(var pokemon : team) {
+            if(!pokemon.isEgg()) {
                 for(SpeciesAG species : this.species) {
-                    if(species.getSpecies() != null) {
-                        if (pokemon.getSpecies().is(species.getPixelmonSpecies())) {
-                            if (species.getForm().isEmpty() ||
-                                    species.getForm().equalsIgnoreCase(pokemon.getForm().getName().replace("-", ""))) {
-                                String heldItem = pokemon.getHeldItem().getItem().builtInRegistryHolder().key().location().getPath();
-                                if (species.getHeldItem().isEmpty() ||
-                                        species.getHeldItem().equalsIgnoreCase(heldItem.replace("-", ""))) {
-                                    if (species.getAbility() == -1 || species.getAbility() == pokemon.getForm().getAbilities().getAbilitySlot(pokemon.getAbility())) {
-                                        seen++;
-                                        if (seen > this.count) {
-                                            break outer;
-                                        }
-                                    }
-                                }
-                            }
+                    if(species.matches(pokemon)) {
+                        seen++;
+                        if (seen > this.count) {
+                            break outer;
                         }
                     }
                 }
@@ -72,30 +59,26 @@ public class Allowance implements Cloneable {
     public String getList() {
         StringBuilder builder = new StringBuilder();
         for(SpeciesAG species : this.species) {
-            if(species.getSpecies() != null) {
-                species.getPixelmonSpecies().ifPresent(s -> {
-                    if (builder.length() != 0) {
-                        builder.append(", ");
+            if(species.getPokemonSpecies().isPresent()) {
+                if (builder.length() != 0) {
+                    builder.append(", ");
+                }
+                if (!species.getAbility().isEmpty()) {
+                    var ability = Mods.pokemon().ability(species.getAbility());
+                    builder.append(ability == null ? species.getAbility() : ability.displayName().getString()).append(" ");
+                }
+                builder.append(species.getSpecies());
+                if (!species.getForm().isEmpty()) {
+                    builder.append("-").append(species.getForm());
+                }
+                if (!species.getHeldItem().isEmpty()) {
+                    var item = ConfigurableItemStack.of(ModItems.namespace() + ":" + species.getHeldItem()).stack();
+                    if(!item.isEmpty()) {
+                        builder.append(" w/ ").append(item.getHoverName().getString());
                     }
-                    if (species.getAbility() > -1) {
-                        Ability ability = s.getForm(species.getForm()).getAbilities().resolveFromOldStyleSlot(species.getAbility());
-                        if(ability != null) {
-                            builder.append(ability.getLocalizedName()).append(" ");
-                        }
-                    }
-                    builder.append(species.getSpecies());
-                    if (!species.getForm().isEmpty()) {
-                        builder.append("-").append(species.getForm());
-                    }
-                    if (!species.getHeldItem().isEmpty()) {
-                        Item item = ParsedItemStack.of("pixelmon:" + species.getHeldItem()).stack().getItem();
-                        if(item != null) {
-                            builder.append(" w/ ").append(Component.translatable(item.getDescriptionId()).getString());
-                        }
-                    }
-                });
+                }
             } else {
-                AquaGyms.LOG.warn("Invalid allowance spotted!");
+                TridentLogger.warn("Invalid allowance spotted!");
             }
         }
         return builder.toString();

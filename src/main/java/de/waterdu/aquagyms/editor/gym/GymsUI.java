@@ -1,6 +1,5 @@
 package de.waterdu.aquagyms.editor.gym;
 
-import com.pixelmonmod.pixelmon.api.pokemon.Element;
 import de.waterdu.aquagyms.AquaGyms;
 import de.waterdu.aquagyms.editor.PermGates;
 import de.waterdu.aquagyms.editor.StartUI;
@@ -8,13 +7,15 @@ import de.waterdu.aquagyms.editor.generic.LastEditorUI;
 import de.waterdu.aquagyms.gym.Gym;
 import de.waterdu.aquagyms.helper.ChatFormatting;
 import de.waterdu.aquagyms.helper.Config;
+import de.waterdu.aquagyms.helper.TypeHelper;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
-import de.waterdu.atlantis.ui.api.ClickState;
+import de.waterdu.atlantis.ui.api.ButtonCollector;
+import de.waterdu.atlantis.ui.api.Click;
 import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
-import de.waterdu.atlantis.util.item.ParsedItemStack;
+import de.waterdu.atlantis.util.item.ConfigurableItemStack;
 import lombok.SneakyThrows;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -23,7 +24,6 @@ import net.minecraft.world.level.block.Blocks;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Set;
 
 public class GymsUI implements Page {
 
@@ -31,13 +31,13 @@ public class GymsUI implements Page {
     protected int page;
 
     public GymsUI() {
-        this.gyms = new ArrayList<>(AquaGyms.CONFIG.getAll(Gym.class));
+        this.gyms = new ArrayList<>(AquaGyms.CONFIG.all(Gym.class));
         this.gyms.sort(Comparator.comparing(Gym::getWeight));
         this.page = 0;
     }
 
     public GymsUI(int page) {
-        this.gyms = new ArrayList<>(AquaGyms.CONFIG.getAll(Gym.class));
+        this.gyms = new ArrayList<>(AquaGyms.CONFIG.all(Gym.class));
         this.gyms.sort(Comparator.comparing(Gym::getWeight));
         this.page = page;
     }
@@ -48,14 +48,14 @@ public class GymsUI implements Page {
     }
 
     @Override
-    public PageOptions getPageOptions(PlayerReference player) {
-        return PageOptions.builder().setRows(6).setTitle("Gyms Editor").setInventoryHidden(true).build();
+    public PageOptions options(PlayerReference player) {
+        return PageOptions.builder().rows(6).title("Gyms Editor").inventoryHidden(true).build();
     }
 
     @SneakyThrows
     @Override
-    public void addButtons(PlayerReference player, Set<Button> buttons) {
-        int rows = this.getPageOptions(player).getRows();
+    public void addButtons(PlayerReference player, ButtonCollector buttons) {
+        int rows = this.options(player).rows();
         int size = 9 * (rows - 1);
         int count = this.gyms.size();
         int maxPage = (count - 1) / size;
@@ -83,14 +83,14 @@ public class GymsUI implements Page {
         }
 
         if(!PermGates.hasPermission(player, this, 48)) {
-            buttons.add(Button.builder().setIndex(48).setItem(Blocks.BARRIER).setName(Config.format("configNoPerms")).build());
+            buttons.add(Button.builder().index(48).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build());
         } else {
             buttons.add(Button.of(ChatFormatting.GREEN + "Create New Gym", null, new ItemStack(Blocks.LIME_STAINED_GLASS_PANE), 48).build());
         }
         buttons.add(Button.of(ChatFormatting.BLUE + "Save and Go Back", null, new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE), 50).build());
     }
 
-    private Button getItemButton(String name, ParsedItemStack value, int index) {
+    private Button getItemButton(String name, ConfigurableItemStack value, int index) {
         Item selected = value.stack().getItem();
         if(selected == null) {
             selected = Item.BY_BLOCK.get(Blocks.BARRIER);
@@ -110,7 +110,7 @@ public class GymsUI implements Page {
 
     @SneakyThrows
     @Override
-    public void onButtonClick(PlayerReference player, int index, ClickState clickState) {
+    public void onButtonClick(PlayerReference player, int index, Click click) {
         if(!PermGates.hasPermission(player, this, index)) {
             return;
         }
@@ -122,14 +122,14 @@ public class GymsUI implements Page {
             AquaGyms.CONFIG.save(Gym.class);
             AtlantisUI.open(player, new StartUI());
         } else if(index == 48) {
-            AquaGyms.CONFIG.put(Gym.class, new Gym("New Gym", Element.NORMAL, player.entityDirect()));
+            AquaGyms.CONFIG.put(Gym.class, new Gym("New Gym", TypeHelper.Normal, player.entityDirect()));
             AtlantisUI.open(player, new GymsUI(this.page));
         } else if(index == 45) {
             AtlantisUI.open(player, new GymsUI(this, this.page - 1));
         } else if(index == 53) {
             AtlantisUI.open(player, new GymsUI(this, this.page + 1));
         } else {
-            int rows = this.getPageOptions(player).getRows();
+            int rows = this.options(player).rows();
             int size = 9 * (rows - 1);
             int i = (this.page * size) + index;
             if(i >= 0 && i < this.gyms.size()) {

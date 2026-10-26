@@ -7,13 +7,14 @@ import de.waterdu.aquagyms.gym.rewards.RewardCommand;
 import de.waterdu.aquagyms.gym.structures.data.Category;
 import de.waterdu.aquagyms.gym.structures.data.Difficulty;
 import de.waterdu.aquagyms.helper.ChatFormatting;
-import de.waterdu.atlantis.file.auto.AtlantisConfig;
+import de.waterdu.aquagyms.helper.ModItems;
+import de.waterdu.atlantis.file.auto.FileBackedObject;
 import de.waterdu.atlantis.file.auto.LoadOrder;
 import de.waterdu.atlantis.file.datatypes.Configuration;
 import de.waterdu.atlantis.file.storage.Flatfile;
 import de.waterdu.atlantis.file.storage.Storage;
 import de.waterdu.atlantis.util.config.DatabaseSettings;
-import de.waterdu.atlantis.util.item.ParsedItemStack;
+import de.waterdu.atlantis.util.item.ConfigurableItemStack;
 import de.waterdu.atlantis.util.text.Text;
 import lombok.Getter;
 import lombok.Setter;
@@ -25,13 +26,11 @@ import java.util.UUID;
 
 @Setter
 @Getter
-@AtlantisConfig(modID = AquaGyms.MODID, path = "config.json", loadOrder = LoadOrder.FIRST)
+@FileBackedObject(mod = AquaGyms.ID, path = "config.json", order = LoadOrder.FIRST)
 public class Settings implements Configuration {
 
     private boolean useDatabase = false;
     private DatabaseSettings databaseSettings = new DatabaseSettings.Explicit("127.0.0.1", 3306, "root", "admin");
-
-    public boolean useFixedShowdownConverter = true;
 
     public boolean shouldPrintSaveMessage = true;
 
@@ -67,36 +66,36 @@ public class Settings implements Configuration {
     public boolean announceGymOpenClose = true;
     public int gymOpenCloseSpamKick = 4;
 
-    public ParsedItemStack leftButtonItem = ParsedItemStack.of("pixelmon:trade_holder_left");
-    public ParsedItemStack rightButtonItem = ParsedItemStack.of("pixelmon:trade_holder_right");
+    public ConfigurableItemStack leftButtonItem = ModItems.pick("pixelmon:trade_holder_left", null, "minecraft:spectral_arrow");
+    public ConfigurableItemStack rightButtonItem = ModItems.pick("pixelmon:trade_holder_right", null, "minecraft:spectral_arrow");
     public ChatFormatting leftRightButtonColour = ChatFormatting.LIGHT_PURPLE;
 
-    public ParsedItemStack categoryButtonItem = ParsedItemStack.of("pixelmon:lustrous_orb");
+    public ConfigurableItemStack categoryButtonItem = ModItems.pick("pixelmon:lustrous_orb", null, "minecraft:compass");
     public ChatFormatting categoryButtonColour = ChatFormatting.YELLOW;
     public int categoryPageGoBackIndex = -1;
 
-    public ParsedItemStack rulesButtonItem = ParsedItemStack.of("minecraft:book");
+    public ConfigurableItemStack rulesButtonItem = ConfigurableItemStack.of("minecraft:book");
 
-    public ParsedItemStack warpButtonItem = ParsedItemStack.of("minecraft:ender_eye");
-    public ParsedItemStack cantWarpButtonItem = ParsedItemStack.of("minecraft:ender_pearl");
+    public ConfigurableItemStack warpButtonItem = ConfigurableItemStack.of("minecraft:ender_eye");
+    public ConfigurableItemStack cantWarpButtonItem = ConfigurableItemStack.of("minecraft:ender_pearl");
 
-    public ParsedItemStack joinQueueButtonItem = ParsedItemStack.of("pixelmon:metronome");
-    public ParsedItemStack noQueueButtonItem = ParsedItemStack.of("pixelmon:hard_stone");
-    public ParsedItemStack leaveQueueButtonItem = ParsedItemStack.of("pixelmon:eject_button");
-    public ParsedItemStack alreadyDefeatedButtonItem = ParsedItemStack.of("pixelmon:nugget");
+    public ConfigurableItemStack joinQueueButtonItem = ModItems.shared("metronome", "minecraft:lime_dye");
+    public ConfigurableItemStack noQueueButtonItem = ModItems.shared("hard_stone", "minecraft:gray_dye");
+    public ConfigurableItemStack leaveQueueButtonItem = ModItems.shared("eject_button", "minecraft:red_dye");
+    public ConfigurableItemStack alreadyDefeatedButtonItem = ModItems.pick("pixelmon:nugget", null, "minecraft:gold_nugget");
 
-    public ParsedItemStack gymsButtonItem = ParsedItemStack.of("pixelmon:revive");
+    public ConfigurableItemStack gymsButtonItem = ModItems.shared("revive", "minecraft:totem_of_undying");
     public ChatFormatting gymsButtonColour = ChatFormatting.YELLOW;
 
-    public ParsedItemStack e4ButtonItem = ParsedItemStack.of("pixelmon:max_revive");
+    public ConfigurableItemStack e4ButtonItem = ModItems.shared("max_revive", "minecraft:nether_star");
     public ChatFormatting e4ButtonColour = ChatFormatting.GOLD;
 
-    public ParsedItemStack e4CheckpointButtonItem = ParsedItemStack.of("pixelmon:sticky_barb");
+    public ConfigurableItemStack e4CheckpointButtonItem = ModItems.shared("sticky_barb", "minecraft:lodestone");
     public ChatFormatting e4CheckpointButtonColour = ChatFormatting.DARK_AQUA;
 
-    public ParsedItemStack gymsOpenButtonItem = ParsedItemStack.of("pixelmon:soul_dew");
+    public ConfigurableItemStack gymsOpenButtonItem = ModItems.pick("pixelmon:soul_dew", "cobblemon:rare_candy", "minecraft:lime_concrete");
     public ChatFormatting gymsOpenButtonColour = ChatFormatting.GOLD;
-    public ParsedItemStack gymsClosedButtonItem = ParsedItemStack.of("pixelmon:iron_ball");
+    public ConfigurableItemStack gymsClosedButtonItem = ModItems.shared("iron_ball", "minecraft:red_concrete");
     public ChatFormatting gymsClosedButtonColour = ChatFormatting.RED;
 
     public int queueCheckInterval = 120;
@@ -141,7 +140,7 @@ public class Settings implements Configuration {
 
     public boolean allowIllegalStats = false;
 
-    public ParsedItemStack goBackButton = ParsedItemStack.of("pixelmon:eject_button");
+    public ConfigurableItemStack goBackButton = ModItems.shared("eject_button", "minecraft:red_dye");
 
     public boolean leadersLevelInBattle = false;
     public boolean playersLevelInBattle = true;
@@ -171,11 +170,11 @@ public class Settings implements Configuration {
         this.e4Difficulties.add(new Difficulty("Standard", ChatFormatting.RED));
         this.e4Difficulties.add(new Difficulty("Rematch", ChatFormatting.DARK_RED));
 
-        this.highestWinPercentageRewards.add(new RewardCommand("give @p pixelmon:rare_candy 32",
+        this.highestWinPercentageRewards.add(new RewardCommand("give @p " + ModItems.namespace() + ":rare_candy 32",
                 Text.of("You have earned 32 Rare Candy!"), Text.of("32x Rare Candy"), 5, false));
-        this.highestBattleCountRewards.add(new RewardCommand("give @p pixelmon:rare_candy 32",
+        this.highestBattleCountRewards.add(new RewardCommand("give @p " + ModItems.namespace() + ":rare_candy 32",
                 Text.of("You have earned 32 Rare Candy!"), Text.of("32x Rare Candy"), 5, false));
-        this.winThresholdRewards.add(new RewardCommand("give @p pixelmon:rare_candy 32",
+        this.winThresholdRewards.add(new RewardCommand("give @p " + ModItems.namespace() + ":rare_candy 32",
                 Text.of("You have earned 32 Rare Candy!"), Text.of("32x Rare Candy"), 5, false));
 
         this.formRemappings.put("alola", "Alolan");
@@ -302,6 +301,6 @@ public class Settings implements Configuration {
     }
 
     public Storage getPlayerStorage(String modid) {
-        return this.useDatabase ? this.databaseSettings.getStorage(modid) : new Flatfile();
+        return this.useDatabase ? this.databaseSettings.storage(modid) : new Flatfile();
     }
 }
