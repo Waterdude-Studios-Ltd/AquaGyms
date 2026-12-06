@@ -51,7 +51,7 @@ public class CategoryUI implements Page {
         if(this.selection == null) {
             int i = 0;
             for(Category category : config.getCategories()) {
-                buttons.add(Button.of(category.getName(),
+                buttons.collect(Button.of(category.getName(),
                         ChatFormatting.RESET + "" + ChatFormatting.WHITE +
                                 "Display Index: " + ChatFormatting.GRAY + category.getDisplayIndex() + "\n" +
                                 ChatFormatting.RESET + "" + ChatFormatting.WHITE +
@@ -60,32 +60,32 @@ public class CategoryUI implements Page {
                                 "Elite Fours: " + ChatFormatting.GRAY + (category.isE4() ? "Yes" : "No")
                         , new ItemStack(category.getItemField(0)), i++).build());
             }
-            buttons.add(Button.of(ChatFormatting.GREEN + "Create New Category", null, new ItemStack(Blocks.LIME_STAINED_GLASS_PANE), 30).build());
-            buttons.add(Button.of(ChatFormatting.BLUE + "Save and Go Back", null, new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE), 32).build());
+            buttons.collect(Button.of(ChatFormatting.GREEN + "Create New Category", null, new ItemStack(Blocks.LIME_STAINED_GLASS_PANE), 30).build());
+            buttons.collect(Button.of(ChatFormatting.BLUE + "Save and Go Back", null, new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE), 32).build());
         } else {
-            buttons.add(Button.of(this.selection.getName(), ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Click to rename",
+            buttons.collect(Button.of(this.selection.getName(), ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Click to rename",
                     new ItemStack(this.selection.getItemField(0)), 10).build());
-            buttons.add(Button.of(this.selection.getColor() + this.selection.getColor().getFriendlyName(),
+            buttons.collect(Button.of(this.selection.getColor() + this.selection.getColor().getFriendlyName(),
                     ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Click to cycle",
                     new ItemStack(GuiHelper.getWoolForMetadata(this.selection.getColor().getMetadata())), 11).build());
-            buttons.add(this.getItemButton("Display Item", this.selection.getDisplayItem(), 12));
-            buttons.add(Button.of(ChatFormatting.YELLOW + "Display Index: " + ChatFormatting.GRAY + this.selection.getDisplayIndex(),
+            buttons.collect(this.getItemButton("Display Item", this.selection.getDisplayItem(), 12));
+            buttons.collect(Button.of(ChatFormatting.YELLOW + "Display Index: " + ChatFormatting.GRAY + this.selection.getDisplayIndex(),
                     ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Left click +1\n" +
                             ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Shift click -1",
                     new ItemStack(Blocks.YELLOW_STAINED_GLASS_PANE), 19).build());
-            buttons.add(this.getBooleanButton("Gym Category", this.selection.isGym(), 20));
-            buttons.add(this.getBooleanButton("Elite Four Category", this.selection.isE4(), 21));
+            buttons.collect(this.getBooleanButton("Gym Category", this.selection.isGym(), 20));
+            buttons.collect(this.getBooleanButton("Elite Four Category", this.selection.isE4(), 21));
 
             if(config.categories.size() > 1) {
-                buttons.add(Button.of(ChatFormatting.RED + "Delete and Go Back",
+                buttons.collect(Button.of(ChatFormatting.RED + "Delete and Go Back",
                         "\n" + ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Requires a shift click",
                         new ItemStack(Blocks.BARRIER), 16).build());
             } else {
-                buttons.add(Button.of(ChatFormatting.DARK_GRAY + "Can't delete a lone category!",
+                buttons.collect(Button.of(ChatFormatting.DARK_GRAY + "Can't delete a lone category!",
                         null,
                         new ItemStack(Blocks.BARRIER), 16).build());
             }
-            buttons.add(Button.of(ChatFormatting.BLUE + "Save and Go Back", null, new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE), 25).build());
+            buttons.collect(Button.of(ChatFormatting.BLUE + "Save and Go Back", null, new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE), 25).build());
         }
     }
 

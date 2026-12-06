@@ -58,18 +58,18 @@ public class DifficultyUI implements Page {
         if(this.selection == null) {
             int i = 0;
             for(Difficulty difficulty : this.e4 ? config.getE4Difficulties() : config.getDifficulties()) {
-                buttons.add(Button.of(difficulty.getFormattedName(), ChatFormatting.RESET + "" + ChatFormatting.WHITE +
+                buttons.collect(Button.of(difficulty.getFormattedName(), ChatFormatting.RESET + "" + ChatFormatting.WHITE +
                         "Wins for Reward: " + ChatFormatting.GRAY + difficulty.getWinsForReward(), new ItemStack(item), i++).build());
             }
-            buttons.add(Button.of(ChatFormatting.GREEN + "Create New Difficulty", null, new ItemStack(Blocks.LIME_STAINED_GLASS_PANE), 30).build());
-            buttons.add(Button.of(ChatFormatting.BLUE + "Save and Go Back", null, new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE), 32).build());
+            buttons.collect(Button.of(ChatFormatting.GREEN + "Create New Difficulty", null, new ItemStack(Blocks.LIME_STAINED_GLASS_PANE), 30).build());
+            buttons.collect(Button.of(ChatFormatting.BLUE + "Save and Go Back", null, new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE), 32).build());
         } else {
-            buttons.add(Button.of(this.selection.getFormattedName(), ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Click to rename",
+            buttons.collect(Button.of(this.selection.getFormattedName(), ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Click to rename",
                     new ItemStack(item), 10).build());
-            buttons.add(Button.of(this.selection.getColor() + this.selection.getColor().getFriendlyName(),
+            buttons.collect(Button.of(this.selection.getColor() + this.selection.getColor().getFriendlyName(),
                     ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Click to cycle",
                     new ItemStack(GuiHelper.getWoolForMetadata(this.selection.getColor().getMetadata())), 11).build());
-            buttons.add(Button.of(ChatFormatting.YELLOW + "Wins for Reward: " + ChatFormatting.GRAY + this.selection.getWinsForReward(),
+            buttons.collect(Button.of(ChatFormatting.YELLOW + "Wins for Reward: " + ChatFormatting.GRAY + this.selection.getWinsForReward(),
                     ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Left click +1\n" +
                             ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Shift click -1",
                     new ItemStack(Blocks.YELLOW_STAINED_GLASS_PANE), 12).build());
@@ -77,16 +77,16 @@ public class DifficultyUI implements Page {
 
 
             if(this.e4 ? config.getE4Difficulties().size() > 1 : config.getDifficulties().size() > 1) {
-                buttons.add(Button.of(ChatFormatting.RED + "Delete and Go Back",
+                buttons.collect(Button.of(ChatFormatting.RED + "Delete and Go Back",
                         "\n" + ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Requires a shift click",
                         new ItemStack(Blocks.BARRIER), 15).build());
             } else {
-                buttons.add(Button.of(ChatFormatting.DARK_GRAY + "Can't delete a lone difficulty!",
+                buttons.collect(Button.of(ChatFormatting.DARK_GRAY + "Can't delete a lone difficulty!",
                         null,
                         new ItemStack(Blocks.BARRIER), 15).build());
             }
 
-            buttons.add(Button.of(ChatFormatting.BLUE + "Save and Go Back", null, new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE), 16).build());
+            buttons.collect(Button.of(ChatFormatting.BLUE + "Save and Go Back", null, new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE), 16).build());
         }
     }
 

@@ -38,6 +38,8 @@ import de.waterdu.aquagyms.ui.players.elitefour.EliteFourUI;
 import de.waterdu.aquagyms.ui.players.elitefour.EliteFoursUI;
 import de.waterdu.aquagyms.ui.players.gym.GymsUI;
 import de.waterdu.atlantis.mod.Mods;
+import de.waterdu.atlantis.permission.DynamicPermissions;
+import de.waterdu.atlantis.permission.PermissionDefault;
 import de.waterdu.atlantis.permission.Permissions;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.util.entity.PlayerReference;
@@ -55,8 +57,31 @@ import org.apache.commons.lang3.math.NumberUtils;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 public class Command extends ArgumentCommand {
+
+    private static final List<String> ADMIN_SUBCOMMANDS = List.of("reload", "clauses", "editor", "import", "badges", "listforms",
+            "givegymbadge", "give", "takegymbadge", "take", "removecooldowns", "removeallleaderships", "sete4position",
+            "addgymleader", "removegymleader", "addtogymteam", "setgymteam", "adde4leader", "removee4leader");
+
+    /**
+     * Gives the admin nodes of the subcommands to the permission manifest.
+     */
+    @DynamicPermissions(PermissionDefault.GAMEMASTER)
+    static List<String> adminNodes() {
+        return ADMIN_SUBCOMMANDS.stream().map(subcommand -> "aquagyms.admin." + subcommand).toList();
+    }
+
+    /**
+     * Checks the admin node of the subcommand in the first argument. An argument that is not an admin subcommand uses
+     * {@code aquagyms.admin}, so that typed text never becomes a node.
+     */
+    private static boolean isAdmin(CommandSourceStack sender, String... args) {
+        String subcommand = args.length > 0 ? args[0].toLowerCase(Locale.ROOT) : "";
+        String node = ADMIN_SUBCOMMANDS.contains(subcommand) ? "aquagyms.admin." + subcommand : "aquagyms.admin";
+        return Permissions.check(sender, node, PermissionDefault.GAMEMASTER);
+    }
 
     /**
      * Commands are first built before configs load, so this falls back to the defaults until they have.
@@ -82,7 +107,7 @@ public class Command extends ArgumentCommand {
         Text notPlayer = Config.negative("notAPlayer");
         Text noRole = Config.negative("notALeader");
         
-        boolean isAdmin = args.length > 0 ? Permissions.canUse(sender, "aquagyms.admin." + args[0]) : Permissions.canUse(sender, "aquagyms.admin");
+        boolean isAdmin = Command.isAdmin(sender, args);
         boolean isPlayer = sender.getEntity() instanceof ServerPlayer;
         ServerPlayer player = isPlayer ? (ServerPlayer)sender.getEntity() : null;
         Player gp = isPlayer ? AquaGyms.CONFIG.get(Player.class, player.getUUID()).getNow(null) : null;
@@ -443,7 +468,7 @@ public class Command extends ArgumentCommand {
                     }
                 }
             } else if(this.match(args[0], "viewteam")) {
-                if(Permissions.canUse(sender, "aquagyms.admin.viewteams")) {
+                if(Permissions.check(sender, "aquagyms.admin.viewteams", PermissionDefault.GAMEMASTER)) {
                     if(isPlayer) {
                         Gym gym = Gyms.getGym(args[1]);
                         Difficulty difficulty = Config.settings().getGymDifficulty(args[2]);
@@ -627,7 +652,7 @@ public class Command extends ArgumentCommand {
                     this.send(sender, noPerms);
                 }
             } else if(this.match(args[0], "viewteam")) {
-                if(Permissions.canUse(sender, "aquagyms.admin.viewteams")) {
+                if(Permissions.check(sender, "aquagyms.admin.viewteams", PermissionDefault.GAMEMASTER)) {
                     if(isPlayer) {
                         EliteFour e4 = Gyms.getEliteFour(args[1]);
                         int stage = -1;
@@ -801,7 +826,7 @@ public class Command extends ArgumentCommand {
         CommandSourceStack sender = context.getSource();
         MinecraftServer server = ServerUtils.server();
 
-        boolean isAdmin = args.length > 0 ? Permissions.canUse(sender, "aquagyms.admin." + args[0]) : Permissions.canUse(sender, "aquagyms.admin");
+        boolean isAdmin = Command.isAdmin(sender, args);
         boolean isPlayer = sender.getEntity() instanceof ServerPlayer;
         ServerPlayer player = isPlayer ? (ServerPlayer)sender.getEntity() : null;
         Player gp = isPlayer ? AquaGyms.CONFIG.get(Player.class, player.getUUID()).getNow(null) : null;

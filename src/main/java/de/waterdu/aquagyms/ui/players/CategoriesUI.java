@@ -42,7 +42,7 @@ public class CategoriesUI implements Page {
         for(Category category : settings.getCategories()) {
             if(category.getDisplayIndex() > -1) {
                 if ((this.mode == Mode.GYM && category.isGym()) || (this.mode == Mode.E4 && category.isE4())) {
-                    buttons.add(Button.builder()
+                    buttons.collect(Button.builder()
                             .name(category.getName())
                             .item(category.generateDisplayItem())
                             .index(category.getDisplayIndex())
@@ -53,7 +53,7 @@ public class CategoriesUI implements Page {
 
         int i = settings.getCategoryPageGoBackIndex();
         if(i > -1) {
-            buttons.add(Button.builder()
+            buttons.collect(Button.builder()
                     .name(Config.format("back").prepend(ChatFormatting.RED.toString()))
                     .item(settings.goBackButton)
                     .index(i)

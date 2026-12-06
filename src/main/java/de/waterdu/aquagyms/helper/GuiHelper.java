@@ -12,7 +12,7 @@ public class GuiHelper {
     }
 
     public static void addNoPermButton(ButtonCollector buttons, int index) {
-        buttons.add(Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build());
+        buttons.collect(Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build());
     }
 
     public static Block getWoolForMetadata(int metadata) {

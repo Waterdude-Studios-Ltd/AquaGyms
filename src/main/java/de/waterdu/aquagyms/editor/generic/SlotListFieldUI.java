@@ -62,7 +62,7 @@ public class SlotListFieldUI implements Page {
 
         for(int i = 0; i < 54; i++) {
             boolean selected = al.contains(i);
-            buttons.add(new Button.Builder()
+            buttons.collect(new Button.Builder()
                     .name((selected ? ChatFormatting.GREEN : ChatFormatting.RED) + "Slot " + i)
                     .index(i)
                     .loreLine(selected ? "Yes" : "No")

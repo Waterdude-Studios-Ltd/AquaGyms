@@ -42,7 +42,7 @@ public class LeadersUI implements Page {
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
         int i = 0;
         for(Player p : this.data.getLeaders()) {
-            buttons.add(Button.of(ChatFormatting.AQUA + p.getName(),
+            buttons.collect(Button.of(ChatFormatting.AQUA + p.getName(),
                     ChatFormatting.RESET + "" + ChatFormatting.GRAY + "Team Size: " + ChatFormatting.WHITE + p.getTeam().getPokemon().size() + "\n" +
                             ChatFormatting.RESET + "" + ChatFormatting.GRAY + "Locked: " + ChatFormatting.WHITE + (p.getTeam().isLocked() ? "Yes" : "No") + "\n\n" +
                             ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Left click to edit team\n" +
@@ -50,8 +50,8 @@ public class LeadersUI implements Page {
                     p.getSkull(), i++).build());
         }
 
-        buttons.add(Button.of(ChatFormatting.GREEN + "Add Leader", null, new ItemStack(Blocks.LIME_STAINED_GLASS_PANE), 48).build());
-        buttons.add(Button.of(ChatFormatting.BLUE + "Go Back", null, new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE), 50).build());
+        buttons.collect(Button.of(ChatFormatting.GREEN + "Add Leader", null, new ItemStack(Blocks.LIME_STAINED_GLASS_PANE), 48).build());
+        buttons.collect(Button.of(ChatFormatting.BLUE + "Go Back", null, new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE), 50).build());
     }
 
     @SneakyThrows

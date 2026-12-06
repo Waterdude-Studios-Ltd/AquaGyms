@@ -54,13 +54,13 @@ public class ViewTeamOtherUI implements Page {
             }
             if(data != null) {
                 try {
-                    buttons.add(Button.of(ChatFormatting.GOLD + data.getLoreName(),
+                    buttons.collect(Button.of(ChatFormatting.GOLD + data.getLoreName(),
                             data.getLoreString(), (data.create()).toItem(), index).build());
                 } catch (PokemonImportException e) {
                     e.printStackTrace();
                 }
             } else {
-                buttons.add(Button.of(Config.format("noPokemon").prepend(ChatFormatting.YELLOW),
+                buttons.collect(Button.of(Config.format("noPokemon").prepend(ChatFormatting.YELLOW),
                         null, Mods.pokemon().pokeBallItem("poke_ball"), index).build());
             }
         }
@@ -75,9 +75,9 @@ public class ViewTeamOtherUI implements Page {
             e4 = ((GymDataChampion) parent).getParent();
             title = Config.format("champion");
         }
-        buttons.add(Button.of(parent.getQualifiedName(), TextHelper.START + Config.format("typing") +
+        buttons.collect(Button.of(parent.getQualifiedName(), TextHelper.START + Config.format("typing") +
                 (e4 == null ? ((Gym) parent).getTypeString() : e4.getTypeString()), this.data.generateBadge(), 14).build());
-        buttons.add(Button.of(TextHelper.START + ChatFormatting.AQUA + title + " " +
+        buttons.collect(Button.of(TextHelper.START + ChatFormatting.AQUA + title + " " +
                 (this.player == null ? Config.format("npc") : this.player.getName()), null,
                 (this.player == null ? new ItemStack(Blocks.COMMAND_BLOCK) : this.player.getSkull()), 12).build());
     }

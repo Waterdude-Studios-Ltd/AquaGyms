@@ -19,13 +19,13 @@ public class GymOrE4UI implements Page {
     @Override
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
         AquaGyms.CONFIG.get(Decorations.class).createDecorations(buttons, 0);
-        buttons.add(Button.builder()
+        buttons.collect(Button.builder()
                 .name(Config.format("gyms").prepend(Config.settings().getGymsButtonColour().toString()))
                 .item(Config.settings().getGymsButtonItem())
                 .index(11)
                 .build()
         );
-        buttons.add(Button.builder()
+        buttons.collect(Button.builder()
                 .name(Config.format("eliteFours").prepend(Config.settings().getE4ButtonColour().toString()))
                 .item(Config.settings().getE4ButtonItem())
                 .index(15)

@@ -61,12 +61,12 @@ public class TypingsUI implements Page {
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
         List<TypeHelper> typeList;
         if(this.gym != null) {
-            buttons.add(Button.of(ChatFormatting.LIGHT_PURPLE + this.name,
+            buttons.collect(Button.of(ChatFormatting.LIGHT_PURPLE + this.name,
                     ChatFormatting.RESET + "" + ChatFormatting.GRAY + this.gym.getTypeString(),
                     new ItemStack(Blocks.MAGENTA_STAINED_GLASS_PANE), 30).build());
             typeList = this.gym.types;
         } else {
-            buttons.add(Button.of(ChatFormatting.LIGHT_PURPLE + this.name,
+            buttons.collect(Button.of(ChatFormatting.LIGHT_PURPLE + this.name,
                     ChatFormatting.RESET + "" + ChatFormatting.GRAY + this.e4.getTypeStringForOrdinal(this.e4Ordinal),
                     new ItemStack(Blocks.MAGENTA_STAINED_GLASS_PANE), 30).build());
             typeList = this.e4.getTypes().get(this.e4Ordinal);
@@ -76,11 +76,11 @@ public class TypingsUI implements Page {
         for(int i = 0; i < values.length; i++) {
             TypeHelper type = values[i];
             boolean contains = typeList.contains(type);
-            buttons.add(Button.of((contains ? ChatFormatting.GREEN : ChatFormatting.RED) + type.getName().get(),
+            buttons.collect(Button.of((contains ? ChatFormatting.GREEN : ChatFormatting.RED) + type.getName().get(),
                     null, this.gemToStack(type), i).effect(contains).build());
         }
 
-        buttons.add(Button.of(ChatFormatting.BLUE + "Save and Go Back", null, new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE), 32).build());
+        buttons.collect(Button.of(ChatFormatting.BLUE + "Save and Go Back", null, new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE), 32).build());
     }
 
     private ItemStack gemToStack(TypeHelper gem) {

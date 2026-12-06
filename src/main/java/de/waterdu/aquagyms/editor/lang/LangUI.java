@@ -40,7 +40,7 @@ public class LangUI implements Page {
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
         Messages messages = AquaGyms.CONFIG.get(Messages.class);
 
-        buttons.add(Button.of(ChatFormatting.BLUE + "Go Back", null, new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE), 49).build());
+        buttons.collect(Button.of(ChatFormatting.BLUE + "Go Back", null, new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE), 49).build());
 
         Field[] fields = messages.getClass().getDeclaredFields();
 
@@ -55,10 +55,10 @@ public class LangUI implements Page {
             this.page = 0;
         }
         if(this.page != 0) {
-            buttons.add(Button.of(ChatFormatting.BLUE + "Prev Page", null, new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE), 45).build());
+            buttons.collect(Button.of(ChatFormatting.BLUE + "Prev Page", null, new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE), 45).build());
         }
         if(this.page != maxPage) {
-            buttons.add(Button.of(ChatFormatting.BLUE + "Next Page", null, new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE), 53).build());
+            buttons.collect(Button.of(ChatFormatting.BLUE + "Next Page", null, new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE), 53).build());
         }
 
         int index = this.page * size;
@@ -67,7 +67,7 @@ public class LangUI implements Page {
                 break;
             }
             Field field = fields[index];
-            buttons.add(this.getStringButton(field.getName(), (String)field.get(messages), i));
+            buttons.collect(this.getStringButton(field.getName(), (String)field.get(messages), i));
             index++;
         }
     }

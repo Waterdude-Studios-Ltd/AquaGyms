@@ -49,19 +49,19 @@ public class TeamFieldUI implements Page {
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
         int i = 0;
         for (PokemonData pokemon : this.instance.getPokemon()) {
-            buttons.add(this.getButtonForPokemon(pokemon, i++));
+            buttons.collect(this.getButtonForPokemon(pokemon, i++));
         }
-        buttons.add(Button.of(ChatFormatting.YELLOW + "Mode: " + ChatFormatting.WHITE + (this.addMode ? "Add to Team" : "Set Team"),
+        buttons.collect(Button.of(ChatFormatting.YELLOW + "Mode: " + ChatFormatting.WHITE + (this.addMode ? "Add to Team" : "Set Team"),
                 "\n" + ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Click to toggle mode", new ItemStack(Blocks.YELLOW_STAINED_GLASS_PANE),
                 84).build());
-        buttons.add(Button.of(ChatFormatting.GREEN + "Assign Team",
+        buttons.collect(Button.of(ChatFormatting.GREEN + "Assign Team",
                 "\n" + ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Click to assign your party to this team\n\n" +
                         ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Shift click to copy this team into your party" + ChatFormatting.DARK_RED + " (will delete existing party)\n\n" +
                         ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Middle click to use a PokePaste URL",
                 new ItemStack(Blocks.LIME_STAINED_GLASS_PANE), 82).build());
-        buttons.add(Button.of(this.instance.isLocked() ? ChatFormatting.RED + "Locked" : ChatFormatting.GREEN + "Unlocked",
+        buttons.collect(Button.of(this.instance.isLocked() ? ChatFormatting.RED + "Locked" : ChatFormatting.GREEN + "Unlocked",
                 null, new ItemStack(this.instance.isLocked() ? Blocks.RED_STAINED_GLASS_PANE : Blocks.LIME_STAINED_GLASS_PANE), 86).build());
-        buttons.add(Button.of(ChatFormatting.BLUE + "Go Back", null, new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE), 88).build());
+        buttons.collect(Button.of(ChatFormatting.BLUE + "Go Back", null, new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE), 88).build());
     }
 
     private Button getButtonForPokemon(PokemonData pokemon, int index) throws PokemonImportException {

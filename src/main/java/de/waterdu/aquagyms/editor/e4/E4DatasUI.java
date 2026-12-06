@@ -57,24 +57,24 @@ public class E4DatasUI implements Page {
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
         for(int i = 0; i < 4; i++) {
             GymDataE4 data = this.e4.getDataEliteFour(this.difficulty, i);
-            buttons.add(Button.of(ChatFormatting.GOLD + "Elite Four " + (i + 1), null, new ItemStack(Items.NETHER_STAR), i + 10).build());
-            buttons.add(this.getLocationButton("Leader Position", data.leaderPosition, i + 19));
-            buttons.add(this.getLocationButton("Challenger Position", data.challengerPosition, i + 28));
-            buttons.add(this.getSpecialButton("Typings", this.e4.getTypeStringForOrdinal(i), i + 37));
+            buttons.collect(Button.of(ChatFormatting.GOLD + "Elite Four " + (i + 1), null, new ItemStack(Items.NETHER_STAR), i + 10).build());
+            buttons.collect(this.getLocationButton("Leader Position", data.leaderPosition, i + 19));
+            buttons.collect(this.getLocationButton("Challenger Position", data.challengerPosition, i + 28));
+            buttons.collect(this.getSpecialButton("Typings", this.e4.getTypeStringForOrdinal(i), i + 37));
         }
 
         int i = 14;
         GymDataChampion data = this.e4.getDataChampion(this.difficulty);
-        buttons.add(Button.of(ChatFormatting.GOLD + "Champion", null, new ItemStack(Items.NETHER_STAR), i).build());
-        buttons.add(this.getLocationButton("Leader Position", data.leaderPosition, i + 9));
-        buttons.add(this.getLocationButton("Challenger Position", data.challengerPosition, i + 18));
+        buttons.collect(Button.of(ChatFormatting.GOLD + "Champion", null, new ItemStack(Items.NETHER_STAR), i).build());
+        buttons.collect(this.getLocationButton("Leader Position", data.leaderPosition, i + 9));
+        buttons.collect(this.getLocationButton("Challenger Position", data.challengerPosition, i + 18));
 
         if(this.e4.hasPermanentNPCs()) {
-            buttons.add(Button.of(ChatFormatting.YELLOW + "Respawn NPCs", null, new ItemStack(Blocks.YELLOW_STAINED_GLASS_PANE), 41).build());
+            buttons.collect(Button.of(ChatFormatting.YELLOW + "Respawn NPCs", null, new ItemStack(Blocks.YELLOW_STAINED_GLASS_PANE), 41).build());
         }
 
-        buttons.add(Button.of(ChatFormatting.BLUE + "Save and Go Back", null, new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE), 25).build());
-        buttons.add(Button.of(this.difficulty.getFormattedName(),
+        buttons.collect(Button.of(ChatFormatting.BLUE + "Save and Go Back", null, new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE), 25).build());
+        buttons.collect(Button.of(this.difficulty.getFormattedName(),
                 ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Click to cycle", new ItemStack(Items.BOOK), 34).build());
     }
 

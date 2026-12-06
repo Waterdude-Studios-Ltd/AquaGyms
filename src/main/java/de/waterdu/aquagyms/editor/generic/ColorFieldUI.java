@@ -61,17 +61,17 @@ public class ColorFieldUI implements Page {
 
         ChatFormatting tf = (ChatFormatting)this.field.get(o);
 
-        buttons.add(Button.of(tf + this.name, ChatFormatting.RESET + "" + ChatFormatting.GRAY + tf.getFriendlyName(),
+        buttons.collect(Button.of(tf + this.name, ChatFormatting.RESET + "" + ChatFormatting.GRAY + tf.getFriendlyName(),
                 new ItemStack(GuiHelper.getWoolForMetadata(tf.getMetadata())), 30).build());
 
         ChatFormatting[] values = ChatFormatting.values();
         for(int i = 0; i < 16; i++) {
             int index = i + (i > 8 ? 1 : 0);
             ChatFormatting color = values[i];
-            buttons.add(Button.of(color + color.getFriendlyName(), null, new ItemStack(GuiHelper.getWoolForMetadata(color.getMetadata())), index).build());
+            buttons.collect(Button.of(color + color.getFriendlyName(), null, new ItemStack(GuiHelper.getWoolForMetadata(color.getMetadata())), index).build());
         }
 
-        buttons.add(Button.of(ChatFormatting.BLUE + "Save and Go Back", null, new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE), 32).build());
+        buttons.collect(Button.of(ChatFormatting.BLUE + "Save and Go Back", null, new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE), 32).build());
     }
 
     @SneakyThrows

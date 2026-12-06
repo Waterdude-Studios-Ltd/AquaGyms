@@ -55,28 +55,28 @@ public class GymUI implements Page {
     @SneakyThrows
     @Override
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
-        buttons.add(this.getStringButton(player, "Gym Name", this.gym.getName(), 0));
-        buttons.add(this.getStringButton(player, "Scoreboard Name", this.gym.getScoreboardName(), 1));
-        buttons.add(this.getColourButton(player, "Gym Colour", this.gym.getColour(), 2));
-        buttons.add(this.getSpecialButton(player, "Gym Typings", this.gym.getTypeString(), 3));
-        buttons.add(this.getCategoryButton(player, "Gym Category", this.gym.getCategoryObject(), 4));
-        buttons.add(this.getNumberButton(player, "Gym Weight", this.gym.getWeight(), 5));
-        buttons.add(this.getLocationButton(player, "Leader Position", this.gym.getLeaderPosition(), 6));
-        buttons.add(this.getLocationButton(player, "Challenger Position", this.gym.getChallengerPosition(), 7));
-        buttons.add(this.getSpecialButton(player, "Dimension", this.gym.getDimension().key().location().toString(), 8));
-        buttons.add(this.getLocationButton(player, "Warp Position", this.gym.getWarpPosition(), 9));
-        buttons.add(this.getSpecialButton(player, "Spectator Positions", "Count: " + this.gym.getSpectatorPositions().size(), 10));
-        buttons.add(this.getSpecialButton(player, "Allowed Difficulties", this.getAllowedDifficulties(), 11));
-        buttons.add(this.getBooleanButton(player, "Permanent NPCs", this.gym.isPermanentNPCs(), 12));
-        buttons.add(this.getBooleanButton(player, "Leader NPCs", this.gym.isUseLeaderNPCs(), 13));
-        buttons.add(this.getBooleanButton(player, "Virtual Pokémon", this.gym.isVirtualPokemon(), 14));
-        buttons.add(this.getVerySpecialButton(player, "Gym Data", 15));
+        buttons.collect(this.getStringButton(player, "Gym Name", this.gym.getName(), 0));
+        buttons.collect(this.getStringButton(player, "Scoreboard Name", this.gym.getScoreboardName(), 1));
+        buttons.collect(this.getColourButton(player, "Gym Colour", this.gym.getColour(), 2));
+        buttons.collect(this.getSpecialButton(player, "Gym Typings", this.gym.getTypeString(), 3));
+        buttons.collect(this.getCategoryButton(player, "Gym Category", this.gym.getCategoryObject(), 4));
+        buttons.collect(this.getNumberButton(player, "Gym Weight", this.gym.getWeight(), 5));
+        buttons.collect(this.getLocationButton(player, "Leader Position", this.gym.getLeaderPosition(), 6));
+        buttons.collect(this.getLocationButton(player, "Challenger Position", this.gym.getChallengerPosition(), 7));
+        buttons.collect(this.getSpecialButton(player, "Dimension", this.gym.getDimension().key().location().toString(), 8));
+        buttons.collect(this.getLocationButton(player, "Warp Position", this.gym.getWarpPosition(), 9));
+        buttons.collect(this.getSpecialButton(player, "Spectator Positions", "Count: " + this.gym.getSpectatorPositions().size(), 10));
+        buttons.collect(this.getSpecialButton(player, "Allowed Difficulties", this.getAllowedDifficulties(), 11));
+        buttons.collect(this.getBooleanButton(player, "Permanent NPCs", this.gym.isPermanentNPCs(), 12));
+        buttons.collect(this.getBooleanButton(player, "Leader NPCs", this.gym.isUseLeaderNPCs(), 13));
+        buttons.collect(this.getBooleanButton(player, "Virtual Pokémon", this.gym.isVirtualPokemon(), 14));
+        buttons.collect(this.getVerySpecialButton(player, "Gym Data", 15));
 
-        buttons.add(Button.of(ChatFormatting.RED + "Delete and Go Back",
+        buttons.collect(Button.of(ChatFormatting.RED + "Delete and Go Back",
                 "\n" + ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Requires a shift click",
                 new ItemStack(Blocks.BARRIER), 20).build());
-        buttons.add(Button.of(ChatFormatting.BLUE + "Save and Go Back", null, new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE), 22).build());
-        buttons.add(Button.of(ChatFormatting.YELLOW + "Clone and Go Back", null, new ItemStack(Blocks.YELLOW_STAINED_GLASS_PANE), 24).build());
+        buttons.collect(Button.of(ChatFormatting.BLUE + "Save and Go Back", null, new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE), 22).build());
+        buttons.collect(Button.of(ChatFormatting.YELLOW + "Clone and Go Back", null, new ItemStack(Blocks.YELLOW_STAINED_GLASS_PANE), 24).build());
     }
 
     private String getAllowedDifficulties() {

@@ -69,11 +69,11 @@ public class QueueUI implements Page {
         }
 
         if(this.page != 0) {
-            buttons.add(Button.of(Config.format("prevPage").prepend(Config.settings().getLeftRightButtonColour()),
+            buttons.collect(Button.of(Config.format("prevPage").prepend(Config.settings().getLeftRightButtonColour()),
                     Config.settings().getLeftButtonItem(), size).build());
         }
         if(this.page != maxPage) {
-            buttons.add(Button.of(Config.format("nextPage").prepend(Config.settings().getLeftRightButtonColour()),
+            buttons.collect(Button.of(Config.format("nextPage").prepend(Config.settings().getLeftRightButtonColour()),
                     Config.settings().getRightButtonItem(), size + 8).build());
         }
 
@@ -83,14 +83,14 @@ public class QueueUI implements Page {
                 break;
             }
             QueueData queueData = this.queue.get(index);
-            buttons.add(queueData.getButton(index, i));
+            buttons.collect(queueData.getButton(index, i));
             index++;
         }
 
         if(this.challenge != null) {
-            buttons.add(this.challenge.getButton(13));
+            buttons.collect(this.challenge.getButton(13));
         } else {
-            buttons.add(new Button.Builder()
+            buttons.collect(new Button.Builder()
                     .name(Config.format("noChallenger").prepend(ChatFormatting.RED))
                     .item(Blocks.BARRIER)
                     .index(13)

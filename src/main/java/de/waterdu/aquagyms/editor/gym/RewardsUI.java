@@ -42,11 +42,11 @@ public class RewardsUI implements Page {
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
         int i = 0;
         for(RewardCommand rc : this.list) {
-            buttons.add(rc.getButton(i++));
+            buttons.collect(rc.getButton(i++));
         }
 
-        buttons.add(Button.of(ChatFormatting.GREEN + "Add New Command", null, new ItemStack(Blocks.LIME_STAINED_GLASS_PANE), 48).build());
-        buttons.add(Button.of(ChatFormatting.BLUE + "Go Back", null, new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE), 50).build());
+        buttons.collect(Button.of(ChatFormatting.GREEN + "Add New Command", null, new ItemStack(Blocks.LIME_STAINED_GLASS_PANE), 48).build());
+        buttons.collect(Button.of(ChatFormatting.BLUE + "Go Back", null, new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE), 50).build());
     }
 
     @SneakyThrows

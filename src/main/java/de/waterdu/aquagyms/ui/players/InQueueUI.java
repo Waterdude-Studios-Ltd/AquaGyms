@@ -61,7 +61,7 @@ public class InQueueUI implements Page {
             EliteFour e4 = ((GymDataChampion)gym).getParent();
             typeString = e4.getTypeString();
         }
-        buttons.add(Button.builder()
+        buttons.collect(Button.builder()
                 .name(gym.getQualifiedName())
                 .loreLine(Config.format("typing").append(typeString))
                 .loreLine(Config.format("difficulty").append(data.getDifficulty().getFormattedName()))
@@ -70,7 +70,7 @@ public class InQueueUI implements Page {
                 .build()
         );
         if(this.queuingFor != null) {
-            buttons.add(Button.builder()
+            buttons.collect(Button.builder()
                     .name(Config.format("leaveQueue"))
                     .item(Blocks.BARRIER)
                     .index(16)
@@ -78,13 +78,13 @@ public class InQueueUI implements Page {
             );
         } else if(this.challenge != null) {
             Player p = this.challenge.getLeaderPlayerObject();
-            buttons.add(Button.builder()
+            buttons.collect(Button.builder()
                     .name(Text.of(ChatFormatting.AQUA + p.getName()))
                     .item(p.getSkull())
                     .index(11)
                     .build()
             );
-            buttons.add(Button.builder()
+            buttons.collect(Button.builder()
                     .name(Config.format("withdrawChallenge"))
                     .item(Blocks.BARRIER)
                     .index(16)

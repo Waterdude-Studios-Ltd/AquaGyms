@@ -64,7 +64,7 @@ public class Decorations implements Configuration {
                 return;
         }
         for(String str : strings) {
-            buttons.add(Decoration.from(str));
+            buttons.collect(Decoration.from(str));
         }
     }
 }

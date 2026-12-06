@@ -56,31 +56,31 @@ public class EliteFourPreviewUI implements Page {
         Player gp = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
 
         if(gp.hasBadge(this.eliteFour.getDataChampion(this.difficulty).getData(), false)) {
-            buttons.add(Button.of(Config.format("alreadyDefeated").prepend(ChatFormatting.GOLD),
+            buttons.collect(Button.of(Config.format("alreadyDefeated").prepend(ChatFormatting.GOLD),
                     ChatFormatting.RESET + "" + Config.format("alreadyDefeatedE4").prepend(ChatFormatting.GRAY),
                     Config.settings().getAlreadyDefeatedButtonItem(), 10).build());
         } else {
             if(this.first.hasRequirements(gp)) {
                 long cooldown = this.first.isOnCooldown(player.uuid());
                 if(cooldown <= 0) {
-                    buttons.add(Button.of(Config.format("challengeWord").prepend(ChatFormatting.GREEN), null,
+                    buttons.collect(Button.of(Config.format("challengeWord").prepend(ChatFormatting.GREEN), null,
                             Config.settings().getJoinQueueButtonItem(), 10).build());
                 } else {
-                    buttons.add(Button.of(Config.format("joinQueue").prepend(ChatFormatting.DARK_GRAY),
+                    buttons.collect(Button.of(Config.format("joinQueue").prepend(ChatFormatting.DARK_GRAY),
                             TextHelper.START + Config.format("cooldown") +
                             TextHelper.NEWLINE + TimeHelper.millisecondsToHoursAndMinutes(cooldown),
                             Config.settings().getNoQueueButtonItem(), 10).build());
                 }
             } else {
-                buttons.add(Button.of(Config.format("joinQueue").prepend(ChatFormatting.DARK_GRAY), this.first.getRequirementsLore(true),
+                buttons.collect(Button.of(Config.format("joinQueue").prepend(ChatFormatting.DARK_GRAY), this.first.getRequirementsLore(true),
                         Config.settings().getNoQueueButtonItem(), 10).build());
             }
         }
 
-        buttons.add(Button.of(this.eliteFour.getQualifiedName(), ChatFormatting.RESET + this.eliteFour.getTypeString(),
+        buttons.collect(Button.of(this.eliteFour.getQualifiedName(), ChatFormatting.RESET + this.eliteFour.getTypeString(),
                 this.eliteFour.getDisplay(), 12).build());
 
-        buttons.add(Button.of(this.difficulty.getName().prepend(this.difficulty.getColor()),
+        buttons.collect(Button.of(this.difficulty.getName().prepend(this.difficulty.getColor()),
                 TextHelper.START + TextHelper.NEWLINE + this.first.getRuleString() +
                         (this.eliteFour.getAllowedDifficultyIDs().size() == 1 || Config.settings().getE4Difficulties().size() == 1 ? "" : TextHelper.NEWLINE +
                                 TextHelper.NEWLINE + Config.format("difficultyCycle")),
@@ -88,20 +88,20 @@ public class EliteFourPreviewUI implements Page {
 
         if(this.first.getParent().hasWarp()) {
             if(!this.first.isMeetRequirementsToWarp() || this.first.hasRequirements(gp)) {
-                buttons.add(Button.of(Config.format("warpE4").prepend(ChatFormatting.LIGHT_PURPLE), null,
+                buttons.collect(Button.of(Config.format("warpE4").prepend(ChatFormatting.LIGHT_PURPLE), null,
                         Config.settings().getWarpButtonItem().newStack(), 14).build());
             } else {
-                buttons.add(Button.of(Config.format("warpE4").prepend(ChatFormatting.RED),
+                buttons.collect(Button.of(Config.format("warpE4").prepend(ChatFormatting.RED),
                         TextHelper.START + Config.format("warpE4Badges"),
                         Config.settings().getCantWarpButtonItem().newStack(), 14).build());
             }
         } else {
-            buttons.add(Button.of(Config.format("warpE4").prepend(ChatFormatting.RED),
+            buttons.collect(Button.of(Config.format("warpE4").prepend(ChatFormatting.RED),
                     TextHelper.START + Config.format("warpE4Cant"),
                     Config.settings().getCantWarpButtonItem().newStack(), 14).build());
         }
 
-        buttons.add(Button.of(Config.format("showE4s").prepend(Config.settings().getE4ButtonColour()), null,
+        buttons.collect(Button.of(Config.format("showE4s").prepend(Config.settings().getE4ButtonColour()), null,
                 Config.settings().getE4ButtonItem().newStack(), 16).build());
     }
 

@@ -24,6 +24,7 @@ import de.waterdu.atlantis.mod.impl.common.event.server.ServerLifecycleEventPayl
 import de.waterdu.atlantis.mod.impl.common.event.server.ServerTickEventPayload;
 import de.waterdu.atlantis.mod.wrapper.modloader.event.UEvent;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
+import de.waterdu.atlantis.ui.internal.AtlantisContainerMenuInternal;
 import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.util.entity.EntityUtils;
 import de.waterdu.atlantis.util.text.MessageUtils;
@@ -287,14 +288,18 @@ public class Events {
 
     private InteractionResult onRemoveLeader(RemoveLeaderEvent event) {
         ServerPlayer player = event.getPlayer().getPlayerEntity();
-        if(player != null) {
-            AtlantisUI.currentContainer(player).ifPresent(container -> {
-                Page page = container.getAquaUIInventory().page();
-                if(page instanceof GymManagerUI || page instanceof TeamManagerUI) {
-                    AtlantisUI.close(player);
-                }
-            });
+        if(player == null) {
+            return InteractionResult.PASS;
         }
+
+        AtlantisContainerMenuInternal container = AtlantisUI.currentContainer(player);
+        if(container != null) {
+            Page page = container.atlantisInventory().page();
+            if(page instanceof GymManagerUI || page instanceof TeamManagerUI) {
+                AtlantisUI.close(player);
+            }
+        }
+
         return InteractionResult.PASS;
     }
 }

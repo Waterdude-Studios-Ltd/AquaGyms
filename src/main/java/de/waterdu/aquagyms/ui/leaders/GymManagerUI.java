@@ -63,16 +63,16 @@ public class GymManagerUI implements Page {
             }
             GymData gd = gyms.get(index);
             String[] strings = gd.getItemLore().split("\n");
-            buttons.add(Button.of(strings[0], strings[1], gd.generateBadge(), i).build());
+            buttons.collect(Button.of(strings[0], strings[1], gd.generateBadge(), i).build());
             index++;
         }
 
-        buttons.add(Button.of(Config.format("prevPage").prepend(Config.settings().getLeftRightButtonColour()), null,
+        buttons.collect(Button.of(Config.format("prevPage").prepend(Config.settings().getLeftRightButtonColour()), null,
                 Config.settings().getLeftButtonItem(), size).build());
-        buttons.add(Button.of(Config.format("nextPage").prepend(Config.settings().getLeftRightButtonColour()), null,
+        buttons.collect(Button.of(Config.format("nextPage").prepend(Config.settings().getLeftRightButtonColour()), null,
                 Config.settings().getRightButtonItem(), size + 8).build());
 
-        buttons.add(Button.of(Config.format("gymsAllOpenClosed").prepend(Config.settings().getGymsOpenButtonColour()),
+        buttons.collect(Button.of(Config.format("gymsAllOpenClosed").prepend(Config.settings().getGymsOpenButtonColour()),
                 TextHelper.START + Config.format("gymsAllOpenDesc") +
                 TextHelper.NEWLINE + Config.format("gymsAllClosedDesc"),
                Config.settings().getGymsOpenButtonItem(), size + 4).build());

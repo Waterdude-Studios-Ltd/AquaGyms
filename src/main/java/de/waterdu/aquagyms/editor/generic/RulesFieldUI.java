@@ -56,45 +56,45 @@ public class RulesFieldUI implements Page {
     @SneakyThrows
     @Override
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
-        buttons.add(Button.of(ChatFormatting.GREEN + "Add Clause", null,
+        buttons.collect(Button.of(ChatFormatting.GREEN + "Add Clause", null,
                 new ItemStack(Blocks.LIME_STAINED_GLASS_PANE), 10).build());
-        buttons.add(Button.of(ChatFormatting.RED + "Clear Clauses", null,
+        buttons.collect(Button.of(ChatFormatting.RED + "Clear Clauses", null,
                 new ItemStack(Blocks.RED_STAINED_GLASS_PANE), 19).build());
-        buttons.add(Button.of(ChatFormatting.GREEN + "Add To Allowance", ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY +
+        buttons.collect(Button.of(ChatFormatting.GREEN + "Add To Allowance", ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY +
                 "Examples:\n" + ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY +
                 "0 Blaziken - 2\n" + ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY +
                 "1 Necrozma ultranecrozium_z\n" + ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY +
                 "0 Landorus-Therian",
                 new ItemStack(Blocks.LIME_STAINED_GLASS_PANE), 11).build());
-        buttons.add(Button.of(ChatFormatting.RED + "Clear Allowances", null,
+        buttons.collect(Button.of(ChatFormatting.RED + "Clear Allowances", null,
                 new ItemStack(Blocks.RED_STAINED_GLASS_PANE), 20).build());
-        buttons.add(Button.of(ChatFormatting.GREEN + "Add Banned Item", null,
+        buttons.collect(Button.of(ChatFormatting.GREEN + "Add Banned Item", null,
                 new ItemStack(Blocks.LIME_STAINED_GLASS_PANE), 12).build());
-        buttons.add(Button.of(ChatFormatting.RED + "Clear Banned Items", null,
+        buttons.collect(Button.of(ChatFormatting.RED + "Clear Banned Items", null,
                 new ItemStack(Blocks.RED_STAINED_GLASS_PANE), 21).build());
-        buttons.add(Button.of(ChatFormatting.GREEN + "Add Banned Move", null,
+        buttons.collect(Button.of(ChatFormatting.GREEN + "Add Banned Move", null,
                 new ItemStack(Blocks.LIME_STAINED_GLASS_PANE), 13).build());
-        buttons.add(Button.of(ChatFormatting.RED + "Clear Banned Moves", null,
+        buttons.collect(Button.of(ChatFormatting.RED + "Clear Banned Moves", null,
                 new ItemStack(Blocks.RED_STAINED_GLASS_PANE), 22).build());
-        buttons.add(Button.of(ChatFormatting.GREEN + "Add Banned Ability", null,
+        buttons.collect(Button.of(ChatFormatting.GREEN + "Add Banned Ability", null,
                 new ItemStack(Blocks.LIME_STAINED_GLASS_PANE), 14).build());
-        buttons.add(Button.of(ChatFormatting.RED + "Clear Banned Abilities", null,
+        buttons.collect(Button.of(ChatFormatting.RED + "Clear Banned Abilities", null,
                 new ItemStack(Blocks.RED_STAINED_GLASS_PANE), 23).build());
-        buttons.add(Button.of(ChatFormatting.GREEN + "Add Potion Restriction", ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY +
+        buttons.collect(Button.of(ChatFormatting.GREEN + "Add Potion Restriction", ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY +
                 "Example - 3x pixelmon:hyper_potion",
                 new ItemStack(Blocks.LIME_STAINED_GLASS_PANE), 15).build());
-        buttons.add(Button.of(ChatFormatting.RED + "Clear Potion Restrictions", null,
+        buttons.collect(Button.of(ChatFormatting.RED + "Clear Potion Restrictions", null,
                 new ItemStack(Blocks.RED_STAINED_GLASS_PANE), 24).build());
-        buttons.add(Button.of(ChatFormatting.GREEN + "Increase Enforced Level Cap", ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY +
+        buttons.collect(Button.of(ChatFormatting.GREEN + "Increase Enforced Level Cap", ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY +
                 "Left click +1\n" + ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Shift click +5",
                 new ItemStack(Blocks.LIME_STAINED_GLASS_PANE), 16).build());
-        buttons.add(Button.of(ChatFormatting.RED + "Decrease Enforced Level Cap", ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY +
+        buttons.collect(Button.of(ChatFormatting.RED + "Decrease Enforced Level Cap", ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY +
                 "Left click -1\n" + ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Shift click -5",
                 new ItemStack(Blocks.RED_STAINED_GLASS_PANE), 25).build());
 
-        buttons.add(this.getRulesButton(this.name, this.instance, 38));
-        buttons.add(Button.of(ChatFormatting.DARK_RED + "Reset", null, new ItemStack(Blocks.BARRIER), 40).build());
-        buttons.add(Button.of(ChatFormatting.BLUE + "Go Back", null, new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE), 42).build());
+        buttons.collect(this.getRulesButton(this.name, this.instance, 38));
+        buttons.collect(Button.of(ChatFormatting.DARK_RED + "Reset", null, new ItemStack(Blocks.BARRIER), 40).build());
+        buttons.collect(Button.of(ChatFormatting.BLUE + "Go Back", null, new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE), 42).build());
     }
 
     private Button getRulesButton(String name, BattleRulesAG value, int index) {

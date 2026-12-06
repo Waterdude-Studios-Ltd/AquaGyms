@@ -64,13 +64,13 @@ public class SpectatorsUI implements Page {
 
         ArrayList<Position> pos = (ArrayList<Position>)this.field.get(o);
 
-        buttons.add(this.getLocationButton(this.name, pos, 14));
+        buttons.collect(this.getLocationButton(this.name, pos, 14));
 
-        buttons.add(Button.of(ChatFormatting.GREEN + "Add",
+        buttons.collect(Button.of(ChatFormatting.GREEN + "Add",
                 ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Shift click to snap to grid",
                 new ItemStack(Blocks.LIME_STAINED_GLASS_PANE), 10).build());
-        buttons.add(Button.of(ChatFormatting.RED + "Clear", null, new ItemStack(Blocks.RED_STAINED_GLASS_PANE), 12).build());
-        buttons.add(Button.of(ChatFormatting.BLUE + "Save and Go Back", null, new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE), 16).build());
+        buttons.collect(Button.of(ChatFormatting.RED + "Clear", null, new ItemStack(Blocks.RED_STAINED_GLASS_PANE), 12).build());
+        buttons.collect(Button.of(ChatFormatting.BLUE + "Save and Go Back", null, new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE), 16).build());
     }
 
     private Button getLocationButton(String name, ArrayList<Position> value, int index) {

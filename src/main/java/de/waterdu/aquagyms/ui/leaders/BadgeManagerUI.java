@@ -6,6 +6,7 @@ import de.waterdu.aquagyms.gym.structures.data.GymData;
 import de.waterdu.aquagyms.helper.ChatFormatting;
 import de.waterdu.aquagyms.helper.Config;
 import de.waterdu.aquagyms.helper.Gyms;
+import de.waterdu.atlantis.permission.PermissionDefault;
 import de.waterdu.atlantis.permission.Permissions;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
@@ -50,7 +51,7 @@ public class BadgeManagerUI implements Page {
         Player target = AquaGyms.CONFIG.get(Player.class, this.target.getUUID()).getNow(null);
 
         List<GymData> badges;
-        if(Permissions.hasPermission(player, "aquagyms.admin")) {
+        if(Permissions.check(player, "aquagyms.admin", PermissionDefault.GAMEMASTER)) {
             badges = Gyms.getEverything();
         } else {
             badges = leader.getLeaderOfAll();
@@ -74,12 +75,12 @@ public class BadgeManagerUI implements Page {
             }
             GymData gd = badges.get(index);
             if(this.mode == Mode.GIVE) {
-                buttons.add(Button.of(gd.getBadgeName() + " " +
+                buttons.collect(Button.of(gd.getBadgeName() + " " +
                         (target.hasBadge(gd, true) ? Config.format("owned").prepend(ChatFormatting.RED) :
                                 Config.format("notOwned").prepend(ChatFormatting.GREEN)),
                         gd.getItemLore(), gd.generateBadge(), i).build());
             } else {
-                buttons.add(Button.of(gd.getBadgeName() + " " +
+                buttons.collect(Button.of(gd.getBadgeName() + " " +
                         (target.hasBadge(gd, true) ? Config.format("owned").prepend(ChatFormatting.GREEN) :
                                 Config.format("notOwned").prepend(ChatFormatting.RED)),
                         gd.getItemLore(), gd.generateBadge(), i).build());
@@ -87,9 +88,9 @@ public class BadgeManagerUI implements Page {
             index++;
         }
 
-        buttons.add(Button.of(Config.format("prevPage").prepend(Config.settings().getLeftRightButtonColour()), null,
+        buttons.collect(Button.of(Config.format("prevPage").prepend(Config.settings().getLeftRightButtonColour()), null,
                 Config.settings().getLeftButtonItem(), size).build());
-        buttons.add(Button.of(Config.format("nextPage").prepend(Config.settings().getLeftRightButtonColour()), null,
+        buttons.collect(Button.of(Config.format("nextPage").prepend(Config.settings().getLeftRightButtonColour()), null,
                 Config.settings().getRightButtonItem(), size + 8).build());
     }
 
@@ -110,7 +111,7 @@ public class BadgeManagerUI implements Page {
             return;
         }
         List<GymData> badges;
-        if(Permissions.hasPermission(player, "aquagyms.admin")) {
+        if(Permissions.check(player, "aquagyms.admin", PermissionDefault.GAMEMASTER)) {
             badges = Gyms.getEverything();
         } else {
             badges = leader.getLeaderOfAll();

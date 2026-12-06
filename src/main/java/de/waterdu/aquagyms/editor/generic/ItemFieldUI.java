@@ -70,12 +70,12 @@ public class ItemFieldUI implements Page {
         ConfigurableItemStack item = (ConfigurableItemStack)this.field.get(o);
         Item selected = item.stack().getItem();
         
-        buttons.add(Button.of(ChatFormatting.AQUA + this.name,
+        buttons.collect(Button.of(ChatFormatting.AQUA + this.name,
                 ChatFormatting.RESET + "" + ChatFormatting.GRAY + item.originalString(), new ItemStack(selected), 30).build());
-        buttons.add(Button.of(ChatFormatting.BLUE + "Save and Go Back", null, new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE), 32).build());
+        buttons.collect(Button.of(ChatFormatting.BLUE + "Save and Go Back", null, new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE), 32).build());
 
-        buttons.add(Button.of(ChatFormatting.BLUE + "Next Page", null, new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE), 35).build());
-        buttons.add(Button.of(ChatFormatting.BLUE + "Prev Page", null, new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE), 27).build());
+        buttons.collect(Button.of(ChatFormatting.BLUE + "Next Page", null, new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE), 35).build());
+        buttons.collect(Button.of(ChatFormatting.BLUE + "Prev Page", null, new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE), 27).build());
 
         List<Item> allItems = ImmutableList.copyOf(BuiltInRegistries.ITEM);
 
@@ -95,7 +95,7 @@ public class ItemFieldUI implements Page {
             if(index >= count) {
                 break;
             }
-            buttons.add(Button.builder().item(allItems.get(index + 1)).stackOverride(true).index(i).build());
+            buttons.collect(Button.builder().item(allItems.get(index + 1)).stackOverride(true).index(i).build());
             index++;
         }
     }

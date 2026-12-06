@@ -1,5 +1,5 @@
 plugins {
-    id("de.waterdu.atlantis.tine") version "9.1.0"
+    id("de.waterdu.atlantis.tine") version "9.3.0"
     // No Kotlin sources: Loom only remaps the Kotlin metadata of Kotlin mods, such as Cobblemon on the dev runtime, when this is applied.
     kotlin("jvm") version "2.2.20"
 }

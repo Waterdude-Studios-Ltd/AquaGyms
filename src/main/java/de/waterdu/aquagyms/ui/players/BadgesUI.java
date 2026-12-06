@@ -57,16 +57,16 @@ public class BadgesUI implements Page {
             if(index >= count) {
                 break;
             }
-            buttons.add(gp.getBadge(index).getBadgeButton(i));
+            buttons.collect(gp.getBadge(index).getBadgeButton(i));
             index++;
         }
 
-        buttons.add(Button.builder()
+        buttons.collect(Button.builder()
                 .name(Config.format("prevPage").prepend(Config.settings().getLeftRightButtonColour().toString()))
                 .item(Config.settings().getLeftButtonItem())
                 .index(size)
                 .build());
-        buttons.add(Button.builder()
+        buttons.collect(Button.builder()
                 .name(Config.format("nextPage").prepend(Config.settings().getLeftRightButtonColour().toString()))
                 .item(Config.settings().getRightButtonItem())
                 .index(size + 8)

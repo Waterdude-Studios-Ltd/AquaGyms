@@ -66,10 +66,10 @@ public class GymsUI implements Page {
             this.page = 0;
         }
         if(this.page != 0) {
-            buttons.add(Button.of(ChatFormatting.BLUE + "Prev Page", null, new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE), 45).build());
+            buttons.collect(Button.of(ChatFormatting.BLUE + "Prev Page", null, new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE), 45).build());
         }
         if(this.page != maxPage) {
-            buttons.add(Button.of(ChatFormatting.BLUE + "Next Page", null, new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE), 53).build());
+            buttons.collect(Button.of(ChatFormatting.BLUE + "Next Page", null, new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE), 53).build());
         }
 
         int index = this.page * size;
@@ -78,16 +78,16 @@ public class GymsUI implements Page {
                 break;
             }
             Gym gym = this.gyms.get(index);
-            buttons.add(gym.getButton(i));
+            buttons.collect(gym.getButton(i));
             index++;
         }
 
         if(!PermGates.hasPermission(player, this, 48)) {
-            buttons.add(Button.builder().index(48).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build());
+            buttons.collect(Button.builder().index(48).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build());
         } else {
-            buttons.add(Button.of(ChatFormatting.GREEN + "Create New Gym", null, new ItemStack(Blocks.LIME_STAINED_GLASS_PANE), 48).build());
+            buttons.collect(Button.of(ChatFormatting.GREEN + "Create New Gym", null, new ItemStack(Blocks.LIME_STAINED_GLASS_PANE), 48).build());
         }
-        buttons.add(Button.of(ChatFormatting.BLUE + "Save and Go Back", null, new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE), 50).build());
+        buttons.collect(Button.of(ChatFormatting.BLUE + "Save and Go Back", null, new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE), 50).build());
     }
 
     private Button getItemButton(String name, ConfigurableItemStack value, int index) {

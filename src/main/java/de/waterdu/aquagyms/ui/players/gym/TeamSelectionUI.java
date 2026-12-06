@@ -94,7 +94,7 @@ public class TeamSelectionUI implements Page {
             }
             UPokemon<?> pokemon = validPokemon.get(index);
             try {
-                buttons.add(this.getButtonForPokemon(pokemon, i));
+                buttons.collect(this.getButtonForPokemon(pokemon, i));
             } catch (PokemonImportException e) {
                 e.printStackTrace();
             }
@@ -107,7 +107,7 @@ public class TeamSelectionUI implements Page {
             if(pokemon != null) {
                 PokemonData pd = new PokemonData(pokemon);
                 try {
-                    buttons.add(Button.builder()
+                    buttons.collect(Button.builder()
                             .name(ChatFormatting.GOLD + pd.getLoreName())
                             .lore(pd.getLoreString())
                             .item(pokemon.toItem())
@@ -117,7 +117,7 @@ public class TeamSelectionUI implements Page {
                     e.printStackTrace();
                 }
             } else {
-                buttons.add(Button.builder()
+                buttons.collect(Button.builder()
                         .name(Config.format("noPokemon").prepend(ChatFormatting.YELLOW.toString()))
                         .item(Mods.pokemon().pokeBallItem("poke_ball"))
                         .index(index3)
@@ -133,14 +133,14 @@ public class TeamSelectionUI implements Page {
             }
         }
         if(validTeam) {
-            buttons.add(Button.builder()
+            buttons.collect(Button.builder()
                     .name(Config.format("startBattle").prepend(ChatFormatting.GREEN.toString()))
                     .lore(Config.format("startBattleDesc"))
                     .item(Blocks.EMERALD_BLOCK)
                     .index(43)
                     .build());
         } else {
-            buttons.add(Button.builder()
+            buttons.collect(Button.builder()
                     .name(Config.format("startBattle").prepend(ChatFormatting.RED.toString()))
                     .lore(Config.format("startBattleError"))
                     .item(Blocks.REDSTONE_BLOCK)
@@ -148,7 +148,7 @@ public class TeamSelectionUI implements Page {
                     .build());
         }
 
-        buttons.add(Button.builder()
+        buttons.collect(Button.builder()
                 .name(Config.format("forfeit").prepend(ChatFormatting.DARK_RED.toString()))
                 .lore(Config.format("forfeitDesc"))
                 .item(Blocks.TNT)
@@ -166,24 +166,24 @@ public class TeamSelectionUI implements Page {
             title = Config.format("champion");
         }
 
-        buttons.add(Button.builder()
+        buttons.collect(Button.builder()
                 .name(parent.getQualifiedName())
                 .lore(Config.format("typing").append((e4 == null ? ((Gym) parent).getTypeString() : e4.getTypeString())))
                 .item(this.challenge.getGymData().generateBadge())
                 .index(37)
                 .build());
-        buttons.add(Button.builder()
+        buttons.collect(Button.builder()
                 .name(Text.of(this.npc ? Config.format("npc").get() : this.challenge.getLeaderName()).prepend(title + " ").prepend(ChatFormatting.AQUA.toString()))
                 .item(this.npc ? new ItemStack(Blocks.COMMAND_BLOCK) : this.challenge.getLeaderPlayerObject().getSkull())
                 .index(46)
                 .build());
 
-        buttons.add(Button.builder()
+        buttons.collect(Button.builder()
                 .name(Config.format("prevPage").prepend(Config.settings().getLeftRightButtonColour().toString()))
                 .item(Config.settings().getLeftButtonItem())
                 .index(size)
                 .build());
-        buttons.add(Button.builder()
+        buttons.collect(Button.builder()
                 .name(Config.format("nextPage").prepend(Config.settings().getLeftRightButtonColour().toString()))
                 .item(Config.settings().getRightButtonItem())
                 .index(size + 8)

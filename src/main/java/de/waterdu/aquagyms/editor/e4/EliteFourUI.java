@@ -56,23 +56,23 @@ public class EliteFourUI implements Page {
     @Override
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
 
-        buttons.add(this.getStringButton(player, "Elite Four Name", this.e4.getName(), 0));
-        buttons.add(this.getColourButton(player, "Elite Four Colour", this.e4.getColour(), 1));
-        buttons.add(this.getCategoryButton(player, "Elite Four Category", this.e4.getCategoryObject(), 2));
-        buttons.add(this.getNumberButton(player, "Elite Four Weight", this.e4.getWeight(), 3));
-        buttons.add(this.getSpecialButton(player, "Dimension", this.e4.getDimension().key().location().toString(), 4));
-        buttons.add(this.getItemButton(player, "Display Item", this.e4.getDisplayItem(), 5));
-        buttons.add(this.getSpecialButton(player, "Checkpoints", 6));
-        buttons.add(this.getSpecialButton(player, "Allowed Difficulties", this.getAllowedDifficulties(), 7));
-        buttons.add(this.getBooleanButton(player, "Permanent NPCs", this.e4.isPermanentNPCs(), 8));
-        buttons.add(this.getBooleanButton(player, "Leader NPCs", this.e4.isUseLeaderNPCs(), 9));
-        buttons.add(this.getBooleanButton(player, "Virtual Pokémon", this.e4.isVirtualPokemon(), 10));
-        buttons.add(this.getVerySpecialButton(player, "Elite Four Data", 11));
+        buttons.collect(this.getStringButton(player, "Elite Four Name", this.e4.getName(), 0));
+        buttons.collect(this.getColourButton(player, "Elite Four Colour", this.e4.getColour(), 1));
+        buttons.collect(this.getCategoryButton(player, "Elite Four Category", this.e4.getCategoryObject(), 2));
+        buttons.collect(this.getNumberButton(player, "Elite Four Weight", this.e4.getWeight(), 3));
+        buttons.collect(this.getSpecialButton(player, "Dimension", this.e4.getDimension().key().location().toString(), 4));
+        buttons.collect(this.getItemButton(player, "Display Item", this.e4.getDisplayItem(), 5));
+        buttons.collect(this.getSpecialButton(player, "Checkpoints", 6));
+        buttons.collect(this.getSpecialButton(player, "Allowed Difficulties", this.getAllowedDifficulties(), 7));
+        buttons.collect(this.getBooleanButton(player, "Permanent NPCs", this.e4.isPermanentNPCs(), 8));
+        buttons.collect(this.getBooleanButton(player, "Leader NPCs", this.e4.isUseLeaderNPCs(), 9));
+        buttons.collect(this.getBooleanButton(player, "Virtual Pokémon", this.e4.isVirtualPokemon(), 10));
+        buttons.collect(this.getVerySpecialButton(player, "Elite Four Data", 11));
 
-        buttons.add(Button.of(ChatFormatting.RED + "Delete and Go Back",
+        buttons.collect(Button.of(ChatFormatting.RED + "Delete and Go Back",
                 "\n" + ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Requires a shift click",
                 new ItemStack(Blocks.BARRIER), 21).build());
-        buttons.add(Button.of(ChatFormatting.BLUE + "Save and Go Back", null, new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE), 23).build());
+        buttons.collect(Button.of(ChatFormatting.BLUE + "Save and Go Back", null, new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE), 23).build());
     }
 
     private String getAllowedDifficulties() {

@@ -46,18 +46,18 @@ public class GymDatasUI implements Page {
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
         int i = 0;
         for(GymData data : this.gym.gymData) {
-            buttons.add(data.getButton(i++));
+            buttons.collect(data.getButton(i++));
         }
 
         if(this.gym.hasPermanentNPCs()) {
             if(!PermGates.hasPermission(player, this, 21)) {
                 GuiHelper.addNoPermButton(buttons, 21);
             } else {
-                buttons.add(Button.of(ChatFormatting.YELLOW + "Respawn NPC", null, new ItemStack(Blocks.YELLOW_STAINED_GLASS_PANE), 21).build());
+                buttons.collect(Button.of(ChatFormatting.YELLOW + "Respawn NPC", null, new ItemStack(Blocks.YELLOW_STAINED_GLASS_PANE), 21).build());
             }
-            buttons.add(Button.of(ChatFormatting.BLUE + "Save and Go Back", null, new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE), 23).build());
+            buttons.collect(Button.of(ChatFormatting.BLUE + "Save and Go Back", null, new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE), 23).build());
         } else {
-            buttons.add(Button.of(ChatFormatting.BLUE + "Save and Go Back", null, new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE), 22).build());
+            buttons.collect(Button.of(ChatFormatting.BLUE + "Save and Go Back", null, new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE), 22).build());
         }
     }
 

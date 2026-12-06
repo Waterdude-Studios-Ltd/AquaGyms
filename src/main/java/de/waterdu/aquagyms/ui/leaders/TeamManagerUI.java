@@ -104,7 +104,7 @@ public class TeamManagerUI implements Page {
             }
             UPokemon<?> pokemon = validPokemon.get(index);
             try {
-                buttons.add(this.getButtonForPokemon(pokemon, i));
+                buttons.collect(this.getButtonForPokemon(pokemon, i));
             } catch (PokemonImportException e) {
                 e.printStackTrace();
             }
@@ -117,23 +117,23 @@ public class TeamManagerUI implements Page {
             if(pokemon != null) {
                 PokemonData pd = new PokemonData(pokemon);
                 try {
-                    buttons.add(Button.of(ChatFormatting.GOLD + pd.getLoreName(), pd.getLoreString(), pokemon.toItem(), index3).build());
+                    buttons.collect(Button.of(ChatFormatting.GOLD + pd.getLoreName(), pd.getLoreString(), pokemon.toItem(), index3).build());
                 } catch (PokemonImportException e) {
                     e.printStackTrace();
                 }
             } else {
-                buttons.add(Button.of(Config.format("noPokemon").prepend(ChatFormatting.YELLOW),
+                buttons.collect(Button.of(Config.format("noPokemon").prepend(ChatFormatting.YELLOW),
                         null, Mods.pokemon().pokeBallItem("poke_ball"), index3).build());
             }
         }
 
         if(!canEdit) {
-            buttons.add(Button.of(Config.format("saveTeam").prepend(ChatFormatting.DARK_GRAY),
+            buttons.collect(Button.of(Config.format("saveTeam").prepend(ChatFormatting.DARK_GRAY),
                     TextHelper.START + Config.format("saveTeamChampError"),
                     new ItemStack(Blocks.BEDROCK), 52).build());
         } else {
             if(this.isLocked(playerData)) {
-                buttons.add(Button.of(Config.format("saveTeam").prepend(ChatFormatting.DARK_GRAY),
+                buttons.collect(Button.of(Config.format("saveTeam").prepend(ChatFormatting.DARK_GRAY),
                         TextHelper.START + Config.format("saveTeamLockedError"),
                         new ItemStack(Blocks.BEDROCK), 52).build());
             } else {
@@ -145,11 +145,11 @@ public class TeamManagerUI implements Page {
                     }
                 }
                 if (validTeam) {
-                    buttons.add(Button.of(Config.format("saveTeam").prepend(ChatFormatting.GREEN),
+                    buttons.collect(Button.of(Config.format("saveTeam").prepend(ChatFormatting.GREEN),
                             TextHelper.START + Config.format("saveTeamOK", this.data.getVenueName()),
                             new ItemStack(Blocks.EMERALD_BLOCK), 52).build());
                 } else {
-                    buttons.add(Button.of(Config.format("saveTeam").prepend(ChatFormatting.RED),
+                    buttons.collect(Button.of(Config.format("saveTeam").prepend(ChatFormatting.RED),
                             TextHelper.START + Config.format("saveTeamEmptyError"),
                             new ItemStack(Blocks.REDSTONE_BLOCK), 52).build());
                 }
@@ -162,25 +162,25 @@ public class TeamManagerUI implements Page {
         } if(parent instanceof GymDataChampion) {
             e4 = ((GymDataChampion) parent).getParent();
         }
-        buttons.add(Button.of(this.data.getVenueName(), TextHelper.START + Config.format("typing") +
+        buttons.collect(Button.of(this.data.getVenueName(), TextHelper.START + Config.format("typing") +
                 (e4 == null ? ((Gym) parent).getTypeString() : e4.getTypeString()), this.data.generateBadge(), 46).build());
 
-        buttons.add(Button.of(Config.format("prevPage").prepend(Config.settings().getLeftRightButtonColour()), null,
+        buttons.collect(Button.of(Config.format("prevPage").prepend(Config.settings().getLeftRightButtonColour()), null,
                 Config.settings().getLeftButtonItem(), size).build());
-        buttons.add(Button.of(Config.format("nextPage").prepend(Config.settings().getLeftRightButtonColour()), null,
+        buttons.collect(Button.of(Config.format("nextPage").prepend(Config.settings().getLeftRightButtonColour()), null,
                 Config.settings().getRightButtonItem(), size + 8).build());
 
         if(playerData.isOpen(this.data)) {
-            buttons.add(Button.of(Config.format("gymsOpen").prepend(Config.settings().getGymsOpenButtonColour()),
+            buttons.collect(Button.of(Config.format("gymsOpen").prepend(Config.settings().getGymsOpenButtonColour()),
                     TextHelper.START + Config.format("gymsOpenDesc"),
                     Config.settings().getGymsOpenButtonItem(), size + 3).build());
         } else {
-            buttons.add(Button.of(Config.format("gymsClosed").prepend(Config.settings().getGymsClosedButtonColour()),
+            buttons.collect(Button.of(Config.format("gymsClosed").prepend(Config.settings().getGymsClosedButtonColour()),
                     TextHelper.START + Config.format("gymsClosedDesc"),
                     Config.settings().getGymsClosedButtonItem(), size + 3).build());
         }
 
-        buttons.add(Button.of(Config.format("goBack").prepend(ChatFormatting.BLUE), null,
+        buttons.collect(Button.of(Config.format("goBack").prepend(ChatFormatting.BLUE), null,
                 ModItems.shared("eject_button", "minecraft:red_dye").newStack(), size + 5).build());
     }
 

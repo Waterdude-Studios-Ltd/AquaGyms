@@ -70,12 +70,12 @@ public class DifficultiesUI implements Page {
         }
 
         if(this.gym != null) {
-            buttons.add(Button.of(ChatFormatting.LIGHT_PURPLE + this.name,
+            buttons.collect(Button.of(ChatFormatting.LIGHT_PURPLE + this.name,
                     ChatFormatting.RESET + "" + ChatFormatting.GRAY + this.gym.getDifficultyString(),
                     new ItemStack(Blocks.MAGENTA_STAINED_GLASS_PANE), 30).build());
             difficulties = config.getDifficulties();
         } else {
-            buttons.add(Button.of(ChatFormatting.LIGHT_PURPLE + this.name,
+            buttons.collect(Button.of(ChatFormatting.LIGHT_PURPLE + this.name,
                     ChatFormatting.RESET + "" + ChatFormatting.GRAY + this.e4.getDifficultyString(),
                     new ItemStack(Blocks.MAGENTA_STAINED_GLASS_PANE), 30).build());
             difficulties = config.getE4Difficulties();
@@ -83,11 +83,11 @@ public class DifficultiesUI implements Page {
 
         for(int i = 0; i < difficulties.size(); i++) {
             Difficulty difficulty = difficulties.get(i);
-            buttons.add(Button.of(difficulty.getFormattedName(), ChatFormatting.RESET + "" + ChatFormatting.WHITE +
+            buttons.collect(Button.of(difficulty.getFormattedName(), ChatFormatting.RESET + "" + ChatFormatting.WHITE +
                     "Wins for Reward: " + ChatFormatting.GRAY + difficulty.getWinsForReward(), new ItemStack(item), i).build());
         }
 
-        buttons.add(Button.of(ChatFormatting.BLUE + "Save and Go Back", null, new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE), 32).build());
+        buttons.collect(Button.of(ChatFormatting.BLUE + "Save and Go Back", null, new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE), 32).build());
     }
 
     @SneakyThrows

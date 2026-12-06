@@ -60,7 +60,7 @@ public class SlotFieldUI implements Page {
 
         for(int i = 0; i < 54; i++) {
             boolean selected = i == slot;
-            buttons.add(new Button.Builder()
+            buttons.collect(new Button.Builder()
                     .name((selected ? ChatFormatting.GREEN : ChatFormatting.RED) + "Slot " + i)
                     .index(i)
                     .loreLine(selected ? "Yes" : "No")

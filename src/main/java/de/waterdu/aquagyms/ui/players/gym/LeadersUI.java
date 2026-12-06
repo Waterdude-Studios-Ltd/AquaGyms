@@ -107,13 +107,13 @@ public class LeadersUI implements Page {
                         builder.loreLine(Config.format("offline"))
                                 .name(name.prepend(ChatFormatting.RED.toString()));
                     }
-                    buttons.add(builder.build());
+                    buttons.collect(builder.build());
                 }
             }
         }
 
         if(gp.hasBadge(data, false)) {
-            buttons.add(Button.builder()
+            buttons.collect(Button.builder()
                     .name(Config.format("alreadyDefeated").prepend(ChatFormatting.RED.toString()))
                     .lore(Config.format("alreadyDefeatedGym"))
                     .item(data.generateBadge())
@@ -128,7 +128,7 @@ public class LeadersUI implements Page {
                         if (cooldown <= 0) {
                             if(minLevelReq) {
                                 if (data.getParent().hasPermanentNPCs()) {
-                                    buttons.add(Button.builder()
+                                    buttons.collect(Button.builder()
                                             .name(Config.format("joinQueue").prepend(ChatFormatting.DARK_GRAY))
                                             .loreLine(Config.format("cannotQueueGym1"))
                                             .loreLine(Config.format("cannotQueueGym2"))
@@ -138,7 +138,7 @@ public class LeadersUI implements Page {
                                     );
                                 } else {
                                     if (gymOpen) {
-                                        buttons.add(Button.builder()
+                                        buttons.collect(Button.builder()
                                                 .name(Config.format("joinQueue").prepend(ChatFormatting.GREEN))
                                                 .loreLine(Config.format("playerBattle"))
                                                 .item(Config.settings().getJoinQueueButtonItem())
@@ -147,7 +147,7 @@ public class LeadersUI implements Page {
                                         );
                                     } else {
                                         if (data.getParent().hasNPCLeaders()) {
-                                            buttons.add(Button.builder()
+                                            buttons.collect(Button.builder()
                                                     .name(Config.format("joinQueue").prepend(ChatFormatting.GREEN))
                                                     .loreLine(Config.format("npcBattle"))
                                                     .item(Config.settings().getJoinQueueButtonItem())
@@ -155,7 +155,7 @@ public class LeadersUI implements Page {
                                                     .build()
                                             );
                                         } else {
-                                            buttons.add(Button.builder()
+                                            buttons.collect(Button.builder()
                                                     .name(Config.format("joinQueue").prepend(ChatFormatting.DARK_GRAY))
                                                     .loreLine(Config.format("noLeaders"))
                                                     .item(Config.settings().getNoQueueButtonItem())
@@ -166,7 +166,7 @@ public class LeadersUI implements Page {
                                     }
                                 }
                             } else {
-                                buttons.add(Button.builder()
+                                buttons.collect(Button.builder()
                                         .name(Config.format("joinQueue").prepend(ChatFormatting.DARK_GRAY))
                                         .loreLine(Config.format("minLevelViolation", data.getMinLevel()))
                                         .item(Config.settings().getNoQueueButtonItem())
@@ -175,7 +175,7 @@ public class LeadersUI implements Page {
                                 );
                             }
                         } else {
-                            buttons.add(Button.builder()
+                            buttons.collect(Button.builder()
                                     .name(Config.format("joinQueue").prepend(ChatFormatting.DARK_GRAY))
                                     .loreLine(Config.format("cooldown"))
                                     .loreLine(TimeHelper.millisecondsToHoursAndMinutes(cooldown).prepend(ChatFormatting.GRAY))
@@ -186,7 +186,7 @@ public class LeadersUI implements Page {
                         }
                     }
                 } else {
-                    buttons.add(Button.builder()
+                    buttons.collect(Button.builder()
                             .name(Config.format("joinQueue").prepend(ChatFormatting.DARK_GRAY))
                             .lore(data.getRequirementsLore(true))
                             .item(Config.settings().getNoQueueButtonItem())
@@ -195,7 +195,7 @@ public class LeadersUI implements Page {
                     );
                 }
             } else {
-                buttons.add(Button.builder()
+                buttons.collect(Button.builder()
                         .name(Config.format("joinQueue").prepend(ChatFormatting.DARK_GRAY))
                         .loreLine(Config.format("battleFeeCantAfford", data.getFee(gp)))
                         .item(Config.settings().getNoQueueButtonItem())
@@ -205,7 +205,7 @@ public class LeadersUI implements Page {
             }
         }
 
-        buttons.add(Button.of(this.difficulty.getName().prepend(this.difficulty.getColor()),
+        buttons.collect(Button.of(this.difficulty.getName().prepend(this.difficulty.getColor()),
                 TextHelper.START + TextHelper.NEWLINE + data.getRuleString() +
                         (this.gym.getAllowedDifficultyIDs().size() == 1 || Config.settings().getDifficulties().size() == 1 ? "" : TextHelper.NEWLINE + TextHelper.NEWLINE +
                                 Config.format("difficultyCycle")),
@@ -213,30 +213,30 @@ public class LeadersUI implements Page {
 
         if(data.getParent().hasWarp()) {
             if(!data.isMeetRequirementsToWarp() || data.hasRequirements(gp)) {
-                buttons.add(Button.of(Config.format("warpGym").prepend(ChatFormatting.LIGHT_PURPLE), null,
+                buttons.collect(Button.of(Config.format("warpGym").prepend(ChatFormatting.LIGHT_PURPLE), null,
                         Config.settings().getWarpButtonItem().newStack(), (this.options(player).rows() * 9) - 4).build());
             } else {
                 if(data.getParent().getSpectatorPositions().isEmpty()) {
-                    buttons.add(Button.of(Config.format("warpGym").prepend(ChatFormatting.RED),
+                    buttons.collect(Button.of(Config.format("warpGym").prepend(ChatFormatting.RED),
                             TextHelper.START + Config.format("warpGymBadges"),
                             Config.settings().getCantWarpButtonItem().newStack(), (this.options(player).rows() * 9) - 4).build());
                 } else {
-                    buttons.add(Button.of(Config.format("spectateGym").prepend(ChatFormatting.LIGHT_PURPLE), null,
+                    buttons.collect(Button.of(Config.format("spectateGym").prepend(ChatFormatting.LIGHT_PURPLE), null,
                             Config.settings().getWarpButtonItem().newStack(), (this.options(player).rows() * 9) - 4).build());
                 }
             }
         } else {
             if(data.getParent().getSpectatorPositions().isEmpty()) {
-                buttons.add(Button.of(Config.format("warpGym").prepend(ChatFormatting.RED),
+                buttons.collect(Button.of(Config.format("warpGym").prepend(ChatFormatting.RED),
                         TextHelper.START + Config.format("warpGymCant"),
                         Config.settings().getCantWarpButtonItem().newStack(), (this.options(player).rows() * 9) - 4).build());
             } else {
-                buttons.add(Button.of(Config.format("spectateGym").prepend(ChatFormatting.LIGHT_PURPLE), null,
+                buttons.collect(Button.of(Config.format("spectateGym").prepend(ChatFormatting.LIGHT_PURPLE), null,
                         Config.settings().getWarpButtonItem().newStack(), (this.options(player).rows() * 9) - 4).build());
             }
         }
 
-        buttons.add(Button.of(Config.format("showGyms").prepend(Config.settings().getGymsButtonColour()), null,
+        buttons.collect(Button.of(Config.format("showGyms").prepend(Config.settings().getGymsButtonColour()), null,
                 Config.settings().getGymsButtonItem().newStack(), (this.options(player).rows() * 9) - 2).build());
     }
 

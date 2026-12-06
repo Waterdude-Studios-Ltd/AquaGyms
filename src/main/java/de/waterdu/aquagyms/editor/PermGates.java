@@ -5,6 +5,9 @@ import com.google.common.collect.Maps;
 import de.waterdu.aquagyms.AquaGyms;
 import de.waterdu.atlantis.file.auto.FileBackedObject;
 import de.waterdu.atlantis.file.datatypes.Configuration;
+import de.waterdu.atlantis.permission.DynamicPermissions;
+import de.waterdu.atlantis.permission.PermissionDefault;
+import de.waterdu.atlantis.permission.PermissionRegistry;
 import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.util.entity.PlayerReference;
 import lombok.AllArgsConstructor;
@@ -31,6 +34,18 @@ public class PermGates implements Configuration {
         ));
     }
 
+    /**
+     * Gives the nodes of the gates in the config to the permission manifest.
+     */
+    @DynamicPermissions(PermissionDefault.GAMEMASTER)
+    static List<String> gateNodes() {
+        return AquaGyms.CONFIG.orElse(PermGates.class, new PermGates()).gates.values().stream()
+                .flatMap(List::stream)
+                .map(Gate::getPerm)
+                .distinct()
+                .toList();
+    }
+
     public static boolean hasPermission(PlayerReference player, Page instance, int index) {
         return PermGates.hasPermission(player, instance, 0, index);
     }
@@ -40,7 +55,7 @@ public class PermGates implements Configuration {
         if(gates != null) {
             for(Gate gate : gates) {
                 if(gate.page == page && gate.index == index) {
-                    return player.permission(gate.perm);
+                    return PermissionRegistry.isValid(gate.perm) && player.permission(gate.perm, PermissionDefault.GAMEMASTER);
                 }
             }
         }

@@ -29,6 +29,7 @@ import de.waterdu.atlantis.file.DatabaseSerializable;
 import de.waterdu.atlantis.file.auto.FileBackedObject;
 import de.waterdu.atlantis.file.datatypes.PlayerData;
 import de.waterdu.atlantis.mod.Mods;
+import de.waterdu.atlantis.permission.PermissionDefault;
 import de.waterdu.atlantis.permission.Permissions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
 import de.waterdu.atlantis.util.level.ConfigurableLevel;
@@ -224,7 +225,7 @@ public class Player implements PlayerData {
     }
 
     public boolean hasRole() {
-        return this.isLeader() || this.isEliteFour() || this.isChampion() || Permissions.hasPermission(this.getPlayerEntity(), "aquagyms.admin");
+        return this.isLeader() || this.isEliteFour() || this.isChampion() || Permissions.check(this.getReference(), "aquagyms.admin", PermissionDefault.GAMEMASTER);
     }
 
     public boolean hasRoleNotAdmin() {

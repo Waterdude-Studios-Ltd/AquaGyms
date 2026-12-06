@@ -73,19 +73,19 @@ public class EliteFoursUI implements Page {
                 break;
             }
             EliteFour e4 = this.eliteFours.get(index);
-            buttons.add(Button.of(e4.getQualifiedName(), TextHelper.START + Config.format("typing") +
+            buttons.collect(Button.of(e4.getQualifiedName(), TextHelper.START + Config.format("typing") +
                     e4.getTypeString(), e4.getDisplay(), slot).build());
             index++;
         }
 
-        buttons.add(Button.of(Config.format("prevPage").prepend(Config.settings().getLeftRightButtonColour()),
+        buttons.collect(Button.of(Config.format("prevPage").prepend(Config.settings().getLeftRightButtonColour()),
                 Config.settings().getLeftButtonItem(),
                 settings.prevPageE4Index).build());
-        buttons.add(Button.of(Config.format("nextPage").prepend(Config.settings().getLeftRightButtonColour()),
+        buttons.collect(Button.of(Config.format("nextPage").prepend(Config.settings().getLeftRightButtonColour()),
                 Config.settings().getRightButtonItem(),
                 settings.nextPageE4Index).build());
         if(Config.settings().getOnlyCategory(true) == null) {
-            buttons.add(Button.of(Config.format("categories").prepend(Config.settings().getCategoryButtonColour()),
+            buttons.collect(Button.of(Config.format("categories").prepend(Config.settings().getCategoryButtonColour()),
                     Config.settings().getCategoryButtonItem().newStack(),
                     settings.categoriesE4Index).build());
         }
