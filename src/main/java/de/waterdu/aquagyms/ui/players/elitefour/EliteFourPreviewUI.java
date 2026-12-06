@@ -56,53 +56,88 @@ public class EliteFourPreviewUI implements Page {
         Player gp = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
 
         if(gp.hasBadge(this.eliteFour.getDataChampion(this.difficulty).getData(), false)) {
-            buttons.collect(Button.of(Config.format("alreadyDefeated").prepend(ChatFormatting.GOLD),
-                    ChatFormatting.RESET + "" + Config.format("alreadyDefeatedE4").prepend(ChatFormatting.GRAY),
-                    Config.settings().getAlreadyDefeatedButtonItem(), 10).build());
+            buttons.collect(Button.builder()
+                    .name(Config.format("alreadyDefeated").prepend(ChatFormatting.GOLD))
+                    .lore(ChatFormatting.RESET + "" + Config.format("alreadyDefeatedE4").prepend(ChatFormatting.GRAY))
+                    .item(Config.settings().getAlreadyDefeatedButtonItem())
+                    .index(10)
+                    .build());
         } else {
             if(this.first.hasRequirements(gp)) {
                 long cooldown = this.first.isOnCooldown(player.uuid());
                 if(cooldown <= 0) {
-                    buttons.collect(Button.of(Config.format("challengeWord").prepend(ChatFormatting.GREEN), null,
-                            Config.settings().getJoinQueueButtonItem(), 10).build());
+                    buttons.collect(Button.builder()
+                            .name(Config.format("challengeWord").prepend(ChatFormatting.GREEN))
+                            .item(Config.settings().getJoinQueueButtonItem())
+                            .index(10)
+                            .build());
                 } else {
-                    buttons.collect(Button.of(Config.format("joinQueue").prepend(ChatFormatting.DARK_GRAY),
-                            TextHelper.START + Config.format("cooldown") +
-                            TextHelper.NEWLINE + TimeHelper.millisecondsToHoursAndMinutes(cooldown),
-                            Config.settings().getNoQueueButtonItem(), 10).build());
+                    buttons.collect(Button.builder()
+                            .name(Config.format("joinQueue").prepend(ChatFormatting.DARK_GRAY))
+                            .lore(TextHelper.START + Config.format("cooldown"))
+                            .lore(TextHelper.START + TimeHelper.millisecondsToHoursAndMinutes(cooldown))
+                            .item(Config.settings().getNoQueueButtonItem())
+                            .index(10)
+                            .build());
                 }
             } else {
-                buttons.collect(Button.of(Config.format("joinQueue").prepend(ChatFormatting.DARK_GRAY), this.first.getRequirementsLore(true),
-                        Config.settings().getNoQueueButtonItem(), 10).build());
+                buttons.collect(Button.builder()
+                        .name(Config.format("joinQueue").prepend(ChatFormatting.DARK_GRAY))
+                        .lore(this.first.getRequirementsLore(true))
+                        .item(Config.settings().getNoQueueButtonItem())
+                        .index(10)
+                        .build());
             }
         }
 
-        buttons.collect(Button.of(this.eliteFour.getQualifiedName(), ChatFormatting.RESET + this.eliteFour.getTypeString(),
-                this.eliteFour.getDisplay(), 12).build());
+        buttons.collect(Button.builder()
+                .name(this.eliteFour.getQualifiedName())
+                .lore(ChatFormatting.RESET + this.eliteFour.getTypeString())
+                .item(this.eliteFour.getDisplay())
+                .index(12)
+                .build());
 
-        buttons.collect(Button.of(this.difficulty.getName().prepend(this.difficulty.getColor()),
-                TextHelper.START + TextHelper.NEWLINE + this.first.getRuleString() +
-                        (this.eliteFour.getAllowedDifficultyIDs().size() == 1 || Config.settings().getE4Difficulties().size() == 1 ? "" : TextHelper.NEWLINE +
-                                TextHelper.NEWLINE + Config.format("difficultyCycle")),
-                Config.settings().getRulesButtonItem().newStack(), 13).build());
+        Button.Builder rules = Button.builder()
+                .name(this.difficulty.getName().prepend(this.difficulty.getColor()))
+                .blankLoreLine()
+                .lore(TextHelper.START + this.first.getRuleString())
+                .item(Config.settings().getRulesButtonItem().newStack())
+                .index(13);
+        if(this.eliteFour.getAllowedDifficultyIDs().size() != 1 && Config.settings().getE4Difficulties().size() != 1) {
+            rules.blankLoreLine().lore(TextHelper.START + Config.format("difficultyCycle"));
+        }
+
+        buttons.collect(rules.build());
 
         if(this.first.getParent().hasWarp()) {
             if(!this.first.isMeetRequirementsToWarp() || this.first.hasRequirements(gp)) {
-                buttons.collect(Button.of(Config.format("warpE4").prepend(ChatFormatting.LIGHT_PURPLE), null,
-                        Config.settings().getWarpButtonItem().newStack(), 14).build());
+                buttons.collect(Button.builder()
+                        .name(Config.format("warpE4").prepend(ChatFormatting.LIGHT_PURPLE))
+                        .item(Config.settings().getWarpButtonItem().newStack())
+                        .index(14)
+                        .build());
             } else {
-                buttons.collect(Button.of(Config.format("warpE4").prepend(ChatFormatting.RED),
-                        TextHelper.START + Config.format("warpE4Badges"),
-                        Config.settings().getCantWarpButtonItem().newStack(), 14).build());
+                buttons.collect(Button.builder()
+                        .name(Config.format("warpE4").prepend(ChatFormatting.RED))
+                        .lore(TextHelper.START + Config.format("warpE4Badges"))
+                        .item(Config.settings().getCantWarpButtonItem().newStack())
+                        .index(14)
+                        .build());
             }
         } else {
-            buttons.collect(Button.of(Config.format("warpE4").prepend(ChatFormatting.RED),
-                    TextHelper.START + Config.format("warpE4Cant"),
-                    Config.settings().getCantWarpButtonItem().newStack(), 14).build());
+            buttons.collect(Button.builder()
+                    .name(Config.format("warpE4").prepend(ChatFormatting.RED))
+                    .lore(TextHelper.START + Config.format("warpE4Cant"))
+                    .item(Config.settings().getCantWarpButtonItem().newStack())
+                    .index(14)
+                    .build());
         }
 
-        buttons.collect(Button.of(Config.format("showE4s").prepend(Config.settings().getE4ButtonColour()), null,
-                Config.settings().getE4ButtonItem().newStack(), 16).build());
+        buttons.collect(Button.builder()
+                .name(Config.format("showE4s").prepend(Config.settings().getE4ButtonColour()))
+                .item(Config.settings().getE4ButtonItem().newStack())
+                .index(16)
+                .build());
     }
 
     @Override

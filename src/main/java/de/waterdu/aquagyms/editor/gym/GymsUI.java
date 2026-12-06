@@ -66,10 +66,18 @@ public class GymsUI implements Page {
             this.page = 0;
         }
         if(this.page != 0) {
-            buttons.collect(Button.of(ChatFormatting.BLUE + "Prev Page", null, new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE), 45).build());
+            buttons.collect(Button.builder()
+                    .name(ChatFormatting.BLUE + "Prev Page")
+                    .item(new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE))
+                    .index(45)
+                    .build());
         }
         if(this.page != maxPage) {
-            buttons.collect(Button.of(ChatFormatting.BLUE + "Next Page", null, new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE), 53).build());
+            buttons.collect(Button.builder()
+                    .name(ChatFormatting.BLUE + "Next Page")
+                    .item(new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE))
+                    .index(53)
+                    .build());
         }
 
         int index = this.page * size;
@@ -85,9 +93,17 @@ public class GymsUI implements Page {
         if(!PermGates.hasPermission(player, this, 48)) {
             buttons.collect(Button.builder().index(48).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build());
         } else {
-            buttons.collect(Button.of(ChatFormatting.GREEN + "Create New Gym", null, new ItemStack(Blocks.LIME_STAINED_GLASS_PANE), 48).build());
+            buttons.collect(Button.builder()
+                    .name(ChatFormatting.GREEN + "Create New Gym")
+                    .item(new ItemStack(Blocks.LIME_STAINED_GLASS_PANE))
+                    .index(48)
+                    .build());
         }
-        buttons.collect(Button.of(ChatFormatting.BLUE + "Save and Go Back", null, new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE), 50).build());
+        buttons.collect(Button.builder()
+                .name(ChatFormatting.BLUE + "Save and Go Back")
+                .item(new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE))
+                .index(50)
+                .build());
     }
 
     private Button getItemButton(String name, ConfigurableItemStack value, int index) {
@@ -95,17 +111,21 @@ public class GymsUI implements Page {
         if(selected == null) {
             selected = Item.BY_BLOCK.get(Blocks.BARRIER);
         }
-        return Button.of(
-                ChatFormatting.AQUA + name,
-                ChatFormatting.RESET + "" + ChatFormatting.GRAY + value.originalString(),
-                new ItemStack(selected), index).build();
+        return Button.builder()
+                .name(ChatFormatting.AQUA + name)
+                .lore(ChatFormatting.RESET + "" + ChatFormatting.GRAY + value.originalString())
+                .item(new ItemStack(selected))
+                .index(index)
+                .build();
     }
 
     private Button getBooleanButton(String name, boolean value, int index) {
-        return Button.of(
-                ChatFormatting.GOLD + name,
-                ChatFormatting.RESET + "" + ChatFormatting.GRAY + (value ? "Yes" : "No"),
-                new ItemStack(Blocks.ORANGE_STAINED_GLASS_PANE), index).build();
+        return Button.builder()
+                .name(ChatFormatting.GOLD + name)
+                .lore(ChatFormatting.RESET + "" + ChatFormatting.GRAY + (value ? "Yes" : "No"))
+                .item(new ItemStack(Blocks.ORANGE_STAINED_GLASS_PANE))
+                .index(index)
+                .build();
     }
 
     @SneakyThrows

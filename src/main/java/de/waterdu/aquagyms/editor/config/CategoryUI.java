@@ -51,41 +51,69 @@ public class CategoryUI implements Page {
         if(this.selection == null) {
             int i = 0;
             for(Category category : config.getCategories()) {
-                buttons.collect(Button.of(category.getName(),
-                        ChatFormatting.RESET + "" + ChatFormatting.WHITE +
-                                "Display Index: " + ChatFormatting.GRAY + category.getDisplayIndex() + "\n" +
-                                ChatFormatting.RESET + "" + ChatFormatting.WHITE +
-                                "Gyms: " + ChatFormatting.GRAY + (category.isGym() ? "Yes" : "No") + "\n" +
-                                ChatFormatting.RESET + "" + ChatFormatting.WHITE +
-                                "Elite Fours: " + ChatFormatting.GRAY + (category.isE4() ? "Yes" : "No")
-                        , new ItemStack(category.getItemField(0)), i++).build());
+                buttons.collect(Button.builder()
+                        .name(category.getName())
+                        .lore(ChatFormatting.RESET + "" + ChatFormatting.WHITE + "Display Index: " + ChatFormatting.GRAY + category.getDisplayIndex())
+                        .lore(ChatFormatting.RESET + "" + ChatFormatting.WHITE + "Gyms: " + ChatFormatting.GRAY + (category.isGym() ? "Yes" : "No"))
+                        .lore(ChatFormatting.RESET + "" + ChatFormatting.WHITE + "Elite Fours: " + ChatFormatting.GRAY + (category.isE4() ? "Yes" : "No"))
+                        .item(new ItemStack(category.getItemField(0)))
+                        .index(i++)
+                        .build());
             }
-            buttons.collect(Button.of(ChatFormatting.GREEN + "Create New Category", null, new ItemStack(Blocks.LIME_STAINED_GLASS_PANE), 30).build());
-            buttons.collect(Button.of(ChatFormatting.BLUE + "Save and Go Back", null, new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE), 32).build());
+            buttons.collect(Button.builder()
+                    .name(ChatFormatting.GREEN + "Create New Category")
+                    .item(new ItemStack(Blocks.LIME_STAINED_GLASS_PANE))
+                    .index(30)
+                    .build());
+            buttons.collect(Button.builder()
+                    .name(ChatFormatting.BLUE + "Save and Go Back")
+                    .item(new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE))
+                    .index(32)
+                    .build());
         } else {
-            buttons.collect(Button.of(this.selection.getName(), ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Click to rename",
-                    new ItemStack(this.selection.getItemField(0)), 10).build());
-            buttons.collect(Button.of(this.selection.getColor() + this.selection.getColor().getFriendlyName(),
-                    ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Click to cycle",
-                    new ItemStack(GuiHelper.getWoolForMetadata(this.selection.getColor().getMetadata())), 11).build());
+            buttons.collect(Button.builder()
+                    .name(this.selection.getName())
+                    .lore(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Click to rename")
+                    .item(new ItemStack(this.selection.getItemField(0)))
+                    .index(10)
+                    .build());
+            buttons.collect(Button.builder()
+                    .name(this.selection.getColor() + this.selection.getColor().getFriendlyName())
+                    .lore(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Click to cycle")
+                    .item(new ItemStack(GuiHelper.getWoolForMetadata(this.selection.getColor().getMetadata())))
+                    .index(11)
+                    .build());
             buttons.collect(this.getItemButton("Display Item", this.selection.getDisplayItem(), 12));
-            buttons.collect(Button.of(ChatFormatting.YELLOW + "Display Index: " + ChatFormatting.GRAY + this.selection.getDisplayIndex(),
-                    ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Left click +1\n" +
-                            ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Shift click -1",
-                    new ItemStack(Blocks.YELLOW_STAINED_GLASS_PANE), 19).build());
+            buttons.collect(Button.builder()
+                    .name(ChatFormatting.YELLOW + "Display Index: " + ChatFormatting.GRAY + this.selection.getDisplayIndex())
+                    .lore(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Left click +1")
+                    .lore(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Shift click -1")
+                    .item(new ItemStack(Blocks.YELLOW_STAINED_GLASS_PANE))
+                    .index(19)
+                    .build());
             buttons.collect(this.getBooleanButton("Gym Category", this.selection.isGym(), 20));
             buttons.collect(this.getBooleanButton("Elite Four Category", this.selection.isE4(), 21));
 
             if(config.categories.size() > 1) {
-                buttons.collect(Button.of(ChatFormatting.RED + "Delete and Go Back",
-                        "\n" + ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Requires a shift click",
-                        new ItemStack(Blocks.BARRIER), 16).build());
+                buttons.collect(Button.builder()
+                        .name(ChatFormatting.RED + "Delete and Go Back")
+                        .blankLoreLine()
+                        .lore(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Requires a shift click")
+                        .item(new ItemStack(Blocks.BARRIER))
+                        .index(16)
+                        .build());
             } else {
-                buttons.collect(Button.of(ChatFormatting.DARK_GRAY + "Can't delete a lone category!",
-                        null,
-                        new ItemStack(Blocks.BARRIER), 16).build());
+                buttons.collect(Button.builder()
+                        .name(ChatFormatting.DARK_GRAY + "Can't delete a lone category!")
+                        .item(new ItemStack(Blocks.BARRIER))
+                        .index(16)
+                        .build());
             }
-            buttons.collect(Button.of(ChatFormatting.BLUE + "Save and Go Back", null, new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE), 25).build());
+            buttons.collect(Button.builder()
+                    .name(ChatFormatting.BLUE + "Save and Go Back")
+                    .item(new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE))
+                    .index(25)
+                    .build());
         }
     }
 
@@ -94,17 +122,21 @@ public class CategoryUI implements Page {
         if(selected == null) {
             selected = Item.BY_BLOCK.get(Blocks.BARRIER);
         }
-        return Button.of(
-                ChatFormatting.AQUA + name,
-                ChatFormatting.RESET + "" + ChatFormatting.GRAY + value.originalString(),
-                new ItemStack(selected), index).build();
+        return Button.builder()
+                .name(ChatFormatting.AQUA + name)
+                .lore(ChatFormatting.RESET + "" + ChatFormatting.GRAY + value.originalString())
+                .item(new ItemStack(selected))
+                .index(index)
+                .build();
     }
 
     private Button getBooleanButton(String name, boolean value, int index) {
-        return Button.of(
-                ChatFormatting.GOLD + name,
-                ChatFormatting.RESET + "" + ChatFormatting.GRAY + (value ? "Yes" : "No"),
-                new ItemStack(Blocks.ORANGE_STAINED_GLASS_PANE), index).build();
+        return Button.builder()
+                .name(ChatFormatting.GOLD + name)
+                .lore(ChatFormatting.RESET + "" + ChatFormatting.GRAY + (value ? "Yes" : "No"))
+                .item(new ItemStack(Blocks.ORANGE_STAINED_GLASS_PANE))
+                .index(index)
+                .build();
     }
 
     @SneakyThrows

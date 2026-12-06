@@ -57,47 +57,73 @@ public class EliteFourUI implements Page {
             long cooldown = this.data.isOnCooldown(player.uuid());
             if (cooldown <= 0) {
                 if(this.eliteFour.hasPermanentNPCs()) {
-                    buttons.collect(Button.of(Config.format("joinQueue").prepend(ChatFormatting.DARK_GRAY),
-                            TextHelper.START + Config.format("cannotQueueE41") +
-                            TextHelper.NEWLINE + Config.format("cannotQueueE42"),
-                            Config.settings().getNoQueueButtonItem().newStack(),
-                            10).build());
+                    buttons.collect(Button.builder()
+                            .name(Config.format("joinQueue").prepend(ChatFormatting.DARK_GRAY))
+                            .lore(TextHelper.START + Config.format("cannotQueueE41"))
+                            .lore(TextHelper.START + Config.format("cannotQueueE42"))
+                            .item(Config.settings().getNoQueueButtonItem().newStack())
+                            .index(10)
+                            .build());
                 } else {
                     if (gymOpen) {
-                        buttons.collect(Button.of(Config.format("joinQueue").prepend(ChatFormatting.GREEN),
-                                TextHelper.START + Config.format("playerBattle"),
-                                Config.settings().getJoinQueueButtonItem().newStack(), 10).build());
+                        buttons.collect(Button.builder()
+                                .name(Config.format("joinQueue").prepend(ChatFormatting.GREEN))
+                                .lore(TextHelper.START + Config.format("playerBattle"))
+                                .item(Config.settings().getJoinQueueButtonItem().newStack())
+                                .index(10)
+                                .build());
                     } else {
                         if (this.eliteFour.hasNPCLeaders()) {
-                            buttons.collect(Button.of(Config.format("joinQueue").prepend(ChatFormatting.GREEN),
-                                    TextHelper.START + Config.format("npcBattle"),
-                                    Config.settings().getJoinQueueButtonItem().newStack(), 10).build());
+                            buttons.collect(Button.builder()
+                                    .name(Config.format("joinQueue").prepend(ChatFormatting.GREEN))
+                                    .lore(TextHelper.START + Config.format("npcBattle"))
+                                    .item(Config.settings().getJoinQueueButtonItem().newStack())
+                                    .index(10)
+                                    .build());
                         } else {
-                            buttons.collect(Button.of(Config.format("joinQueue").prepend(ChatFormatting.DARK_GRAY), TextHelper.START +
-                                    (this.ordinal == 4 ? Config.format("noChampOnline") : Config.format("noE4Online")),
-                                    Config.settings().getNoQueueButtonItem().newStack(), 10).build());
+                            buttons.collect(Button.builder()
+                                    .name(Config.format("joinQueue").prepend(ChatFormatting.DARK_GRAY))
+                                    .lore(TextHelper.START + (this.ordinal == 4 ? Config.format("noChampOnline") : Config.format("noE4Online")))
+                                    .item(Config.settings().getNoQueueButtonItem().newStack())
+                                    .index(10)
+                                    .build());
                         }
                     }
                 }
             } else {
-                buttons.collect(Button.of(Config.format("joinQueue").prepend(ChatFormatting.DARK_GRAY),
-                        TextHelper.START + Config.format("cooldown") +
-                        TextHelper.NEWLINE + TimeHelper.millisecondsToHoursAndMinutes(cooldown),
-                        Config.settings().getNoQueueButtonItem().newStack(), 10).build());
+                buttons.collect(Button.builder()
+                        .name(Config.format("joinQueue").prepend(ChatFormatting.DARK_GRAY))
+                        .lore(TextHelper.START + Config.format("cooldown"))
+                        .lore(TextHelper.START + TimeHelper.millisecondsToHoursAndMinutes(cooldown))
+                        .item(Config.settings().getNoQueueButtonItem().newStack())
+                        .index(10)
+                        .build());
             }
         } else {
-            buttons.collect(Button.of(Config.format("joinQueue").prepend(ChatFormatting.DARK_GRAY), this.data.getRequirementsLore(true),
-                    Config.settings().getNoQueueButtonItem().newStack(), 10).build());
+            buttons.collect(Button.builder()
+                    .name(Config.format("joinQueue").prepend(ChatFormatting.DARK_GRAY))
+                    .lore(this.data.getRequirementsLore(true))
+                    .item(Config.settings().getNoQueueButtonItem().newStack())
+                    .index(10)
+                    .build());
         }
 
-        buttons.collect(Button.of(this.eliteFour.getQualifiedName(), TextHelper.START + Config.format("versus") + ChatFormatting.WHITE +
-                this.eliteFour.getLeaderTitle(this.ordinal) + TextHelper.NEWLINE + Config.format("typing") +
-                this.eliteFour.getTypeStringForOrdinal(this.ordinal) +
-                TextHelper.NEWLINE + Config.format("difficulty") + this.data.getDifficulty().getFormattedName() +
-                TextHelper.NEWLINE + TextHelper.NEWLINE + this.data.getRuleString(),
-                this.eliteFour.getDisplay(), 12).build());
+        buttons.collect(Button.builder()
+                .name(this.eliteFour.getQualifiedName())
+                .lore(TextHelper.START + Config.format("versus") + ChatFormatting.WHITE + this.eliteFour.getLeaderTitle(this.ordinal))
+                .lore(TextHelper.START + Config.format("typing") + this.eliteFour.getTypeStringForOrdinal(this.ordinal))
+                .lore(TextHelper.START + Config.format("difficulty") + this.data.getDifficulty().getFormattedName())
+                .blankLoreLine()
+                .lore(TextHelper.START + this.data.getRuleString())
+                .item(this.eliteFour.getDisplay())
+                .index(12)
+                .build());
 
-        buttons.collect(Button.of(Config.format("forfeit").prepend(ChatFormatting.DARK_RED), null, new ItemStack(Blocks.TNT), 16).build());
+        buttons.collect(Button.builder()
+                .name(Config.format("forfeit").prepend(ChatFormatting.DARK_RED))
+                .item(new ItemStack(Blocks.TNT))
+                .index(16)
+                .build());
 
         StringBuilder checkpointStr = new StringBuilder();
         for(Integer checkpoint : this.eliteFour.getCheckpoints()) {
@@ -107,23 +133,35 @@ public class EliteFourUI implements Page {
             checkpointStr.append(this.eliteFour.getLeaderTitle(checkpoint));
         }
 
-        buttons.collect(Button.of(Config.format("checkpoints").prepend(Config.settings().getE4CheckpointButtonColour()),
-                TextHelper.START + (checkpointStr.length() == 0 ? Config.format("noCheckpoints").prepend(ChatFormatting.RED) : checkpointStr),
-                Config.settings().getE4CheckpointButtonItem().newStack(), 13).build());
+        buttons.collect(Button.builder()
+                .name(Config.format("checkpoints").prepend(Config.settings().getE4CheckpointButtonColour()))
+                .lore(TextHelper.START + (checkpointStr.length() == 0 ? Config.format("noCheckpoints").prepend(ChatFormatting.RED) : checkpointStr))
+                .item(Config.settings().getE4CheckpointButtonItem().newStack())
+                .index(13)
+                .build());
 
         if(this.data.getParent().hasWarp()) {
             if(!this.data.isMeetRequirementsToWarp() || this.data.hasRequirements(gp)) {
-                buttons.collect(Button.of(Config.format("warpE4").prepend(ChatFormatting.LIGHT_PURPLE), null,
-                        Config.settings().getWarpButtonItem().newStack(), 14).build());
+                buttons.collect(Button.builder()
+                        .name(Config.format("warpE4").prepend(ChatFormatting.LIGHT_PURPLE))
+                        .item(Config.settings().getWarpButtonItem().newStack())
+                        .index(14)
+                        .build());
             } else {
-                buttons.collect(Button.of(Config.format("warpE4").prepend(ChatFormatting.RED),
-                        TextHelper.START + Config.format("warpE4Badges"),
-                        Config.settings().getCantWarpButtonItem().newStack(), 14).build());
+                buttons.collect(Button.builder()
+                        .name(Config.format("warpE4").prepend(ChatFormatting.RED))
+                        .lore(TextHelper.START + Config.format("warpE4Badges"))
+                        .item(Config.settings().getCantWarpButtonItem().newStack())
+                        .index(14)
+                        .build());
             }
         } else {
-            buttons.collect(Button.of(Config.format("warpE4").prepend(ChatFormatting.RED),
-                    TextHelper.START + Config.format("warpE4Cant"),
-                    Config.settings().getCantWarpButtonItem().newStack(), 14).build());
+            buttons.collect(Button.builder()
+                    .name(Config.format("warpE4").prepend(ChatFormatting.RED))
+                    .lore(TextHelper.START + Config.format("warpE4Cant"))
+                    .item(Config.settings().getCantWarpButtonItem().newStack())
+                    .index(14)
+                    .build());
         }
     }
 

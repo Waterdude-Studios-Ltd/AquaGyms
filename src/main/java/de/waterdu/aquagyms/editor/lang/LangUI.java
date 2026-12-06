@@ -40,7 +40,11 @@ public class LangUI implements Page {
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
         Messages messages = AquaGyms.CONFIG.get(Messages.class);
 
-        buttons.collect(Button.of(ChatFormatting.BLUE + "Go Back", null, new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE), 49).build());
+        buttons.collect(Button.builder()
+                .name(ChatFormatting.BLUE + "Go Back")
+                .item(new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE))
+                .index(49)
+                .build());
 
         Field[] fields = messages.getClass().getDeclaredFields();
 
@@ -55,10 +59,18 @@ public class LangUI implements Page {
             this.page = 0;
         }
         if(this.page != 0) {
-            buttons.collect(Button.of(ChatFormatting.BLUE + "Prev Page", null, new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE), 45).build());
+            buttons.collect(Button.builder()
+                    .name(ChatFormatting.BLUE + "Prev Page")
+                    .item(new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE))
+                    .index(45)
+                    .build());
         }
         if(this.page != maxPage) {
-            buttons.collect(Button.of(ChatFormatting.BLUE + "Next Page", null, new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE), 53).build());
+            buttons.collect(Button.builder()
+                    .name(ChatFormatting.BLUE + "Next Page")
+                    .item(new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE))
+                    .index(53)
+                    .build());
         }
 
         int index = this.page * size;
@@ -73,11 +85,13 @@ public class LangUI implements Page {
     }
 
     private Button getStringButton(String name, String value, int index) {
-        return Button.of(
-                ChatFormatting.GREEN + name,
-                ChatFormatting.RESET + "" + ChatFormatting.GRAY + "Unformatted: " + ChatFormatting.WHITE + value + "\n" +
-                ChatFormatting.RESET + "" + ChatFormatting.GRAY + "Formatted: " + ChatFormatting.WHITE + value.replace("&", "\u00A7"),
-                new ItemStack(Blocks.LIME_STAINED_GLASS_PANE), index).build();
+        return Button.builder()
+                .name(ChatFormatting.GREEN + name)
+                .lore(ChatFormatting.RESET + "" + ChatFormatting.GRAY + "Unformatted: " + ChatFormatting.WHITE + value)
+                .lore(ChatFormatting.RESET + "" + ChatFormatting.GRAY + "Formatted: " + ChatFormatting.WHITE + value.replace("&", "\u00A7"))
+                .item(new ItemStack(Blocks.LIME_STAINED_GLASS_PANE))
+                .index(index)
+                .build();
     }
 
     @SneakyThrows

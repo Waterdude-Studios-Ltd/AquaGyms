@@ -66,18 +66,31 @@ public class SpectatorsUI implements Page {
 
         buttons.collect(this.getLocationButton(this.name, pos, 14));
 
-        buttons.collect(Button.of(ChatFormatting.GREEN + "Add",
-                ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Shift click to snap to grid",
-                new ItemStack(Blocks.LIME_STAINED_GLASS_PANE), 10).build());
-        buttons.collect(Button.of(ChatFormatting.RED + "Clear", null, new ItemStack(Blocks.RED_STAINED_GLASS_PANE), 12).build());
-        buttons.collect(Button.of(ChatFormatting.BLUE + "Save and Go Back", null, new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE), 16).build());
+        buttons.collect(Button.builder()
+                .name(ChatFormatting.GREEN + "Add")
+                .lore(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Shift click to snap to grid")
+                .item(new ItemStack(Blocks.LIME_STAINED_GLASS_PANE))
+                .index(10)
+                .build());
+        buttons.collect(Button.builder()
+                .name(ChatFormatting.RED + "Clear")
+                .item(new ItemStack(Blocks.RED_STAINED_GLASS_PANE))
+                .index(12)
+                .build());
+        buttons.collect(Button.builder()
+                .name(ChatFormatting.BLUE + "Save and Go Back")
+                .item(new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE))
+                .index(16)
+                .build());
     }
 
     private Button getLocationButton(String name, ArrayList<Position> value, int index) {
-        return Button.of(
-                ChatFormatting.DARK_AQUA + name,
-                ChatFormatting.RESET + "" + ChatFormatting.GRAY + (value == null ? "None" : value.size() + " position" + (value.size() == 1 ? "" : "s")),
-                new ItemStack(Blocks.CYAN_STAINED_GLASS_PANE), index).build();
+        return Button.builder()
+                .name(ChatFormatting.DARK_AQUA + name)
+                .lore(ChatFormatting.RESET + "" + ChatFormatting.GRAY + (value == null ? "None" : value.size() + " position" + (value.size() == 1 ? "" : "s")))
+                .item(new ItemStack(Blocks.CYAN_STAINED_GLASS_PANE))
+                .index(index)
+                .build();
     }
 
     @SneakyThrows

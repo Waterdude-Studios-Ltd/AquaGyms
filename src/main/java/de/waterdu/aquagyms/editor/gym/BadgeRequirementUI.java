@@ -50,12 +50,28 @@ public class BadgeRequirementUI implements Page {
     @SneakyThrows
     @Override
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
-        buttons.collect(Button.of(ChatFormatting.AQUA + this.name,
-                this.data.getRequirementsLore(true, true), ModItems.pick("pixelmon:rainbow_badge", null, "minecraft:gold_nugget").newStack(), 30).build());
-        buttons.collect(Button.of(ChatFormatting.BLUE + "Go Back", null, new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE), 32).build());
+        buttons.collect(Button.builder()
+                .name(ChatFormatting.AQUA + this.name)
+                .lore(this.data.getRequirementsLore(true, true))
+                .item(ModItems.pick("pixelmon:rainbow_badge", null, "minecraft:gold_nugget").newStack())
+                .index(30)
+                .build());
+        buttons.collect(Button.builder()
+                .name(ChatFormatting.BLUE + "Go Back")
+                .item(new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE))
+                .index(32)
+                .build());
 
-        buttons.collect(Button.of(ChatFormatting.BLUE + "Next Page", null, new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE), 35).build());
-        buttons.collect(Button.of(ChatFormatting.BLUE + "Prev Page", null, new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE), 27).build());
+        buttons.collect(Button.builder()
+                .name(ChatFormatting.BLUE + "Next Page")
+                .item(new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE))
+                .index(35)
+                .build());
+        buttons.collect(Button.builder()
+                .name(ChatFormatting.BLUE + "Prev Page")
+                .item(new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE))
+                .index(27)
+                .build());
 
         int rows = this.options(player).rows();
         int size = 9 * (rows - 1);
@@ -74,7 +90,13 @@ public class BadgeRequirementUI implements Page {
                 break;
             }
             GymData data = this.allGyms.get(index);
-            buttons.collect(Button.of(data.getBadgeName(), data.getItemLore(), data.generateBadge(), i).effect(this.data.getRequirements().contains(data.getID())).build());
+            buttons.collect(Button.builder()
+                    .name(data.getBadgeName())
+                    .lore(data.getItemLore())
+                    .item(data.generateBadge())
+                    .index(i)
+                    .effect(this.data.getRequirements().contains(data.getID()))
+                    .build());
             index++;
         }
     }

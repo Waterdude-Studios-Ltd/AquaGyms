@@ -141,20 +141,18 @@ public class Gym implements NPCGym, Data {
         String yes = Config.format("yes").get();
         String no = Config.format("no").get();
         String r = ChatFormatting.RESET + "" + ChatFormatting.GRAY;
-        String lore = r + Config.format("typesWord") + ": " + this.getTypeString() + "\n" +
-                r + Config.format("categoryWord") + ": " +
-                        (category == null ? Config.format("none").prepend(ChatFormatting.DARK_RED) : category.getName()) + "\n" +
-                r + Config.format("weightWord") + ": " + ChatFormatting.WHITE + this.weight + "\n" +
-                r + Config.format("dimensionWord") + ": " + ChatFormatting.WHITE + this.dimension + "\n" +
-                r + Config.format("permanentNPCs") + ": " + ChatFormatting.WHITE + (this.permanentNPCs ? yes : no) + "\n" +
-                r + Config.format("npcLeaders") + ": " + ChatFormatting.WHITE + (this.useLeaderNPCs ? yes : no) + "\n" +
-                r + Config.format("virtualTeams") + ": " + ChatFormatting.WHITE + (this.virtualPokemon ? yes : no);
-        return Button.of(
-                this.getQualifiedName(),
-                lore,
-                this.getFirstData().generateBadge(),
-                index
-        ).build();
+        return Button.builder()
+                .name(this.getQualifiedName())
+                .lore(r + Config.format("typesWord") + ": " + this.getTypeString())
+                .lore(r + Config.format("categoryWord") + ": " + (category == null ? Config.format("none").prepend(ChatFormatting.DARK_RED) : category.getName()))
+                .lore(r + Config.format("weightWord") + ": " + ChatFormatting.WHITE + this.weight)
+                .lore(r + Config.format("dimensionWord") + ": " + ChatFormatting.WHITE + this.dimension)
+                .lore(r + Config.format("permanentNPCs") + ": " + ChatFormatting.WHITE + (this.permanentNPCs ? yes : no))
+                .lore(r + Config.format("npcLeaders") + ": " + ChatFormatting.WHITE + (this.useLeaderNPCs ? yes : no))
+                .lore(r + Config.format("virtualTeams") + ": " + ChatFormatting.WHITE + (this.virtualPokemon ? yes : no))
+                .item(this.getFirstData().generateBadge())
+                .index(index)
+                .build();
     }
 
     public boolean isOpen() {

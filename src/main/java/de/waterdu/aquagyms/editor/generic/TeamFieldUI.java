@@ -51,27 +51,52 @@ public class TeamFieldUI implements Page {
         for (PokemonData pokemon : this.instance.getPokemon()) {
             buttons.collect(this.getButtonForPokemon(pokemon, i++));
         }
-        buttons.collect(Button.of(ChatFormatting.YELLOW + "Mode: " + ChatFormatting.WHITE + (this.addMode ? "Add to Team" : "Set Team"),
-                "\n" + ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Click to toggle mode", new ItemStack(Blocks.YELLOW_STAINED_GLASS_PANE),
-                84).build());
-        buttons.collect(Button.of(ChatFormatting.GREEN + "Assign Team",
-                "\n" + ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Click to assign your party to this team\n\n" +
-                        ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Shift click to copy this team into your party" + ChatFormatting.DARK_RED + " (will delete existing party)\n\n" +
-                        ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Middle click to use a PokePaste URL",
-                new ItemStack(Blocks.LIME_STAINED_GLASS_PANE), 82).build());
-        buttons.collect(Button.of(this.instance.isLocked() ? ChatFormatting.RED + "Locked" : ChatFormatting.GREEN + "Unlocked",
-                null, new ItemStack(this.instance.isLocked() ? Blocks.RED_STAINED_GLASS_PANE : Blocks.LIME_STAINED_GLASS_PANE), 86).build());
-        buttons.collect(Button.of(ChatFormatting.BLUE + "Go Back", null, new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE), 88).build());
+        buttons.collect(Button.builder()
+                .name(ChatFormatting.YELLOW + "Mode: " + ChatFormatting.WHITE + (this.addMode ? "Add to Team" : "Set Team"))
+                .blankLoreLine()
+                .lore(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Click to toggle mode")
+                .item(new ItemStack(Blocks.YELLOW_STAINED_GLASS_PANE))
+                .index(84)
+                .build());
+        buttons.collect(Button.builder()
+                .name(ChatFormatting.GREEN + "Assign Team")
+                .blankLoreLine()
+                .lore(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Click to assign your party to this team")
+                .blankLoreLine()
+                .lore(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Shift click to copy this team into your party" + ChatFormatting.DARK_RED + " (will delete existing party)")
+                .blankLoreLine()
+                .lore(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Middle click to use a PokePaste URL")
+                .item(new ItemStack(Blocks.LIME_STAINED_GLASS_PANE))
+                .index(82)
+                .build());
+        buttons.collect(Button.builder()
+                .name(this.instance.isLocked() ? ChatFormatting.RED + "Locked" : ChatFormatting.GREEN + "Unlocked")
+                .item(new ItemStack(this.instance.isLocked() ? Blocks.RED_STAINED_GLASS_PANE : Blocks.LIME_STAINED_GLASS_PANE))
+                .index(86)
+                .build());
+        buttons.collect(Button.builder()
+                .name(ChatFormatting.BLUE + "Go Back")
+                .item(new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE))
+                .index(88)
+                .build());
     }
 
     private Button getButtonForPokemon(PokemonData pokemon, int index) throws PokemonImportException {
         if(pokemon != null) {
-                return Button.of(ChatFormatting.AQUA + pokemon.getLoreName(),
-                        pokemon.getLoreString() + "\n\n" + ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Shift click to remove from team",
-                        (pokemon.create()).toItem(), index).build();
+                return Button.builder()
+                        .name(ChatFormatting.AQUA + pokemon.getLoreName())
+                        .lore(pokemon.getLoreString())
+                        .blankLoreLine()
+                        .lore(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Shift click to remove from team")
+                        .item((pokemon.create()).toItem())
+                        .index(index)
+                        .build();
         } else {
-            return Button.of(Config.format("noPokemon").prepend(ChatFormatting.YELLOW),
-                    null, new ItemStack(Blocks.BARRIER), index).build();
+            return Button.builder()
+                    .name(Config.format("noPokemon").prepend(ChatFormatting.YELLOW))
+                    .item(new ItemStack(Blocks.BARRIER))
+                    .index(index)
+                    .build();
         }
     }
 

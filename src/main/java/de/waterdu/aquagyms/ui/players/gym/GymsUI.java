@@ -74,22 +74,34 @@ public class GymsUI implements Page {
                 break;
             }
             Gym gym = this.gyms.get(index);
-            buttons.collect(Button.of(gym.getQualifiedName(), TextHelper.START + Config.format("typing") +
-                    gym.getTypeString() + TextHelper.NEWLINE + TextHelper.NEWLINE +
-                    (gym.isOpen() ? Config.format("open").prepend(ChatFormatting.GREEN).get() :
-                            Config.format("closed").prepend(ChatFormatting.RED).get()),
-                    gym.getFirstData().generateBadge(), slot).build());
+            buttons.collect(Button.builder()
+                    .name(gym.getQualifiedName())
+                    .lore(TextHelper.START + Config.format("typing") + gym.getTypeString())
+                    .blankLoreLine()
+                    .lore(TextHelper.START + (gym.isOpen() ? Config.format("open").prepend(ChatFormatting.GREEN).get() : Config.format("closed").prepend(ChatFormatting.RED).get()))
+                    .item(gym.getFirstData().generateBadge())
+                    .index(slot)
+                    .build());
 
             index++;
         }
 
-        buttons.collect(Button.of(Config.format("prevPage").prepend(Config.settings().getLeftRightButtonColour()), null,
-                Config.settings().getLeftButtonItem().newStack(), settings.prevPageGymsIndex).build());
-        buttons.collect(Button.of(Config.format("nextPage").prepend(Config.settings().getLeftRightButtonColour()), null,
-                Config.settings().getRightButtonItem().newStack(), settings.nextPageGymsIndex).build());
+        buttons.collect(Button.builder()
+                .name(Config.format("prevPage").prepend(Config.settings().getLeftRightButtonColour()))
+                .item(Config.settings().getLeftButtonItem().newStack())
+                .index(settings.prevPageGymsIndex)
+                .build());
+        buttons.collect(Button.builder()
+                .name(Config.format("nextPage").prepend(Config.settings().getLeftRightButtonColour()))
+                .item(Config.settings().getRightButtonItem().newStack())
+                .index(settings.nextPageGymsIndex)
+                .build());
         if(Config.settings().getOnlyCategory(false) == null) {
-            buttons.collect(Button.of(Config.format("categories").prepend(Config.settings().getCategoryButtonColour()), null,
-                    Config.settings().getCategoryButtonItem().newStack(), settings.categoriesGymsIndex).build());
+            buttons.collect(Button.builder()
+                    .name(Config.format("categories").prepend(Config.settings().getCategoryButtonColour()))
+                    .item(Config.settings().getCategoryButtonItem().newStack())
+                    .index(settings.categoriesGymsIndex)
+                    .build());
         }
     }
 

@@ -29,25 +29,41 @@ public class StartUI implements Page {
         if(!PermGates.hasPermission(player, this, 10)) {
             this.addNoPermButton(buttons, 10);
         } else {
-            buttons.collect(Button.of(ChatFormatting.AQUA + "Configuration", null, new ItemStack(Items.PAPER), 10).build());
+            buttons.collect(Button.builder()
+                    .name(ChatFormatting.AQUA + "Configuration")
+                    .item(new ItemStack(Items.PAPER))
+                    .index(10)
+                    .build());
         }
 
         if(!PermGates.hasPermission(player, this, 12)) {
             this.addNoPermButton(buttons, 12);
         } else {
-            buttons.collect(Button.of(ChatFormatting.AQUA + "Language", null, new ItemStack(Items.BOOK), 12).build());
+            buttons.collect(Button.builder()
+                    .name(ChatFormatting.AQUA + "Language")
+                    .item(new ItemStack(Items.BOOK))
+                    .index(12)
+                    .build());
         }
 
         if(!PermGates.hasPermission(player, this, 14)) {
             this.addNoPermButton(buttons, 14);
         } else {
-            buttons.collect(Button.of(ChatFormatting.AQUA + "Gyms", null, new ItemStack(Items.IRON_INGOT), 14).build());
+            buttons.collect(Button.builder()
+                    .name(ChatFormatting.AQUA + "Gyms")
+                    .item(new ItemStack(Items.IRON_INGOT))
+                    .index(14)
+                    .build());
         }
 
         if(!PermGates.hasPermission(player, this, 16)) {
             this.addNoPermButton(buttons, 16);
         } else {
-            buttons.collect(Button.of(ChatFormatting.AQUA + "Elite Fours", null, new ItemStack(Items.GOLD_INGOT), 16).build());
+            buttons.collect(Button.builder()
+                    .name(ChatFormatting.AQUA + "Elite Fours")
+                    .item(new ItemStack(Items.GOLD_INGOT))
+                    .index(16)
+                    .build());
         }
     }
 

@@ -54,14 +54,21 @@ public class ViewTeamOtherUI implements Page {
             }
             if(data != null) {
                 try {
-                    buttons.collect(Button.of(ChatFormatting.GOLD + data.getLoreName(),
-                            data.getLoreString(), (data.create()).toItem(), index).build());
+                    buttons.collect(Button.builder()
+                            .name(ChatFormatting.GOLD + data.getLoreName())
+                            .lore(data.getLoreString())
+                            .item((data.create()).toItem())
+                            .index(index)
+                            .build());
                 } catch (PokemonImportException e) {
                     e.printStackTrace();
                 }
             } else {
-                buttons.collect(Button.of(Config.format("noPokemon").prepend(ChatFormatting.YELLOW),
-                        null, Mods.pokemon().pokeBallItem("poke_ball"), index).build());
+                buttons.collect(Button.builder()
+                        .name(Config.format("noPokemon").prepend(ChatFormatting.YELLOW))
+                        .item(Mods.pokemon().pokeBallItem("poke_ball"))
+                        .index(index)
+                        .build());
             }
         }
 
@@ -75,11 +82,17 @@ public class ViewTeamOtherUI implements Page {
             e4 = ((GymDataChampion) parent).getParent();
             title = Config.format("champion");
         }
-        buttons.collect(Button.of(parent.getQualifiedName(), TextHelper.START + Config.format("typing") +
-                (e4 == null ? ((Gym) parent).getTypeString() : e4.getTypeString()), this.data.generateBadge(), 14).build());
-        buttons.collect(Button.of(TextHelper.START + ChatFormatting.AQUA + title + " " +
-                (this.player == null ? Config.format("npc") : this.player.getName()), null,
-                (this.player == null ? new ItemStack(Blocks.COMMAND_BLOCK) : this.player.getSkull()), 12).build());
+        buttons.collect(Button.builder()
+                .name(parent.getQualifiedName())
+                .lore(TextHelper.START + Config.format("typing") + (e4 == null ? ((Gym) parent).getTypeString() : e4.getTypeString()))
+                .item(this.data.generateBadge())
+                .index(14)
+                .build());
+        buttons.collect(Button.builder()
+                .name(TextHelper.START + ChatFormatting.AQUA + title + " " + (this.player == null ? Config.format("npc") : this.player.getName()))
+                .item((this.player == null ? new ItemStack(Blocks.COMMAND_BLOCK) : this.player.getSkull()))
+                .index(12)
+                .build());
     }
 
     public Text getDisplayName() {

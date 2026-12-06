@@ -45,8 +45,16 @@ public class RewardsUI implements Page {
             buttons.collect(rc.getButton(i++));
         }
 
-        buttons.collect(Button.of(ChatFormatting.GREEN + "Add New Command", null, new ItemStack(Blocks.LIME_STAINED_GLASS_PANE), 48).build());
-        buttons.collect(Button.of(ChatFormatting.BLUE + "Go Back", null, new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE), 50).build());
+        buttons.collect(Button.builder()
+                .name(ChatFormatting.GREEN + "Add New Command")
+                .item(new ItemStack(Blocks.LIME_STAINED_GLASS_PANE))
+                .index(48)
+                .build());
+        buttons.collect(Button.builder()
+                .name(ChatFormatting.BLUE + "Go Back")
+                .item(new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE))
+                .index(50)
+                .build());
     }
 
     @SneakyThrows

@@ -30,11 +30,15 @@ public class QueueData {
 
     public Button getButton(int ordinal, int index) {
         String r = ChatFormatting.RESET + "" + ChatFormatting.GRAY;
-        return Button.of(ChatFormatting.AQUA + this.name,
-                r + Config.format("inQueue", TextHelper.getCounter(ordinal + 1)) + "\n" +
-                r + this.data.getVenueName() + "\n\n" +
-                r + ChatFormatting.DARK_GRAY + Config.format("challengeChallengerButton").prepend(ChatFormatting.DARK_GRAY) + "\n" +
-                r + ChatFormatting.DARK_GRAY + Config.format("kickFromQueueButton").prepend(ChatFormatting.DARK_GRAY),
-                PlayerHelper.getSkull(this.player), index).build();
+        return Button.builder()
+                .name(ChatFormatting.AQUA + this.name)
+                .lore(r + Config.format("inQueue", TextHelper.getCounter(ordinal + 1)))
+                .lore(r + this.data.getVenueName())
+                .blankLoreLine()
+                .lore(r + ChatFormatting.DARK_GRAY + Config.format("challengeChallengerButton").prepend(ChatFormatting.DARK_GRAY))
+                .lore(r + ChatFormatting.DARK_GRAY + Config.format("kickFromQueueButton").prepend(ChatFormatting.DARK_GRAY))
+                .item(PlayerHelper.getSkull(this.player))
+                .index(index)
+                .build();
     }
 }

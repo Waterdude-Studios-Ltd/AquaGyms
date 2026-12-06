@@ -70,12 +70,28 @@ public class ItemFieldUI implements Page {
         ConfigurableItemStack item = (ConfigurableItemStack)this.field.get(o);
         Item selected = item.stack().getItem();
         
-        buttons.collect(Button.of(ChatFormatting.AQUA + this.name,
-                ChatFormatting.RESET + "" + ChatFormatting.GRAY + item.originalString(), new ItemStack(selected), 30).build());
-        buttons.collect(Button.of(ChatFormatting.BLUE + "Save and Go Back", null, new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE), 32).build());
+        buttons.collect(Button.builder()
+                .name(ChatFormatting.AQUA + this.name)
+                .lore(ChatFormatting.RESET + "" + ChatFormatting.GRAY + item.originalString())
+                .item(new ItemStack(selected))
+                .index(30)
+                .build());
+        buttons.collect(Button.builder()
+                .name(ChatFormatting.BLUE + "Save and Go Back")
+                .item(new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE))
+                .index(32)
+                .build());
 
-        buttons.collect(Button.of(ChatFormatting.BLUE + "Next Page", null, new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE), 35).build());
-        buttons.collect(Button.of(ChatFormatting.BLUE + "Prev Page", null, new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE), 27).build());
+        buttons.collect(Button.builder()
+                .name(ChatFormatting.BLUE + "Next Page")
+                .item(new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE))
+                .index(35)
+                .build());
+        buttons.collect(Button.builder()
+                .name(ChatFormatting.BLUE + "Prev Page")
+                .item(new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE))
+                .index(27)
+                .build());
 
         List<Item> allItems = ImmutableList.copyOf(BuiltInRegistries.ITEM);
 

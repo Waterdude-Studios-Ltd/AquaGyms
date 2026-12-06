@@ -205,39 +205,63 @@ public class LeadersUI implements Page {
             }
         }
 
-        buttons.collect(Button.of(this.difficulty.getName().prepend(this.difficulty.getColor()),
-                TextHelper.START + TextHelper.NEWLINE + data.getRuleString() +
-                        (this.gym.getAllowedDifficultyIDs().size() == 1 || Config.settings().getDifficulties().size() == 1 ? "" : TextHelper.NEWLINE + TextHelper.NEWLINE +
-                                Config.format("difficultyCycle")),
-                Config.settings().getRulesButtonItem().newStack(), (this.options(player).rows() * 9) - 6).build());
+        Button.Builder rules = Button.builder()
+                .name(this.difficulty.getName().prepend(this.difficulty.getColor()))
+                .blankLoreLine()
+                .lore(TextHelper.START + data.getRuleString())
+                .item(Config.settings().getRulesButtonItem().newStack())
+                .index((this.options(player).rows() * 9) - 6);
+        if(this.gym.getAllowedDifficultyIDs().size() != 1 && Config.settings().getDifficulties().size() != 1) {
+            rules.blankLoreLine().lore(TextHelper.START + Config.format("difficultyCycle"));
+        }
+
+        buttons.collect(rules.build());
 
         if(data.getParent().hasWarp()) {
             if(!data.isMeetRequirementsToWarp() || data.hasRequirements(gp)) {
-                buttons.collect(Button.of(Config.format("warpGym").prepend(ChatFormatting.LIGHT_PURPLE), null,
-                        Config.settings().getWarpButtonItem().newStack(), (this.options(player).rows() * 9) - 4).build());
+                buttons.collect(Button.builder()
+                        .name(Config.format("warpGym").prepend(ChatFormatting.LIGHT_PURPLE))
+                        .item(Config.settings().getWarpButtonItem().newStack())
+                        .index((this.options(player).rows() * 9) - 4)
+                        .build());
             } else {
                 if(data.getParent().getSpectatorPositions().isEmpty()) {
-                    buttons.collect(Button.of(Config.format("warpGym").prepend(ChatFormatting.RED),
-                            TextHelper.START + Config.format("warpGymBadges"),
-                            Config.settings().getCantWarpButtonItem().newStack(), (this.options(player).rows() * 9) - 4).build());
+                    buttons.collect(Button.builder()
+                            .name(Config.format("warpGym").prepend(ChatFormatting.RED))
+                            .lore(TextHelper.START + Config.format("warpGymBadges"))
+                            .item(Config.settings().getCantWarpButtonItem().newStack())
+                            .index((this.options(player).rows() * 9) - 4)
+                            .build());
                 } else {
-                    buttons.collect(Button.of(Config.format("spectateGym").prepend(ChatFormatting.LIGHT_PURPLE), null,
-                            Config.settings().getWarpButtonItem().newStack(), (this.options(player).rows() * 9) - 4).build());
+                    buttons.collect(Button.builder()
+                            .name(Config.format("spectateGym").prepend(ChatFormatting.LIGHT_PURPLE))
+                            .item(Config.settings().getWarpButtonItem().newStack())
+                            .index((this.options(player).rows() * 9) - 4)
+                            .build());
                 }
             }
         } else {
             if(data.getParent().getSpectatorPositions().isEmpty()) {
-                buttons.collect(Button.of(Config.format("warpGym").prepend(ChatFormatting.RED),
-                        TextHelper.START + Config.format("warpGymCant"),
-                        Config.settings().getCantWarpButtonItem().newStack(), (this.options(player).rows() * 9) - 4).build());
+                buttons.collect(Button.builder()
+                        .name(Config.format("warpGym").prepend(ChatFormatting.RED))
+                        .lore(TextHelper.START + Config.format("warpGymCant"))
+                        .item(Config.settings().getCantWarpButtonItem().newStack())
+                        .index((this.options(player).rows() * 9) - 4)
+                        .build());
             } else {
-                buttons.collect(Button.of(Config.format("spectateGym").prepend(ChatFormatting.LIGHT_PURPLE), null,
-                        Config.settings().getWarpButtonItem().newStack(), (this.options(player).rows() * 9) - 4).build());
+                buttons.collect(Button.builder()
+                        .name(Config.format("spectateGym").prepend(ChatFormatting.LIGHT_PURPLE))
+                        .item(Config.settings().getWarpButtonItem().newStack())
+                        .index((this.options(player).rows() * 9) - 4)
+                        .build());
             }
         }
 
-        buttons.collect(Button.of(Config.format("showGyms").prepend(Config.settings().getGymsButtonColour()), null,
-                Config.settings().getGymsButtonItem().newStack(), (this.options(player).rows() * 9) - 2).build());
+        buttons.collect(Button.builder()
+                .name(Config.format("showGyms").prepend(Config.settings().getGymsButtonColour()))
+                .item(Config.settings().getGymsButtonItem().newStack())
+                .index((this.options(player).rows() * 9) - 2)
+                .build());
     }
 
     private boolean meetsMinLevel(PlayerReference player, GymData data) {

@@ -211,8 +211,12 @@ public class GymData {
     public Button getButton(int index) {
         Difficulty difficulty = this.getDifficulty();
         String r = ChatFormatting.RESET + "" + ChatFormatting.GRAY;
-        String lore = r + "Difficulty: " + ChatFormatting.WHITE + difficulty.getFormattedName();
-        return Button.of(this.getVenueName(), lore, this.generateBadge(), index).build();
+        return Button.builder()
+                .name(this.getVenueName())
+                .lore(r + "Difficulty: " + ChatFormatting.WHITE + difficulty.getFormattedName())
+                .item(this.generateBadge())
+                .index(index)
+                .build();
     }
 
     public Text getBadgeName() {

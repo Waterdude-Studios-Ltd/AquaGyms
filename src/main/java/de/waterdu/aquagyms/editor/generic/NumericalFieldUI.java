@@ -62,16 +62,47 @@ public class NumericalFieldUI implements Page {
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
         Object o = this.instance != null ? this.instance : AquaGyms.CONFIG.get(this.clazz);
         
-        buttons.collect(Button.of(ChatFormatting.YELLOW + this.name,
-                ChatFormatting.RESET + "" + ChatFormatting.GRAY + this.field.get(o),
-                new ItemStack(Blocks.YELLOW_STAINED_GLASS_PANE), 13).build());
-        buttons.collect(Button.of(ChatFormatting.RED + "-" + this.modifiers[0], null, new ItemStack(Blocks.RED_STAINED_GLASS_PANE), 12).build());
-        buttons.collect(Button.of(ChatFormatting.RED + "-" + this.modifiers[1], null, new ItemStack(Blocks.RED_STAINED_GLASS_PANE), 11).build());
-        buttons.collect(Button.of(ChatFormatting.RED + "-" + this.modifiers[2], null, new ItemStack(Blocks.RED_STAINED_GLASS_PANE), 10).build());
-        buttons.collect(Button.of(ChatFormatting.GREEN + "+" + this.modifiers[0], null, new ItemStack(Blocks.LIME_STAINED_GLASS_PANE), 14).build());
-        buttons.collect(Button.of(ChatFormatting.GREEN + "+" + this.modifiers[1], null, new ItemStack(Blocks.LIME_STAINED_GLASS_PANE), 15).build());
-        buttons.collect(Button.of(ChatFormatting.GREEN + "+" + this.modifiers[2], null, new ItemStack(Blocks.LIME_STAINED_GLASS_PANE), 16).build());
-        buttons.collect(Button.of(ChatFormatting.BLUE + "Save and Go Back", null, new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE), 22).build());
+        buttons.collect(Button.builder()
+                .name(ChatFormatting.YELLOW + this.name)
+                .lore(ChatFormatting.RESET + "" + ChatFormatting.GRAY + this.field.get(o))
+                .item(new ItemStack(Blocks.YELLOW_STAINED_GLASS_PANE))
+                .index(13)
+                .build());
+        buttons.collect(Button.builder()
+                .name(ChatFormatting.RED + "-" + this.modifiers[0])
+                .item(new ItemStack(Blocks.RED_STAINED_GLASS_PANE))
+                .index(12)
+                .build());
+        buttons.collect(Button.builder()
+                .name(ChatFormatting.RED + "-" + this.modifiers[1])
+                .item(new ItemStack(Blocks.RED_STAINED_GLASS_PANE))
+                .index(11)
+                .build());
+        buttons.collect(Button.builder()
+                .name(ChatFormatting.RED + "-" + this.modifiers[2])
+                .item(new ItemStack(Blocks.RED_STAINED_GLASS_PANE))
+                .index(10)
+                .build());
+        buttons.collect(Button.builder()
+                .name(ChatFormatting.GREEN + "+" + this.modifiers[0])
+                .item(new ItemStack(Blocks.LIME_STAINED_GLASS_PANE))
+                .index(14)
+                .build());
+        buttons.collect(Button.builder()
+                .name(ChatFormatting.GREEN + "+" + this.modifiers[1])
+                .item(new ItemStack(Blocks.LIME_STAINED_GLASS_PANE))
+                .index(15)
+                .build());
+        buttons.collect(Button.builder()
+                .name(ChatFormatting.GREEN + "+" + this.modifiers[2])
+                .item(new ItemStack(Blocks.LIME_STAINED_GLASS_PANE))
+                .index(16)
+                .build());
+        buttons.collect(Button.builder()
+                .name(ChatFormatting.BLUE + "Save and Go Back")
+                .item(new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE))
+                .index(22)
+                .build());
     }
 
     @SneakyThrows

@@ -48,7 +48,11 @@ public class ConfigUI implements Page {
         
         Settings config = Config.settings();
 
-        buttons.collect(Button.of(ChatFormatting.BLUE + "Go Back", null, new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE), 49).build());
+        buttons.collect(Button.builder()
+                .name(ChatFormatting.BLUE + "Go Back")
+                .item(new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE))
+                .index(49)
+                .build());
 
         int i = 0;
         if(this.page == 0) {
@@ -98,7 +102,11 @@ public class ConfigUI implements Page {
             buttons.collect(this.getNumberButton(player, "Champion Validation Interval (ticks)", config.getChampionValidationInterval(), i++));
             buttons.collect(this.getNumberButton(player, "Team Select Time (seconds)", config.getTeamSelectTime(), i++));
             
-            buttons.collect(Button.of(ChatFormatting.BLUE + "Next Page", null, new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE), 53).build());
+            buttons.collect(Button.builder()
+                    .name(ChatFormatting.BLUE + "Next Page")
+                    .item(new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE))
+                    .index(53)
+                    .build());
         } else if(this.page == 1) {
             buttons.collect(this.getNumberButton(player, "Turn Time (seconds)", config.getTurnTime(), i++));
             buttons.collect(this.getNumberButton(player, "Champion Inactivity Demote Time (hours)", config.getChampionNoLoginDemoteHours(), i++));
@@ -142,11 +150,23 @@ public class ConfigUI implements Page {
             buttons.collect(this.getNumberButton(player, "E4 UI Rows", config.getE4ScreenRows(), i++));
             buttons.collect(this.getBooleanButton(player, "Allow /endbattle as Challenger", config.allowEndBattleChallenger, i++));
 
-            buttons.collect(Button.of(ChatFormatting.BLUE + "Next Page", null, new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE), 53).build());
-            buttons.collect(Button.of(ChatFormatting.BLUE + "Prev Page", null, new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE), 45).build());
+            buttons.collect(Button.builder()
+                    .name(ChatFormatting.BLUE + "Next Page")
+                    .item(new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE))
+                    .index(53)
+                    .build());
+            buttons.collect(Button.builder()
+                    .name(ChatFormatting.BLUE + "Prev Page")
+                    .item(new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE))
+                    .index(45)
+                    .build());
         } else if(this.page == 2) {
 
-            buttons.collect(Button.of(ChatFormatting.BLUE + "Prev Page", null, new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE), 45).build());
+            buttons.collect(Button.builder()
+                    .name(ChatFormatting.BLUE + "Prev Page")
+                    .item(new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE))
+                    .index(45)
+                    .build());
         }
     }
     
@@ -154,59 +174,71 @@ public class ConfigUI implements Page {
         if(!PermGates.hasPermission(player, this, this.page, index)) {
             return Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build();
         }
-        return Button.of(
-                ChatFormatting.YELLOW + name,
-                ChatFormatting.RESET + "" + ChatFormatting.GRAY + value,
-                new ItemStack(Blocks.YELLOW_STAINED_GLASS_PANE), index).build();
+        return Button.builder()
+                .name(ChatFormatting.YELLOW + name)
+                .lore(ChatFormatting.RESET + "" + ChatFormatting.GRAY + value)
+                .item(new ItemStack(Blocks.YELLOW_STAINED_GLASS_PANE))
+                .index(index)
+                .build();
     }
 
     private Button getBooleanButton(PlayerReference player, String name, boolean value, int index) {
         if(!PermGates.hasPermission(player, this, this.page, index)) {
             return Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build();
         }
-        return Button.of(
-                ChatFormatting.GOLD + name,
-                ChatFormatting.RESET + "" + ChatFormatting.GRAY + (value ? "Yes" : "No"),
-                new ItemStack(Blocks.ORANGE_STAINED_GLASS_PANE), index).build();
+        return Button.builder()
+                .name(ChatFormatting.GOLD + name)
+                .lore(ChatFormatting.RESET + "" + ChatFormatting.GRAY + (value ? "Yes" : "No"))
+                .item(new ItemStack(Blocks.ORANGE_STAINED_GLASS_PANE))
+                .index(index)
+                .build();
     }
 
     private Button getSpecialButton(PlayerReference player, String name, int index) {
         if(!PermGates.hasPermission(player, this, this.page, index)) {
             return Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build();
         }
-        return Button.of(
-                ChatFormatting.LIGHT_PURPLE + name, null,
-                new ItemStack(Blocks.MAGENTA_STAINED_GLASS_PANE), index).build();
+        return Button.builder()
+                .name(ChatFormatting.LIGHT_PURPLE + name)
+                .item(new ItemStack(Blocks.MAGENTA_STAINED_GLASS_PANE))
+                .index(index)
+                .build();
     }
 
     private Button getItemButton(PlayerReference player, String name, ConfigurableItemStack value, int index) {
         if(!PermGates.hasPermission(player, this, this.page, index)) {
             return Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build();
         }
-        return Button.of(
-                ChatFormatting.AQUA + name,
-                ChatFormatting.RESET + "" + ChatFormatting.GRAY + value.originalString(),
-                value, index).build();
+        return Button.builder()
+                .name(ChatFormatting.AQUA + name)
+                .lore(ChatFormatting.RESET + "" + ChatFormatting.GRAY + value.originalString())
+                .item(value)
+                .index(index)
+                .build();
     }
 
     private Button getStringButton(PlayerReference player, String name, Object value, int index) {
         if(!PermGates.hasPermission(player, this, this.page, index)) {
             return Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build();
         }
-        return Button.of(
-                ChatFormatting.DARK_PURPLE + name,
-                ChatFormatting.RESET + "" + ChatFormatting.GRAY + value,
-                new ItemStack(Blocks.PURPLE_STAINED_GLASS_PANE), index).build();
+        return Button.builder()
+                .name(ChatFormatting.DARK_PURPLE + name)
+                .lore(ChatFormatting.RESET + "" + ChatFormatting.GRAY + value)
+                .item(new ItemStack(Blocks.PURPLE_STAINED_GLASS_PANE))
+                .index(index)
+                .build();
     }
 
     private Button getColourButton(PlayerReference player, String name, ChatFormatting color, int index) {
         if(!PermGates.hasPermission(player, this, this.page, index)) {
             return Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build();
         }
-        return Button.of(
-                color + name,
-                ChatFormatting.RESET + "" + ChatFormatting.GRAY + color.getFriendlyName(),
-                new ItemStack(GuiHelper.getWoolForMetadata(color.getMetadata())), index).build();
+        return Button.builder()
+                .name(color + name)
+                .lore(ChatFormatting.RESET + "" + ChatFormatting.GRAY + color.getFriendlyName())
+                .item(new ItemStack(GuiHelper.getWoolForMetadata(color.getMetadata())))
+                .index(index)
+                .build();
     }
 
     @SneakyThrows

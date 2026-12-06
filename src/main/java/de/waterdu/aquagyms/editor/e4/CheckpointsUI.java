@@ -45,20 +45,36 @@ public class CheckpointsUI implements Page {
         boolean is2 = this.e4.getCheckpoints().contains(2);
         boolean is3 = this.e4.getCheckpoints().contains(3);
         
-        buttons.collect(Button.of((is0 ? ChatFormatting.GREEN : ChatFormatting.RED) + "Elite Four 1",
-                ChatFormatting.RESET + "" + ChatFormatting.GRAY + (is0 ? "Checkpoint" : "Not Checkpoint"),
-                new ItemStack(is2 ? Blocks.LIME_STAINED_GLASS_PANE : Blocks.RED_STAINED_GLASS_PANE), 10).build());
-        buttons.collect(Button.of((is1 ? ChatFormatting.GREEN : ChatFormatting.RED) + "Elite Four 2",
-                ChatFormatting.RESET + "" + ChatFormatting.GRAY + (is1 ? "Checkpoint" : "Not Checkpoint"),
-                new ItemStack(is2 ? Blocks.LIME_STAINED_GLASS_PANE : Blocks.RED_STAINED_GLASS_PANE), 11).build());
-        buttons.collect(Button.of((is2 ? ChatFormatting.GREEN : ChatFormatting.RED) + "Elite Four 3",
-                ChatFormatting.RESET + "" + ChatFormatting.GRAY + (is2 ? "Checkpoint" : "Not Checkpoint"),
-                new ItemStack(is2 ? Blocks.LIME_STAINED_GLASS_PANE : Blocks.RED_STAINED_GLASS_PANE), 12).build());
-        buttons.collect(Button.of((is3 ? ChatFormatting.GREEN : ChatFormatting.RED) + "Elite Four 4",
-                ChatFormatting.RESET + "" + ChatFormatting.GRAY + (is3 ? "Checkpoint" : "Not Checkpoint"),
-                new ItemStack(is2 ? Blocks.LIME_STAINED_GLASS_PANE : Blocks.RED_STAINED_GLASS_PANE), 13).build());
+        buttons.collect(Button.builder()
+                .name((is0 ? ChatFormatting.GREEN : ChatFormatting.RED) + "Elite Four 1")
+                .lore(ChatFormatting.RESET + "" + ChatFormatting.GRAY + (is0 ? "Checkpoint" : "Not Checkpoint"))
+                .item(new ItemStack(is2 ? Blocks.LIME_STAINED_GLASS_PANE : Blocks.RED_STAINED_GLASS_PANE))
+                .index(10)
+                .build());
+        buttons.collect(Button.builder()
+                .name((is1 ? ChatFormatting.GREEN : ChatFormatting.RED) + "Elite Four 2")
+                .lore(ChatFormatting.RESET + "" + ChatFormatting.GRAY + (is1 ? "Checkpoint" : "Not Checkpoint"))
+                .item(new ItemStack(is2 ? Blocks.LIME_STAINED_GLASS_PANE : Blocks.RED_STAINED_GLASS_PANE))
+                .index(11)
+                .build());
+        buttons.collect(Button.builder()
+                .name((is2 ? ChatFormatting.GREEN : ChatFormatting.RED) + "Elite Four 3")
+                .lore(ChatFormatting.RESET + "" + ChatFormatting.GRAY + (is2 ? "Checkpoint" : "Not Checkpoint"))
+                .item(new ItemStack(is2 ? Blocks.LIME_STAINED_GLASS_PANE : Blocks.RED_STAINED_GLASS_PANE))
+                .index(12)
+                .build());
+        buttons.collect(Button.builder()
+                .name((is3 ? ChatFormatting.GREEN : ChatFormatting.RED) + "Elite Four 4")
+                .lore(ChatFormatting.RESET + "" + ChatFormatting.GRAY + (is3 ? "Checkpoint" : "Not Checkpoint"))
+                .item(new ItemStack(is2 ? Blocks.LIME_STAINED_GLASS_PANE : Blocks.RED_STAINED_GLASS_PANE))
+                .index(13)
+                .build());
 
-        buttons.collect(Button.of(ChatFormatting.BLUE + "Save and Go Back", null, new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE), 16).build());
+        buttons.collect(Button.builder()
+                .name(ChatFormatting.BLUE + "Save and Go Back")
+                .item(new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE))
+                .index(16)
+                .build());
     }
 
     @SneakyThrows

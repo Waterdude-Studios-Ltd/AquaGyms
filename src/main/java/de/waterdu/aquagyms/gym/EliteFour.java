@@ -194,12 +194,15 @@ public class EliteFour implements Data {
     public Button getButton(int index) {
         Category category = this.getCategoryObject();
         String r = ChatFormatting.RESET + "" + ChatFormatting.GRAY;
-        String lore = r + Config.format("typesWord") + ": " + this.getTypeString() + "\n" +
-                r + Config.format("categoryWord") + ": " +
-                        (category == null ? Config.format("none").prepend(ChatFormatting.DARK_RED) : category.getName()) + "\n" +
-                r + Config.format("weightWord") + ": " + ChatFormatting.WHITE + this.weight + "\n" +
-                r + Config.format("dimensionWord") + ": " + ChatFormatting.WHITE + this.dimension;
-        return Button.of(this.getQualifiedName(), lore, this.getDisplay(), index).build();
+        return Button.builder()
+                .name(this.getQualifiedName())
+                .lore(r + Config.format("typesWord") + ": " + this.getTypeString())
+                .lore(r + Config.format("categoryWord") + ": " + (category == null ? Config.format("none").prepend(ChatFormatting.DARK_RED) : category.getName()))
+                .lore(r + Config.format("weightWord") + ": " + ChatFormatting.WHITE + this.weight)
+                .lore(r + Config.format("dimensionWord") + ": " + ChatFormatting.WHITE + this.dimension)
+                .item(this.getDisplay())
+                .index(index)
+                .build();
     }
 
     public String getLeaderTitle(int ordinal) {

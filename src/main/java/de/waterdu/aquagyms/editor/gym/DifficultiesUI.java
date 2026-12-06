@@ -70,24 +70,38 @@ public class DifficultiesUI implements Page {
         }
 
         if(this.gym != null) {
-            buttons.collect(Button.of(ChatFormatting.LIGHT_PURPLE + this.name,
-                    ChatFormatting.RESET + "" + ChatFormatting.GRAY + this.gym.getDifficultyString(),
-                    new ItemStack(Blocks.MAGENTA_STAINED_GLASS_PANE), 30).build());
+            buttons.collect(Button.builder()
+                    .name(ChatFormatting.LIGHT_PURPLE + this.name)
+                    .lore(ChatFormatting.RESET + "" + ChatFormatting.GRAY + this.gym.getDifficultyString())
+                    .item(new ItemStack(Blocks.MAGENTA_STAINED_GLASS_PANE))
+                    .index(30)
+                    .build());
             difficulties = config.getDifficulties();
         } else {
-            buttons.collect(Button.of(ChatFormatting.LIGHT_PURPLE + this.name,
-                    ChatFormatting.RESET + "" + ChatFormatting.GRAY + this.e4.getDifficultyString(),
-                    new ItemStack(Blocks.MAGENTA_STAINED_GLASS_PANE), 30).build());
+            buttons.collect(Button.builder()
+                    .name(ChatFormatting.LIGHT_PURPLE + this.name)
+                    .lore(ChatFormatting.RESET + "" + ChatFormatting.GRAY + this.e4.getDifficultyString())
+                    .item(new ItemStack(Blocks.MAGENTA_STAINED_GLASS_PANE))
+                    .index(30)
+                    .build());
             difficulties = config.getE4Difficulties();
         }
 
         for(int i = 0; i < difficulties.size(); i++) {
             Difficulty difficulty = difficulties.get(i);
-            buttons.collect(Button.of(difficulty.getFormattedName(), ChatFormatting.RESET + "" + ChatFormatting.WHITE +
-                    "Wins for Reward: " + ChatFormatting.GRAY + difficulty.getWinsForReward(), new ItemStack(item), i).build());
+            buttons.collect(Button.builder()
+                    .name(difficulty.getFormattedName())
+                    .lore(ChatFormatting.RESET + "" + ChatFormatting.WHITE + "Wins for Reward: " + ChatFormatting.GRAY + difficulty.getWinsForReward())
+                    .item(new ItemStack(item))
+                    .index(i)
+                    .build());
         }
 
-        buttons.collect(Button.of(ChatFormatting.BLUE + "Save and Go Back", null, new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE), 32).build());
+        buttons.collect(Button.builder()
+                .name(ChatFormatting.BLUE + "Save and Go Back")
+                .item(new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE))
+                .index(32)
+                .build());
     }
 
     @SneakyThrows
