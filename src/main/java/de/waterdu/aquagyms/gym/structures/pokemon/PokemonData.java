@@ -28,7 +28,7 @@ public class PokemonData {
             ChatFormatting.RED.toString(), ChatFormatting.GOLD.toString(), ChatFormatting.YELLOW.toString(),
             ChatFormatting.BLUE.toString(), ChatFormatting.GREEN.toString(), ChatFormatting.LIGHT_PURPLE.toString()
     };
-    private static final String[] STATS = {UStat.HP, UStat.ATTACK, UStat.DEFENCE, UStat.SPECIAL_ATTACK, UStat.SPECIAL_DEFENCE, UStat.SPEED};
+    private static final String[] STATS = {UStat.HP, UStat.ATTACK, UStat.DEFENSE, UStat.SPECIAL_ATTACK, UStat.SPECIAL_DEFENSE, UStat.SPEED};
 
     public String data = "";
 
