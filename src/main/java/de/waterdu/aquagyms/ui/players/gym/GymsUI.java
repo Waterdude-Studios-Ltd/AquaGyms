@@ -5,6 +5,7 @@ import de.waterdu.aquagyms.file.Decorations;
 import de.waterdu.aquagyms.file.Settings;
 import de.waterdu.aquagyms.gym.Gym;
 import de.waterdu.aquagyms.gym.structures.data.Category;
+import de.waterdu.aquagyms.helper.Buttons;
 import de.waterdu.aquagyms.helper.ChatFormatting;
 import de.waterdu.aquagyms.helper.Config;
 import de.waterdu.aquagyms.helper.Gyms;
@@ -100,12 +101,7 @@ public class GymsUI implements Page {
                 .build()
         );
         if (Config.settings().getOnlyCategory(false) == null) {
-            buttons.collect(Button.builder()
-                    .name(Config.format("categories").prepend(Config.settings().getCategoryButtonColour()))
-                    .item(Config.settings().getCategoryButtonItem().newStack())
-                    .index(settings.categoriesGymsIndex)
-                    .build()
-            );
+            buttons.collect(Buttons.categories(settings.categoriesGymsIndex));
         }
     }
 

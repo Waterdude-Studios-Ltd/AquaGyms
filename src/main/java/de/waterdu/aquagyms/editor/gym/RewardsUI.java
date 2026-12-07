@@ -3,6 +3,7 @@ package de.waterdu.aquagyms.editor.gym;
 import de.waterdu.aquagyms.AquaGyms;
 import de.waterdu.aquagyms.editor.generic.LastEditorUI;
 import de.waterdu.aquagyms.gym.rewards.RewardCommand;
+import de.waterdu.aquagyms.helper.Buttons;
 import de.waterdu.aquagyms.helper.ChatFormatting;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
@@ -51,12 +52,7 @@ public class RewardsUI implements Page {
                 .index(48)
                 .build()
         );
-        buttons.collect(Button.builder()
-                .name(ChatFormatting.BLUE + "Go Back")
-                .item(new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE))
-                .index(50)
-                .build()
-        );
+        buttons.collect(Buttons.goBack(50));
     }
 
     @SneakyThrows

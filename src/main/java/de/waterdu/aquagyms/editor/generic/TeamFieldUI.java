@@ -4,8 +4,8 @@ import de.waterdu.aquagyms.AquaGyms;
 import de.waterdu.aquagyms.exceptions.PokemonImportException;
 import de.waterdu.aquagyms.gym.structures.pokemon.PokemonData;
 import de.waterdu.aquagyms.gym.structures.pokemon.Team;
+import de.waterdu.aquagyms.helper.Buttons;
 import de.waterdu.aquagyms.helper.ChatFormatting;
-import de.waterdu.aquagyms.helper.Config;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
 import de.waterdu.atlantis.ui.api.ButtonCollector;
@@ -77,12 +77,7 @@ public class TeamFieldUI implements Page {
                 .index(86)
                 .build()
         );
-        buttons.collect(Button.builder()
-                .name(ChatFormatting.BLUE + "Go Back")
-                .item(new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE))
-                .index(88)
-                .build()
-        );
+        buttons.collect(Buttons.goBack(88));
     }
 
     private Button getButtonForPokemon(PokemonData pokemon, int index) throws PokemonImportException {
@@ -96,11 +91,7 @@ public class TeamFieldUI implements Page {
                         .index(index)
                         .build();
         } else {
-            return Button.builder()
-                    .name(Config.format("noPokemon").prepend(ChatFormatting.YELLOW))
-                    .item(new ItemStack(Blocks.BARRIER))
-                    .index(index)
-                    .build();
+            return Buttons.noPokemon(index);
         }
     }
 

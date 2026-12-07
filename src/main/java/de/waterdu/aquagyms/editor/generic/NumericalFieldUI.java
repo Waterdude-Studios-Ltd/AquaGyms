@@ -1,6 +1,7 @@
 package de.waterdu.aquagyms.editor.generic;
 
 import de.waterdu.aquagyms.AquaGyms;
+import de.waterdu.aquagyms.helper.Buttons;
 import de.waterdu.aquagyms.helper.ChatFormatting;
 import de.waterdu.atlantis.file.datatypes.Configuration;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
@@ -105,12 +106,7 @@ public class NumericalFieldUI implements Page {
                 .index(16)
                 .build()
         );
-        buttons.collect(Button.builder()
-                .name(ChatFormatting.BLUE + "Save and Go Back")
-                .item(new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE))
-                .index(22)
-                .build()
-        );
+        buttons.collect(Buttons.saveAndGoBack(22));
     }
 
     @SneakyThrows

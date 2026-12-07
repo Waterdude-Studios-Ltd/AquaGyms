@@ -11,13 +11,13 @@ import de.waterdu.aquagyms.gym.structures.data.GymDataChampion;
 import de.waterdu.aquagyms.gym.structures.data.GymDataE4;
 import de.waterdu.aquagyms.gym.structures.pokemon.PokemonData;
 import de.waterdu.aquagyms.gym.structures.rules.BattleRulesAG;
+import de.waterdu.aquagyms.helper.Buttons;
 import de.waterdu.aquagyms.helper.ChatFormatting;
 import de.waterdu.aquagyms.helper.Config;
 import de.waterdu.aquagyms.helper.ModItems;
 import de.waterdu.aquagyms.helper.PlayerHelper;
 import de.waterdu.aquagyms.helper.TextHelper;
 import de.waterdu.aquagyms.helper.TypeHelper;
-import de.waterdu.atlantis.mod.Mods;
 import de.waterdu.atlantis.mod.impl.util.ShowdownFormat;
 import de.waterdu.atlantis.mod.wrapper.pokemon.pokemon.UPokemon;
 import de.waterdu.atlantis.trident.TridentLogger;
@@ -104,7 +104,7 @@ public class TeamManagerUI implements Page {
             }
             UPokemon<?> pokemon = validPokemon.get(index);
             try {
-                buttons.collect(this.getButtonForPokemon(pokemon, i));
+                buttons.collect(Buttons.pokemon(pokemon, i));
             } catch (PokemonImportException e) {
                 e.printStackTrace();
             }
@@ -117,23 +117,12 @@ public class TeamManagerUI implements Page {
             if (pokemon != null) {
                 PokemonData pd = new PokemonData(pokemon);
                 try {
-                    buttons.collect(Button.builder()
-                            .name(ChatFormatting.GOLD + pd.getLoreName())
-                            .lore(pd.getLoreString())
-                            .item(pokemon.toItem())
-                            .index(index3)
-                            .build()
-                    );
+                    buttons.collect(Buttons.teamMember(pokemon, pd, index3));
                 } catch (PokemonImportException e) {
                     e.printStackTrace();
                 }
             } else {
-                buttons.collect(Button.builder()
-                        .name(Config.format("noPokemon").prepend(ChatFormatting.YELLOW))
-                        .item(Mods.pokemon().pokeBallItem("poke_ball"))
-                        .index(index3)
-                        .build()
-                );
+                buttons.collect(Buttons.emptyPartySlot(index3));
             }
         }
 
@@ -196,18 +185,8 @@ public class TeamManagerUI implements Page {
                 .build()
         );
 
-        buttons.collect(Button.builder()
-                .name(Config.format("prevPage").prepend(Config.settings().getLeftRightButtonColour()))
-                .item(Config.settings().getLeftButtonItem())
-                .index(size)
-                .build()
-        );
-        buttons.collect(Button.builder()
-                .name(Config.format("nextPage").prepend(Config.settings().getLeftRightButtonColour()))
-                .item(Config.settings().getRightButtonItem())
-                .index(size + 8)
-                .build()
-        );
+        buttons.collect(Buttons.previousPage(size));
+        buttons.collect(Buttons.nextPage(size + 8));
 
         if (playerData.isOpen(this.data)) {
             buttons.collect(Button.builder()
@@ -233,23 +212,6 @@ public class TeamManagerUI implements Page {
                 .index(size + 5)
                 .build()
         );
-    }
-
-    private Button getButtonForPokemon(UPokemon<?> pokemon, int index) throws PokemonImportException {
-        if (pokemon != null) {
-            return Button.builder()
-                    .name(ChatFormatting.AQUA + pokemon.displayName().getString())
-                    .lore(new PokemonData(pokemon).getLoreString())
-                    .item(pokemon.toItem())
-                    .index(index)
-                    .build();
-        } else {
-            return Button.builder()
-                    .name(Config.format("noPokemon").prepend(ChatFormatting.YELLOW))
-                    .item(new ItemStack(Blocks.BARRIER))
-                    .index(index)
-                    .build();
-        }
     }
 
     private List<UPokemon<?>> validPokemon(PlayerReference player) {

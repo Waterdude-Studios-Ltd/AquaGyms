@@ -5,9 +5,9 @@ import de.waterdu.aquagyms.editor.generic.ItemFieldUI;
 import de.waterdu.aquagyms.editor.generic.LastEditorUI;
 import de.waterdu.aquagyms.file.Settings;
 import de.waterdu.aquagyms.gym.structures.data.Category;
+import de.waterdu.aquagyms.helper.Buttons;
 import de.waterdu.aquagyms.helper.ChatFormatting;
 import de.waterdu.aquagyms.helper.Config;
-import de.waterdu.aquagyms.helper.GuiHelper;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
 import de.waterdu.atlantis.ui.api.ButtonCollector;
@@ -15,7 +15,6 @@ import de.waterdu.atlantis.ui.api.Click;
 import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
-import de.waterdu.atlantis.util.item.ConfigurableItemStack;
 import lombok.SneakyThrows;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -67,12 +66,7 @@ public class CategoryUI implements Page {
                     .index(30)
                     .build()
             );
-            buttons.collect(Button.builder()
-                    .name(ChatFormatting.BLUE + "Save and Go Back")
-                    .item(new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE))
-                    .index(32)
-                    .build()
-            );
+            buttons.collect(Buttons.saveAndGoBack(32));
         } else {
             buttons.collect(Button.builder()
                     .name(this.selection.getName())
@@ -81,14 +75,8 @@ public class CategoryUI implements Page {
                     .index(10)
                     .build()
             );
-            buttons.collect(Button.builder()
-                    .name(this.selection.getColor() + this.selection.getColor().getFriendlyName())
-                    .lore(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Click to cycle")
-                    .item(new ItemStack(GuiHelper.getWoolForMetadata(this.selection.getColor().getMetadata())))
-                    .index(11)
-                    .build()
-            );
-            buttons.collect(this.getItemButton("Display Item", this.selection.getDisplayItem(), 12));
+            buttons.collect(Buttons.colourCycle(this.selection.getColor(), 11));
+            buttons.collect(Buttons.item("Display Item", this.selection.getDisplayItem(), 12));
             buttons.collect(Button.builder()
                     .name(ChatFormatting.YELLOW + "Display Index: " + ChatFormatting.GRAY + this.selection.getDisplayIndex())
                     .lore(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Left click +1")
@@ -97,18 +85,11 @@ public class CategoryUI implements Page {
                     .index(19)
                     .build()
             );
-            buttons.collect(this.getBooleanButton("Gym Category", this.selection.isGym(), 20));
-            buttons.collect(this.getBooleanButton("Elite Four Category", this.selection.isE4(), 21));
+            buttons.collect(Buttons.toggle("Gym Category", this.selection.isGym(), 20));
+            buttons.collect(Buttons.toggle("Elite Four Category", this.selection.isE4(), 21));
 
             if (config.categories.size() > 1) {
-                buttons.collect(Button.builder()
-                        .name(ChatFormatting.RED + "Delete and Go Back")
-                        .blankLoreLine()
-                        .lore(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Requires a shift click")
-                        .item(new ItemStack(Blocks.BARRIER))
-                        .index(16)
-                        .build()
-                );
+                buttons.collect(Buttons.deleteAndGoBack(16));
             } else {
                 buttons.collect(Button.builder()
                         .name(ChatFormatting.DARK_GRAY + "Can't delete a lone category!")
@@ -117,35 +98,8 @@ public class CategoryUI implements Page {
                         .build()
                 );
             }
-            buttons.collect(Button.builder()
-                    .name(ChatFormatting.BLUE + "Save and Go Back")
-                    .item(new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE))
-                    .index(25)
-                    .build()
-            );
+            buttons.collect(Buttons.saveAndGoBack(25));
         }
-    }
-
-    private Button getItemButton(String name, ConfigurableItemStack value, int index) {
-        Item selected = value.stack().getItem();
-        if (selected == null) {
-            selected = Item.BY_BLOCK.get(Blocks.BARRIER);
-        }
-        return Button.builder()
-                .name(ChatFormatting.AQUA + name)
-                .lore(ChatFormatting.RESET + "" + ChatFormatting.GRAY + value.originalString())
-                .item(new ItemStack(selected))
-                .index(index)
-                .build();
-    }
-
-    private Button getBooleanButton(String name, boolean value, int index) {
-        return Button.builder()
-                .name(ChatFormatting.GOLD + name)
-                .lore(ChatFormatting.RESET + "" + ChatFormatting.GRAY + (value ? "Yes" : "No"))
-                .item(new ItemStack(Blocks.ORANGE_STAINED_GLASS_PANE))
-                .index(index)
-                .build();
     }
 
     @SneakyThrows

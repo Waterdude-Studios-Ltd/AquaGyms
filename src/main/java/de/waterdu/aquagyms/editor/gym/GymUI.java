@@ -11,9 +11,9 @@ import de.waterdu.aquagyms.file.Settings;
 import de.waterdu.aquagyms.gym.Gym;
 import de.waterdu.aquagyms.gym.structures.data.Category;
 import de.waterdu.aquagyms.gym.structures.data.Difficulty;
+import de.waterdu.aquagyms.helper.Buttons;
 import de.waterdu.aquagyms.helper.ChatFormatting;
 import de.waterdu.aquagyms.helper.Config;
-import de.waterdu.aquagyms.helper.GuiHelper;
 import de.waterdu.aquagyms.helper.Position;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
@@ -22,11 +22,8 @@ import de.waterdu.atlantis.ui.api.Click;
 import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
-import de.waterdu.atlantis.util.item.ConfigurableItemStack;
 import lombok.SneakyThrows;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 
 import java.util.List;
@@ -55,37 +52,26 @@ public class GymUI implements Page {
     @SneakyThrows
     @Override
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
-        buttons.collect(this.getStringButton(player, "Gym Name", this.gym.getName(), 0));
-        buttons.collect(this.getStringButton(player, "Scoreboard Name", this.gym.getScoreboardName(), 1));
-        buttons.collect(this.getColourButton(player, "Gym Colour", this.gym.getColour(), 2));
-        buttons.collect(this.getSpecialButton(player, "Gym Typings", this.gym.getTypeString(), 3));
-        buttons.collect(this.getCategoryButton(player, "Gym Category", this.gym.getCategoryObject(), 4));
-        buttons.collect(this.getNumberButton(player, "Gym Weight", this.gym.getWeight(), 5));
-        buttons.collect(this.getLocationButton(player, "Leader Position", this.gym.getLeaderPosition(), 6));
-        buttons.collect(this.getLocationButton(player, "Challenger Position", this.gym.getChallengerPosition(), 7));
-        buttons.collect(this.getSpecialButton(player, "Dimension", this.gym.getDimension().key().location().toString(), 8));
-        buttons.collect(this.getLocationButton(player, "Warp Position", this.gym.getWarpPosition(), 9));
-        buttons.collect(this.getSpecialButton(player, "Spectator Positions", "Count: " + this.gym.getSpectatorPositions().size(), 10));
-        buttons.collect(this.getSpecialButton(player, "Allowed Difficulties", this.getAllowedDifficulties(), 11));
-        buttons.collect(this.getBooleanButton(player, "Permanent NPCs", this.gym.isPermanentNPCs(), 12));
-        buttons.collect(this.getBooleanButton(player, "Leader NPCs", this.gym.isUseLeaderNPCs(), 13));
-        buttons.collect(this.getBooleanButton(player, "Virtual Pokémon", this.gym.isVirtualPokemon(), 14));
-        buttons.collect(this.getVerySpecialButton(player, "Gym Data", 15));
+        Buttons.Gated fields = Buttons.gated(player, this);
+        buttons.collect(fields.text("Gym Name", this.gym.getName(), 0));
+        buttons.collect(fields.text("Scoreboard Name", this.gym.getScoreboardName(), 1));
+        buttons.collect(fields.colour("Gym Colour", this.gym.getColour(), 2));
+        buttons.collect(fields.submenu("Gym Typings", this.gym.getTypeString(), 3));
+        buttons.collect(fields.category("Gym Category", this.gym.getCategoryObject(), 4));
+        buttons.collect(fields.number("Gym Weight", this.gym.getWeight(), 5));
+        buttons.collect(fields.location("Leader Position", this.gym.getLeaderPosition(), 6));
+        buttons.collect(fields.location("Challenger Position", this.gym.getChallengerPosition(), 7));
+        buttons.collect(fields.submenu("Dimension", this.gym.getDimension().key().location().toString(), 8));
+        buttons.collect(fields.location("Warp Position", this.gym.getWarpPosition(), 9));
+        buttons.collect(fields.submenu("Spectator Positions", "Count: " + this.gym.getSpectatorPositions().size(), 10));
+        buttons.collect(fields.submenu("Allowed Difficulties", this.getAllowedDifficulties(), 11));
+        buttons.collect(fields.toggle("Permanent NPCs", this.gym.isPermanentNPCs(), 12));
+        buttons.collect(fields.toggle("Leader NPCs", this.gym.isUseLeaderNPCs(), 13));
+        buttons.collect(fields.toggle("Virtual Pokémon", this.gym.isVirtualPokemon(), 14));
+        buttons.collect(fields.dataMenu("Gym Data", 15));
 
-        buttons.collect(Button.builder()
-                .name(ChatFormatting.RED + "Delete and Go Back")
-                .blankLoreLine()
-                .lore(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Requires a shift click")
-                .item(new ItemStack(Blocks.BARRIER))
-                .index(20)
-                .build()
-        );
-        buttons.collect(Button.builder()
-                .name(ChatFormatting.BLUE + "Save and Go Back")
-                .item(new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE))
-                .index(22)
-                .build()
-        );
+        buttons.collect(Buttons.deleteAndGoBack(20));
+        buttons.collect(Buttons.saveAndGoBack(22));
         buttons.collect(Button.builder()
                 .name(ChatFormatting.YELLOW + "Clone and Go Back")
                 .item(new ItemStack(Blocks.YELLOW_STAINED_GLASS_PANE))
@@ -117,137 +103,6 @@ public class GymUI implements Page {
             return "All";
         }
         return builder.toString();
-    }
-
-    private Button getNumberButton(PlayerReference player, String name, int value, int index) {
-        if (!PermGates.hasPermission(player, this, index)) {
-            return Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build();
-        }
-        return Button.builder()
-                .name(ChatFormatting.YELLOW + name)
-                .lore(ChatFormatting.RESET + "" + ChatFormatting.GRAY + value)
-                .item(new ItemStack(Blocks.YELLOW_STAINED_GLASS_PANE))
-                .index(index)
-                .build();
-    }
-
-    private Button getVerySpecialButton(PlayerReference player, String name, int index) {
-        if (!PermGates.hasPermission(player, this, index)) {
-            return Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build();
-        }
-        return Button.builder()
-                .name(ChatFormatting.GOLD + name)
-                .item(new ItemStack(Items.NETHER_STAR))
-                .index(index)
-                .build();
-    }
-
-    private Button getSpecialButton(PlayerReference player, String name, int index) {
-        if (!PermGates.hasPermission(player, this, index)) {
-            return Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build();
-        }
-        return Button.builder()
-                .name(ChatFormatting.LIGHT_PURPLE + name)
-                .item(new ItemStack(Blocks.MAGENTA_STAINED_GLASS_PANE))
-                .index(index)
-                .build();
-    }
-
-    private Button getSpecialButton(PlayerReference player, String name, String value, int index) {
-        if (!PermGates.hasPermission(player, this, index)) {
-            return Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build();
-        }
-        return Button.builder()
-                .name(ChatFormatting.LIGHT_PURPLE + name)
-                .lore(ChatFormatting.RESET + "" + ChatFormatting.GRAY + value)
-                .item(new ItemStack(Blocks.MAGENTA_STAINED_GLASS_PANE))
-                .index(index)
-                .build();
-    }
-
-    private Button getCategoryButton(PlayerReference player, String name, Category value, int index) {
-        if (!PermGates.hasPermission(player, this, index)) {
-            return Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build();
-        }
-        if (value != null) {
-            return Button.builder()
-                    .name(ChatFormatting.LIGHT_PURPLE + name)
-                    .lore(ChatFormatting.RESET + "" + ChatFormatting.GRAY + value.getName())
-                    .item(value.generateDisplayItem())
-                    .index(index)
-                    .build();
-        } else {
-            return Button.builder()
-                    .name(ChatFormatting.LIGHT_PURPLE + name)
-                    .lore(ChatFormatting.RESET + "" + ChatFormatting.DARK_RED + "No Category")
-                    .item(new ItemStack(Blocks.BARRIER))
-                    .index(index)
-                    .build();
-        }
-    }
-
-    private Button getStringButton(PlayerReference player, String name, Object value, int index) {
-        if (!PermGates.hasPermission(player, this, index)) {
-            return Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build();
-        }
-        return Button.builder()
-                .name(ChatFormatting.DARK_PURPLE + name)
-                .lore(ChatFormatting.RESET + "" + ChatFormatting.GRAY + value)
-                .item(new ItemStack(Blocks.PURPLE_STAINED_GLASS_PANE))
-                .index(index)
-                .build();
-    }
-
-    private Button getColourButton(PlayerReference player, String name, ChatFormatting color, int index) {
-        if (!PermGates.hasPermission(player, this, index)) {
-            return Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build();
-        }
-        return Button.builder()
-                .name(color + name)
-                .lore(ChatFormatting.RESET + "" + ChatFormatting.GRAY + color.getFriendlyName())
-                .item(new ItemStack(GuiHelper.getWoolForMetadata(color.getMetadata())))
-                .index(index)
-                .build();
-    }
-
-    private Button getLocationButton(PlayerReference player, String name, Position value, int index) {
-        if (!PermGates.hasPermission(player, this, index)) {
-            return Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build();
-        }
-        return Button.builder()
-                .name(ChatFormatting.DARK_AQUA + name)
-                .lore(ChatFormatting.RESET + "" + ChatFormatting.GRAY + (value == null ? "Not Set" : value.toString()))
-                .item(new ItemStack(Blocks.CYAN_STAINED_GLASS_PANE))
-                .index(index)
-                .build();
-    }
-
-    private Button getItemButton(PlayerReference player, String name, ConfigurableItemStack value, int index) {
-        if (!PermGates.hasPermission(player, this, index)) {
-            return Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build();
-        }
-        Item selected = value.stack().getItem();
-        if (selected == null) {
-            selected = Item.BY_BLOCK.get(Blocks.BARRIER);
-        }
-        return Button.builder()
-                .name(ChatFormatting.AQUA + name)
-                .lore(ChatFormatting.RESET + "" + ChatFormatting.GRAY + value.originalString())
-                .item(new ItemStack(selected))
-                .index(index)
-                .build();
-    }
-
-    private Button getBooleanButton(PlayerReference player, String name, boolean value, int index) {
-        if (!PermGates.hasPermission(player, this, index)) {
-            return Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build();
-        }
-        return Button.builder()
-                .name(ChatFormatting.GOLD + name)
-                .lore(ChatFormatting.RESET + "" + ChatFormatting.GRAY + (value ? "Yes" : "No"))
-                .item(new ItemStack(Blocks.ORANGE_STAINED_GLASS_PANE))
-                .index(index)
-                .build();
     }
 
     @SneakyThrows

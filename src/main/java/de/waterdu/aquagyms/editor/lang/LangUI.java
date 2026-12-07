@@ -4,6 +4,7 @@ import de.waterdu.aquagyms.AquaGyms;
 import de.waterdu.aquagyms.editor.StartUI;
 import de.waterdu.aquagyms.editor.generic.LastEditorUI;
 import de.waterdu.aquagyms.file.Messages;
+import de.waterdu.aquagyms.helper.Buttons;
 import de.waterdu.aquagyms.helper.ChatFormatting;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
@@ -40,12 +41,7 @@ public class LangUI implements Page {
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
         Messages messages = AquaGyms.CONFIG.get(Messages.class);
 
-        buttons.collect(Button.builder()
-                .name(ChatFormatting.BLUE + "Go Back")
-                .item(new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE))
-                .index(49)
-                .build()
-        );
+        buttons.collect(Buttons.goBack(49));
 
         Field[] fields = messages.getClass().getDeclaredFields();
 
@@ -60,20 +56,10 @@ public class LangUI implements Page {
             this.page = 0;
         }
         if (this.page != 0) {
-            buttons.collect(Button.builder()
-                    .name(ChatFormatting.BLUE + "Prev Page")
-                    .item(new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE))
-                    .index(45)
-                    .build()
-            );
+            buttons.collect(Buttons.editorPreviousPage(45));
         }
         if (this.page != maxPage) {
-            buttons.collect(Button.builder()
-                    .name(ChatFormatting.BLUE + "Next Page")
-                    .item(new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE))
-                    .index(53)
-                    .build()
-            );
+            buttons.collect(Buttons.editorNextPage(53));
         }
 
         int index = this.page * size;

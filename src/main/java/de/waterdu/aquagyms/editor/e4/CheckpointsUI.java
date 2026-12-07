@@ -3,6 +3,7 @@ package de.waterdu.aquagyms.editor.e4;
 import de.waterdu.aquagyms.AquaGyms;
 import de.waterdu.aquagyms.editor.generic.LastEditorUI;
 import de.waterdu.aquagyms.gym.EliteFour;
+import de.waterdu.aquagyms.helper.Buttons;
 import de.waterdu.aquagyms.helper.ChatFormatting;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
@@ -74,12 +75,7 @@ public class CheckpointsUI implements Page {
                 .build()
         );
 
-        buttons.collect(Button.builder()
-                .name(ChatFormatting.BLUE + "Save and Go Back")
-                .item(new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE))
-                .index(16)
-                .build()
-        );
+        buttons.collect(Buttons.saveAndGoBack(16));
     }
 
     @SneakyThrows

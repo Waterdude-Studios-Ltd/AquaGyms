@@ -7,6 +7,7 @@ import de.waterdu.aquagyms.gym.Gym;
 import de.waterdu.aquagyms.gym.structures.NPCGym;
 import de.waterdu.aquagyms.gym.structures.data.Difficulty;
 import de.waterdu.aquagyms.gym.structures.data.GymData;
+import de.waterdu.aquagyms.helper.Buttons;
 import de.waterdu.aquagyms.helper.ChatFormatting;
 import de.waterdu.aquagyms.helper.Config;
 import de.waterdu.aquagyms.helper.EconomyHelper;
@@ -236,12 +237,7 @@ public class LeadersUI implements Page {
                             .build()
                     );
                 } else {
-                    buttons.collect(Button.builder()
-                            .name(Config.format("spectateGym").prepend(ChatFormatting.LIGHT_PURPLE))
-                            .item(Config.settings().getWarpButtonItem().newStack())
-                            .index((this.options(player).rows() * 9) - 4)
-                            .build()
-                    );
+                    buttons.collect(Buttons.spectateGym((this.options(player).rows() * 9) - 4));
                 }
             }
         } else {
@@ -254,12 +250,7 @@ public class LeadersUI implements Page {
                         .build()
                 );
             } else {
-                buttons.collect(Button.builder()
-                        .name(Config.format("spectateGym").prepend(ChatFormatting.LIGHT_PURPLE))
-                        .item(Config.settings().getWarpButtonItem().newStack())
-                        .index((this.options(player).rows() * 9) - 4)
-                        .build()
-                );
+                buttons.collect(Buttons.spectateGym((this.options(player).rows() * 9) - 4));
             }
         }
 

@@ -6,6 +6,7 @@ import de.waterdu.aquagyms.file.Settings;
 import de.waterdu.aquagyms.gym.EliteFour;
 import de.waterdu.aquagyms.gym.Gym;
 import de.waterdu.aquagyms.gym.structures.data.Difficulty;
+import de.waterdu.aquagyms.helper.Buttons;
 import de.waterdu.aquagyms.helper.ChatFormatting;
 import de.waterdu.aquagyms.helper.Config;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
@@ -91,21 +92,10 @@ public class DifficultiesUI implements Page {
 
         for (int i = 0; i < difficulties.size(); i++) {
             Difficulty difficulty = difficulties.get(i);
-            buttons.collect(Button.builder()
-                    .name(difficulty.getFormattedName())
-                    .lore(ChatFormatting.RESET + "" + ChatFormatting.WHITE + "Wins for Reward: " + ChatFormatting.GRAY + difficulty.getWinsForReward())
-                    .item(new ItemStack(item))
-                    .index(i)
-                    .build()
-            );
+            buttons.collect(Buttons.difficulty(difficulty, item, i));
         }
 
-        buttons.collect(Button.builder()
-                .name(ChatFormatting.BLUE + "Save and Go Back")
-                .item(new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE))
-                .index(32)
-                .build()
-        );
+        buttons.collect(Buttons.saveAndGoBack(32));
     }
 
     @SneakyThrows

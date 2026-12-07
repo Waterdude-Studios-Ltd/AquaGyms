@@ -5,6 +5,7 @@ import de.waterdu.aquagyms.editor.generic.LastEditorUI;
 import de.waterdu.aquagyms.editor.generic.TeamFieldUI;
 import de.waterdu.aquagyms.gym.structures.data.GymData;
 import de.waterdu.aquagyms.gym.structures.data.Player;
+import de.waterdu.aquagyms.helper.Buttons;
 import de.waterdu.aquagyms.helper.ChatFormatting;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
@@ -61,12 +62,7 @@ public class LeadersUI implements Page {
                 .index(48)
                 .build()
         );
-        buttons.collect(Button.builder()
-                .name(ChatFormatting.BLUE + "Go Back")
-                .item(new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE))
-                .index(50)
-                .build()
-        );
+        buttons.collect(Buttons.goBack(50));
     }
 
     @SneakyThrows

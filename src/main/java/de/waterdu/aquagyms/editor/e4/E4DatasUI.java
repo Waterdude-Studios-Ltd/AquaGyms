@@ -12,6 +12,7 @@ import de.waterdu.aquagyms.gym.structures.data.Difficulty;
 import de.waterdu.aquagyms.gym.structures.data.GymData;
 import de.waterdu.aquagyms.gym.structures.data.GymDataChampion;
 import de.waterdu.aquagyms.gym.structures.data.GymDataE4;
+import de.waterdu.aquagyms.helper.Buttons;
 import de.waterdu.aquagyms.helper.ChatFormatting;
 import de.waterdu.aquagyms.helper.Config;
 import de.waterdu.aquagyms.helper.Position;
@@ -63,9 +64,9 @@ public class E4DatasUI implements Page {
                     .index(i + 10)
                     .build()
             );
-            buttons.collect(this.getLocationButton("Leader Position", data.leaderPosition, i + 19));
-            buttons.collect(this.getLocationButton("Challenger Position", data.challengerPosition, i + 28));
-            buttons.collect(this.getSpecialButton("Typings", this.e4.getTypeStringForOrdinal(i), i + 37));
+            buttons.collect(Buttons.location("Leader Position", data.leaderPosition, i + 19));
+            buttons.collect(Buttons.location("Challenger Position", data.challengerPosition, i + 28));
+            buttons.collect(Buttons.submenu("Typings", this.e4.getTypeStringForOrdinal(i), i + 37));
         }
 
         int i = 14;
@@ -76,8 +77,8 @@ public class E4DatasUI implements Page {
                 .index(i)
                 .build()
         );
-        buttons.collect(this.getLocationButton("Leader Position", data.leaderPosition, i + 9));
-        buttons.collect(this.getLocationButton("Challenger Position", data.challengerPosition, i + 18));
+        buttons.collect(Buttons.location("Leader Position", data.leaderPosition, i + 9));
+        buttons.collect(Buttons.location("Challenger Position", data.challengerPosition, i + 18));
 
         if (this.e4.hasPermanentNPCs()) {
             buttons.collect(Button.builder()
@@ -88,12 +89,7 @@ public class E4DatasUI implements Page {
             );
         }
 
-        buttons.collect(Button.builder()
-                .name(ChatFormatting.BLUE + "Save and Go Back")
-                .item(new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE))
-                .index(25)
-                .build()
-        );
+        buttons.collect(Buttons.saveAndGoBack(25));
         buttons.collect(Button.builder()
                 .name(this.difficulty.getFormattedName())
                 .lore(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Click to cycle")
@@ -101,24 +97,6 @@ public class E4DatasUI implements Page {
                 .index(34)
                 .build()
         );
-    }
-
-    private Button getLocationButton(String name, Position value, int index) {
-        return Button.builder()
-                .name(ChatFormatting.DARK_AQUA + name)
-                .lore(ChatFormatting.RESET + "" + ChatFormatting.GRAY + (value == null ? "Not Set" : value.toString()))
-                .item(new ItemStack(Blocks.CYAN_STAINED_GLASS_PANE))
-                .index(index)
-                .build();
-    }
-
-    private Button getSpecialButton(String name, String value, int index) {
-        return Button.builder()
-                .name(ChatFormatting.LIGHT_PURPLE + name)
-                .lore(ChatFormatting.RESET + "" + ChatFormatting.GRAY + value)
-                .item(new ItemStack(Blocks.MAGENTA_STAINED_GLASS_PANE))
-                .index(index)
-                .build();
     }
 
     @SneakyThrows

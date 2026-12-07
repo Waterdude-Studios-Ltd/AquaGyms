@@ -4,9 +4,9 @@ import de.waterdu.aquagyms.AquaGyms;
 import de.waterdu.aquagyms.editor.generic.LastEditorUI;
 import de.waterdu.aquagyms.file.Settings;
 import de.waterdu.aquagyms.gym.structures.data.Difficulty;
+import de.waterdu.aquagyms.helper.Buttons;
 import de.waterdu.aquagyms.helper.ChatFormatting;
 import de.waterdu.aquagyms.helper.Config;
-import de.waterdu.aquagyms.helper.GuiHelper;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
 import de.waterdu.atlantis.ui.api.ButtonCollector;
@@ -58,13 +58,7 @@ public class DifficultyUI implements Page {
         if (this.selection == null) {
             int i = 0;
             for (Difficulty difficulty : this.e4 ? config.getE4Difficulties() : config.getDifficulties()) {
-                buttons.collect(Button.builder()
-                        .name(difficulty.getFormattedName())
-                        .lore(ChatFormatting.RESET + "" + ChatFormatting.WHITE + "Wins for Reward: " + ChatFormatting.GRAY + difficulty.getWinsForReward())
-                        .item(new ItemStack(item))
-                        .index(i++)
-                        .build()
-                );
+                buttons.collect(Buttons.difficulty(difficulty, item, i++));
             }
             buttons.collect(Button.builder()
                     .name(ChatFormatting.GREEN + "Create New Difficulty")
@@ -72,12 +66,7 @@ public class DifficultyUI implements Page {
                     .index(30)
                     .build()
             );
-            buttons.collect(Button.builder()
-                    .name(ChatFormatting.BLUE + "Save and Go Back")
-                    .item(new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE))
-                    .index(32)
-                    .build()
-            );
+            buttons.collect(Buttons.saveAndGoBack(32));
         } else {
             buttons.collect(Button.builder()
                     .name(this.selection.getFormattedName())
@@ -86,13 +75,7 @@ public class DifficultyUI implements Page {
                     .index(10)
                     .build()
             );
-            buttons.collect(Button.builder()
-                    .name(this.selection.getColor() + this.selection.getColor().getFriendlyName())
-                    .lore(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Click to cycle")
-                    .item(new ItemStack(GuiHelper.getWoolForMetadata(this.selection.getColor().getMetadata())))
-                    .index(11)
-                    .build()
-            );
+            buttons.collect(Buttons.colourCycle(this.selection.getColor(), 11));
             buttons.collect(Button.builder()
                     .name(ChatFormatting.YELLOW + "Wins for Reward: " + ChatFormatting.GRAY + this.selection.getWinsForReward())
                     .lore(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Left click +1")
@@ -105,14 +88,7 @@ public class DifficultyUI implements Page {
 
 
             if (this.e4 ? config.getE4Difficulties().size() > 1 : config.getDifficulties().size() > 1) {
-                buttons.collect(Button.builder()
-                        .name(ChatFormatting.RED + "Delete and Go Back")
-                        .blankLoreLine()
-                        .lore(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Requires a shift click")
-                        .item(new ItemStack(Blocks.BARRIER))
-                        .index(15)
-                        .build()
-                );
+                buttons.collect(Buttons.deleteAndGoBack(15));
             } else {
                 buttons.collect(Button.builder()
                         .name(ChatFormatting.DARK_GRAY + "Can't delete a lone difficulty!")
@@ -122,12 +98,7 @@ public class DifficultyUI implements Page {
                 );
             }
 
-            buttons.collect(Button.builder()
-                    .name(ChatFormatting.BLUE + "Save and Go Back")
-                    .item(new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE))
-                    .index(16)
-                    .build()
-            );
+            buttons.collect(Buttons.saveAndGoBack(16));
         }
     }
 

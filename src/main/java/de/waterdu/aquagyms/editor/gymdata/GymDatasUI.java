@@ -5,8 +5,8 @@ import de.waterdu.aquagyms.editor.PermGates;
 import de.waterdu.aquagyms.editor.generic.LastEditorUI;
 import de.waterdu.aquagyms.gym.Gym;
 import de.waterdu.aquagyms.gym.structures.data.GymData;
+import de.waterdu.aquagyms.helper.Buttons;
 import de.waterdu.aquagyms.helper.ChatFormatting;
-import de.waterdu.aquagyms.helper.GuiHelper;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
 import de.waterdu.atlantis.ui.api.ButtonCollector;
@@ -51,7 +51,7 @@ public class GymDatasUI implements Page {
 
         if (this.gym.hasPermanentNPCs()) {
             if (!PermGates.hasPermission(player, this, 21)) {
-                GuiHelper.addNoPermButton(buttons, 21);
+                buttons.collect(Buttons.noPermission(21));
             } else {
                 buttons.collect(Button.builder()
                         .name(ChatFormatting.YELLOW + "Respawn NPC")
@@ -60,19 +60,9 @@ public class GymDatasUI implements Page {
                         .build()
                 );
             }
-            buttons.collect(Button.builder()
-                    .name(ChatFormatting.BLUE + "Save and Go Back")
-                    .item(new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE))
-                    .index(23)
-                    .build()
-            );
+            buttons.collect(Buttons.saveAndGoBack(23));
         } else {
-            buttons.collect(Button.builder()
-                    .name(ChatFormatting.BLUE + "Save and Go Back")
-                    .item(new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE))
-                    .index(22)
-                    .build()
-            );
+            buttons.collect(Buttons.saveAndGoBack(22));
         }
     }
 

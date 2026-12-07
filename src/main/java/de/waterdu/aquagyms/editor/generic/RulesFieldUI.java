@@ -11,6 +11,7 @@ import de.waterdu.aquagyms.gym.structures.data.GymData;
 import de.waterdu.aquagyms.gym.structures.data.GymDataChampion;
 import de.waterdu.aquagyms.gym.structures.data.GymDataE4;
 import de.waterdu.aquagyms.gym.structures.rules.BattleRulesAG;
+import de.waterdu.aquagyms.helper.Buttons;
 import de.waterdu.aquagyms.helper.ChatFormatting;
 import de.waterdu.aquagyms.helper.Config;
 import de.waterdu.aquagyms.helper.Gyms;
@@ -157,12 +158,7 @@ public class RulesFieldUI implements Page {
                 .index(40)
                 .build()
         );
-        buttons.collect(Button.builder()
-                .name(ChatFormatting.BLUE + "Go Back")
-                .item(new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE))
-                .index(42)
-                .build()
-        );
+        buttons.collect(Buttons.goBack(42));
     }
 
     private Button getRulesButton(String name, BattleRulesAG value, int index) {

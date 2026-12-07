@@ -11,23 +11,17 @@ import de.waterdu.aquagyms.file.Settings;
 import de.waterdu.aquagyms.gym.EliteFour;
 import de.waterdu.aquagyms.gym.structures.data.Category;
 import de.waterdu.aquagyms.gym.structures.data.Difficulty;
+import de.waterdu.aquagyms.helper.Buttons;
 import de.waterdu.aquagyms.helper.ChatFormatting;
 import de.waterdu.aquagyms.helper.Config;
-import de.waterdu.aquagyms.helper.GuiHelper;
-import de.waterdu.aquagyms.helper.Position;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
-import de.waterdu.atlantis.ui.api.Button;
 import de.waterdu.atlantis.ui.api.ButtonCollector;
 import de.waterdu.atlantis.ui.api.Click;
 import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
-import de.waterdu.atlantis.util.item.ConfigurableItemStack;
 import lombok.SneakyThrows;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.level.block.Blocks;
 
 import java.util.List;
 import java.util.UUID;
@@ -55,34 +49,23 @@ public class EliteFourUI implements Page {
     @SneakyThrows
     @Override
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
+        Buttons.Gated fields = Buttons.gated(player, this);
 
-        buttons.collect(this.getStringButton(player, "Elite Four Name", this.e4.getName(), 0));
-        buttons.collect(this.getColourButton(player, "Elite Four Colour", this.e4.getColour(), 1));
-        buttons.collect(this.getCategoryButton(player, "Elite Four Category", this.e4.getCategoryObject(), 2));
-        buttons.collect(this.getNumberButton(player, "Elite Four Weight", this.e4.getWeight(), 3));
-        buttons.collect(this.getSpecialButton(player, "Dimension", this.e4.getDimension().key().location().toString(), 4));
-        buttons.collect(this.getItemButton(player, "Display Item", this.e4.getDisplayItem(), 5));
-        buttons.collect(this.getSpecialButton(player, "Checkpoints", 6));
-        buttons.collect(this.getSpecialButton(player, "Allowed Difficulties", this.getAllowedDifficulties(), 7));
-        buttons.collect(this.getBooleanButton(player, "Permanent NPCs", this.e4.isPermanentNPCs(), 8));
-        buttons.collect(this.getBooleanButton(player, "Leader NPCs", this.e4.isUseLeaderNPCs(), 9));
-        buttons.collect(this.getBooleanButton(player, "Virtual Pokémon", this.e4.isVirtualPokemon(), 10));
-        buttons.collect(this.getVerySpecialButton(player, "Elite Four Data", 11));
+        buttons.collect(fields.text("Elite Four Name", this.e4.getName(), 0));
+        buttons.collect(fields.colour("Elite Four Colour", this.e4.getColour(), 1));
+        buttons.collect(fields.category("Elite Four Category", this.e4.getCategoryObject(), 2));
+        buttons.collect(fields.number("Elite Four Weight", this.e4.getWeight(), 3));
+        buttons.collect(fields.submenu("Dimension", this.e4.getDimension().key().location().toString(), 4));
+        buttons.collect(fields.item("Display Item", this.e4.getDisplayItem(), 5));
+        buttons.collect(fields.submenu("Checkpoints", 6));
+        buttons.collect(fields.submenu("Allowed Difficulties", this.getAllowedDifficulties(), 7));
+        buttons.collect(fields.toggle("Permanent NPCs", this.e4.isPermanentNPCs(), 8));
+        buttons.collect(fields.toggle("Leader NPCs", this.e4.isUseLeaderNPCs(), 9));
+        buttons.collect(fields.toggle("Virtual Pokémon", this.e4.isVirtualPokemon(), 10));
+        buttons.collect(fields.dataMenu("Elite Four Data", 11));
 
-        buttons.collect(Button.builder()
-                .name(ChatFormatting.RED + "Delete and Go Back")
-                .blankLoreLine()
-                .lore(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Requires a shift click")
-                .item(new ItemStack(Blocks.BARRIER))
-                .index(21)
-                .build()
-        );
-        buttons.collect(Button.builder()
-                .name(ChatFormatting.BLUE + "Save and Go Back")
-                .item(new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE))
-                .index(23)
-                .build()
-        );
+        buttons.collect(Buttons.deleteAndGoBack(21));
+        buttons.collect(Buttons.saveAndGoBack(23));
     }
 
     private String getAllowedDifficulties() {
@@ -99,137 +82,6 @@ public class EliteFourUI implements Page {
             builder.append(difficulty.getFormattedName());
         }
         return builder.toString();
-    }
-
-    private Button getNumberButton(PlayerReference player, String name, int value, int index) {
-        if (!PermGates.hasPermission(player, this, index)) {
-            return Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build();
-        }
-        return Button.builder()
-                .name(ChatFormatting.YELLOW + name)
-                .lore(ChatFormatting.RESET + "" + ChatFormatting.GRAY + value)
-                .item(new ItemStack(Blocks.YELLOW_STAINED_GLASS_PANE))
-                .index(index)
-                .build();
-    }
-
-    private Button getVerySpecialButton(PlayerReference player, String name, int index) {
-        if (!PermGates.hasPermission(player, this, index)) {
-            return Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build();
-        }
-        return Button.builder()
-                .name(ChatFormatting.GOLD + name)
-                .item(new ItemStack(Items.NETHER_STAR))
-                .index(index)
-                .build();
-    }
-
-    private Button getSpecialButton(PlayerReference player, String name, int index) {
-        if (!PermGates.hasPermission(player, this, index)) {
-            return Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build();
-        }
-        return Button.builder()
-                .name(ChatFormatting.LIGHT_PURPLE + name)
-                .item(new ItemStack(Blocks.MAGENTA_STAINED_GLASS_PANE))
-                .index(index)
-                .build();
-    }
-
-    private Button getSpecialButton(PlayerReference player, String name, String value, int index) {
-        if (!PermGates.hasPermission(player, this, index)) {
-            return Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build();
-        }
-        return Button.builder()
-                .name(ChatFormatting.LIGHT_PURPLE + name)
-                .lore(ChatFormatting.RESET + "" + ChatFormatting.GRAY + value)
-                .item(new ItemStack(Blocks.MAGENTA_STAINED_GLASS_PANE))
-                .index(index)
-                .build();
-    }
-
-    private Button getCategoryButton(PlayerReference player, String name, Category value, int index) {
-        if (!PermGates.hasPermission(player, this, index)) {
-            return Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build();
-        }
-        if (value != null) {
-            return Button.builder()
-                    .name(ChatFormatting.LIGHT_PURPLE + name)
-                    .lore(ChatFormatting.RESET + "" + ChatFormatting.GRAY + value.getName())
-                    .item(value.generateDisplayItem())
-                    .index(index)
-                    .build();
-        } else {
-            return Button.builder()
-                    .name(ChatFormatting.LIGHT_PURPLE + name)
-                    .lore(ChatFormatting.RESET + "" + ChatFormatting.DARK_RED + "No Category")
-                    .item(new ItemStack(Blocks.BARRIER))
-                    .index(index)
-                    .build();
-        }
-    }
-
-    private Button getStringButton(PlayerReference player, String name, Object value, int index) {
-        if (!PermGates.hasPermission(player, this, index)) {
-            return Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build();
-        }
-        return Button.builder()
-                .name(ChatFormatting.DARK_PURPLE + name)
-                .lore(ChatFormatting.RESET + "" + ChatFormatting.GRAY + value)
-                .item(new ItemStack(Blocks.PURPLE_STAINED_GLASS_PANE))
-                .index(index)
-                .build();
-    }
-
-    private Button getColourButton(PlayerReference player, String name, ChatFormatting color, int index) {
-        if (!PermGates.hasPermission(player, this, index)) {
-            return Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build();
-        }
-        return Button.builder()
-                .name(color + name)
-                .lore(ChatFormatting.RESET + "" + ChatFormatting.GRAY + color.getFriendlyName())
-                .item(new ItemStack(GuiHelper.getWoolForMetadata(color.getMetadata())))
-                .index(index)
-                .build();
-    }
-
-    private Button getLocationButton(PlayerReference player, String name, Position value, int index) {
-        if (!PermGates.hasPermission(player, this, index)) {
-            return Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build();
-        }
-        return Button.builder()
-                .name(ChatFormatting.DARK_AQUA + name)
-                .lore(ChatFormatting.RESET + "" + ChatFormatting.GRAY + (value == null ? "Not Set" : value.toString()))
-                .item(new ItemStack(Blocks.CYAN_STAINED_GLASS_PANE))
-                .index(index)
-                .build();
-    }
-
-    private Button getItemButton(PlayerReference player, String name, ConfigurableItemStack value, int index) {
-        if (!PermGates.hasPermission(player, this, index)) {
-            return Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build();
-        }
-        Item selected = value.stack().getItem();
-        if (selected == null) {
-            selected = Item.BY_BLOCK.get(Blocks.BARRIER);
-        }
-        return Button.builder()
-                .name(ChatFormatting.AQUA + name)
-                .lore(ChatFormatting.RESET + "" + ChatFormatting.GRAY + value.originalString())
-                .item(new ItemStack(selected))
-                .index(index)
-                .build();
-    }
-
-    private Button getBooleanButton(PlayerReference player, String name, boolean value, int index) {
-        if (!PermGates.hasPermission(player, this, index)) {
-            return Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build();
-        }
-        return Button.builder()
-                .name(ChatFormatting.GOLD + name)
-                .lore(ChatFormatting.RESET + "" + ChatFormatting.GRAY + (value ? "Yes" : "No"))
-                .item(new ItemStack(Blocks.ORANGE_STAINED_GLASS_PANE))
-                .index(index)
-                .build();
     }
 
     @SneakyThrows

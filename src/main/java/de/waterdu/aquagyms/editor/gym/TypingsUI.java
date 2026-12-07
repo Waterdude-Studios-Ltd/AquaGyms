@@ -4,6 +4,7 @@ import de.waterdu.aquagyms.AquaGyms;
 import de.waterdu.aquagyms.editor.generic.LastEditorUI;
 import de.waterdu.aquagyms.gym.EliteFour;
 import de.waterdu.aquagyms.gym.Gym;
+import de.waterdu.aquagyms.helper.Buttons;
 import de.waterdu.aquagyms.helper.ChatFormatting;
 import de.waterdu.aquagyms.helper.TypeHelper;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
@@ -93,12 +94,7 @@ public class TypingsUI implements Page {
             );
         }
 
-        buttons.collect(Button.builder()
-                .name(ChatFormatting.BLUE + "Save and Go Back")
-                .item(new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE))
-                .index(32)
-                .build()
-        );
+        buttons.collect(Buttons.saveAndGoBack(32));
     }
 
     private ItemStack gemToStack(TypeHelper gem) {

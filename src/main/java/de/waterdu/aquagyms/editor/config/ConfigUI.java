@@ -11,9 +11,9 @@ import de.waterdu.aquagyms.editor.generic.SlotFieldUI;
 import de.waterdu.aquagyms.editor.generic.SlotListFieldUI;
 import de.waterdu.aquagyms.editor.gym.RewardsUI;
 import de.waterdu.aquagyms.file.Settings;
+import de.waterdu.aquagyms.helper.Buttons;
 import de.waterdu.aquagyms.helper.ChatFormatting;
 import de.waterdu.aquagyms.helper.Config;
-import de.waterdu.aquagyms.helper.GuiHelper;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
 import de.waterdu.atlantis.ui.api.ButtonCollector;
@@ -23,8 +23,6 @@ import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
 import de.waterdu.atlantis.util.item.ConfigurableItemStack;
 import lombok.SneakyThrows;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.Blocks;
 
 public class ConfigUI implements Page {
 
@@ -45,42 +43,38 @@ public class ConfigUI implements Page {
 
     @Override
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
+        Buttons.Gated fields = Buttons.gated(player, this, this.page);
         
         Settings config = Config.settings();
 
-        buttons.collect(Button.builder()
-                .name(ChatFormatting.BLUE + "Go Back")
-                .item(new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE))
-                .index(49)
-                .build()
-        );
+        buttons.collect(Buttons.goBack(49));
 
         int i = 0;
         if (this.page == 0) {
-            buttons.collect(this.getSpecialButton(player, "---", i++));
-            buttons.collect(this.getBooleanButton(player, "Log File Saves to Console", config.isShouldPrintSaveMessage(), i++));
-            buttons.collect(this.getSpecialButton(player, "Gym Difficulties", i++));
-            buttons.collect(this.getSpecialButton(player, "Elite Four Difficulties", i++));
-            buttons.collect(this.getSpecialButton(player, "Categories", i++));
-            buttons.collect(this.getNumberButton(player, "Category UI Rows", config.getCategoryScreenRows(), i++));
-            buttons.collect(this.getNumberButton(player, "Gym UI Rows", config.getGymScreenRows(), i++));
-            buttons.collect(this.getNumberButton(player, "Badge UI Rows", config.getBadgeScreenRows(), i++));
-            buttons.collect(this.getNumberButton(player, "Leader UI Rows", config.getLeadersScreenRows(), i++));
-            buttons.collect(this.getNumberButton(player, "Manage Gym UI Rows", config.getManageGymsScreenRows(), i++));
-            buttons.collect(this.getBooleanButton(player, "Take Elite Four Badges on Lose", config.isTakeE4BadgesOnLose(), i++));
-            buttons.collect(this.getBooleanButton(player, "Take Elite Four Badges on Lose (Champion)", config.isTakeE4BadgesOnLoseToChampionOverride(), i++));
-            buttons.collect(this.getBooleanButton(player, "Force Same Elite Four Team", config.isForceSameTeam(), i++));
-            buttons.collect(this.getBooleanButton(player, "Team Change on Elite Four Checkpoint", config.isChangeOnCheckpoint(), i++));
-            buttons.collect(this.getBooleanButton(player, "Team Change Before Champion", config.isChangeBeforeChampion(), i++));
-            buttons.collect(this.getBooleanButton(player, "Champions Must Use Same Team", config.isChampionsMustUseTeamFromE4(), i++));
-            buttons.collect(this.getBooleanButton(player, "Announce Gym Open/Close", config.isAnnounceGymOpenClose(), i++));
-            buttons.collect(this.getNumberButton(player, "Gym Open/Close Spam Until Kick", config.getGymOpenCloseSpamKick(), i++));
+            buttons.collect(fields.submenu("---", i++));
+            buttons.collect(fields.toggle("Log File Saves to Console", config.isShouldPrintSaveMessage(), i++));
+            buttons.collect(fields.submenu("Gym Difficulties", i++));
+            buttons.collect(fields.submenu("Elite Four Difficulties", i++));
+            buttons.collect(fields.submenu("Categories", i++));
+            buttons.collect(fields.number("Category UI Rows", config.getCategoryScreenRows(), i++));
+            buttons.collect(fields.number("Gym UI Rows", config.getGymScreenRows(), i++));
+            buttons.collect(fields.number("Badge UI Rows", config.getBadgeScreenRows(), i++));
+            buttons.collect(fields.number("Leader UI Rows", config.getLeadersScreenRows(), i++));
+            buttons.collect(fields.number("Manage Gym UI Rows", config.getManageGymsScreenRows(), i++));
+            buttons.collect(fields.toggle("Take Elite Four Badges on Lose", config.isTakeE4BadgesOnLose(), i++));
+            buttons.collect(fields.toggle("Take Elite Four Badges on Lose (Champion)", config.isTakeE4BadgesOnLoseToChampionOverride(), i++));
+            buttons.collect(fields.toggle("Force Same Elite Four Team", config.isForceSameTeam(), i++));
+            buttons.collect(fields.toggle("Team Change on Elite Four Checkpoint", config.isChangeOnCheckpoint(), i++));
+            buttons.collect(fields.toggle("Team Change Before Champion", config.isChangeBeforeChampion(), i++));
+            buttons.collect(fields.toggle("Champions Must Use Same Team", config.isChampionsMustUseTeamFromE4(), i++));
+            buttons.collect(fields.toggle("Announce Gym Open/Close", config.isAnnounceGymOpenClose(), i++));
+            buttons.collect(fields.number("Gym Open/Close Spam Until Kick", config.getGymOpenCloseSpamKick(), i++));
             buttons.collect(this.getItemButton(player, "Previous Page Button", config.getLeftButtonItem(), i++));
             buttons.collect(this.getItemButton(player, "Next Page Button", config.getRightButtonItem(), i++));
-            buttons.collect(this.getColourButton(player, "Page Button Colour", config.getLeftRightButtonColour(), i++));
+            buttons.collect(fields.colour("Page Button Colour", config.getLeftRightButtonColour(), i++));
             buttons.collect(this.getItemButton(player, "Category Button", config.getCategoryButtonItem(), i++));
-            buttons.collect(this.getColourButton(player, "Category Button Colour", config.getCategoryButtonColour(), i++));
-            buttons.collect(this.getNumberButton(player, "Category UI Back Button Index", config.getCategoryPageGoBackIndex(), i++));
+            buttons.collect(fields.colour("Category Button Colour", config.getCategoryButtonColour(), i++));
+            buttons.collect(fields.number("Category UI Back Button Index", config.getCategoryPageGoBackIndex(), i++));
             buttons.collect(this.getItemButton(player, "Rules Button", config.getRulesButtonItem(), i++));
             buttons.collect(this.getItemButton(player, "Warp Button", config.getWarpButtonItem(), i++));
             buttons.collect(this.getItemButton(player, "Can't Warp Button", config.getCantWarpButtonItem(), i++));
@@ -89,159 +83,80 @@ public class ConfigUI implements Page {
             buttons.collect(this.getItemButton(player, "Leave Queue Button", config.getLeaveQueueButtonItem(), i++));
             buttons.collect(this.getItemButton(player, "Already Defeated Button", config.getAlreadyDefeatedButtonItem(), i++));
             buttons.collect(this.getItemButton(player, "Gyms Button", config.getGymsButtonItem(), i++));
-            buttons.collect(this.getColourButton(player, "Gyms Button Colour", config.getGymsButtonColour(), i++));
+            buttons.collect(fields.colour("Gyms Button Colour", config.getGymsButtonColour(), i++));
             buttons.collect(this.getItemButton(player, "Elite Fours Button", config.getE4ButtonItem(), i++));
-            buttons.collect(this.getColourButton(player, "Elite Fours Button Colour", config.getE4ButtonColour(), i++));
+            buttons.collect(fields.colour("Elite Fours Button Colour", config.getE4ButtonColour(), i++));
             buttons.collect(this.getItemButton(player, "Elite Four Checkpoint Button", config.getE4CheckpointButtonItem(), i++));
-            buttons.collect(this.getColourButton(player, "Elite Four Checkpoint Button Colour", config.getE4CheckpointButtonColour(), i++));
+            buttons.collect(fields.colour("Elite Four Checkpoint Button Colour", config.getE4CheckpointButtonColour(), i++));
             buttons.collect(this.getItemButton(player, "Open Gyms Button", config.getGymsOpenButtonItem(), i++));
-            buttons.collect(this.getColourButton(player, "Open Gyms Button Colour", config.getGymsOpenButtonColour(), i++));
+            buttons.collect(fields.colour("Open Gyms Button Colour", config.getGymsOpenButtonColour(), i++));
             buttons.collect(this.getItemButton(player, "Close Gyms Button", config.getGymsClosedButtonItem(), i++));
-            buttons.collect(this.getColourButton(player, "Close Gyms Button Colour", config.getGymsClosedButtonColour(), i++));
-            buttons.collect(this.getNumberButton(player, "Queue Check Interval (ticks)", config.getQueueCheckInterval(), i++));
-            buttons.collect(this.getNumberButton(player, "Queue Teleport Delay (milliseconds)", config.getQueueTeleportDelay(), i++));
-            buttons.collect(this.getNumberButton(player, "Champion Validation Interval (ticks)", config.getChampionValidationInterval(), i++));
-            buttons.collect(this.getNumberButton(player, "Team Select Time (seconds)", config.getTeamSelectTime(), i++));
+            buttons.collect(fields.colour("Close Gyms Button Colour", config.getGymsClosedButtonColour(), i++));
+            buttons.collect(fields.number("Queue Check Interval (ticks)", config.getQueueCheckInterval(), i++));
+            buttons.collect(fields.number("Queue Teleport Delay (milliseconds)", config.getQueueTeleportDelay(), i++));
+            buttons.collect(fields.number("Champion Validation Interval (ticks)", config.getChampionValidationInterval(), i++));
+            buttons.collect(fields.number("Team Select Time (seconds)", config.getTeamSelectTime(), i++));
             
-            buttons.collect(Button.builder()
-                    .name(ChatFormatting.BLUE + "Next Page")
-                    .item(new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE))
-                    .index(53)
-                    .build()
-            );
+            buttons.collect(Buttons.editorNextPage(53));
         } else if (this.page == 1) {
-            buttons.collect(this.getNumberButton(player, "Turn Time (seconds)", config.getTurnTime(), i++));
-            buttons.collect(this.getNumberButton(player, "Champion Inactivity Demote Time (hours)", config.getChampionNoLoginDemoteHours(), i++));
-            buttons.collect(this.getNumberButton(player, "Gym Leader Reward Interval (hours)", config.getRewardIntervalHours(), i++));
-            buttons.collect(this.getNumberButton(player, "Gym Leader Reward Count", config.getWeightedRewardsCount(), i++));
-            buttons.collect(this.getSpecialButton(player, "Highest Leader Winrate Rewards", i++));
-            buttons.collect(this.getNumberButton(player, "Gym Leader Reward Win Minimum", config.getWinPercentageMatchMinimum(), i++));
-            buttons.collect(this.getSpecialButton(player, "Most Gym Battles Rewards", i++));
-            buttons.collect(this.getSpecialButton(player, "Active Leader Rewards", i++));
-            buttons.collect(this.getBooleanButton(player, "Show Supporter Join Messages", config.isShowJoinMessages(), i++));
-            buttons.collect(this.getBooleanButton(player, "Skip to Gym Selection", config.isSkipToGyms(), i++));
-            buttons.collect(this.getBooleanButton(player, "Skip to Elite Four Selection", config.isSkipToEliteFours(), i++));
-            buttons.collect(this.getBooleanButton(player, "Show Leader Win/Loss Stats", config.isShowLeaderStats(), i++));
-            buttons.collect(this.getBooleanButton(player, "Challenger Loses on Endbattle/Disconnect", config.isChallengerLoseOnEndbattle(), i++));
-            buttons.collect(this.getBooleanButton(player, "Challenger Draws on Endbattle/Disconnect", config.isStalemateOnEndbattle(), i++));
-            buttons.collect(this.getBooleanButton(player, "Gym Leaders Can Use Remove Cooldown", config.isRemoveCooldownLeaders(), i++));
-            buttons.collect(this.getBooleanButton(player, "Gym Leaders Can Use Badges Other", config.isBadgesLeaders(), i++));
-            buttons.collect(this.getStringButton(player, "Command Name", config.command, i++));
-            buttons.collect(this.getStringButton(player, "Command Aliases (CSV)", config.aliases, i++));
-            buttons.collect(this.getBooleanButton(player, "Reset Leader Stats On Reward", config.resetStats, i++));
-            buttons.collect(this.getBooleanButton(player, "Give Leader Rewards", config.giveLeaderRewards, i++));
-            buttons.collect(this.getNumberButton(player, "Challenge Expiry Time (seconds)", config.getChallengeExpiryTime(), i++));
-            buttons.collect(this.getBooleanButton(player, "Challengers Skip Team Selection", config.challengersSkipTeamSelection, i++));
-            buttons.collect(this.getBooleanButton(player, "Allow Illegal Stats", config.allowIllegalStats, i++));
+            buttons.collect(fields.number("Turn Time (seconds)", config.getTurnTime(), i++));
+            buttons.collect(fields.number("Champion Inactivity Demote Time (hours)", config.getChampionNoLoginDemoteHours(), i++));
+            buttons.collect(fields.number("Gym Leader Reward Interval (hours)", config.getRewardIntervalHours(), i++));
+            buttons.collect(fields.number("Gym Leader Reward Count", config.getWeightedRewardsCount(), i++));
+            buttons.collect(fields.submenu("Highest Leader Winrate Rewards", i++));
+            buttons.collect(fields.number("Gym Leader Reward Win Minimum", config.getWinPercentageMatchMinimum(), i++));
+            buttons.collect(fields.submenu("Most Gym Battles Rewards", i++));
+            buttons.collect(fields.submenu("Active Leader Rewards", i++));
+            buttons.collect(fields.toggle("Show Supporter Join Messages", config.isShowJoinMessages(), i++));
+            buttons.collect(fields.toggle("Skip to Gym Selection", config.isSkipToGyms(), i++));
+            buttons.collect(fields.toggle("Skip to Elite Four Selection", config.isSkipToEliteFours(), i++));
+            buttons.collect(fields.toggle("Show Leader Win/Loss Stats", config.isShowLeaderStats(), i++));
+            buttons.collect(fields.toggle("Challenger Loses on Endbattle/Disconnect", config.isChallengerLoseOnEndbattle(), i++));
+            buttons.collect(fields.toggle("Challenger Draws on Endbattle/Disconnect", config.isStalemateOnEndbattle(), i++));
+            buttons.collect(fields.toggle("Gym Leaders Can Use Remove Cooldown", config.isRemoveCooldownLeaders(), i++));
+            buttons.collect(fields.toggle("Gym Leaders Can Use Badges Other", config.isBadgesLeaders(), i++));
+            buttons.collect(fields.text("Command Name", config.command, i++));
+            buttons.collect(fields.text("Command Aliases (CSV)", config.aliases, i++));
+            buttons.collect(fields.toggle("Reset Leader Stats On Reward", config.resetStats, i++));
+            buttons.collect(fields.toggle("Give Leader Rewards", config.giveLeaderRewards, i++));
+            buttons.collect(fields.number("Challenge Expiry Time (seconds)", config.getChallengeExpiryTime(), i++));
+            buttons.collect(fields.toggle("Challengers Skip Team Selection", config.challengersSkipTeamSelection, i++));
+            buttons.collect(fields.toggle("Allow Illegal Stats", config.allowIllegalStats, i++));
             buttons.collect(this.getItemButton(player, "Go Back Button", config.getGoBackButton(), i++));
-            buttons.collect(this.getBooleanButton(player, "Can Leaders Level In Battle", config.leadersLevelInBattle, i++));
-            buttons.collect(this.getBooleanButton(player, "Can Players Level In Battle", config.playersLevelInBattle, i++));
-            buttons.collect(this.getSpecialButton(player, "Gym UI Slots", i++));
-            buttons.collect(this.getSpecialButton(player, "Elite Four UI Slots", i++));
-            buttons.collect(this.getNumberButton(player, "Prev Page Gyms Index", config.prevPageGymsIndex, i++));
-            buttons.collect(this.getNumberButton(player, "Next Page Gyms Index", config.nextPageGymsIndex, i++));
-            buttons.collect(this.getNumberButton(player, "Categories Gyms Index", config.categoriesGymsIndex, i++));
-            buttons.collect(this.getNumberButton(player, "Prev Page Elite Fours Index", config.prevPageE4Index, i++));
-            buttons.collect(this.getNumberButton(player, "Next Page Elite Fours Index", config.nextPageE4Index, i++));
-            buttons.collect(this.getNumberButton(player, "Categories Elite Fours Index", config.categoriesE4Index, i++));
-            buttons.collect(this.getBooleanButton(player, "Leaders Have /ag givegymbadge", config.leadersHaveGiveGymBadge, i++));
-            buttons.collect(this.getBooleanButton(player, "Leaders Have /ag takegymbadge", config.leadersHaveTakeGymBadge, i++));
-            buttons.collect(this.getBooleanButton(player, "Challenger Loses on Disqualify", config.isChallengerLoseOnDisqualify(), i++));
-            buttons.collect(this.getBooleanButton(player, "Challenger Draws on Disqualify", config.isStalemateOnDisqualify(), i++));
-            buttons.collect(this.getBooleanButton(player, "Allow /endbattle", config.allowEndBattle, i++));
-            buttons.collect(this.getNumberButton(player, "E4 UI Rows", config.getE4ScreenRows(), i++));
-            buttons.collect(this.getBooleanButton(player, "Allow /endbattle as Challenger", config.allowEndBattleChallenger, i++));
+            buttons.collect(fields.toggle("Can Leaders Level In Battle", config.leadersLevelInBattle, i++));
+            buttons.collect(fields.toggle("Can Players Level In Battle", config.playersLevelInBattle, i++));
+            buttons.collect(fields.submenu("Gym UI Slots", i++));
+            buttons.collect(fields.submenu("Elite Four UI Slots", i++));
+            buttons.collect(fields.number("Prev Page Gyms Index", config.prevPageGymsIndex, i++));
+            buttons.collect(fields.number("Next Page Gyms Index", config.nextPageGymsIndex, i++));
+            buttons.collect(fields.number("Categories Gyms Index", config.categoriesGymsIndex, i++));
+            buttons.collect(fields.number("Prev Page Elite Fours Index", config.prevPageE4Index, i++));
+            buttons.collect(fields.number("Next Page Elite Fours Index", config.nextPageE4Index, i++));
+            buttons.collect(fields.number("Categories Elite Fours Index", config.categoriesE4Index, i++));
+            buttons.collect(fields.toggle("Leaders Have /ag givegymbadge", config.leadersHaveGiveGymBadge, i++));
+            buttons.collect(fields.toggle("Leaders Have /ag takegymbadge", config.leadersHaveTakeGymBadge, i++));
+            buttons.collect(fields.toggle("Challenger Loses on Disqualify", config.isChallengerLoseOnDisqualify(), i++));
+            buttons.collect(fields.toggle("Challenger Draws on Disqualify", config.isStalemateOnDisqualify(), i++));
+            buttons.collect(fields.toggle("Allow /endbattle", config.allowEndBattle, i++));
+            buttons.collect(fields.number("E4 UI Rows", config.getE4ScreenRows(), i++));
+            buttons.collect(fields.toggle("Allow /endbattle as Challenger", config.allowEndBattleChallenger, i++));
 
-            buttons.collect(Button.builder()
-                    .name(ChatFormatting.BLUE + "Next Page")
-                    .item(new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE))
-                    .index(53)
-                    .build()
-            );
-            buttons.collect(Button.builder()
-                    .name(ChatFormatting.BLUE + "Prev Page")
-                    .item(new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE))
-                    .index(45)
-                    .build()
-            );
+            buttons.collect(Buttons.editorNextPage(53));
+            buttons.collect(Buttons.editorPreviousPage(45));
         } else if (this.page == 2) {
 
-            buttons.collect(Button.builder()
-                    .name(ChatFormatting.BLUE + "Prev Page")
-                    .item(new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE))
-                    .index(45)
-                    .build()
-            );
+            buttons.collect(Buttons.editorPreviousPage(45));
         }
-    }
-    
-    private Button getNumberButton(PlayerReference player, String name, int value, int index) {
-        if (!PermGates.hasPermission(player, this, this.page, index)) {
-            return Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build();
-        }
-        return Button.builder()
-                .name(ChatFormatting.YELLOW + name)
-                .lore(ChatFormatting.RESET + "" + ChatFormatting.GRAY + value)
-                .item(new ItemStack(Blocks.YELLOW_STAINED_GLASS_PANE))
-                .index(index)
-                .build();
-    }
-
-    private Button getBooleanButton(PlayerReference player, String name, boolean value, int index) {
-        if (!PermGates.hasPermission(player, this, this.page, index)) {
-            return Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build();
-        }
-        return Button.builder()
-                .name(ChatFormatting.GOLD + name)
-                .lore(ChatFormatting.RESET + "" + ChatFormatting.GRAY + (value ? "Yes" : "No"))
-                .item(new ItemStack(Blocks.ORANGE_STAINED_GLASS_PANE))
-                .index(index)
-                .build();
-    }
-
-    private Button getSpecialButton(PlayerReference player, String name, int index) {
-        if (!PermGates.hasPermission(player, this, this.page, index)) {
-            return Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build();
-        }
-        return Button.builder()
-                .name(ChatFormatting.LIGHT_PURPLE + name)
-                .item(new ItemStack(Blocks.MAGENTA_STAINED_GLASS_PANE))
-                .index(index)
-                .build();
     }
 
     private Button getItemButton(PlayerReference player, String name, ConfigurableItemStack value, int index) {
         if (!PermGates.hasPermission(player, this, this.page, index)) {
-            return Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build();
+            return Buttons.noPermission(index);
         }
         return Button.builder()
                 .name(ChatFormatting.AQUA + name)
                 .lore(ChatFormatting.RESET + "" + ChatFormatting.GRAY + value.originalString())
                 .item(value)
-                .index(index)
-                .build();
-    }
-
-    private Button getStringButton(PlayerReference player, String name, Object value, int index) {
-        if (!PermGates.hasPermission(player, this, this.page, index)) {
-            return Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build();
-        }
-        return Button.builder()
-                .name(ChatFormatting.DARK_PURPLE + name)
-                .lore(ChatFormatting.RESET + "" + ChatFormatting.GRAY + value)
-                .item(new ItemStack(Blocks.PURPLE_STAINED_GLASS_PANE))
-                .index(index)
-                .build();
-    }
-
-    private Button getColourButton(PlayerReference player, String name, ChatFormatting color, int index) {
-        if (!PermGates.hasPermission(player, this, this.page, index)) {
-            return Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build();
-        }
-        return Button.builder()
-                .name(color + name)
-                .lore(ChatFormatting.RESET + "" + ChatFormatting.GRAY + color.getFriendlyName())
-                .item(new ItemStack(GuiHelper.getWoolForMetadata(color.getMetadata())))
                 .index(index)
                 .build();
     }

@@ -1,6 +1,7 @@
 package de.waterdu.aquagyms.editor.generic;
 
 import de.waterdu.aquagyms.AquaGyms;
+import de.waterdu.aquagyms.helper.Buttons;
 import de.waterdu.aquagyms.helper.ChatFormatting;
 import de.waterdu.aquagyms.helper.Position;
 import de.waterdu.atlantis.file.datatypes.Configuration;
@@ -62,7 +63,7 @@ public class LocationFieldUI implements Page {
 
         Position pos = (Position)this.field.get(o);
 
-        buttons.collect(this.getLocationButton(this.name, pos, 14));
+        buttons.collect(Buttons.location(this.name, pos, 14));
 
         buttons.collect(Button.builder()
                 .name(ChatFormatting.GREEN + "Set")
@@ -71,27 +72,8 @@ public class LocationFieldUI implements Page {
                 .index(10)
                 .build()
         );
-        buttons.collect(Button.builder()
-                .name(ChatFormatting.RED + "Clear")
-                .item(new ItemStack(Blocks.RED_STAINED_GLASS_PANE))
-                .index(12)
-                .build()
-        );
-        buttons.collect(Button.builder()
-                .name(ChatFormatting.BLUE + "Save and Go Back")
-                .item(new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE))
-                .index(16)
-                .build()
-        );
-    }
-
-    private Button getLocationButton(String name, Position value, int index) {
-        return Button.builder()
-                .name(ChatFormatting.DARK_AQUA + name)
-                .lore(ChatFormatting.RESET + "" + ChatFormatting.GRAY + (value == null ? "Not Set" : value.toString()))
-                .item(new ItemStack(Blocks.CYAN_STAINED_GLASS_PANE))
-                .index(index)
-                .build();
+        buttons.collect(Buttons.clear(12));
+        buttons.collect(Buttons.saveAndGoBack(16));
     }
 
     @SneakyThrows

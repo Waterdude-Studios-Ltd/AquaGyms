@@ -7,6 +7,7 @@ import de.waterdu.aquagyms.gym.EliteFour;
 import de.waterdu.aquagyms.gym.structures.data.Difficulty;
 import de.waterdu.aquagyms.gym.structures.data.GymData;
 import de.waterdu.aquagyms.gym.structures.data.GymDataE4;
+import de.waterdu.aquagyms.helper.Buttons;
 import de.waterdu.aquagyms.helper.ChatFormatting;
 import de.waterdu.aquagyms.helper.Config;
 import de.waterdu.aquagyms.helper.TextHelper;
@@ -114,32 +115,7 @@ public class EliteFourPreviewUI implements Page {
 
         buttons.collect(rules.build());
 
-        if (this.first.getParent().hasWarp()) {
-            if (!this.first.isMeetRequirementsToWarp() || this.first.hasRequirements(gp)) {
-                buttons.collect(Button.builder()
-                        .name(Config.format("warpE4").prepend(ChatFormatting.LIGHT_PURPLE))
-                        .item(Config.settings().getWarpButtonItem().newStack())
-                        .index(14)
-                        .build()
-                );
-            } else {
-                buttons.collect(Button.builder()
-                        .name(Config.format("warpE4").prepend(ChatFormatting.RED))
-                        .lore(TextHelper.START + Config.format("warpE4Badges"))
-                        .item(Config.settings().getCantWarpButtonItem().newStack())
-                        .index(14)
-                        .build()
-                );
-            }
-        } else {
-            buttons.collect(Button.builder()
-                    .name(Config.format("warpE4").prepend(ChatFormatting.RED))
-                    .lore(TextHelper.START + Config.format("warpE4Cant"))
-                    .item(Config.settings().getCantWarpButtonItem().newStack())
-                    .index(14)
-                    .build()
-            );
-        }
+        buttons.collect(Buttons.warpE4(this.first, gp, 14));
 
         buttons.collect(Button.builder()
                 .name(Config.format("showE4s").prepend(Config.settings().getE4ButtonColour()))

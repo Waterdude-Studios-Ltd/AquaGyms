@@ -4,7 +4,7 @@ import de.waterdu.aquagyms.editor.config.ConfigUI;
 import de.waterdu.aquagyms.editor.e4.EliteFoursUI;
 import de.waterdu.aquagyms.editor.gym.GymsUI;
 import de.waterdu.aquagyms.editor.lang.LangUI;
-import de.waterdu.aquagyms.helper.Config;
+import de.waterdu.aquagyms.helper.Buttons;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
 import de.waterdu.atlantis.ui.api.ButtonCollector;
@@ -15,7 +15,6 @@ import de.waterdu.atlantis.util.entity.PlayerReference;
 import net.minecraft.ChatFormatting;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.block.Blocks;
 
 public class StartUI implements Page {
     
@@ -72,7 +71,7 @@ public class StartUI implements Page {
     }
 
     private void addNoPermButton(ButtonCollector buttons, int index) {
-        buttons.collect(Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build());
+        buttons.collect(Buttons.noPermission(index));
     }
 
     @Override

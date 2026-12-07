@@ -2,6 +2,7 @@ package de.waterdu.aquagyms.editor.gym;
 
 import de.waterdu.aquagyms.editor.generic.LastEditorUI;
 import de.waterdu.aquagyms.gym.structures.data.GymData;
+import de.waterdu.aquagyms.helper.Buttons;
 import de.waterdu.aquagyms.helper.ChatFormatting;
 import de.waterdu.aquagyms.helper.Gyms;
 import de.waterdu.aquagyms.helper.ModItems;
@@ -13,8 +14,6 @@ import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
 import lombok.SneakyThrows;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.Blocks;
 
 import java.util.List;
 
@@ -57,25 +56,10 @@ public class BadgeRequirementUI implements Page {
                 .index(30)
                 .build()
         );
-        buttons.collect(Button.builder()
-                .name(ChatFormatting.BLUE + "Go Back")
-                .item(new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE))
-                .index(32)
-                .build()
-        );
+        buttons.collect(Buttons.goBack(32));
 
-        buttons.collect(Button.builder()
-                .name(ChatFormatting.BLUE + "Next Page")
-                .item(new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE))
-                .index(35)
-                .build()
-        );
-        buttons.collect(Button.builder()
-                .name(ChatFormatting.BLUE + "Prev Page")
-                .item(new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE))
-                .index(27)
-                .build()
-        );
+        buttons.collect(Buttons.editorNextPage(35));
+        buttons.collect(Buttons.editorPreviousPage(27));
 
         int rows = this.options(player).rows();
         int size = 9 * (rows - 1);

@@ -3,9 +3,9 @@ package de.waterdu.aquagyms.ui.players;
 import de.waterdu.aquagyms.AquaGyms;
 import de.waterdu.aquagyms.file.Decorations;
 import de.waterdu.aquagyms.file.Player;
+import de.waterdu.aquagyms.helper.Buttons;
 import de.waterdu.aquagyms.helper.Config;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
-import de.waterdu.atlantis.ui.api.Button;
 import de.waterdu.atlantis.ui.api.ButtonCollector;
 import de.waterdu.atlantis.ui.api.Click;
 import de.waterdu.atlantis.ui.api.Page;
@@ -61,18 +61,8 @@ public class BadgesUI implements Page {
             index++;
         }
 
-        buttons.collect(Button.builder()
-                .name(Config.format("prevPage").prepend(Config.settings().getLeftRightButtonColour().toString()))
-                .item(Config.settings().getLeftButtonItem())
-                .index(size)
-                .build()
-        );
-        buttons.collect(Button.builder()
-                .name(Config.format("nextPage").prepend(Config.settings().getLeftRightButtonColour().toString()))
-                .item(Config.settings().getRightButtonItem())
-                .index(size + 8)
-                .build()
-        );
+        buttons.collect(Buttons.previousPage(size));
+        buttons.collect(Buttons.nextPage(size + 8));
     }
 
     @Override

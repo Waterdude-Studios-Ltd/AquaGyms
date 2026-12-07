@@ -6,6 +6,7 @@ import de.waterdu.aquagyms.file.Player;
 import de.waterdu.aquagyms.gym.queue.Challenge;
 import de.waterdu.aquagyms.gym.queue.QueueData;
 import de.waterdu.aquagyms.gym.rewards.RewardCommand;
+import de.waterdu.aquagyms.helper.Buttons;
 import de.waterdu.aquagyms.helper.CommandExecutor;
 import de.waterdu.aquagyms.helper.Config;
 import de.waterdu.aquagyms.helper.Gyms;
@@ -69,20 +70,10 @@ public class QueueUI implements Page {
         }
 
         if (this.page != 0) {
-            buttons.collect(Button.builder()
-                    .name(Config.format("prevPage").prepend(Config.settings().getLeftRightButtonColour()))
-                    .item(Config.settings().getLeftButtonItem())
-                    .index(size)
-                    .build()
-            );
+            buttons.collect(Buttons.previousPage(size));
         }
         if (this.page != maxPage) {
-            buttons.collect(Button.builder()
-                    .name(Config.format("nextPage").prepend(Config.settings().getLeftRightButtonColour()))
-                    .item(Config.settings().getRightButtonItem())
-                    .index(size + 8)
-                    .build()
-            );
+            buttons.collect(Buttons.nextPage(size + 8));
         }
 
         int index = this.page * size;

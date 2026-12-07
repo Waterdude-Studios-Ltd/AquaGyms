@@ -4,6 +4,7 @@ import de.waterdu.aquagyms.AquaGyms;
 import de.waterdu.aquagyms.exceptions.PokemonImportException;
 import de.waterdu.aquagyms.file.Player;
 import de.waterdu.aquagyms.gym.structures.data.GymData;
+import de.waterdu.aquagyms.helper.Buttons;
 import de.waterdu.aquagyms.helper.Config;
 import de.waterdu.aquagyms.helper.TextHelper;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
@@ -73,18 +74,8 @@ public class GymManagerUI implements Page {
             index++;
         }
 
-        buttons.collect(Button.builder()
-                .name(Config.format("prevPage").prepend(Config.settings().getLeftRightButtonColour()))
-                .item(Config.settings().getLeftButtonItem())
-                .index(size)
-                .build()
-        );
-        buttons.collect(Button.builder()
-                .name(Config.format("nextPage").prepend(Config.settings().getLeftRightButtonColour()))
-                .item(Config.settings().getRightButtonItem())
-                .index(size + 8)
-                .build()
-        );
+        buttons.collect(Buttons.previousPage(size));
+        buttons.collect(Buttons.nextPage(size + 8));
 
         buttons.collect(Button.builder()
                 .name(Config.format("gymsAllOpenClosed").prepend(Config.settings().getGymsOpenButtonColour()))

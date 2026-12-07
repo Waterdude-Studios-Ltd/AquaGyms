@@ -5,8 +5,8 @@ import de.waterdu.aquagyms.editor.PermGates;
 import de.waterdu.aquagyms.editor.StartUI;
 import de.waterdu.aquagyms.editor.generic.LastEditorUI;
 import de.waterdu.aquagyms.gym.EliteFour;
+import de.waterdu.aquagyms.helper.Buttons;
 import de.waterdu.aquagyms.helper.ChatFormatting;
-import de.waterdu.aquagyms.helper.Config;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
 import de.waterdu.atlantis.ui.api.ButtonCollector;
@@ -14,9 +14,7 @@ import de.waterdu.atlantis.ui.api.Click;
 import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
-import de.waterdu.atlantis.util.item.ConfigurableItemStack;
 import lombok.SneakyThrows;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 
@@ -65,20 +63,10 @@ public class EliteFoursUI implements Page {
             this.page = 0;
         }
         if (this.page != 0) {
-            buttons.collect(Button.builder()
-                    .name(ChatFormatting.BLUE + "Prev Page")
-                    .item(new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE))
-                    .index(45)
-                    .build()
-            );
+            buttons.collect(Buttons.editorPreviousPage(45));
         }
         if (this.page != maxPage) {
-            buttons.collect(Button.builder()
-                    .name(ChatFormatting.BLUE + "Next Page")
-                    .item(new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE))
-                    .index(53)
-                    .build()
-            );
+            buttons.collect(Buttons.editorNextPage(53));
         }
 
         int index = this.page * size;
@@ -92,7 +80,7 @@ public class EliteFoursUI implements Page {
         }
 
         if (!PermGates.hasPermission(player, this, 48)) {
-            buttons.collect(Button.builder().index(48).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build());
+            buttons.collect(Buttons.noPermission(48));
         } else {
             buttons.collect(Button.builder()
                     .name(ChatFormatting.GREEN + "Create New Elite Four")
@@ -101,34 +89,7 @@ public class EliteFoursUI implements Page {
                     .build()
             );
         }
-        buttons.collect(Button.builder()
-                .name(ChatFormatting.BLUE + "Save and Go Back")
-                .item(new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE))
-                .index(50)
-                .build()
-        );
-    }
-
-    private Button getItemButton(String name, ConfigurableItemStack value, int index) {
-        Item selected = value.stack().getItem();
-        if (selected == null) {
-            selected = Item.BY_BLOCK.get(Blocks.BARRIER);
-        }
-        return Button.builder()
-                .name(ChatFormatting.AQUA + name)
-                .lore(ChatFormatting.RESET + "" + ChatFormatting.GRAY + value.originalString())
-                .item(new ItemStack(selected))
-                .index(index)
-                .build();
-    }
-
-    private Button getBooleanButton(String name, boolean value, int index) {
-        return Button.builder()
-                .name(ChatFormatting.GOLD + name)
-                .lore(ChatFormatting.RESET + "" + ChatFormatting.GRAY + (value ? "Yes" : "No"))
-                .item(new ItemStack(Blocks.ORANGE_STAINED_GLASS_PANE))
-                .index(index)
-                .build();
+        buttons.collect(Buttons.saveAndGoBack(50));
     }
 
     @SneakyThrows

@@ -5,6 +5,7 @@ import de.waterdu.aquagyms.file.Decorations;
 import de.waterdu.aquagyms.file.Settings;
 import de.waterdu.aquagyms.gym.EliteFour;
 import de.waterdu.aquagyms.gym.structures.data.Category;
+import de.waterdu.aquagyms.helper.Buttons;
 import de.waterdu.aquagyms.helper.Config;
 import de.waterdu.aquagyms.helper.Gyms;
 import de.waterdu.aquagyms.helper.TextHelper;
@@ -83,25 +84,10 @@ public class EliteFoursUI implements Page {
             index++;
         }
 
-        buttons.collect(Button.builder()
-                .name(Config.format("prevPage").prepend(Config.settings().getLeftRightButtonColour()))
-                .item(Config.settings().getLeftButtonItem())
-                .index(settings.prevPageE4Index)
-                .build()
-        );
-        buttons.collect(Button.builder()
-                .name(Config.format("nextPage").prepend(Config.settings().getLeftRightButtonColour()))
-                .item(Config.settings().getRightButtonItem())
-                .index(settings.nextPageE4Index)
-                .build()
-        );
+        buttons.collect(Buttons.previousPage(settings.prevPageE4Index));
+        buttons.collect(Buttons.nextPage(settings.nextPageE4Index));
         if (Config.settings().getOnlyCategory(true) == null) {
-            buttons.collect(Button.builder()
-                    .name(Config.format("categories").prepend(Config.settings().getCategoryButtonColour()))
-                    .item(Config.settings().getCategoryButtonItem().newStack())
-                    .index(settings.categoriesE4Index)
-                    .build()
-            );
+            buttons.collect(Buttons.categories(settings.categoriesE4Index));
         }
     }
 

@@ -10,10 +10,10 @@ import de.waterdu.aquagyms.gym.structures.data.GymDataE4;
 import de.waterdu.aquagyms.gym.structures.data.Player;
 import de.waterdu.aquagyms.gym.structures.pokemon.PokemonData;
 import de.waterdu.aquagyms.gym.structures.pokemon.Team;
+import de.waterdu.aquagyms.helper.Buttons;
 import de.waterdu.aquagyms.helper.ChatFormatting;
 import de.waterdu.aquagyms.helper.Config;
 import de.waterdu.aquagyms.helper.TextHelper;
-import de.waterdu.atlantis.mod.Mods;
 import de.waterdu.atlantis.ui.api.Button;
 import de.waterdu.atlantis.ui.api.ButtonCollector;
 import de.waterdu.atlantis.ui.api.Page;
@@ -65,12 +65,7 @@ public class ViewTeamOtherUI implements Page {
                     e.printStackTrace();
                 }
             } else {
-                buttons.collect(Button.builder()
-                        .name(Config.format("noPokemon").prepend(ChatFormatting.YELLOW))
-                        .item(Mods.pokemon().pokeBallItem("poke_ball"))
-                        .index(index)
-                        .build()
-                );
+                buttons.collect(Buttons.emptyPartySlot(index));
             }
         }
 
