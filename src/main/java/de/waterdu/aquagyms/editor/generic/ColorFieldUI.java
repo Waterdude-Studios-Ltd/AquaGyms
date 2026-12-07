@@ -65,7 +65,7 @@ public class ColorFieldUI implements Page {
 
         buttons.collect(Button.builder()
                 .name(tf + this.name)
-                .loreLines("<gray>" + Colors.friendlyName(tf))
+                .lore("<gray>" + Colors.friendlyName(tf))
                 .item(Colors.wool(tf))
                 .index(30)
                 .build()

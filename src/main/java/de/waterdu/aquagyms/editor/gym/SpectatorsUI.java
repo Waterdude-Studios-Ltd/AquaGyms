@@ -71,7 +71,7 @@ public class SpectatorsUI implements Page {
 
         buttons.collect(Button.builder()
                 .name("<green>Add")
-                .loreLines("<dark_gray>Shift click to snap to grid")
+                .lore("<dark_gray>Shift click to snap to grid")
                 .item(Blocks.LIME_STAINED_GLASS_PANE)
                 .index(10)
                 .sync()
@@ -85,7 +85,7 @@ public class SpectatorsUI implements Page {
     private Button locationButton(String name, ArrayList<LocalPosition> value, int index) {
         return Button.builder()
                 .name("<dark_aqua>" + name)
-                .loreLines("<gray>" + (value == null ? "None" : value.size() + " position" + (value.size() == 1 ? "" : "s")))
+                .lore("<gray>" + (value == null ? "None" : value.size() + " position" + (value.size() == 1 ? "" : "s")))
                 .item(Blocks.CYAN_STAINED_GLASS_PANE)
                 .index(index)
                 .build();

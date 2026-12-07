@@ -111,7 +111,7 @@ public class LeadersUI implements Page {
         if (gp.hasBadge(data, false)) {
             buttons.collect(Button.builder()
                     .name(Config.format("alreadyDefeated").prepend("<red>"))
-                    .loreLines(Config.format("alreadyDefeatedGym"))
+                    .lore(Config.format("alreadyDefeatedGym"))
                     .item(data.generateBadge())
                     .index((this.options(player).rows() * 9) - 8)
                     .sync()
@@ -199,7 +199,7 @@ public class LeadersUI implements Page {
                 } else {
                     buttons.collect(Button.builder()
                             .name(Config.format("joinQueue").prepend("<dark_gray>"))
-                            .loreLines(data.requirementsLore(true))
+                            .lore(data.requirementsLore(true))
                             .item(Config.settings().noQueueButtonItem())
                             .index((this.options(player).rows() * 9) - 8)
                             .sync()
@@ -248,7 +248,7 @@ public class LeadersUI implements Page {
                 if (data.parent().spectatorPositions().isEmpty()) {
                     buttons.collect(Button.builder()
                             .name(Config.format("warpGym").prepend("<red>"))
-                            .loreLines(TextHelper.START + Config.format("warpGymBadges"))
+                            .lore(TextHelper.START + Config.format("warpGymBadges"))
                             .item(Config.settings().cantWarpButtonItem().newStack())
                             .index((this.options(player).rows() * 9) - 4)
                             .sync()
@@ -263,7 +263,7 @@ public class LeadersUI implements Page {
             if (data.parent().spectatorPositions().isEmpty()) {
                 buttons.collect(Button.builder()
                         .name(Config.format("warpGym").prepend("<red>"))
-                        .loreLines(TextHelper.START + Config.format("warpGymCant"))
+                        .lore(TextHelper.START + Config.format("warpGymCant"))
                         .item(Config.settings().cantWarpButtonItem().newStack())
                         .index((this.options(player).rows() * 9) - 4)
                         .sync()

@@ -73,7 +73,7 @@ public class DifficultiesUI implements Page {
         if (this.gym != null) {
             buttons.collect(Button.builder()
                     .name("<light_purple>" + this.name)
-                    .loreLines("<gray>" + this.gym.difficultyString())
+                    .lore("<gray>" + this.gym.difficultyString())
                     .item(Blocks.MAGENTA_STAINED_GLASS_PANE)
                     .index(30)
                     .build()
@@ -82,7 +82,7 @@ public class DifficultiesUI implements Page {
         } else {
             buttons.collect(Button.builder()
                     .name("<light_purple>" + this.name)
-                    .loreLines("<gray>" + this.e4.difficultyString())
+                    .lore("<gray>" + this.e4.difficultyString())
                     .item(Blocks.MAGENTA_STAINED_GLASS_PANE)
                     .index(30)
                     .build()

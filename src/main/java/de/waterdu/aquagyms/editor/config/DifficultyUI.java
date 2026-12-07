@@ -76,7 +76,7 @@ public class DifficultyUI implements Page {
         } else {
             buttons.collect(Button.builder()
                     .name(this.selection.formattedName())
-                    .loreLines("<dark_gray>Click to rename")
+                    .lore("<dark_gray>Click to rename")
                     .item(item)
                     .index(10)
                     .sync()

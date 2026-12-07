@@ -57,7 +57,7 @@ public class EliteFourPreviewUI implements Page {
         if (gp.hasBadge(this.eliteFour.dataChampion(this.difficulty).data(), false)) {
             buttons.collect(Button.builder()
                     .name(Config.format("alreadyDefeated").prepend("<gold>"))
-                    .loreLines(Config.format("alreadyDefeatedE4").prepend("<gray>"))
+                    .lore(Config.format("alreadyDefeatedE4").prepend("<gray>"))
                     .item(Config.settings().alreadyDefeatedButtonItem())
                     .index(10)
                     .sync()
@@ -91,7 +91,7 @@ public class EliteFourPreviewUI implements Page {
             } else {
                 buttons.collect(Button.builder()
                         .name(Config.format("joinQueue").prepend("<dark_gray>"))
-                        .loreLines(this.first.requirementsLore(true))
+                        .lore(this.first.requirementsLore(true))
                         .item(Config.settings().noQueueButtonItem())
                         .index(10)
                         .sync()
@@ -103,7 +103,7 @@ public class EliteFourPreviewUI implements Page {
 
         buttons.collect(Button.builder()
                 .name(this.eliteFour.qualifiedName())
-                .loreLines(this.eliteFour.typeString())
+                .lore(this.eliteFour.typeString())
                 .item(this.eliteFour.display())
                 .index(12)
                 .build()

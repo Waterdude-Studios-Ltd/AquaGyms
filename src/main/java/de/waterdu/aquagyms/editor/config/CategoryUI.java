@@ -78,7 +78,7 @@ public class CategoryUI implements Page {
         } else {
             buttons.collect(Button.builder()
                     .name(this.selection.name())
-                    .loreLines("<dark_gray>Click to rename")
+                    .lore("<dark_gray>Click to rename")
                     .item(this.selection.itemField(0))
                     .index(10)
                     .sync()

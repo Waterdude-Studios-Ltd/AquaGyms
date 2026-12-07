@@ -67,7 +67,7 @@ public class GymManagerUI implements Page {
             var slot = i;
             buttons.collect(Button.builder()
                     .name(strings[0])
-                    .loreLines(strings[1])
+                    .lore(strings[1])
                     .item(gd.generateBadge())
                     .index(slot)
                     .sync()

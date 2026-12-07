@@ -79,7 +79,7 @@ public class BadgeManagerUI implements Page {
             if (this.mode == Mode.GIVE) {
                 buttons.collect(Button.builder()
                         .name(gd.badgeName() + " " + (target.hasBadge(gd, true) ? Config.format("owned").prepend("<red>") : Config.format("notOwned").prepend("<green>")))
-                        .loreLines(gd.itemLore())
+                        .lore(gd.itemLore())
                         .item(gd.generateBadge())
                         .index(i)
                         .sync()
@@ -89,7 +89,7 @@ public class BadgeManagerUI implements Page {
             } else {
                 buttons.collect(Button.builder()
                         .name(gd.badgeName() + " " + (target.hasBadge(gd, true) ? Config.format("owned").prepend("<green>") : Config.format("notOwned").prepend("<red>")))
-                        .loreLines(gd.itemLore())
+                        .lore(gd.itemLore())
                         .item(gd.generateBadge())
                         .index(i)
                         .sync()

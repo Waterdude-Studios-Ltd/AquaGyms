@@ -68,7 +68,7 @@ public class LocationFieldUI implements Page {
 
         buttons.collect(Button.builder()
                 .name("<green>Set")
-                .loreLines("<dark_gray>Shift click to snap to grid")
+                .lore("<dark_gray>Shift click to snap to grid")
                 .item(Blocks.LIME_STAINED_GLASS_PANE)
                 .index(10)
                 .sync()

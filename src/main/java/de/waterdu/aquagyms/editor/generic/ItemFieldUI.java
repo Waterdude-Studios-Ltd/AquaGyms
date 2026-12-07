@@ -73,7 +73,7 @@ public class ItemFieldUI implements Page {
         
         buttons.collect(Button.builder()
                 .name("<aqua>" + this.name)
-                .loreLines("<gray>" + item.originalString())
+                .lore("<gray>" + item.originalString())
                 .item(selected)
                 .index(30)
                 .build()

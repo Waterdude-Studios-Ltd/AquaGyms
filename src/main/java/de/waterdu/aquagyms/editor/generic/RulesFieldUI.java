@@ -147,7 +147,7 @@ public class RulesFieldUI implements Page {
         );
         buttons.collect(Button.builder()
                 .name("<green>Add Potion Restriction")
-                .loreLines("<dark_gray>Example - 3x pixelmon:hyper_potion")
+                .lore("<dark_gray>Example - 3x pixelmon:hyper_potion")
                 .item(Blocks.LIME_STAINED_GLASS_PANE)
                 .index(15)
                 .sync()

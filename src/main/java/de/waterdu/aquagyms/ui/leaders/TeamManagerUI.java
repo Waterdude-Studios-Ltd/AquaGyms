@@ -127,7 +127,7 @@ public class TeamManagerUI implements Page {
         if (!canEdit) {
             buttons.collect(Button.builder()
                     .name(Config.format("saveTeam").prepend("<dark_gray>"))
-                    .loreLines(TextHelper.START + Config.format("saveTeamChampError"))
+                    .lore(TextHelper.START + Config.format("saveTeamChampError"))
                     .item(Blocks.BEDROCK)
                     .index(52)
                     .sync()
@@ -138,7 +138,7 @@ public class TeamManagerUI implements Page {
             if (this.isLocked(playerData)) {
                 buttons.collect(Button.builder()
                         .name(Config.format("saveTeam").prepend("<dark_gray>"))
-                        .loreLines(TextHelper.START + Config.format("saveTeamLockedError"))
+                        .lore(TextHelper.START + Config.format("saveTeamLockedError"))
                         .item(Blocks.BEDROCK)
                         .index(52)
                         .sync()
@@ -156,7 +156,7 @@ public class TeamManagerUI implements Page {
                 if (validTeam) {
                     buttons.collect(Button.builder()
                             .name(Config.format("saveTeam").prepend("<green>"))
-                            .loreLines(TextHelper.START + Config.format("saveTeamOK", this.data.venueName()))
+                            .lore(TextHelper.START + Config.format("saveTeamOK", this.data.venueName()))
                             .item(Blocks.EMERALD_BLOCK)
                             .index(52)
                             .sync()
@@ -166,7 +166,7 @@ public class TeamManagerUI implements Page {
                 } else {
                     buttons.collect(Button.builder()
                             .name(Config.format("saveTeam").prepend("<red>"))
-                            .loreLines(TextHelper.START + Config.format("saveTeamEmptyError"))
+                            .lore(TextHelper.START + Config.format("saveTeamEmptyError"))
                             .item(Blocks.REDSTONE_BLOCK)
                             .index(52)
                             .sync()
@@ -185,7 +185,7 @@ public class TeamManagerUI implements Page {
         }
         buttons.collect(Button.builder()
                 .name(this.data.venueName())
-                .loreLines(TextHelper.START + Config.format("typing") + (e4 == null ? ((Gym) parent).typeString() : e4.typeString()))
+                .lore(TextHelper.START + Config.format("typing") + (e4 == null ? ((Gym) parent).typeString() : e4.typeString()))
                 .item(this.data.generateBadge())
                 .index(46)
                 .build()
@@ -197,7 +197,7 @@ public class TeamManagerUI implements Page {
         if (playerData.isOpen(this.data)) {
             buttons.collect(Button.builder()
                     .name(Config.format("gymsOpen").prepend(Config.settings().gymsOpenButtonColour()))
-                    .loreLines(TextHelper.START + Config.format("gymsOpenDesc"))
+                    .lore(TextHelper.START + Config.format("gymsOpenDesc"))
                     .item(Config.settings().gymsOpenButtonItem())
                     .index(size + 3)
                     .sync()
@@ -207,7 +207,7 @@ public class TeamManagerUI implements Page {
         } else {
             buttons.collect(Button.builder()
                     .name(Config.format("gymsClosed").prepend(Config.settings().gymsClosedButtonColour()))
-                    .loreLines(TextHelper.START + Config.format("gymsClosedDesc"))
+                    .lore(TextHelper.START + Config.format("gymsClosedDesc"))
                     .item(Config.settings().gymsClosedButtonItem())
                     .index(size + 3)
                     .sync()

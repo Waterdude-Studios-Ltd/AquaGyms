@@ -47,7 +47,7 @@ public class CheckpointsUI implements Page {
         
         buttons.collect(Button.builder()
                 .name((is0 ? "<green>" : "<red>") + "Elite Four 1")
-                .loreLines("<gray>" + (is0 ? "Checkpoint" : "Not Checkpoint"))
+                .lore("<gray>" + (is0 ? "Checkpoint" : "Not Checkpoint"))
                 .item(is2 ? Blocks.LIME_STAINED_GLASS_PANE : Blocks.RED_STAINED_GLASS_PANE)
                 .index(10)
                 .sync()
@@ -56,7 +56,7 @@ public class CheckpointsUI implements Page {
         );
         buttons.collect(Button.builder()
                 .name((is1 ? "<green>" : "<red>") + "Elite Four 2")
-                .loreLines("<gray>" + (is1 ? "Checkpoint" : "Not Checkpoint"))
+                .lore("<gray>" + (is1 ? "Checkpoint" : "Not Checkpoint"))
                 .item(is2 ? Blocks.LIME_STAINED_GLASS_PANE : Blocks.RED_STAINED_GLASS_PANE)
                 .index(11)
                 .sync()
@@ -65,7 +65,7 @@ public class CheckpointsUI implements Page {
         );
         buttons.collect(Button.builder()
                 .name((is2 ? "<green>" : "<red>") + "Elite Four 3")
-                .loreLines("<gray>" + (is2 ? "Checkpoint" : "Not Checkpoint"))
+                .lore("<gray>" + (is2 ? "Checkpoint" : "Not Checkpoint"))
                 .item(is2 ? Blocks.LIME_STAINED_GLASS_PANE : Blocks.RED_STAINED_GLASS_PANE)
                 .index(12)
                 .sync()
@@ -74,7 +74,7 @@ public class CheckpointsUI implements Page {
         );
         buttons.collect(Button.builder()
                 .name((is3 ? "<green>" : "<red>") + "Elite Four 4")
-                .loreLines("<gray>" + (is3 ? "Checkpoint" : "Not Checkpoint"))
+                .lore("<gray>" + (is3 ? "Checkpoint" : "Not Checkpoint"))
                 .item(is2 ? Blocks.LIME_STAINED_GLASS_PANE : Blocks.RED_STAINED_GLASS_PANE)
                 .index(13)
                 .sync()

@@ -66,7 +66,7 @@ public class NumericalFieldUI implements Page {
         
         buttons.collect(Button.builder()
                 .name("<yellow>" + this.name)
-                .loreLines("<gray>" + ReflectionUtils.read(this.field, o))
+                .lore("<gray>" + ReflectionUtils.read(this.field, o))
                 .item(Blocks.YELLOW_STAINED_GLASS_PANE)
                 .index(13)
                 .build()

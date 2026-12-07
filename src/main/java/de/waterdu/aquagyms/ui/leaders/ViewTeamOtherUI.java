@@ -55,7 +55,7 @@ public class ViewTeamOtherUI implements Page {
                 try {
                     buttons.collect(Button.builder()
                             .name("<gold>" + data.loreName())
-                            .loreLines(data.loreString())
+                            .lore(data.loreString())
                             .item((data.create()).toItem())
                             .index(index)
                             .build()
@@ -80,7 +80,7 @@ public class ViewTeamOtherUI implements Page {
         }
         buttons.collect(Button.builder()
                 .name(parent.qualifiedName())
-                .loreLines(TextHelper.START + Config.format("typing") + (e4 == null ? ((Gym) parent).typeString() : e4.typeString()))
+                .lore(TextHelper.START + Config.format("typing") + (e4 == null ? ((Gym) parent).typeString() : e4.typeString()))
                 .item(this.data.generateBadge())
                 .index(14)
                 .build()
