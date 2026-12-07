@@ -32,7 +32,7 @@ public class Difficulty {
     }
 
     public UUID getUuid() {
-        if(this.uuid == null) {
+        if (this.uuid == null) {
             this.uuid = UUID.randomUUID();
             AquaGyms.CONFIG.save(Settings.class);
         }

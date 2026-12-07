@@ -43,7 +43,7 @@ public class Position {
         this.z = player.getZ();
         this.yaw = player.getYRot();
         this.pitch = player.getXRot();
-        if(snapToGrid) {
+        if (snapToGrid) {
             this.x = (int)this.x + 0.5;
             this.y = (int)this.y + 0.5;
             this.z = (int)this.z + 0.5;

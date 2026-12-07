@@ -53,26 +53,26 @@ public class Events {
      * Turns the Pokémon mod's end battle command into a forfeit during gym battles, or blocks it.
      */
     private InteractionResult onRunCommand(CommandEventPayload payload) {
-        if(Config.settings().allowEndBattle || !(payload.source().getEntity() instanceof ServerPlayer player)) {
+        if (Config.settings().allowEndBattle || !(payload.source().getEntity() instanceof ServerPlayer player)) {
             return InteractionResult.PASS;
         }
         var root = payload.rootLiteral();
-        if(root == null || !END_BATTLE_COMMANDS.contains(root.toLowerCase(Locale.ROOT).replaceFirst("^[a-z]+:", ""))) {
+        if (root == null || !END_BATTLE_COMMANDS.contains(root.toLowerCase(Locale.ROOT).replaceFirst("^[a-z]+:", ""))) {
             return InteractionResult.PASS;
         }
         var context = GymBattles.of(player.getUUID());
         var battle = Mods.pokemon().battle(player);
-        if(context.isEmpty() || battle == null) {
+        if (context.isEmpty() || battle == null) {
             return InteractionResult.PASS;
         }
         var participant = battle.participant(player);
         var challenger = context.get().challenger().equals(player.getUUID());
-        if(participant != null && (!challenger || Config.settings().allowEndBattleChallenger)) {
+        if (participant != null && (!challenger || Config.settings().allowEndBattleChallenger)) {
             battle.forfeit(participant);
         } else {
             MessageUtils.send(Config.negative("endBattleFailure1"), player);
             var leader = context.get().leaderEntity();
-            if(leader instanceof ServerPlayer leaderPlayer) {
+            if (leader instanceof ServerPlayer leaderPlayer) {
                 MessageUtils.send(Config.neutral("endBattleFailure2"), leaderPlayer);
             }
         }
@@ -83,11 +83,11 @@ public class Events {
      * Keeps out gym NPCs left behind by a crash or by a gym that no longer exists.
      */
     private InteractionResult onJoinWorld(EntityJoinLevelEventPayload payload) {
-        if(!payload.loadedFromDisk()) {
+        if (!payload.loadedFromDisk()) {
             return InteractionResult.PASS;
         }
         var data = EntityUtils.persistentData(payload.entity());
-        if(data.contains(GymData.IS_GYM_NPC) && data.contains(GymData.GYM_ID)) {
+        if (data.contains(GymData.IS_GYM_NPC) && data.contains(GymData.GYM_ID)) {
             GymData gymData = Gyms.getData(data.getString(GymData.GYM_ID));
             if (gymData == null || gymData.getNpc() == null || !gymData.getNpc().equals(payload.entity().getUUID())) {
                 return InteractionResult.FAIL;
@@ -97,7 +97,7 @@ public class Events {
     }
 
     private InteractionResult onLogout(PlayerEventPayload.LogOut payload) {
-        if(payload.player() instanceof ServerPlayer player) {
+        if (payload.player() instanceof ServerPlayer player) {
             AquaGyms.QUEUE.removeFromQueue(player);
             AquaGyms.QUEUE.cancelChallenges(player.getUUID());
             GymBattles.forget(player.getUUID());
@@ -109,13 +109,13 @@ public class Events {
      * Removes the NPCs of gyms without permanent NPCs, which are only spawned for a battle.
      */
     private InteractionResult onServerStopping(ServerLifecycleEventPayload.Stopping payload) {
-        for(Gym gym : AquaGyms.CONFIG.all(Gym.class)) {
-            if(!gym.hasPermanentNPCs()) {
+        for (Gym gym : AquaGyms.CONFIG.all(Gym.class)) {
+            if (!gym.hasPermanentNPCs()) {
                 gym.getGymData().forEach(GymData::killNPC);
             }
         }
-        for(EliteFour e4 : AquaGyms.CONFIG.all(EliteFour.class)) {
-            if(!e4.hasPermanentNPCs()) {
+        for (EliteFour e4 : AquaGyms.CONFIG.all(EliteFour.class)) {
+            if (!e4.hasPermanentNPCs()) {
                 e4.getEliteFourData().forEach(data -> data.getData().killNPC());
                 e4.getChampionData().forEach(data -> data.getData().killNPC());
             }
@@ -141,13 +141,13 @@ public class Events {
             this.reward++;
             if (this.reward >= rewardInterval) {
                 this.reward = 0;
-                if(config.giveLeaderRewards) {
+                if (config.giveLeaderRewards) {
                     MessageUtils.sendToAll(Config.neutral("rewardsDistributed"));
                     this.doWinPercentageRewards();
                     this.doBattleCountRewards();
                     this.doTotalWinsRewards();
                 }
-                if(config.resetStats) {
+                if (config.resetStats) {
                     Gyms.resetAllStats();
                 }
             }
@@ -157,17 +157,17 @@ public class Events {
 
     private void doWinPercentageRewards() {
         List<RewardCommand> rewards = Config.settings().getHighestWinPercentageRewards();
-        if(rewards.isEmpty()) {
+        if (rewards.isEmpty()) {
             return;
         }
 
-        for(Gym gym : AquaGyms.CONFIG.all(Gym.class)) {
+        for (Gym gym : AquaGyms.CONFIG.all(Gym.class)) {
             double highestWinPercentage = 0;
             de.waterdu.aquagyms.gym.structures.data.Player winningPlayer = null;
 
-            for(GymData data : gym.getGymData()) {
-                for(de.waterdu.aquagyms.gym.structures.data.Player player : data.getLeaders()) {
-                    if(player.getWinPercentage() > highestWinPercentage) {
+            for (GymData data : gym.getGymData()) {
+                for (de.waterdu.aquagyms.gym.structures.data.Player player : data.getLeaders()) {
+                    if (player.getWinPercentage() > highestWinPercentage) {
                         highestWinPercentage = player.getWinPercentage();
                         winningPlayer = player;
                     }
@@ -177,22 +177,22 @@ public class Events {
             PlayerHelper.giveOutRewards(winningPlayer, rewards);
         }
 
-        for(EliteFour e4 : AquaGyms.CONFIG.all(EliteFour.class)) {
+        for (EliteFour e4 : AquaGyms.CONFIG.all(EliteFour.class)) {
             double highestWinPercentage = 0;
             de.waterdu.aquagyms.gym.structures.data.Player winningPlayer = null;
 
-            for(GymDataE4 data : e4.getEliteFourData()) {
-                for(de.waterdu.aquagyms.gym.structures.data.Player player : data.getData().getLeaders()) {
-                    if(player.getWinPercentage() > highestWinPercentage) {
+            for (GymDataE4 data : e4.getEliteFourData()) {
+                for (de.waterdu.aquagyms.gym.structures.data.Player player : data.getData().getLeaders()) {
+                    if (player.getWinPercentage() > highestWinPercentage) {
                         highestWinPercentage = player.getWinPercentage();
                         winningPlayer = player;
                     }
                 }
             }
 
-            for(GymDataChampion data : e4.getChampionData()) {
-                for(de.waterdu.aquagyms.gym.structures.data.Player player : data.getData().getLeaders()) {
-                    if(player.getWinPercentage() > highestWinPercentage) {
+            for (GymDataChampion data : e4.getChampionData()) {
+                for (de.waterdu.aquagyms.gym.structures.data.Player player : data.getData().getLeaders()) {
+                    if (player.getWinPercentage() > highestWinPercentage) {
                         highestWinPercentage = player.getWinPercentage();
                         winningPlayer = player;
                     }
@@ -205,17 +205,17 @@ public class Events {
 
     private void doBattleCountRewards() {
         List<RewardCommand> rewards = Config.settings().getHighestBattleCountRewards();
-        if(rewards.isEmpty()) {
+        if (rewards.isEmpty()) {
             return;
         }
 
-        for(Gym gym : AquaGyms.CONFIG.all(Gym.class)) {
+        for (Gym gym : AquaGyms.CONFIG.all(Gym.class)) {
             int highestBattleCount = 0;
             de.waterdu.aquagyms.gym.structures.data.Player winningPlayer = null;
 
-            for(GymData data : gym.getGymData()) {
-                for(de.waterdu.aquagyms.gym.structures.data.Player player : data.getLeaders()) {
-                    if(player.getMatchCount() > highestBattleCount && player.getMatchCount() >= Config.settings().getWinPercentageMatchMinimum()) {
+            for (GymData data : gym.getGymData()) {
+                for (de.waterdu.aquagyms.gym.structures.data.Player player : data.getLeaders()) {
+                    if (player.getMatchCount() > highestBattleCount && player.getMatchCount() >= Config.settings().getWinPercentageMatchMinimum()) {
                         highestBattleCount = player.getMatchCount();
                         winningPlayer = player;
                     }
@@ -225,22 +225,22 @@ public class Events {
             PlayerHelper.giveOutRewards(winningPlayer, rewards);
         }
 
-        for(EliteFour e4 : AquaGyms.CONFIG.all(EliteFour.class)) {
+        for (EliteFour e4 : AquaGyms.CONFIG.all(EliteFour.class)) {
             int highestBattleCount = 0;
             de.waterdu.aquagyms.gym.structures.data.Player winningPlayer = null;
 
-            for(GymDataE4 data : e4.getEliteFourData()) {
-                for(de.waterdu.aquagyms.gym.structures.data.Player player : data.getData().getLeaders()) {
-                    if(player.getMatchCount() > highestBattleCount && player.getMatchCount() >= Config.settings().getWinPercentageMatchMinimum()) {
+            for (GymDataE4 data : e4.getEliteFourData()) {
+                for (de.waterdu.aquagyms.gym.structures.data.Player player : data.getData().getLeaders()) {
+                    if (player.getMatchCount() > highestBattleCount && player.getMatchCount() >= Config.settings().getWinPercentageMatchMinimum()) {
                         highestBattleCount = player.getMatchCount();
                         winningPlayer = player;
                     }
                 }
             }
 
-            for(GymDataChampion data : e4.getChampionData()) {
-                for(de.waterdu.aquagyms.gym.structures.data.Player player : data.getData().getLeaders()) {
-                    if(player.getMatchCount() > highestBattleCount && player.getMatchCount() >= Config.settings().getWinPercentageMatchMinimum()) {
+            for (GymDataChampion data : e4.getChampionData()) {
+                for (de.waterdu.aquagyms.gym.structures.data.Player player : data.getData().getLeaders()) {
+                    if (player.getMatchCount() > highestBattleCount && player.getMatchCount() >= Config.settings().getWinPercentageMatchMinimum()) {
                         highestBattleCount = player.getMatchCount();
                         winningPlayer = player;
                     }
@@ -253,32 +253,32 @@ public class Events {
 
     private void doTotalWinsRewards() {
         List<RewardCommand> rewards = Config.settings().getWinThresholdRewards();
-        if(rewards.isEmpty()) {
+        if (rewards.isEmpty()) {
             return;
         }
 
-        for(Gym gym : AquaGyms.CONFIG.all(Gym.class)) {
-            for(GymData data : gym.getGymData()) {
-                for(de.waterdu.aquagyms.gym.structures.data.Player player : data.getLeaders()) {
-                    if(player.getMatchCount() >= data.getDifficulty().getWinsForReward()) {
+        for (Gym gym : AquaGyms.CONFIG.all(Gym.class)) {
+            for (GymData data : gym.getGymData()) {
+                for (de.waterdu.aquagyms.gym.structures.data.Player player : data.getLeaders()) {
+                    if (player.getMatchCount() >= data.getDifficulty().getWinsForReward()) {
                         PlayerHelper.giveOutRewards(player, rewards);
                     }
                 }
             }
         }
 
-        for(EliteFour e4 : AquaGyms.CONFIG.all(EliteFour.class)) {
-            for(GymDataE4 data : e4.getEliteFourData()) {
-                for(de.waterdu.aquagyms.gym.structures.data.Player player : data.getData().getLeaders()) {
-                    if(player.getMatchCount() >= data.getData().getDifficulty().getWinsForReward()) {
+        for (EliteFour e4 : AquaGyms.CONFIG.all(EliteFour.class)) {
+            for (GymDataE4 data : e4.getEliteFourData()) {
+                for (de.waterdu.aquagyms.gym.structures.data.Player player : data.getData().getLeaders()) {
+                    if (player.getMatchCount() >= data.getData().getDifficulty().getWinsForReward()) {
                         PlayerHelper.giveOutRewards(player, rewards);
                     }
                 }
             }
 
-            for(GymDataChampion data : e4.getChampionData()) {
-                for(de.waterdu.aquagyms.gym.structures.data.Player player : data.getData().getLeaders()) {
-                    if(player.getMatchCount() >= data.getData().getDifficulty().getWinsForReward()) {
+            for (GymDataChampion data : e4.getChampionData()) {
+                for (de.waterdu.aquagyms.gym.structures.data.Player player : data.getData().getLeaders()) {
+                    if (player.getMatchCount() >= data.getData().getDifficulty().getWinsForReward()) {
                         PlayerHelper.giveOutRewards(player, rewards);
                     }
                 }
@@ -288,14 +288,14 @@ public class Events {
 
     private InteractionResult onRemoveLeader(RemoveLeaderEvent event) {
         ServerPlayer player = event.getPlayer().getPlayerEntity();
-        if(player == null) {
+        if (player == null) {
             return InteractionResult.PASS;
         }
 
         AtlantisContainerMenuInternal container = AtlantisUI.currentContainer(player);
-        if(container != null) {
+        if (container != null) {
             Page page = container.atlantisInventory().page();
-            if(page instanceof GymManagerUI || page instanceof TeamManagerUI) {
+            if (page instanceof GymManagerUI || page instanceof TeamManagerUI) {
                 AtlantisUI.close(player);
             }
         }

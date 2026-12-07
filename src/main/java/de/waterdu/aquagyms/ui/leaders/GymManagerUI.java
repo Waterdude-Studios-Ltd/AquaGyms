@@ -49,16 +49,16 @@ public class GymManagerUI implements Page {
         int size = 9 * (rows - 1);
         int count = gyms.size();
         int maxPage = (count - 1) / size;
-        if(this.page > maxPage) {
+        if (this.page > maxPage) {
             this.page = 0;
         }
-        if(this.page < 0) {
+        if (this.page < 0) {
             this.page = maxPage;
         }
 
         int index = this.page * size;
-        for(int i = 0; i < size; i++) {
-            if(index >= count) {
+        for (int i = 0; i < size; i++) {
+            if (index >= count) {
                 break;
             }
             GymData gd = gyms.get(index);
@@ -94,32 +94,32 @@ public class GymManagerUI implements Page {
 
     @Override
     public void onButtonClick(PlayerReference player, int index, Click click) {
-        if(index < 0) {
+        if (index < 0) {
             return;
         }
         int rows = this.options(player).rows();
         int size = 9 * (rows - 1);
         Player gp = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
         List<GymData> gyms = gp.getLeaderOfAll();
-        if(index == size) {
+        if (index == size) {
             AtlantisUI.open(player, new GymManagerUI(this.page - 1, this.count));
-        } else if(index == size + 8) {
+        } else if (index == size + 8) {
             AtlantisUI.open(player, new GymManagerUI(this.page + 1, this.count));
-        } else if(index == size + 4) {
+        } else if (index == size + 4) {
             boolean open = click.style().isNormal();
-            for(GymData data : gyms) {
+            for (GymData data : gyms) {
                 gp.setOpen(data, open, false);
             }
-            if(Config.settings().isAnnounceGymOpenClose()) {
-                if(open) {
+            if (Config.settings().isAnnounceGymOpenClose()) {
+                if (open) {
                     MessageUtils.sendToAll(Config.neutral("openGymsAll", player.name()));
                 } else {
                     MessageUtils.sendToAll(Config.neutral("closeGymsAll", player.name()));
                 }
             }
-        } else if(index <= size - 1) {
+        } else if (index <= size - 1) {
             int i = (this.page * size) + index;
-            if(i < gyms.size()) {
+            if (i < gyms.size()) {
                 GymData gym = gyms.get(i);
                 try {
                     AtlantisUI.open(player, new TeamManagerUI(gym, gp));

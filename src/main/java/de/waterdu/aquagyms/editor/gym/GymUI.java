@@ -92,24 +92,24 @@ public class GymUI implements Page {
     }
 
     private String getAllowedDifficulties() {
-        if(this.gym.getAllowedDifficultyIDs().isEmpty()) {
+        if (this.gym.getAllowedDifficultyIDs().isEmpty()) {
             return "All";
         }
         boolean broken = false;
         Settings config = Config.settings();
         StringBuilder builder = new StringBuilder();
-        for(UUID uuid : this.gym.getAllowedDifficultyIDs()) {
+        for (UUID uuid : this.gym.getAllowedDifficultyIDs()) {
             Difficulty difficulty = config.getGymDifficulty(uuid);
-            if(difficulty == null) {
+            if (difficulty == null) {
                 broken = true;
                 break;
             }
-            if(builder.length() != 0) {
+            if (builder.length() != 0) {
                 builder.append(ChatFormatting.GRAY).append(", ");
             }
             builder.append(difficulty.getFormattedName());
         }
-        if(broken) {
+        if (broken) {
             this.gym.getAllowedDifficultyIDs().clear();
             return "All";
         }
@@ -117,7 +117,7 @@ public class GymUI implements Page {
     }
 
     private Button getNumberButton(PlayerReference player, String name, int value, int index) {
-        if(!PermGates.hasPermission(player, this, index)) {
+        if (!PermGates.hasPermission(player, this, index)) {
             return Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build();
         }
         return Button.builder()
@@ -129,7 +129,7 @@ public class GymUI implements Page {
     }
 
     private Button getVerySpecialButton(PlayerReference player, String name, int index) {
-        if(!PermGates.hasPermission(player, this, index)) {
+        if (!PermGates.hasPermission(player, this, index)) {
             return Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build();
         }
         return Button.builder()
@@ -140,7 +140,7 @@ public class GymUI implements Page {
     }
 
     private Button getSpecialButton(PlayerReference player, String name, int index) {
-        if(!PermGates.hasPermission(player, this, index)) {
+        if (!PermGates.hasPermission(player, this, index)) {
             return Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build();
         }
         return Button.builder()
@@ -151,7 +151,7 @@ public class GymUI implements Page {
     }
 
     private Button getSpecialButton(PlayerReference player, String name, String value, int index) {
-        if(!PermGates.hasPermission(player, this, index)) {
+        if (!PermGates.hasPermission(player, this, index)) {
             return Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build();
         }
         return Button.builder()
@@ -163,10 +163,10 @@ public class GymUI implements Page {
     }
 
     private Button getCategoryButton(PlayerReference player, String name, Category value, int index) {
-        if(!PermGates.hasPermission(player, this, index)) {
+        if (!PermGates.hasPermission(player, this, index)) {
             return Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build();
         }
-        if(value != null) {
+        if (value != null) {
             return Button.builder()
                     .name(ChatFormatting.LIGHT_PURPLE + name)
                     .lore(ChatFormatting.RESET + "" + ChatFormatting.GRAY + value.getName())
@@ -184,7 +184,7 @@ public class GymUI implements Page {
     }
 
     private Button getStringButton(PlayerReference player, String name, Object value, int index) {
-        if(!PermGates.hasPermission(player, this, index)) {
+        if (!PermGates.hasPermission(player, this, index)) {
             return Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build();
         }
         return Button.builder()
@@ -196,7 +196,7 @@ public class GymUI implements Page {
     }
 
     private Button getColourButton(PlayerReference player, String name, ChatFormatting color, int index) {
-        if(!PermGates.hasPermission(player, this, index)) {
+        if (!PermGates.hasPermission(player, this, index)) {
             return Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build();
         }
         return Button.builder()
@@ -208,7 +208,7 @@ public class GymUI implements Page {
     }
 
     private Button getLocationButton(PlayerReference player, String name, Position value, int index) {
-        if(!PermGates.hasPermission(player, this, index)) {
+        if (!PermGates.hasPermission(player, this, index)) {
             return Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build();
         }
         return Button.builder()
@@ -220,11 +220,11 @@ public class GymUI implements Page {
     }
 
     private Button getItemButton(PlayerReference player, String name, ConfigurableItemStack value, int index) {
-        if(!PermGates.hasPermission(player, this, index)) {
+        if (!PermGates.hasPermission(player, this, index)) {
             return Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build();
         }
         Item selected = value.stack().getItem();
-        if(selected == null) {
+        if (selected == null) {
             selected = Item.BY_BLOCK.get(Blocks.BARRIER);
         }
         return Button.builder()
@@ -236,7 +236,7 @@ public class GymUI implements Page {
     }
 
     private Button getBooleanButton(PlayerReference player, String name, boolean value, int index) {
-        if(!PermGates.hasPermission(player, this, index)) {
+        if (!PermGates.hasPermission(player, this, index)) {
             return Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build();
         }
         return Button.builder()
@@ -250,10 +250,10 @@ public class GymUI implements Page {
     @SneakyThrows
     @Override
     public void onButtonClick(PlayerReference player, int index, Click click) {
-        if(!PermGates.hasPermission(player, this, index)) {
+        if (!PermGates.hasPermission(player, this, index)) {
             return;
         }
-        if(index == -999) {
+        if (index == -999) {
             LastEditorUI.saveLastUI(player, this);
             return;
         }
@@ -316,7 +316,7 @@ public class GymUI implements Page {
                 AtlantisUI.open(player, new GymDatasUI(this.gym, this));
                 break;
             case 20:
-                if(click.style().isShift()) {
+                if (click.style().isShift()) {
                     AquaGyms.CONFIG.remove(Gym.class, this.gym.getUUID());
                     AquaGyms.CONFIG.save(Gym.class);
                     AtlantisUI.open(player, new GymsUI(this.parent.page));

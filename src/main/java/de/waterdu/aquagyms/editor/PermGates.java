@@ -52,9 +52,9 @@ public class PermGates implements Configuration {
 
     public static boolean hasPermission(PlayerReference player, Page instance, int page, int index) {
         List<Gate> gates = AquaGyms.CONFIG.get(PermGates.class).gates.get(instance.getClass().getSimpleName());
-        if(gates != null) {
-            for(Gate gate : gates) {
-                if(gate.page == page && gate.index == index) {
+        if (gates != null) {
+            for (Gate gate : gates) {
+                if (gate.page == page && gate.index == index) {
                     return PermissionRegistry.isValid(gate.perm) && player.permission(gate.perm, PermissionDefault.GAMEMASTER);
                 }
             }

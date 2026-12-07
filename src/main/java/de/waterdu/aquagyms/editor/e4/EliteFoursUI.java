@@ -58,20 +58,20 @@ public class EliteFoursUI implements Page {
         int size = 9 * (rows - 1);
         int count = this.e4s.size();
         int maxPage = (count - 1) / size;
-        if(this.page > maxPage) {
+        if (this.page > maxPage) {
             this.page = maxPage;
         }
-        if(this.page < 0) {
+        if (this.page < 0) {
             this.page = 0;
         }
-        if(this.page != 0) {
+        if (this.page != 0) {
             buttons.collect(Button.builder()
                     .name(ChatFormatting.BLUE + "Prev Page")
                     .item(new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE))
                     .index(45)
                     .build());
         }
-        if(this.page != maxPage) {
+        if (this.page != maxPage) {
             buttons.collect(Button.builder()
                     .name(ChatFormatting.BLUE + "Next Page")
                     .item(new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE))
@@ -80,8 +80,8 @@ public class EliteFoursUI implements Page {
         }
 
         int index = this.page * size;
-        for(int i = 0; i < size; i++) {
-            if(index >= count) {
+        for (int i = 0; i < size; i++) {
+            if (index >= count) {
                 break;
             }
             EliteFour e4 = this.e4s.get(index);
@@ -89,7 +89,7 @@ public class EliteFoursUI implements Page {
             index++;
         }
 
-        if(!PermGates.hasPermission(player, this, 48)) {
+        if (!PermGates.hasPermission(player, this, 48)) {
             buttons.collect(Button.builder().index(48).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build());
         } else {
             buttons.collect(Button.builder()
@@ -107,7 +107,7 @@ public class EliteFoursUI implements Page {
 
     private Button getItemButton(String name, ConfigurableItemStack value, int index) {
         Item selected = value.stack().getItem();
-        if(selected == null) {
+        if (selected == null) {
             selected = Item.BY_BLOCK.get(Blocks.BARRIER);
         }
         return Button.builder()
@@ -130,28 +130,28 @@ public class EliteFoursUI implements Page {
     @SneakyThrows
     @Override
     public void onButtonClick(PlayerReference player, int index, Click click) {
-        if(index == -999) {
+        if (index == -999) {
             LastEditorUI.saveLastUI(player, this);
             return;
         }
-        if(index == 50) {
+        if (index == 50) {
             AquaGyms.CONFIG.save(EliteFour.class);
             AtlantisUI.open(player, new StartUI());
-        } else if(index == 48) {
-            if(!PermGates.hasPermission(player, this, 48)) {
+        } else if (index == 48) {
+            if (!PermGates.hasPermission(player, this, 48)) {
                 return;
             }
             AquaGyms.CONFIG.put(EliteFour.class, new EliteFour("New Elite Four", player.entityDirect()));
             AtlantisUI.open(player, new EliteFoursUI(this.page));
-        } else if(index == 45) {
+        } else if (index == 45) {
             AtlantisUI.open(player, new EliteFoursUI(this, this.page - 1));
-        } else if(index == 53) {
+        } else if (index == 53) {
             AtlantisUI.open(player, new EliteFoursUI(this, this.page + 1));
         } else {
             int rows = this.options(player).rows();
             int size = 9 * (rows - 1);
             int i = (this.page * size) + index;
-            if(i >= 0 && i < this.e4s.size()) {
+            if (i >= 0 && i < this.e4s.size()) {
                 AtlantisUI.open(player, new EliteFourUI(this, this.e4s.get(i)));
             }
         }

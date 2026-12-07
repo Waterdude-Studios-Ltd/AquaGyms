@@ -80,36 +80,36 @@ public class CheckpointsUI implements Page {
     @SneakyThrows
     @Override
     public void onButtonClick(PlayerReference player, int index, Click click) {
-        if(index == -999) {
+        if (index == -999) {
             LastEditorUI.saveLastUI(player, this);
             return;
         }
-        if(index == 16) {
+        if (index == 16) {
             AquaGyms.CONFIG.save(this.e4);
             AtlantisUI.open(player, this.parent);
-        } else if(index == 10) {
-            if(this.e4.getCheckpoints().contains(0)) {
+        } else if (index == 10) {
+            if (this.e4.getCheckpoints().contains(0)) {
                 this.e4.getCheckpoints().remove(0);
             } else {
                 this.e4.getCheckpoints().add(0);
             }
             AtlantisUI.open(player, new CheckpointsUI(this));
-        } else if(index == 11) {
-            if(this.e4.getCheckpoints().contains(1)) {
+        } else if (index == 11) {
+            if (this.e4.getCheckpoints().contains(1)) {
                 this.e4.getCheckpoints().remove(1);
             } else {
                 this.e4.getCheckpoints().add(1);
             }
             AtlantisUI.open(player, new CheckpointsUI(this));
-        } else if(index == 12) {
-            if(this.e4.getCheckpoints().contains(2)) {
+        } else if (index == 12) {
+            if (this.e4.getCheckpoints().contains(2)) {
                 this.e4.getCheckpoints().remove(2);
             } else {
                 this.e4.getCheckpoints().add(2);
             }
             AtlantisUI.open(player, new CheckpointsUI(this));
-        } else if(index == 13) {
-            if(this.e4.getCheckpoints().contains(3)) {
+        } else if (index == 13) {
+            if (this.e4.getCheckpoints().contains(3)) {
                 this.e4.getCheckpoints().remove(3);
             } else {
                 this.e4.getCheckpoints().add(3);

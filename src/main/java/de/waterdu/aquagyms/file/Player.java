@@ -100,26 +100,26 @@ public class Player implements PlayerData {
     }
 
     public void onLogin(ServerPlayer player) {
-        if(!this.name.isEmpty()) {
+        if (!this.name.isEmpty()) {
             AquaGyms.CONFIG.get(Player.class, this.name).whenComplete((doubleUUID, err) -> {
                 UUID toRemove = null;
-                if(doubleUUID != null && !this.getUUID().equals(doubleUUID.getUUID())) {
-                    for(GymData gd : Gyms.getEverything()) {
+                if (doubleUUID != null && !this.getUUID().equals(doubleUUID.getUUID())) {
+                    for (GymData gd : Gyms.getEverything()) {
                         boolean modified = false;
-                        for(de.waterdu.aquagyms.gym.structures.data.Player leader : gd.getLeaders()) {
-                            if(leader.getUuid().equals(doubleUUID.getUUID()) || leader.getName().equalsIgnoreCase(doubleUUID.getName())) {
+                        for (de.waterdu.aquagyms.gym.structures.data.Player leader : gd.getLeaders()) {
+                            if (leader.getUuid().equals(doubleUUID.getUUID()) || leader.getName().equalsIgnoreCase(doubleUUID.getName())) {
                                 leader.setUuid(this.uuid);
                                 this.leaderOf.add(gd.getUUID());
                                 modified = true;
                             }
                         }
-                        if(modified) {
+                        if (modified) {
                             gd.getParent().save();
                         }
                     }
                     toRemove = doubleUUID.getUUID();
                 }
-                if(toRemove != null) {
+                if (toRemove != null) {
                     AquaGyms.CONFIG.remove(Player.class, toRemove);
                 }
             });
@@ -128,29 +128,29 @@ public class Player implements PlayerData {
         this.setNameAndUpdate(player.getName().getString());
 
         List<GymData> leaderOf = this.getLeaderOf();
-        for(GymData gd : leaderOf) {
+        for (GymData gd : leaderOf) {
             gd.getLeaderPlayerObject(this).onLogin(this);
         }
 
-        if(!leaderOf.isEmpty()) {
+        if (!leaderOf.isEmpty()) {
             Text message;
-            if(leaderOf.size() == 1) {
+            if (leaderOf.size() == 1) {
                 message = Config.format("leaderJoin", player.getName(), leaderOf.get(0).getGym().getQualifiedName());
             } else {
                 message = Config.format("leaderJoinMultiple", player.getName());
             }
-            if(!message.isEmpty()) {
+            if (!message.isEmpty()) {
                 MessageUtils.sendToAll(message);
             }
         }
 
-        for(GymData gd : this.getEliteFourOf()) {
+        for (GymData gd : this.getEliteFourOf()) {
             gd.getLeaderPlayerObject(this).onLogin(this);
         }
 
-        if(this.isChampion()) {
+        if (this.isChampion()) {
             GymData champ = this.getChampion();
-            if(champ == null || champ.getLeaderPlayerObject(this) == null) {
+            if (champ == null || champ.getLeaderPlayerObject(this) == null) {
                 this.setChampion(null, false);
             } else {
                 champ.getLeaderPlayerObject(this).onLogin(this);
@@ -167,10 +167,10 @@ public class Player implements PlayerData {
 
     public void parseBadges() {
         this.badges.clear();
-        for(Iterator<String> iterator = this.badgeStrings.iterator(); iterator.hasNext();) {
+        for (Iterator<String> iterator = this.badgeStrings.iterator(); iterator.hasNext();) {
             String badgeString = iterator.next();
             Badge b = new Badge(badgeString);
-            if(!b.deserialize()) {
+            if (!b.deserialize()) {
                 iterator.remove();
             } else {
                 this.badges.add(b);
@@ -181,9 +181,9 @@ public class Player implements PlayerData {
     public List<GymData> getLeaderOfAll() {
         List<GymData> data = new ArrayList<>(this.getLeaderOf());
         data.addAll(this.getEliteFourOf());
-        if(this.isChampion()) {
+        if (this.isChampion()) {
             GymData d = Gyms.getData(this.champion);
-            if(d != null) {
+            if (d != null) {
                 data.add(d);
             }
         }
@@ -192,9 +192,9 @@ public class Player implements PlayerData {
 
     public List<GymData> getLeaderOf() {
         List<GymData> data = Lists.newArrayList();
-        for(UUID uuid : this.leaderOf) {
+        for (UUID uuid : this.leaderOf) {
             GymData d = Gyms.getData(uuid);
-            if(d != null && d.isLeader(this)) {
+            if (d != null && d.isLeader(this)) {
                 data.add(d);
             }
         }
@@ -207,9 +207,9 @@ public class Player implements PlayerData {
 
     public List<GymData> getEliteFourOf() {
         List<GymData> data = Lists.newArrayList();
-        for(UUID uuid : this.eliteFourOf) {
+        for (UUID uuid : this.eliteFourOf) {
             GymData d = Gyms.getData(uuid);
-            if(d != null && d.isLeader(this)) {
+            if (d != null && d.isLeader(this)) {
                 data.add(d);
             }
         }
@@ -247,20 +247,20 @@ public class Player implements PlayerData {
 
     public void setOpen(GymData data, boolean open, boolean messages) {
         ServerPlayer player = this.getPlayerEntity();
-        if(player == null) {
+        if (player == null) {
             return;
         }
-        if(this.isOpen(data) == open) {
+        if (this.isOpen(data) == open) {
             return;
         }
-        if(this.isLeader()) {
-            if(this.closed.contains(data.getUUID())) {
+        if (this.isLeader()) {
+            if (this.closed.contains(data.getUUID())) {
                 this.closed.remove(data.getUUID());
             } else {
                 this.closed.add(data.getUUID());
             }
-            if(Config.settings().isAnnounceGymOpenClose() && messages) {
-                if(this.isOpen(data)) {
+            if (Config.settings().isAnnounceGymOpenClose() && messages) {
+                if (this.isOpen(data)) {
                     MessageUtils.sendToAll(Config.neutral("openGyms",
                             player.getName(), data.getVenueName(), data.getParent().getQualifiedName(), data.getDifficulty().getFormattedName()));
                 } else {
@@ -290,7 +290,7 @@ public class Player implements PlayerData {
     }
 
     public void addLeadership(GymData data, boolean messages) {
-        if(!this.leaderOf.contains(data.getUUID())) {
+        if (!this.leaderOf.contains(data.getUUID())) {
             if (messages) {
                 this.send(Config.neutral("promotedLeader1", data.getParent().getName()));
                 this.send(Config.neutral("promotedLeader2"));
@@ -303,7 +303,7 @@ public class Player implements PlayerData {
     }
 
     public void removeLeadership(GymData data) {
-        if(this.leaderOf.removeIf(gym -> gym.equals(data.getUUID()))) {
+        if (this.leaderOf.removeIf(gym -> gym.equals(data.getUUID()))) {
             this.send(Config.neutral("demotedGymMessage", data.getParent().getName()));
             this.save();
             AquaGymsEvents.post(new RemoveLeaderEvent(this, data));
@@ -319,7 +319,7 @@ public class Player implements PlayerData {
     }
 
     public void addEliteFour(GymData data, boolean messages) {
-        if(messages) {
+        if (messages) {
             this.send(Config.neutral("promotedE4Leader", data.getParent().getName()));
             this.send(Config.neutral("promotedLeader2"));
         }
@@ -329,7 +329,7 @@ public class Player implements PlayerData {
     }
 
     public void removeEliteFour(GymData data) {
-        if(this.eliteFourOf.removeIf(gym -> gym.equals(data.getUUID()))) {
+        if (this.eliteFourOf.removeIf(gym -> gym.equals(data.getUUID()))) {
             this.send(Config.neutral("demotedE4Message", data.getParent().getName()));
             this.save();
             AquaGymsEvents.post(new RemoveLeaderEvent(this, data));
@@ -344,21 +344,21 @@ public class Player implements PlayerData {
         GymData data = Gyms.getData(this.champion);
         if (champion != null) {
             if (this.champion != null) {
-                if(data != null) {
+                if (data != null) {
                     data.removeLeader(this);
-                    if(messages) {
+                    if (messages) {
                         this.send(Config.neutral("demotedChampMessage", data.getParent().getName()));
                     }
                 }
             }
             champion.setTeam(Team.of(Mods.pokemon().party(this.reference()).all(), champion.getTeam().isLocked()));
-            if(messages) {
+            if (messages) {
                 this.send(Config.neutral("promotedChampLeader", champion.getParent().getName()));
                 this.send(Config.neutral("promotedLeader2"));
             }
         } else {
             if (this.champion != null) {
-                if(messages) {
+                if (messages) {
                     this.send(Config.neutral("demotedChampMessage", data.getParent().getName()));
                 }
             }
@@ -366,7 +366,7 @@ public class Player implements PlayerData {
         this.champion = champion != null ? champion.getUUID() : null;
         this.championSince = champion != null ? System.currentTimeMillis() : -1;
         this.save();
-        if(this.champion != null) {
+        if (this.champion != null) {
             AquaGymsEvents.post(new AddLeaderEvent(this, champion));
         } else {
             AquaGymsEvents.post(new RemoveLeaderEvent(this, champion));
@@ -378,19 +378,19 @@ public class Player implements PlayerData {
     }
 
     public boolean hasBadge(GymData data, boolean strict) {
-        if(!strict && data.canRebattle()) {
+        if (!strict && data.canRebattle()) {
             return false;
         }
-        for(Iterator<String> iterator = this.badgeStrings.iterator(); iterator.hasNext();) {
+        for (Iterator<String> iterator = this.badgeStrings.iterator(); iterator.hasNext();) {
             String badgeString = iterator.next();
             Badge badge = new Badge(badgeString);
-            if(!badge.deserialize()) {
+            if (!badge.deserialize()) {
                 iterator.remove();
                 this.save();
                 continue;
             }
 
-            if(badge.getGymData() != null) {
+            if (badge.getGymData() != null) {
                 if (badge.getGymData().equals(data)) {
                     return true;
                 }
@@ -403,7 +403,7 @@ public class Player implements PlayerData {
     }
 
     public boolean removeBadge(GymData data) {
-        if(!AquaGymsEvents.post(new RemoveBadgeEvent(this, data))) {
+        if (!AquaGymsEvents.post(new RemoveBadgeEvent(this, data))) {
             boolean result = this.badgeStrings.removeIf(badgeString -> {
                 Badge badge = new Badge(badgeString);
                 badge.deserialize();
@@ -420,22 +420,22 @@ public class Player implements PlayerData {
     }
 
     public boolean addBadge(GymData data, String grantor) {
-        if(this.hasBadge(data, true)) {
+        if (this.hasBadge(data, true)) {
             this.send(Config.neutral("badgeAddedDuplicate", data.getBadgeName(), data.getParent().getQualifiedName()));
             return false;
         }
         AddBadgeEvent event = new AddBadgeEvent(this.getPlayerEntity(), this, data, grantor);
-        if(!AquaGymsEvents.post(event)) {
+        if (!AquaGymsEvents.post(event)) {
             this.send(Config.neutral("badgeAdded", data.getBadgeName(), data.getParent().getQualifiedName()));
             ServerPlayer player = this.getPlayerEntity();
             String team = "?";
-            if(player != null) {
+            if (player != null) {
                 StringBuilder builder = new StringBuilder();
-                for(var pokemon : Mods.pokemon().party(this.reference()).all()) {
-                    if(pokemon.isEgg()) {
+                for (var pokemon : Mods.pokemon().party(this.reference()).all()) {
+                    if (pokemon.isEgg()) {
                         continue;
                     }
-                    if(builder.length() != 0) {
+                    if (builder.length() != 0) {
                         builder.append(ChatFormatting.RESET).append(ChatFormatting.GRAY).append(" - ");
                     }
                     builder.append(ChatFormatting.WHITE).append(pokemon.species().displayName().getString());
@@ -479,7 +479,7 @@ public class Player implements PlayerData {
     public boolean onWinE4Battle(String grantor) {
         boolean addedBadge;
         GymData data = this.getCurrentE4Stage();
-        if(this.activeE4Position == 4) {
+        if (this.activeE4Position == 4) {
             this.activeE4Challenge = Util.NIL_UUID;
             this.activeE4Position = 0;
             this.activeE4Difficulty = Util.NIL_UUID;
@@ -489,8 +489,8 @@ public class Player implements PlayerData {
         } else {
             addedBadge = this.addBadge(data, grantor);
             this.activeE4Position++;
-            if(this.activeE4Position == 4) {
-                if(this.getCurrentE4Stage().getLeaders().isEmpty()) {
+            if (this.activeE4Position == 4) {
+                if (this.getCurrentE4Stage().getLeaders().isEmpty()) {
                     this.onWinE4Battle(grantor);
                 }
             } else {
@@ -503,7 +503,7 @@ public class Player implements PlayerData {
 
     public void onLoseE4Battle() {
         EliteFour eliteFour = this.getActiveE4Challenge();
-        if(this.activeE4Position == 0) {
+        if (this.activeE4Position == 0) {
             this.onForfeitE4Battle();
         } else {
             for (int i = 1; i <= this.activeE4Position; i++) {
@@ -515,7 +515,7 @@ public class Player implements PlayerData {
                     this.send(Config.neutral("e4ChallengeCheckpoint", TextHelper.getCounter(this.activeE4Position + 1)));
                     break;
                 } else {
-                    if(Config.settings().isTakeE4BadgesOnLose() ||
+                    if (Config.settings().isTakeE4BadgesOnLose() ||
                             (this.activeE4Position == 4 && Config.settings().isTakeE4BadgesOnLoseToChampionOverride())) {
                         this.removeBadge(lowerData.getData());
                     }
@@ -541,15 +541,15 @@ public class Player implements PlayerData {
     }
 
     public GymData getCurrentE4Stage() {
-        if(this.activeE4Challenge == null || this.activeE4Challenge.equals(Util.NIL_UUID)) {
+        if (this.activeE4Challenge == null || this.activeE4Challenge.equals(Util.NIL_UUID)) {
             return null;
         }
         NPCGym gym = this.getActiveE4Challenge().getData(this.activeE4Difficulty, this.activeE4Position);
-        if(gym == null || gym instanceof Gym) {
+        if (gym == null || gym instanceof Gym) {
             this.activeE4Challenge = Util.NIL_UUID;
             return null;
         }
-        if(gym instanceof GymDataE4) {
+        if (gym instanceof GymDataE4) {
             return ((GymDataE4) gym).getData();
         }
         return ((GymDataChampion) gym).getData();
@@ -564,21 +564,21 @@ public class Player implements PlayerData {
     }
 
     public void teleportToLastLocation(GymData data) {
-        if(data.isTeleportBack()) {
+        if (data.isTeleportBack()) {
             PlayerHelper.teleport(this.getPlayerEntity(), LevelHelper.getWorldOrOverworld(ConfigurableLevel.of(this.lastDimension)), this.lastLocation);
         }
     }
 
     public void send(String message) {
         ServerPlayer player = this.getPlayerEntity();
-        if(player != null) {
+        if (player != null) {
             MessageUtils.send(message, player);
         }
     }
 
     public void send(Text message) {
         ServerPlayer player = this.getPlayerEntity();
-        if(player != null) {
+        if (player != null) {
             MessageUtils.send(message, player);
         }
     }

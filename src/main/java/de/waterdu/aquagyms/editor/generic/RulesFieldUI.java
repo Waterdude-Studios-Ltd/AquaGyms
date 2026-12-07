@@ -151,7 +151,7 @@ public class RulesFieldUI implements Page {
 
     private Button getRulesButton(String name, BattleRulesAG value, int index) {
         Item item = Config.settings().getRulesButtonItem().stack().getItem();
-        if(item == null) {
+        if (item == null) {
             item = Items.BOOK;
         }
         return Button.builder()
@@ -169,10 +169,10 @@ public class RulesFieldUI implements Page {
     @SneakyThrows
     @Override
     public void onButtonClick(PlayerReference player, int index, Click click) {
-        if(index == -999) {
+        if (index == -999) {
             LastEditorUI.saveLastUI(player, this);
             return;
-        } else if(index == 38) {
+        } else if (index == 38) {
             NPCGym parent = this.parent.getData().getParent();
             boolean isGym = parent instanceof Gym;
             boolean isE4 = parent instanceof GymDataE4;
@@ -180,25 +180,25 @@ public class RulesFieldUI implements Page {
             GymDataE4 e4 = isE4 ? (GymDataE4) parent : null;
             GymDataChampion champ = !isGym && !isE4 ? (GymDataChampion) parent : null;
             EliteFour trueE4 = null;
-            if(!isGym) {
-                if(isE4) {
+            if (!isGym) {
+                if (isE4) {
                     trueE4 = e4.getParent();
                 } else {
                     trueE4 = champ.getParent();
                 }
             }
-            if(click.button().isMiddle()) {
+            if (click.button().isMiddle()) {
                 Difficulty difficulty = this.parent.getData().getDifficulty();
-                for(GymData gd : Gyms.getEverything()) {
-                    if(gd.getDifficulty() == difficulty) {
-                        if(this.npc) {
+                for (GymData gd : Gyms.getEverything()) {
+                    if (gd.getDifficulty() == difficulty) {
+                        if (this.npc) {
                             gd.setBattleRulesNPC(this.instance.clone());
                         } else {
                             gd.setBattleRulesPlayer(this.instance.clone());
                         }
                     }
                 }
-            } else if(click.style().isNormal()) {
+            } else if (click.style().isNormal()) {
                 if (isGym) {
                     for (GymData data : gym.getGymData()) {
                         if (this.npc) {
@@ -223,26 +223,26 @@ public class RulesFieldUI implements Page {
                         }
                     }
                 }
-            } else if(click.style().isShift()) {
+            } else if (click.style().isShift()) {
                 Category category = parent.getCategoryObject();
-                for(Gym g : Gyms.getGymsForCategory(category)) {
-                    for(GymData data : g.getGymData()) {
-                        if(this.npc) {
+                for (Gym g : Gyms.getGymsForCategory(category)) {
+                    for (GymData data : g.getGymData()) {
+                        if (this.npc) {
                             data.setBattleRulesNPC(this.instance.clone());
                         } else {
                             data.setBattleRulesPlayer(this.instance.clone());
                         }
                     }
                 }
-                for(EliteFour e : Gyms.getEliteFoursForCategory(category)) {
-                    for(GymDataE4 dataE4 : e.getEliteFourData()) {
+                for (EliteFour e : Gyms.getEliteFoursForCategory(category)) {
+                    for (GymDataE4 dataE4 : e.getEliteFourData()) {
                         if (this.npc) {
                             dataE4.getData().setBattleRulesNPC(this.instance.clone());
                         } else {
                             dataE4.getData().setBattleRulesPlayer(this.instance.clone());
                         }
                     }
-                    for(GymDataChampion dataE4 : e.getChampionData()) {
+                    for (GymDataChampion dataE4 : e.getChampionData()) {
                         if (this.npc) {
                             dataE4.getData().setBattleRulesNPC(this.instance.clone());
                         } else {
@@ -304,7 +304,7 @@ public class RulesFieldUI implements Page {
                 AtlantisUI.open(player, new RulesFieldUI(this));
                 break;
             case 16:
-                if(click.style().isShift()) {
+                if (click.style().isShift()) {
                     this.instance.enforcedCap += 5;
                 } else {
                     this.instance.enforcedCap += 1;
@@ -312,7 +312,7 @@ public class RulesFieldUI implements Page {
                 AtlantisUI.open(player, new RulesFieldUI(this));
                 break;
             case 25:
-                if(click.style().isShift()) {
+                if (click.style().isShift()) {
                     this.instance.enforcedCap -= 5;
                 } else {
                     this.instance.enforcedCap -= 1;

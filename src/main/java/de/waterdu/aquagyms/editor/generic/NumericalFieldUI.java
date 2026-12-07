@@ -108,34 +108,34 @@ public class NumericalFieldUI implements Page {
     @SneakyThrows
     @Override
     public void onButtonClick(PlayerReference player, int index, Click click) {
-        if(index == -999) {
+        if (index == -999) {
             LastEditorUI.saveLastUI(player, this);
             return;
         }
-        if(index == 22) {
+        if (index == 22) {
             AtlantisUI.open(player, this.parent);
-            if(this.clazz != null) {
+            if (this.clazz != null) {
                 AquaGyms.CONFIG.save(this.clazz);
             }
-        } else if(index == 10 || index == 11 || index == 12 || index == 14 || index == 15 || index == 16) {
+        } else if (index == 10 || index == 11 || index == 12 || index == 14 || index == 15 || index == 16) {
             int sign = index > 12 ? 1 : -1;
             int modifier;
-            if(index == 10 || index == 16) {
+            if (index == 10 || index == 16) {
                 modifier = this.modifiers[2];
-            } else if(index == 11 || index == 15) {
+            } else if (index == 11 || index == 15) {
                 modifier = this.modifiers[1];
             } else {
                 modifier = this.modifiers[0];
             }
             Object o = this.instance != null ? this.instance : AquaGyms.CONFIG.get(this.clazz);
             int v = 0;
-            if(this.field.getType().getSimpleName().equalsIgnoreCase("integer") || this.field.getType().getSimpleName().equalsIgnoreCase("int")) {
+            if (this.field.getType().getSimpleName().equalsIgnoreCase("integer") || this.field.getType().getSimpleName().equalsIgnoreCase("int")) {
                 v = (int)this.field.get(o) + (modifier * sign);
                 this.field.set(o, v);
-            } else if(this.field.getType().getSimpleName().equalsIgnoreCase("short")) {
+            } else if (this.field.getType().getSimpleName().equalsIgnoreCase("short")) {
                 v = (short)this.field.get(o) + (modifier * sign);
                 this.field.set(o, (short)v);
-            } else if(this.field.getType().getSimpleName().equalsIgnoreCase("long")) {
+            } else if (this.field.getType().getSimpleName().equalsIgnoreCase("long")) {
                 v = (int)this.field.get(o) + (modifier * sign);
                 this.field.set(o, (long)v);
             }

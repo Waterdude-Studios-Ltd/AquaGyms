@@ -45,12 +45,12 @@ public class GymDatasUI implements Page {
     @Override
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
         int i = 0;
-        for(GymData data : this.gym.gymData) {
+        for (GymData data : this.gym.gymData) {
             buttons.collect(data.getButton(i++));
         }
 
-        if(this.gym.hasPermanentNPCs()) {
-            if(!PermGates.hasPermission(player, this, 21)) {
+        if (this.gym.hasPermanentNPCs()) {
+            if (!PermGates.hasPermission(player, this, 21)) {
                 GuiHelper.addNoPermButton(buttons, 21);
             } else {
                 buttons.collect(Button.builder()
@@ -76,17 +76,17 @@ public class GymDatasUI implements Page {
     @SneakyThrows
     @Override
     public void onButtonClick(PlayerReference player, int index, Click click) {
-        if(!PermGates.hasPermission(player, this, index)) {
+        if (!PermGates.hasPermission(player, this, index)) {
             return;
         }
-        if(index == -999) {
+        if (index == -999) {
             LastEditorUI.saveLastUI(player, this);
             return;
         }
-        if(index == 22 || (this.gym.hasPermanentNPCs() && index == 23)) {
+        if (index == 22 || (this.gym.hasPermanentNPCs() && index == 23)) {
             AquaGyms.CONFIG.save(this.gym);
             AtlantisUI.open(player, this.parent);
-        } else if(this.gym.hasPermanentNPCs() && index == 21) {
+        } else if (this.gym.hasPermanentNPCs() && index == 21) {
             GymData data = this.gym.getFirstData();
             data.killNPC();
             var npc = data.spawnNPC();
@@ -94,7 +94,7 @@ public class GymDatasUI implements Page {
             EntityUtils.persistentData(npc.entity()).putUUID(Gym.PERMANENT_NPC_ID, this.gym.getUUID());
             AquaGyms.CONFIG.save(this.gym);
         } else {
-            if(index >= 0 && index < this.gym.gymData.size()) {
+            if (index >= 0 && index < this.gym.gymData.size()) {
                 AtlantisUI.open(player, new GymDataUI(this, this.gym.gymData.get(index)));
             }
         }

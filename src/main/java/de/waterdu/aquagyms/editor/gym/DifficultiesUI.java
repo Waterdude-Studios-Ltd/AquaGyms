@@ -65,11 +65,11 @@ public class DifficultiesUI implements Page {
         List<Difficulty> difficulties;
 
         Item item = config.getRulesButtonItem().stack().getItem();
-        if(item == null) {
+        if (item == null) {
             item = Items.BOOK;
         }
 
-        if(this.gym != null) {
+        if (this.gym != null) {
             buttons.collect(Button.builder()
                     .name(ChatFormatting.LIGHT_PURPLE + this.name)
                     .lore(ChatFormatting.RESET + "" + ChatFormatting.GRAY + this.gym.getDifficultyString())
@@ -87,7 +87,7 @@ public class DifficultiesUI implements Page {
             difficulties = config.getE4Difficulties();
         }
 
-        for(int i = 0; i < difficulties.size(); i++) {
+        for (int i = 0; i < difficulties.size(); i++) {
             Difficulty difficulty = difficulties.get(i);
             buttons.collect(Button.builder()
                     .name(difficulty.getFormattedName())
@@ -107,23 +107,23 @@ public class DifficultiesUI implements Page {
     @SneakyThrows
     @Override
     public void onButtonClick(PlayerReference player, int index, Click click) {
-        if(index == -999) {
+        if (index == -999) {
             LastEditorUI.saveLastUI(player, this);
             return;
         }
         Settings config = Config.settings();
         List<Difficulty> difficulties = this.gym != null ? config.getDifficulties() : config.getE4Difficulties();
-        if(index == 32) {
-            if(this.gym != null) {
+        if (index == 32) {
+            if (this.gym != null) {
                 AquaGyms.CONFIG.save(this.gym);
             } else {
                 AquaGyms.CONFIG.save(this.e4);
             }
             AtlantisUI.open(player, this.parent);
-        } else if(index >= 0 && index < difficulties.size()) {
+        } else if (index >= 0 && index < difficulties.size()) {
             Difficulty difficulty = difficulties.get(index);
             List<UUID> allowedDifficulties = this.gym != null ? this.gym.allowedDifficultyIDs : this.e4.allowedDifficultyIDs;
-            if(allowedDifficulties.contains(difficulty.getUuid())) {
+            if (allowedDifficulties.contains(difficulty.getUuid())) {
                 allowedDifficulties.remove(difficulty.getUuid());
             } else {
                 allowedDifficulties.add(difficulty.getUuid());

@@ -17,7 +17,7 @@ public class LastBadge extends AquaGymsExtension {
     @Override
     public String parse(ServerPlayer player, String placeholder, Player p) {
         List<Badge> badges = p.getBadges();
-        if(badges.isEmpty()) {
+        if (badges.isEmpty()) {
             return "-";
         }
         Badge badge = badges.get(badges.size() - 1);

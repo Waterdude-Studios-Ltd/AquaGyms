@@ -45,16 +45,16 @@ public class BadgesUI implements Page {
         int size = 9 * (rows - 1);
         int count = gp.getBadges().size();
         int maxPage = (count - 1) / size;
-        if(this.page > maxPage) {
+        if (this.page > maxPage) {
             this.page = 0;
         }
-        if(this.page < 0) {
+        if (this.page < 0) {
             this.page = maxPage;
         }
 
         int index = this.page * size;
-        for(int i = 0; i < size; i++) {
-            if(index >= count) {
+        for (int i = 0; i < size; i++) {
+            if (index >= count) {
                 break;
             }
             buttons.collect(gp.getBadge(index).getBadgeButton(i));
@@ -77,9 +77,9 @@ public class BadgesUI implements Page {
     public void onButtonClick(PlayerReference player, int index, Click click) {
         int rows = this.options(player).rows();
         int size = 9 * (rows - 1);
-        if(index == size) {
+        if (index == size) {
             AtlantisUI.open(player, new BadgesUI(this.player, this.page - 1));
-        } else if(index == size + 8) {
+        } else if (index == size + 8) {
             AtlantisUI.open(player, new BadgesUI(this.player, this.page + 1));
         }
     }

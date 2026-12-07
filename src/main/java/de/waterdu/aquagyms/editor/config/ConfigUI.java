@@ -55,7 +55,7 @@ public class ConfigUI implements Page {
                 .build());
 
         int i = 0;
-        if(this.page == 0) {
+        if (this.page == 0) {
             buttons.collect(this.getSpecialButton(player, "---", i++));
             buttons.collect(this.getBooleanButton(player, "Log File Saves to Console", config.isShouldPrintSaveMessage(), i++));
             buttons.collect(this.getSpecialButton(player, "Gym Difficulties", i++));
@@ -107,7 +107,7 @@ public class ConfigUI implements Page {
                     .item(new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE))
                     .index(53)
                     .build());
-        } else if(this.page == 1) {
+        } else if (this.page == 1) {
             buttons.collect(this.getNumberButton(player, "Turn Time (seconds)", config.getTurnTime(), i++));
             buttons.collect(this.getNumberButton(player, "Champion Inactivity Demote Time (hours)", config.getChampionNoLoginDemoteHours(), i++));
             buttons.collect(this.getNumberButton(player, "Gym Leader Reward Interval (hours)", config.getRewardIntervalHours(), i++));
@@ -160,7 +160,7 @@ public class ConfigUI implements Page {
                     .item(new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE))
                     .index(45)
                     .build());
-        } else if(this.page == 2) {
+        } else if (this.page == 2) {
 
             buttons.collect(Button.builder()
                     .name(ChatFormatting.BLUE + "Prev Page")
@@ -171,7 +171,7 @@ public class ConfigUI implements Page {
     }
     
     private Button getNumberButton(PlayerReference player, String name, int value, int index) {
-        if(!PermGates.hasPermission(player, this, this.page, index)) {
+        if (!PermGates.hasPermission(player, this, this.page, index)) {
             return Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build();
         }
         return Button.builder()
@@ -183,7 +183,7 @@ public class ConfigUI implements Page {
     }
 
     private Button getBooleanButton(PlayerReference player, String name, boolean value, int index) {
-        if(!PermGates.hasPermission(player, this, this.page, index)) {
+        if (!PermGates.hasPermission(player, this, this.page, index)) {
             return Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build();
         }
         return Button.builder()
@@ -195,7 +195,7 @@ public class ConfigUI implements Page {
     }
 
     private Button getSpecialButton(PlayerReference player, String name, int index) {
-        if(!PermGates.hasPermission(player, this, this.page, index)) {
+        if (!PermGates.hasPermission(player, this, this.page, index)) {
             return Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build();
         }
         return Button.builder()
@@ -206,7 +206,7 @@ public class ConfigUI implements Page {
     }
 
     private Button getItemButton(PlayerReference player, String name, ConfigurableItemStack value, int index) {
-        if(!PermGates.hasPermission(player, this, this.page, index)) {
+        if (!PermGates.hasPermission(player, this, this.page, index)) {
             return Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build();
         }
         return Button.builder()
@@ -218,7 +218,7 @@ public class ConfigUI implements Page {
     }
 
     private Button getStringButton(PlayerReference player, String name, Object value, int index) {
-        if(!PermGates.hasPermission(player, this, this.page, index)) {
+        if (!PermGates.hasPermission(player, this, this.page, index)) {
             return Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build();
         }
         return Button.builder()
@@ -230,7 +230,7 @@ public class ConfigUI implements Page {
     }
 
     private Button getColourButton(PlayerReference player, String name, ChatFormatting color, int index) {
-        if(!PermGates.hasPermission(player, this, this.page, index)) {
+        if (!PermGates.hasPermission(player, this, this.page, index)) {
             return Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build();
         }
         return Button.builder()
@@ -244,14 +244,14 @@ public class ConfigUI implements Page {
     @SneakyThrows
     @Override
     public void onButtonClick(PlayerReference player, int index, Click click) {
-        if(!PermGates.hasPermission(player, this, this.page, index)) {
+        if (!PermGates.hasPermission(player, this, this.page, index)) {
             return;
         }
-        if(index == -999) {
+        if (index == -999) {
             LastEditorUI.saveLastUI(player, this);
             return;
         }
-        if(index == 49) {
+        if (index == 49) {
             AtlantisUI.open(player, new StartUI());
         } else {
             Settings config = Config.settings();
@@ -442,7 +442,7 @@ public class ConfigUI implements Page {
                         AtlantisUI.open(player, new ConfigUI(1));
                         break;
                 }
-            } else if(this.page == 1) {
+            } else if (this.page == 1) {
                 switch (index) {
                     case 0:
                         AtlantisUI.open(player, new NumericalFieldUI("Turn Time (seconds)", this,
@@ -630,7 +630,7 @@ public class ConfigUI implements Page {
                         AtlantisUI.open(player, new ConfigUI(2));
                         break;
                 }
-            } else if(this.page == 2) {
+            } else if (this.page == 2) {
                 switch (index) {
                     case 45:
                         AtlantisUI.open(player, new ConfigUI(1));

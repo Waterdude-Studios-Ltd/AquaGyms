@@ -22,6 +22,6 @@ public class Logger {
             pw.println(timestamp + "," + (npc ? "NPC" : leaderName.getString()) + "," +
                     (npc ? "n/a" : leader) + "," + challenger.getName().getString() + "," + challenger.getUUID() + "," +
                     (challengerResults == GymResult.VICTORY ? "DEFEAT" : (challengerResults == GymResult.DEFEAT || challengerResults == GymResult.FLEE ? "VICTORY" : "DRAW")));
-        } catch(Exception ignored) { }
+        } catch (Exception ignored) { }
     }
 }

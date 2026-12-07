@@ -37,7 +37,7 @@ public class Team {
 
     public static Team of(List<? extends UPokemon<?>> team, boolean locked) {
         var pokemon = new ArrayList<PokemonData>();
-        for(var member : team) {
+        for (var member : team) {
             pokemon.add(new PokemonData(member));
         }
         return new Team(pokemon, locked);
@@ -49,7 +49,7 @@ public class Team {
 
     public Team(Team copyTeam, Team copySettings) {
         this.pokemon = Lists.newArrayList();
-        for(PokemonData data : copyTeam.pokemon) {
+        for (PokemonData data : copyTeam.pokemon) {
             this.pokemon.add(new PokemonData(data));
         }
         this.pokepaste = "";
@@ -57,14 +57,14 @@ public class Team {
     }
 
     public void parsePokepaste(boolean clear) {
-        if(!this.pokepaste.isEmpty()) {
-            if(this.pokepaste.matches("https:\\/\\/.+") && !this.pokepaste.matches("https:\\/\\/.+\\/raw")) {
+        if (!this.pokepaste.isEmpty()) {
+            if (this.pokepaste.matches("https:\\/\\/.+") && !this.pokepaste.matches("https:\\/\\/.+\\/raw")) {
                 this.pokepaste = this.pokepaste + "/raw";
             }
-            if(this.pokepaste.endsWith("/raw")) {
+            if (this.pokepaste.endsWith("/raw")) {
                 try (InputStream stream = URI.create(this.pokepaste).toURL().openStream()) {
                     var text = new String(stream.readAllBytes(), StandardCharsets.UTF_8);
-                    if(clear) {
+                    if (clear) {
                         this.pokemon.clear();
                     }
                     for (var pokemon : PokemonData.importAll(text)) {
@@ -90,8 +90,8 @@ public class Team {
 
     public List<UPokemon<?>> get(GymData data) throws PokemonImportException {
         var pokemon = new ArrayList<UPokemon<?>>();
-        for(PokemonData pd : this.pokemon) {
-            if(pokemon.size() >= data.getTeamSize()) {
+        for (PokemonData pd : this.pokemon) {
+            if (pokemon.size() >= data.getTeamSize()) {
                 break;
             }
             pokemon.add(pd.create(data));
@@ -104,10 +104,10 @@ public class Team {
     }
 
     public void copy(PlayerReference player, boolean clear) {
-        if(clear) {
+        if (clear) {
             this.pokemon.clear();
         }
-        for(var pokemon : Mods.pokemon().party(player).all()) {
+        for (var pokemon : Mods.pokemon().party(player).all()) {
             this.pokemon.add(new PokemonData(pokemon));
         }
     }

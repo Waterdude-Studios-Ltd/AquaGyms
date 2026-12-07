@@ -41,7 +41,7 @@ public class LeadersUI implements Page {
     @Override
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
         int i = 0;
-        for(Player p : this.data.getLeaders()) {
+        for (Player p : this.data.getLeaders()) {
             buttons.collect(Button.builder()
                     .name(ChatFormatting.AQUA + p.getName())
                     .lore(ChatFormatting.RESET + "" + ChatFormatting.GRAY + "Team Size: " + ChatFormatting.WHITE + p.getTeam().getPokemon().size())
@@ -69,17 +69,17 @@ public class LeadersUI implements Page {
     @SneakyThrows
     @Override
     public void onButtonClick(PlayerReference player, int index, Click click) {
-        if(index == -999) {
+        if (index == -999) {
             LastEditorUI.saveLastUI(player, this);
             return;
         }
-        if(index == 48) {
+        if (index == 48) {
             AquaGyms.TEXT_LISTENER.put(player, this.data, this);
-        } else if(index == 50) {
+        } else if (index == 50) {
             AtlantisUI.open(player, this.parent);
-        } else if(index >= 0 && index < this.data.getLeaders().size()) {
+        } else if (index >= 0 && index < this.data.getLeaders().size()) {
             Player p = this.data.getLeaders().get(index);
-            if(!click.style().isShift()) {
+            if (!click.style().isShift()) {
                 AtlantisUI.open(player, new TeamFieldUI(p.getName() + "'s Team", this, p.getTeam(), false));
             } else {
                 this.data.removeLeader(index);

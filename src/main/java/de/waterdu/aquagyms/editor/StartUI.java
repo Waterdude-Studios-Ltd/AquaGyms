@@ -26,7 +26,7 @@ public class StartUI implements Page {
 
     @Override
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
-        if(!PermGates.hasPermission(player, this, 10)) {
+        if (!PermGates.hasPermission(player, this, 10)) {
             this.addNoPermButton(buttons, 10);
         } else {
             buttons.collect(Button.builder()
@@ -36,7 +36,7 @@ public class StartUI implements Page {
                     .build());
         }
 
-        if(!PermGates.hasPermission(player, this, 12)) {
+        if (!PermGates.hasPermission(player, this, 12)) {
             this.addNoPermButton(buttons, 12);
         } else {
             buttons.collect(Button.builder()
@@ -46,7 +46,7 @@ public class StartUI implements Page {
                     .build());
         }
 
-        if(!PermGates.hasPermission(player, this, 14)) {
+        if (!PermGates.hasPermission(player, this, 14)) {
             this.addNoPermButton(buttons, 14);
         } else {
             buttons.collect(Button.builder()
@@ -56,7 +56,7 @@ public class StartUI implements Page {
                     .build());
         }
 
-        if(!PermGates.hasPermission(player, this, 16)) {
+        if (!PermGates.hasPermission(player, this, 16)) {
             this.addNoPermButton(buttons, 16);
         } else {
             buttons.collect(Button.builder()
@@ -73,7 +73,7 @@ public class StartUI implements Page {
 
     @Override
     public void onButtonClick(PlayerReference player, int index, Click click) {
-        if(!PermGates.hasPermission(player, this, index)) {
+        if (!PermGates.hasPermission(player, this, index)) {
             return;
         }
         switch (index) {

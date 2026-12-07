@@ -70,7 +70,7 @@ public enum ChatFormatting {
     }
 
     public ChatFormatting getNext() {
-        if(this.ordinal() == 15) {
+        if (this.ordinal() == 15) {
             return ChatFormatting.BLACK;
         }
         return values()[this.ordinal() + 1];

@@ -60,7 +60,7 @@ public class TypingsUI implements Page {
     @Override
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
         List<TypeHelper> typeList;
-        if(this.gym != null) {
+        if (this.gym != null) {
             buttons.collect(Button.builder()
                     .name(ChatFormatting.LIGHT_PURPLE + this.name)
                     .lore(ChatFormatting.RESET + "" + ChatFormatting.GRAY + this.gym.getTypeString())
@@ -79,7 +79,7 @@ public class TypingsUI implements Page {
         }
 
         TypeHelper[] values = TypeHelper.values();
-        for(int i = 0; i < values.length; i++) {
+        for (int i = 0; i < values.length; i++) {
             TypeHelper type = values[i];
             boolean contains = typeList.contains(type);
             buttons.collect(Button.builder()

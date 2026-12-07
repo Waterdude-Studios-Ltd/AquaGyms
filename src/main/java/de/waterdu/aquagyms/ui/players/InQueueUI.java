@@ -51,10 +51,10 @@ public class InQueueUI implements Page {
         GymData data = this.queuingFor != null ? this.queuingFor : this.challenge.getGymData();
         NPCGym gym = data.getParent();
         String typeString;
-        if(gym instanceof Gym) {
+        if (gym instanceof Gym) {
             Gym g = (Gym) gym;
             typeString = g.getTypeString();
-        } else if(gym instanceof GymDataE4) {
+        } else if (gym instanceof GymDataE4) {
             EliteFour e4 = ((GymDataE4)gym).getParent();
             typeString = e4.getTypeString();
         } else {
@@ -69,14 +69,14 @@ public class InQueueUI implements Page {
                 .index(10)
                 .build()
         );
-        if(this.queuingFor != null) {
+        if (this.queuingFor != null) {
             buttons.collect(Button.builder()
                     .name(Config.format("leaveQueue"))
                     .item(Blocks.BARRIER)
                     .index(16)
                     .build()
             );
-        } else if(this.challenge != null) {
+        } else if (this.challenge != null) {
             Player p = this.challenge.getLeaderPlayerObject();
             buttons.collect(Button.builder()
                     .name(Text.of(ChatFormatting.AQUA + p.getName()))
@@ -98,15 +98,15 @@ public class InQueueUI implements Page {
 
     @Override
     public void onButtonClick(PlayerReference player, int index, Click click) {
-        if(index == 16) {
-            if(this.queuingFor != null) {
+        if (index == 16) {
+            if (this.queuingFor != null) {
                 AquaGyms.QUEUE.removeFromQueue(player);
                 MessageUtils.send(Config.neutral("leftQueue"), player);
-            } else if(this.challenge != null) {
+            } else if (this.challenge != null) {
                 AquaGyms.QUEUE.cancelChallenges(player.uuid());
                 MessageUtils.send(Config.neutral("withdrawnChallenge"), player);
                 ServerPlayer leader = this.challenge.getLeaderPlayer();
-                if(leader != null) {
+                if (leader != null) {
                     MessageUtils.send(Config.neutral("withdrawnChallengeL"), player);
                 }
             } else {

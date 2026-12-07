@@ -26,20 +26,20 @@ public class FileHelper {
         AquaGyms.CONFIG.enqueue(() -> {
             try {
                 Settings config = Config.settings();
-                for(Difficulty difficulty : config.getDifficulties()) {
-                    if(difficulty.getUuid() == null) {
+                for (Difficulty difficulty : config.getDifficulties()) {
+                    if (difficulty.getUuid() == null) {
                         difficulty.setUuid(UUID.randomUUID());
                     }
                 }
 
-                for(Difficulty difficulty : config.getE4Difficulties()) {
-                    if(difficulty.getUuid() == null) {
+                for (Difficulty difficulty : config.getE4Difficulties()) {
+                    if (difficulty.getUuid() == null) {
                         difficulty.setUuid(UUID.randomUUID());
                     }
                 }
 
-                for(Category category : config.getCategories()) {
-                    if(category.getUuid() == null) {
+                for (Category category : config.getCategories()) {
+                    if (category.getUuid() == null) {
                         category.setUuid(UUID.randomUUID());
                     }
                 }
@@ -48,7 +48,7 @@ public class FileHelper {
                     gym.getCategoryObject();
                     for (Difficulty difficulty : config.getDifficulties()) {
                         GymData data = gym.getData(difficulty);
-                        if(data != null) {
+                        if (data != null) {
                             data.getDifficulty();
                         }
                         if (gym.getAllowedDifficultyIDs().isEmpty() || gym.getAllowedDifficultyIDs().contains(difficulty.getUuid())) {
@@ -58,8 +58,8 @@ public class FileHelper {
                         }
                     }
 
-                    if(gym.getAllowedDifficulties() != null && !gym.getAllowedDifficulties().isEmpty()) {
-                        for(int difficulty : gym.getAllowedDifficulties()) {
+                    if (gym.getAllowedDifficulties() != null && !gym.getAllowedDifficulties().isEmpty()) {
+                        for (int difficulty : gym.getAllowedDifficulties()) {
                             gym.allowedDifficultyIDs.add(config.getDifficulties().get(difficulty).getUuid());
                         }
                         gym.setAllowedDifficulties(null);
@@ -79,8 +79,8 @@ public class FileHelper {
                         gdc.getData().getDifficulty();
                     }
 
-                    if(e4.getAllowedDifficulties() != null && !e4.getAllowedDifficulties().isEmpty()) {
-                        for(int difficulty : e4.getAllowedDifficulties()) {
+                    if (e4.getAllowedDifficulties() != null && !e4.getAllowedDifficulties().isEmpty()) {
+                        for (int difficulty : e4.getAllowedDifficulties()) {
                             e4.allowedDifficultyIDs.add(config.getE4Difficulties().get(difficulty).getUuid());
                         }
                         e4.setAllowedDifficulties(null);

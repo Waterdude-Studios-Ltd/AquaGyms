@@ -40,7 +40,7 @@ public class PlayerHelper {
             uuid = UUID.fromString(name);
         } catch (Exception ignored) {}
 
-        if(uuid != null) {
+        if (uuid != null) {
             return AquaGyms.CONFIG.get(Player.class, uuid);
         } else {
             return AquaGyms.CONFIG.get(Player.class, name);
@@ -48,7 +48,7 @@ public class PlayerHelper {
     }
 
     public static boolean isPlayerOnline(UUID uuid) {
-        if(uuid == null) {
+        if (uuid == null) {
             return false;
         }
         MinecraftServer server = ServerUtils.server();
@@ -57,7 +57,7 @@ public class PlayerHelper {
     }
 
     public static ServerPlayer getPlayerForUUID(UUID uuid) {
-        if(uuid == null) {
+        if (uuid == null) {
             return null;
         }
         MinecraftServer server = ServerUtils.server();
@@ -78,7 +78,7 @@ public class PlayerHelper {
     public static List<UPokemon<?>> getMarkedTeam(Player player, GymData data, boolean leader) throws PokemonImportException {
         NPCGym parent = data.getParent();
         boolean championTeam = parent instanceof GymDataChampion && Config.settings().isChampionsMustUseTeamFromE4();
-        if((data.getParent().hasVirtualPokemon() || championTeam) && leader) {
+        if ((data.getParent().hasVirtualPokemon() || championTeam) && leader) {
             de.waterdu.aquagyms.gym.structures.data.Player p = data.getLeaderPlayerObject(player);
             return p.getTeam().get(data);
         }
@@ -101,7 +101,7 @@ public class PlayerHelper {
 
     public static void markTeam(List<? extends UPokemon<?>> team, Player player, GymData data, boolean leader) {
         de.waterdu.aquagyms.gym.structures.data.Player p = data.getLeaderPlayerObject(player);
-        if(!(data.getParent().hasVirtualPokemon() && leader)) {
+        if (!(data.getParent().hasVirtualPokemon() && leader)) {
             PlayerHelper.mark(player.getUUID(), team, data.getID());
         }
         p.setTeam(Team.of(team, p.getTeam().isLocked()));
@@ -139,8 +139,8 @@ public class PlayerHelper {
     }
 
     public static void teleport(ServerPlayer entity, ServerLevel dimension, double x, double y, double z, float yaw, float pitch) {
-        if(y > 0) {
-            if(dimension == null) {
+        if (y > 0) {
+            if (dimension == null) {
                 dimension = entity.serverLevel();
             }
             entity.xo = entity.yo = entity.zo = 0.0D;
@@ -150,11 +150,11 @@ public class PlayerHelper {
     }
 
     public static void giveOutRewards(de.waterdu.aquagyms.gym.structures.data.Player player, List<RewardCommand> rewards) {
-        if(player == null || rewards.isEmpty()) {
+        if (player == null || rewards.isEmpty()) {
             return;
         }
 
-        for(int i = 0; i < Config.settings().getWeightedRewardsCount(); i++) {
+        for (int i = 0; i < Config.settings().getWeightedRewardsCount(); i++) {
             int weights = 0;
             for (RewardCommand reward : rewards) {
                 weights += reward.getWeight();

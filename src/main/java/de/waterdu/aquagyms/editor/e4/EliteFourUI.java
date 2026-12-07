@@ -84,14 +84,14 @@ public class EliteFourUI implements Page {
     }
 
     private String getAllowedDifficulties() {
-        if(this.e4.getAllowedDifficultyIDs().isEmpty()) {
+        if (this.e4.getAllowedDifficultyIDs().isEmpty()) {
             return "All";
         }
         Settings config = Config.settings();
         StringBuilder builder = new StringBuilder();
-        for(UUID uuid : this.e4.getAllowedDifficultyIDs()) {
+        for (UUID uuid : this.e4.getAllowedDifficultyIDs()) {
             Difficulty difficulty = config.getE4Difficulty(uuid);
-            if(builder.length() != 0) {
+            if (builder.length() != 0) {
                 builder.append(ChatFormatting.GRAY).append(", ");
             }
             builder.append(difficulty.getFormattedName());
@@ -100,7 +100,7 @@ public class EliteFourUI implements Page {
     }
 
     private Button getNumberButton(PlayerReference player, String name, int value, int index) {
-        if(!PermGates.hasPermission(player, this, index)) {
+        if (!PermGates.hasPermission(player, this, index)) {
             return Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build();
         }
         return Button.builder()
@@ -112,7 +112,7 @@ public class EliteFourUI implements Page {
     }
 
     private Button getVerySpecialButton(PlayerReference player, String name, int index) {
-        if(!PermGates.hasPermission(player, this, index)) {
+        if (!PermGates.hasPermission(player, this, index)) {
             return Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build();
         }
         return Button.builder()
@@ -123,7 +123,7 @@ public class EliteFourUI implements Page {
     }
 
     private Button getSpecialButton(PlayerReference player, String name, int index) {
-        if(!PermGates.hasPermission(player, this, index)) {
+        if (!PermGates.hasPermission(player, this, index)) {
             return Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build();
         }
         return Button.builder()
@@ -134,7 +134,7 @@ public class EliteFourUI implements Page {
     }
 
     private Button getSpecialButton(PlayerReference player, String name, String value, int index) {
-        if(!PermGates.hasPermission(player, this, index)) {
+        if (!PermGates.hasPermission(player, this, index)) {
             return Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build();
         }
         return Button.builder()
@@ -146,10 +146,10 @@ public class EliteFourUI implements Page {
     }
 
     private Button getCategoryButton(PlayerReference player, String name, Category value, int index) {
-        if(!PermGates.hasPermission(player, this, index)) {
+        if (!PermGates.hasPermission(player, this, index)) {
             return Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build();
         }
-        if(value != null) {
+        if (value != null) {
             return Button.builder()
                     .name(ChatFormatting.LIGHT_PURPLE + name)
                     .lore(ChatFormatting.RESET + "" + ChatFormatting.GRAY + value.getName())
@@ -167,7 +167,7 @@ public class EliteFourUI implements Page {
     }
 
     private Button getStringButton(PlayerReference player, String name, Object value, int index) {
-        if(!PermGates.hasPermission(player, this, index)) {
+        if (!PermGates.hasPermission(player, this, index)) {
             return Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build();
         }
         return Button.builder()
@@ -179,7 +179,7 @@ public class EliteFourUI implements Page {
     }
 
     private Button getColourButton(PlayerReference player, String name, ChatFormatting color, int index) {
-        if(!PermGates.hasPermission(player, this, index)) {
+        if (!PermGates.hasPermission(player, this, index)) {
             return Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build();
         }
         return Button.builder()
@@ -191,7 +191,7 @@ public class EliteFourUI implements Page {
     }
 
     private Button getLocationButton(PlayerReference player, String name, Position value, int index) {
-        if(!PermGates.hasPermission(player, this, index)) {
+        if (!PermGates.hasPermission(player, this, index)) {
             return Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build();
         }
         return Button.builder()
@@ -203,11 +203,11 @@ public class EliteFourUI implements Page {
     }
 
     private Button getItemButton(PlayerReference player, String name, ConfigurableItemStack value, int index) {
-        if(!PermGates.hasPermission(player, this, index)) {
+        if (!PermGates.hasPermission(player, this, index)) {
             return Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build();
         }
         Item selected = value.stack().getItem();
-        if(selected == null) {
+        if (selected == null) {
             selected = Item.BY_BLOCK.get(Blocks.BARRIER);
         }
         return Button.builder()
@@ -219,7 +219,7 @@ public class EliteFourUI implements Page {
     }
 
     private Button getBooleanButton(PlayerReference player, String name, boolean value, int index) {
-        if(!PermGates.hasPermission(player, this, index)) {
+        if (!PermGates.hasPermission(player, this, index)) {
             return Button.builder().index(index).item(Blocks.BARRIER).name(Config.format("configNoPerms")).build();
         }
         return Button.builder()
@@ -233,10 +233,10 @@ public class EliteFourUI implements Page {
     @SneakyThrows
     @Override
     public void onButtonClick(PlayerReference player, int index, Click click) {
-        if(!PermGates.hasPermission(player, this, index)) {
+        if (!PermGates.hasPermission(player, this, index)) {
             return;
         }
-        if(index == -999) {
+        if (index == -999) {
             LastEditorUI.saveLastUI(player, this);
             return;
         }
@@ -287,7 +287,7 @@ public class EliteFourUI implements Page {
                 AtlantisUI.open(player, new E4DatasUI(this.e4, this));
                 break;
             case 21:
-                if(click.style().isShift()) {
+                if (click.style().isShift()) {
                     AquaGyms.CONFIG.remove(EliteFour.class, this.e4.getUUID());
                     AquaGyms.CONFIG.save(EliteFour.class);
                     AtlantisUI.open(player, new EliteFoursUI(this.parent.page));

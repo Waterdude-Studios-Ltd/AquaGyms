@@ -28,7 +28,7 @@ public class PotionRestriction implements Cloneable {
 
     public PotionRestriction(String toParse) {
         String[] split = toParse.split("x ");
-        if(split.length == 2) {
+        if (split.length == 2) {
             this.item = split[1];
             this.allowed = Integer.parseInt(split[0]);
         } else {

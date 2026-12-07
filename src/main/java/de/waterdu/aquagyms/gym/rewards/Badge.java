@@ -38,8 +38,8 @@ public class Badge {
         this.obtainedAt = obtainedAt;
         this.obtainedAtStr = TimeHelper.epochTimeToString(this.obtainedAt);
         StringBuilder builder = new StringBuilder();
-        for(String pokemon : teamUsed) {
-            if(builder.length() != 0) {
+        for (String pokemon : teamUsed) {
+            if (builder.length() != 0) {
                 builder.append("&7 - ");
             }
             builder.append("&f").append(pokemon);
@@ -48,7 +48,7 @@ public class Badge {
     }
 
     public String serialize() {
-        if(this.gymID != null) {
+        if (this.gymID != null) {
             this.serializedBadge = this.gymID + "\n" + this.leaderName + "\n" + this.obtainedAt + "\n" + this.teamUsed;
         }
         return this.serializedBadge;
@@ -83,13 +83,13 @@ public class Badge {
     @Override
     public boolean equals(Object obj) {
         this.deserialize();
-        if(obj instanceof Badge) {
+        if (obj instanceof Badge) {
             Badge badge = (Badge) obj;
             return this.gymID.equals(badge.gymID);
-        } else if(obj instanceof String) {
+        } else if (obj instanceof String) {
             String string = (String) obj;
             return this.gymID.equals(string);
-        } else if(obj instanceof GymData) {
+        } else if (obj instanceof GymData) {
             GymData data = (GymData) obj;
             return this.gymID.equals(data.getID());
         }

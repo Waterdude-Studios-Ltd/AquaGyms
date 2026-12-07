@@ -41,7 +41,7 @@ public class RewardsUI implements Page {
     @Override
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
         int i = 0;
-        for(RewardCommand rc : this.list) {
+        for (RewardCommand rc : this.list) {
             buttons.collect(rc.getButton(i++));
         }
 
@@ -60,15 +60,15 @@ public class RewardsUI implements Page {
     @SneakyThrows
     @Override
     public void onButtonClick(PlayerReference player, int index, Click click) {
-        if(index == -999) {
+        if (index == -999) {
             LastEditorUI.saveLastUI(player, this);
             return;
         }
-        if(index == 48) {
+        if (index == 48) {
             AquaGyms.TEXT_LISTENER.put(player, this.list, this, new RewardCommand());
-        } else if(index == 50) {
+        } else if (index == 50) {
             AtlantisUI.open(player, this.parent);
-        } else if(index >= 0 && index < this.list.size()) {
+        } else if (index >= 0 && index < this.list.size()) {
             this.list.remove(index);
             AtlantisUI.open(player, new RewardsUI(this));
         }

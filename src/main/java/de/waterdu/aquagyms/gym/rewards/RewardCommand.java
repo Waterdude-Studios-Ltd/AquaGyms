@@ -41,7 +41,7 @@ public class RewardCommand {
     }
 
     public boolean getRepeat() {
-        if(this.repeat == null) {
+        if (this.repeat == null) {
             this.repeat = false;
         }
         return this.repeat;

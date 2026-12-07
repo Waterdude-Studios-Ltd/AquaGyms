@@ -56,7 +56,7 @@ public class TextListener {
     public void put(PlayerReference player, Object instance, Page page, RewardCommand rc) {
         this.map.put(player.uuid(), new TextField(instance, page, rc));
         AtlantisUI.open(player, null);
-        if(rc.getCommand() == null) {
+        if (rc.getCommand() == null) {
             MessageUtils.send(Config.format("prefixNeutral").append("First, type the command. Do not use /. @p is the player placeholder:"), player);
         }
     }
@@ -78,7 +78,7 @@ public class TextListener {
 
     public boolean feedText(PlayerReference player, String message) {
         TextField textField = this.map.remove(player.uuid());
-        if(textField != null) {
+        if (textField != null) {
             textField.apply(player, message);
             return true;
         }
@@ -136,32 +136,32 @@ public class TextListener {
 
         @SneakyThrows
         public void apply(PlayerReference player, String text) {
-            if(this.leader) {
+            if (this.leader) {
                 GymData data = (GymData) this.instance;
                 Player p = PlayerHelper.getPlayer(text).getNow(null);
-                if(p != null) {
+                if (p != null) {
                     data.addLeader(p);
                 }
                 AtlantisUI.open(player, this.page);
                 return;
             }
-            if(text.charAt(text.length() - 1) == '_') {
+            if (text.charAt(text.length() - 1) == '_') {
                 text = text.substring(0, text.length() - 1) + " ";
             }
-            if(this.rc != null) {
-                if(this.rc.getCommand() == null) {
+            if (this.rc != null) {
+                if (this.rc.getCommand() == null) {
                     this.rc.setCommand(text);
                     AquaGyms.TEXT_LISTENER.put(player, this.instance, this.page, this.rc);
                     MessageUtils.send(Config.format("prefixNeutral").append("Next, type the message:"), player);
-                } else if(this.rc.getMessage() == null) {
+                } else if (this.rc.getMessage() == null) {
                     this.rc.setMessage(Text.of(text));
                     AquaGyms.TEXT_LISTENER.put(player, this.instance, this.page, this.rc);
                     MessageUtils.send(Config.format("prefixNeutral").append("Next, type the description:"), player);
-                } else if(this.rc.getDescriptor() == null) {
+                } else if (this.rc.getDescriptor() == null) {
                     this.rc.setDescriptor(Text.of(text));
                     AquaGyms.TEXT_LISTENER.put(player, this.instance, this.page, this.rc);
                     MessageUtils.send(Config.format("prefixNeutral").append("Next, type whether this reward is repeatable (true/false only):"), player);
-                } else if(!this.rc.isRepeatSet()) {
+                } else if (!this.rc.isRepeatSet()) {
                     this.rc.setRepeat(Boolean.parseBoolean(text));
                     AquaGyms.TEXT_LISTENER.put(player, this.instance, this.page, this.rc);
                     MessageUtils.send(Config.format("prefixNeutral").append("Finally, type the weight (numbers only):"), player);
@@ -184,25 +184,25 @@ public class TextListener {
                         } else if (this.field.getName().equalsIgnoreCase("bannedPokemon")) {
                             List<Allowance> list = (List<Allowance>) this.field.get(o);
                             String[] split = text.split(" ");
-                            if(StringUtils.isNumeric(split[0])) {
+                            if (StringUtils.isNumeric(split[0])) {
                                 int count = Integer.parseInt(split[0]);
                                 String heldItem = "";
                                 String ability = "";
-                                if(split.length == 3) {
+                                if (split.length == 3) {
                                     heldItem = split[2];
-                                } else if(split.length == 4) {
+                                } else if (split.length == 4) {
                                     heldItem = split[2];
-                                    if(heldItem.equalsIgnoreCase("-")) {
+                                    if (heldItem.equalsIgnoreCase("-")) {
                                         heldItem = "";
                                     }
                                     ability = split[3].replace('_', ' ');
                                 }
-                                if(count >= 0) {
+                                if (count >= 0) {
                                     String species;
                                     String form;
-                                    if(split[1].contains("-")) {
+                                    if (split[1].contains("-")) {
                                         String[] innerSplit = split[1].split("-");
-                                        if(innerSplit.length == 2 && Mods.pokemon().hasSpecies(split[1])) {
+                                        if (innerSplit.length == 2 && Mods.pokemon().hasSpecies(split[1])) {
                                             species = split[1];
                                             form = "";
                                         } else {
@@ -213,17 +213,17 @@ public class TextListener {
                                         species = split[1];
                                         form = "";
                                     }
-                                    if(Mods.pokemon().hasSpecies(species)) {
+                                    if (Mods.pokemon().hasSpecies(species)) {
                                         SpeciesAG s = new SpeciesAG(Mods.pokemon().species(species).name(), ability, form, heldItem);
                                         boolean added = false;
-                                        for(Allowance allowance : list) {
-                                            if(allowance.getCount() == count) {
+                                        for (Allowance allowance : list) {
+                                            if (allowance.getCount() == count) {
                                                 allowance.getSpecies().add(s);
                                                 added = true;
                                                 break;
                                             }
                                         }
-                                        if(!added) {
+                                        if (!added) {
                                             Allowance allowance = new Allowance(count, s);
                                             list.add(allowance);
                                         }
@@ -235,9 +235,9 @@ public class TextListener {
                             list.add(text);
                         }
                     } else {
-                        if(this.field.getType().equals(String.class)) {
+                        if (this.field.getType().equals(String.class)) {
                             this.field.set(o, text);
-                        } else if(this.field.getType().equals(ConfigurableLevel.class)) {
+                        } else if (this.field.getType().equals(ConfigurableLevel.class)) {
                             this.field.set(o, ConfigurableLevel.of(text));
                         } else {
                             this.field.set(o, Text.of(text));

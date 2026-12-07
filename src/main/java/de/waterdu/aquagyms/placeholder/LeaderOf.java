@@ -17,12 +17,12 @@ public class LeaderOf extends AquaGymsExtension {
     @Override
     public String parse(ServerPlayer player, String placeholder, Player p) {
         List<GymData> leaderOf = p.getLeaderOf();
-        if(leaderOf.isEmpty()) {
+        if (leaderOf.isEmpty()) {
             return "-";
         } else {
             StringBuilder builder = new StringBuilder();
-            for(GymData data : leaderOf) {
-                if(builder.length() > 0) {
+            for (GymData data : leaderOf) {
+                if (builder.length() > 0) {
                     builder.append(", ");
                 }
                 builder.append(data.getVenueName().get());

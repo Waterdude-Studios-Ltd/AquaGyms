@@ -137,7 +137,7 @@ public enum TypeHelper {
 
     public static ArrayList<String> getListOfTypeNames() {
         ArrayList<String> names = Lists.newArrayList();
-        for(TypeHelper th : TypeHelper.values()) {
+        for (TypeHelper th : TypeHelper.values()) {
             names.add(ChatFormatting.getTextWithoutFormattingCodes(th.name.get()));
         }
         return names;

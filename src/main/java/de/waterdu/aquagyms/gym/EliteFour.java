@@ -74,9 +74,9 @@ public class EliteFour implements Data {
         this.name = Text.of(name);
         this.categoryID = Config.settings().getFirstCategory().getUuid();
         this.checkpoints.add(1);
-        for(Difficulty difficulty : Config.settings().getE4Difficulties()) {
+        for (Difficulty difficulty : Config.settings().getE4Difficulties()) {
             this.allowedDifficultyIDs.add(difficulty.getUuid());
-            for(int i = 0; i < 4; i++) {
+            for (int i = 0; i < 4; i++) {
                 GymDataE4 gymData = new GymDataE4(this, difficulty, i, player);
                 this.eliteFourData.add(gymData);
             }
@@ -95,18 +95,18 @@ public class EliteFour implements Data {
     }
 
     public boolean canFight(int ordinal, Player pd) {
-        if(!pd.hasActiveE4Challenge()) {
+        if (!pd.hasActiveE4Challenge()) {
             pd.setActiveE4Position(0);
         }
-        if(pd.hasActiveE4Challenge() && pd.getActiveE4Challenge() != this) {
+        if (pd.hasActiveE4Challenge() && pd.getActiveE4Challenge() != this) {
             pd.send(Config.negative("inE4Challenge"));
             return false;
         }
-        if(pd.getActiveE4Position() > ordinal) {
+        if (pd.getActiveE4Position() > ordinal) {
             pd.send(Config.negative("wrongE4MemberPast"));
             return false;
         }
-        if(pd.getActiveE4Position() < ordinal || (!pd.hasActiveE4Challenge() && ordinal > 0)) {
+        if (pd.getActiveE4Position() < ordinal || (!pd.hasActiveE4Challenge() && ordinal > 0)) {
             pd.send(Config.negative("wrongE4MemberFuture"));
             return false;
         }
@@ -126,7 +126,7 @@ public class EliteFour implements Data {
     }
 
     public boolean isInUse(int ordinal) {
-        if(ordinal < 4) {
+        if (ordinal < 4) {
             for (GymDataE4 data : this.eliteFourData) {
                 if (data.getOrdinal() == ordinal) {
                     if (data.getData().isNPCInBattle()) {
@@ -160,7 +160,7 @@ public class EliteFour implements Data {
 
     public Category getCategoryObject() {
         Settings config = Config.settings();
-        if(this.categoryID == null) {
+        if (this.categoryID == null) {
             this.categoryID = config.getCategories().get(this.category).getUuid();
         }
         return Config.settings().getCategory(this.categoryID);
@@ -168,13 +168,13 @@ public class EliteFour implements Data {
 
     public String getTypeString() {
         StringBuilder builder = new StringBuilder();
-        for(List<TypeHelper> typeList : this.types) {
-            if(!builder.toString().isEmpty()) {
+        for (List<TypeHelper> typeList : this.types) {
+            if (!builder.toString().isEmpty()) {
                 builder.append(ChatFormatting.GRAY);
                 builder.append(", ");
             }
             boolean first = true;
-            if(typeList.isEmpty()) {
+            if (typeList.isEmpty()) {
                 builder.append(ChatFormatting.WHITE);
                 builder.append(Config.format("any"));
             } else {
@@ -206,19 +206,19 @@ public class EliteFour implements Data {
     }
 
     public String getLeaderTitle(int ordinal) {
-        if(ordinal == 4) {
+        if (ordinal == 4) {
             return Config.format("champion").prepend(ChatFormatting.GOLD).get();
         }
         return TextHelper.getCounter(ordinal + 1) + " " + Config.format("eliteFour");
     }
 
     public String getTypeStringForOrdinal(int ordinal) {
-        if(ordinal == 4) {
+        if (ordinal == 4) {
             return Config.format("any").prepend(ChatFormatting.WHITE).get();
         }
         StringBuilder builder = new StringBuilder();
         List<TypeHelper> typeList = this.types.get(ordinal);
-        if(typeList.isEmpty()) {
+        if (typeList.isEmpty()) {
             builder.append(ChatFormatting.WHITE);
             builder.append(Config.format("any"));
         } else {
@@ -235,14 +235,14 @@ public class EliteFour implements Data {
 
     public String getDifficultyString() {
         StringBuilder builder = new StringBuilder();
-        if(this.allowedDifficultyIDs.isEmpty()) {
+        if (this.allowedDifficultyIDs.isEmpty()) {
             builder.append(ChatFormatting.GRAY).append(Config.format("any"));
         } else {
             Settings config = Config.settings();
             for (Iterator<UUID> iterator = this.allowedDifficultyIDs.iterator(); iterator.hasNext();) {
                 UUID uuid = iterator.next();
                 Difficulty difficulty = config.getE4Difficulty(uuid);
-                if(difficulty != null) {
+                if (difficulty != null) {
                     if (!builder.toString().isEmpty()) {
                         builder.append(ChatFormatting.GRAY);
                         builder.append(", ");
@@ -265,8 +265,8 @@ public class EliteFour implements Data {
     }
 
     public GymDataE4 getDataEliteFour(UUID difficulty, int ordinal) {
-        for(GymDataE4 data : this.getEliteFourData()) {
-            if(data.getData().getDifficulty().getUuid().equals(difficulty) && data.getOrdinal() == ordinal) {
+        for (GymDataE4 data : this.getEliteFourData()) {
+            if (data.getData().getDifficulty().getUuid().equals(difficulty) && data.getOrdinal() == ordinal) {
                 return data;
             }
         }
@@ -278,7 +278,7 @@ public class EliteFour implements Data {
     }
 
     public NPCGym getData(UUID difficulty, int ordinal) {
-        if(ordinal == 4) {
+        if (ordinal == 4) {
             return this.getDataChampion(difficulty);
         }
         return this.getDataEliteFour(difficulty, ordinal);
@@ -289,7 +289,7 @@ public class EliteFour implements Data {
     }
 
     public GymData getInternalData(UUID difficulty, int ordinal) {
-        if(ordinal == 4) {
+        if (ordinal == 4) {
             return this.getDataChampion(difficulty).getData();
         }
         return this.getDataEliteFour(difficulty, ordinal).getData();
@@ -300,8 +300,8 @@ public class EliteFour implements Data {
     }
 
     public GymDataChampion getDataChampion(UUID difficulty) {
-        for(GymDataChampion data : this.getChampionData()) {
-            if(data.getData().getDifficulty().getUuid().equals(difficulty)) {
+        for (GymDataChampion data : this.getChampionData()) {
+            if (data.getData().getDifficulty().getUuid().equals(difficulty)) {
                 return data;
             }
         }
@@ -318,14 +318,14 @@ public class EliteFour implements Data {
             case 1:
             case 2:
             case 3:
-                for(GymDataE4 gymDataE4 : this.eliteFourData) {
-                    if(gymDataE4.getOrdinal() == ordinal) {
+                for (GymDataE4 gymDataE4 : this.eliteFourData) {
+                    if (gymDataE4.getOrdinal() == ordinal) {
                         gymDataE4.setLeaderPosition(position);
                     }
                 }
                 break;
             case 4:
-                for(GymDataChampion gymDataChampion : this.championData) {
+                for (GymDataChampion gymDataChampion : this.championData) {
                     gymDataChampion.setLeaderPosition(position);
                 }
                 break;
@@ -338,14 +338,14 @@ public class EliteFour implements Data {
             case 1:
             case 2:
             case 3:
-                for(GymDataE4 gymDataE4 : this.eliteFourData) {
-                    if(gymDataE4.getOrdinal() == ordinal) {
+                for (GymDataE4 gymDataE4 : this.eliteFourData) {
+                    if (gymDataE4.getOrdinal() == ordinal) {
                         gymDataE4.setChallengerPosition(position);
                     }
                 }
                 break;
             case 4:
-                for(GymDataChampion gymDataChampion : this.championData) {
+                for (GymDataChampion gymDataChampion : this.championData) {
                     gymDataChampion.setChallengerPosition(position);
                 }
                 break;
@@ -358,14 +358,14 @@ public class EliteFour implements Data {
             case 1:
             case 2:
             case 3:
-                for(GymDataE4 gymDataE4 : this.eliteFourData) {
-                    if(gymDataE4.getOrdinal() == ordinal) {
+                for (GymDataE4 gymDataE4 : this.eliteFourData) {
+                    if (gymDataE4.getOrdinal() == ordinal) {
                         gymDataE4.getSpectatorPositions().add(position);
                     }
                 }
                 break;
             case 4:
-                for(GymDataChampion gymDataChampion : this.championData) {
+                for (GymDataChampion gymDataChampion : this.championData) {
                     gymDataChampion.getSpectatorPositions().add(position);
                 }
                 break;
@@ -378,14 +378,14 @@ public class EliteFour implements Data {
             case 1:
             case 2:
             case 3:
-                for(GymDataE4 gymDataE4 : this.eliteFourData) {
-                    if(gymDataE4.getOrdinal() == ordinal) {
+                for (GymDataE4 gymDataE4 : this.eliteFourData) {
+                    if (gymDataE4.getOrdinal() == ordinal) {
                         gymDataE4.getSpectatorPositions().clear();
                     }
                 }
                 break;
             case 4:
-                for(GymDataChampion gymDataChampion : this.championData) {
+                for (GymDataChampion gymDataChampion : this.championData) {
                     gymDataChampion.getSpectatorPositions().clear();
                 }
                 break;
@@ -397,7 +397,7 @@ public class EliteFour implements Data {
     }
 
     public boolean teleportToWarp(ServerPlayer player) {
-        if(this.hasWarp()) {
+        if (this.hasWarp()) {
             player.level().playSound(null, player.blockPosition(), SoundEvents.PORTAL_TRAVEL, SoundSource.MASTER, 1F, 1F);
             MessageUtils.send(Config.neutral("onWarp", this.getQualifiedName()), player);
             PlayerHelper.teleport(player, this.dimension.get(), this.warpPosition);

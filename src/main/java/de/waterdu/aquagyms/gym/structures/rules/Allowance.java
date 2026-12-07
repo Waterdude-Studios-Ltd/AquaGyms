@@ -41,10 +41,10 @@ public class Allowance implements Cloneable {
     public String checkValidity(List<? extends UPokemon<?>> team) {
         int seen = 0;
         outer:
-        for(var pokemon : team) {
-            if(!pokemon.isEgg()) {
-                for(SpeciesAG species : this.species) {
-                    if(species.matches(pokemon)) {
+        for (var pokemon : team) {
+            if (!pokemon.isEgg()) {
+                for (SpeciesAG species : this.species) {
+                    if (species.matches(pokemon)) {
                         seen++;
                         if (seen > this.count) {
                             break outer;
@@ -58,8 +58,8 @@ public class Allowance implements Cloneable {
 
     public String getList() {
         StringBuilder builder = new StringBuilder();
-        for(SpeciesAG species : this.species) {
-            if(species.getPokemonSpecies().isPresent()) {
+        for (SpeciesAG species : this.species) {
+            if (species.getPokemonSpecies().isPresent()) {
                 if (builder.length() != 0) {
                     builder.append(", ");
                 }
@@ -73,7 +73,7 @@ public class Allowance implements Cloneable {
                 }
                 if (!species.getHeldItem().isEmpty()) {
                     var item = ConfigurableItemStack.of(ModItems.namespace() + ":" + species.getHeldItem()).stack();
-                    if(!item.isEmpty()) {
+                    if (!item.isEmpty()) {
                         builder.append(" w/ ").append(item.getHoverName().getString());
                     }
                 }

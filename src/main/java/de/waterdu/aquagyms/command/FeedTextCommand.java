@@ -22,8 +22,8 @@ public class FeedTextCommand extends ArgumentCommand {
         CommandSourceStack sender = context.getSource();
 
         boolean isAdmin = Permissions.check(sender, "aquagyms.admin", PermissionDefault.GAMEMASTER);
-        if(isAdmin) {
-            if(sender.getEntity() instanceof ServerPlayer) {
+        if (isAdmin) {
+            if (sender.getEntity() instanceof ServerPlayer) {
                 ServerPlayer player = (ServerPlayer) sender.getEntity();
                 StringBuilder builder = new StringBuilder();
                 for (String arg : args) {
@@ -32,7 +32,7 @@ public class FeedTextCommand extends ArgumentCommand {
                     }
                     builder.append(arg);
                 }
-                if(!AquaGyms.TEXT_LISTENER.feedText(PlayerReference.get(player), builder.toString())) {
+                if (!AquaGyms.TEXT_LISTENER.feedText(PlayerReference.get(player), builder.toString())) {
                     this.send(sender, Config.negative("notEditing"));
                 }
             } else {

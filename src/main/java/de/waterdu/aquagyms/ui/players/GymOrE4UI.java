@@ -43,16 +43,16 @@ public class GymOrE4UI implements Page {
 
     @Override
     public void onButtonClick(PlayerReference player, int index, Click click) {
-        if(index == 11) {
+        if (index == 11) {
             Category category = Config.settings().getOnlyCategory(false);
-            if(category != null) {
+            if (category != null) {
                 AtlantisUI.open(player, new GymsUI(category, player));
             } else {
                 AtlantisUI.open(player, new CategoriesUI(CategoriesUI.Mode.GYM));
             }
-        } else if(index == 15) {
+        } else if (index == 15) {
             Category category = Config.settings().getOnlyCategory(true);
-            if(category != null) {
+            if (category != null) {
                 AtlantisUI.open(player, new EliteFoursUI(category, player));
             } else {
                 AtlantisUI.open(player, new CategoriesUI(CategoriesUI.Mode.E4));

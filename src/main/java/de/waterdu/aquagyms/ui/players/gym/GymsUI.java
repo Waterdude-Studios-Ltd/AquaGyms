@@ -61,10 +61,10 @@ public class GymsUI implements Page {
         int size = slots.size();
         int count = this.gyms.size();
         int maxPage = (count - 1) / size;
-        if(this.page > maxPage) {
+        if (this.page > maxPage) {
             this.page = 0;
         }
-        if(this.page < 0) {
+        if (this.page < 0) {
             this.page = maxPage;
         }
 
@@ -96,7 +96,7 @@ public class GymsUI implements Page {
                 .item(Config.settings().getRightButtonItem().newStack())
                 .index(settings.nextPageGymsIndex)
                 .build());
-        if(Config.settings().getOnlyCategory(false) == null) {
+        if (Config.settings().getOnlyCategory(false) == null) {
             buttons.collect(Button.builder()
                     .name(Config.format("categories").prepend(Config.settings().getCategoryButtonColour()))
                     .item(Config.settings().getCategoryButtonItem().newStack())
@@ -108,18 +108,18 @@ public class GymsUI implements Page {
     @Override
     public void onButtonClick(PlayerReference player, int index, Click click) {
         Settings settings = Config.settings();
-        if(index == settings.prevPageGymsIndex) {
+        if (index == settings.prevPageGymsIndex) {
             AtlantisUI.open(player, new GymsUI(this.category, this.gyms, this.page - 1, player));
-        } else if(index == settings.nextPageGymsIndex) {
+        } else if (index == settings.nextPageGymsIndex) {
             AtlantisUI.open(player, new GymsUI(this.category, this.gyms, this.page + 1, player));
-        } else if(index == settings.categoriesGymsIndex) {
-            if(Config.settings().getOnlyCategory(false) == null) {
+        } else if (index == settings.categoriesGymsIndex) {
+            if (Config.settings().getOnlyCategory(false) == null) {
                 AtlantisUI.open(player, new CategoriesUI(CategoriesUI.Mode.GYM));
             }
         } else {
             List<Integer> slots = settings.gymSlots;
             int slotIndex = slots.indexOf(index);
-            if(slotIndex >= 0) {
+            if (slotIndex >= 0) {
                 int i = (this.page * slots.size()) + slotIndex;
                 if (i >= 0 && i < this.gyms.size()) {
                     Gym gym = this.gyms.get(i);

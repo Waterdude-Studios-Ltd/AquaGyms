@@ -189,8 +189,8 @@ public class Settings implements Configuration {
 
     public Category getCategory(String name) {
         name = name.replace("_", " ");
-        for(Category category : this.categories) {
-            if(category.getNameNoFormatting().equalsIgnoreCase(name)) {
+        for (Category category : this.categories) {
+            if (category.getNameNoFormatting().equalsIgnoreCase(name)) {
                 return category;
             }
         }
@@ -202,8 +202,8 @@ public class Settings implements Configuration {
     }
 
     public Category getCategory(UUID id) {
-        for(Category category : this.categories) {
-            if(category.getUuid().equals(id)) {
+        for (Category category : this.categories) {
+            if (category.getUuid().equals(id)) {
                 return category;
             }
         }
@@ -213,8 +213,8 @@ public class Settings implements Configuration {
     public Category getOnlyCategory(boolean e4) {
         Category c = null;
         int count = 0;
-        for(Category category : this.categories) {
-            if((category.isGym() && !e4) || (category.isE4() && e4)) {
+        for (Category category : this.categories) {
+            if ((category.isGym() && !e4) || (category.isE4() && e4)) {
                 count++;
                 c = category;
             }
@@ -224,8 +224,8 @@ public class Settings implements Configuration {
 
     public Difficulty getGymDifficulty(String name) {
         name = name.replace("_", " ");
-        for(Difficulty difficulty : this.difficulties) {
-            if(difficulty.getName().equalsIgnoreCase(name)) {
+        for (Difficulty difficulty : this.difficulties) {
+            if (difficulty.getName().equalsIgnoreCase(name)) {
                 return difficulty;
             }
         }
@@ -234,8 +234,8 @@ public class Settings implements Configuration {
 
     public Difficulty getE4Difficulty(String name) {
         name = name.replace("_", " ");
-        for(Difficulty difficulty : this.e4Difficulties) {
-            if(difficulty.getName().equalsIgnoreCase(name)) {
+        for (Difficulty difficulty : this.e4Difficulties) {
+            if (difficulty.getName().equalsIgnoreCase(name)) {
                 return difficulty;
             }
         }
@@ -243,8 +243,8 @@ public class Settings implements Configuration {
     }
 
     public Difficulty getGymDifficulty(UUID uuid) {
-        for(Difficulty difficulty : this.difficulties) {
-            if(difficulty.getUuid().equals(uuid)) {
+        for (Difficulty difficulty : this.difficulties) {
+            if (difficulty.getUuid().equals(uuid)) {
                 return difficulty;
             }
         }
@@ -252,8 +252,8 @@ public class Settings implements Configuration {
     }
 
     public Difficulty getE4Difficulty(UUID uuid) {
-        for(Difficulty difficulty : this.e4Difficulties) {
-            if(difficulty.getUuid().equals(uuid)) {
+        for (Difficulty difficulty : this.e4Difficulties) {
+            if (difficulty.getUuid().equals(uuid)) {
                 return difficulty;
             }
         }
@@ -263,7 +263,7 @@ public class Settings implements Configuration {
     public Difficulty getNextGymDifficulty(Difficulty difficulty) {
         int index = this.difficulties.indexOf(difficulty);
         index++;
-        if(index == this.difficulties.size()) {
+        if (index == this.difficulties.size()) {
             index = 0;
         }
         return this.difficulties.get(index);
@@ -272,7 +272,7 @@ public class Settings implements Configuration {
     public Difficulty getNextE4Difficulty(Difficulty difficulty) {
         int index = this.e4Difficulties.indexOf(difficulty);
         index++;
-        if(index == this.e4Difficulties.size()) {
+        if (index == this.e4Difficulties.size()) {
             index = 0;
         }
         return this.e4Difficulties.get(index);

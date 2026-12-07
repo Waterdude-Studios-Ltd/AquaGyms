@@ -77,16 +77,16 @@ public class BadgeRequirementUI implements Page {
         int size = 9 * (rows - 1);
         int count = this.allGyms.size();
         int maxPage = (count - 1) / size;
-        if(this.page > maxPage) {
+        if (this.page > maxPage) {
             this.page = 0;
         }
-        if(this.page < 0) {
+        if (this.page < 0) {
             this.page = maxPage;
         }
 
         int index = this.page * size;
-        for(int i = 0; i < size; i++) {
-            if(index >= count) {
+        for (int i = 0; i < size; i++) {
+            if (index >= count) {
                 break;
             }
             GymData data = this.allGyms.get(index);
@@ -104,23 +104,23 @@ public class BadgeRequirementUI implements Page {
     @SneakyThrows
     @Override
     public void onButtonClick(PlayerReference player, int index, Click click) {
-        if(index == -999) {
+        if (index == -999) {
             LastEditorUI.saveLastUI(player, this);
             return;
         }
         int rows = this.options(player).rows();
         int size = 9 * (rows - 1);
-        if(index == 32) {
+        if (index == 32) {
             AtlantisUI.open(player, this.parent);
-        } else if(index == 27) {
+        } else if (index == 27) {
             AtlantisUI.open(player, new BadgeRequirementUI(this, this.page - 1));
-        } else if(index == 35) {
+        } else if (index == 35) {
             AtlantisUI.open(player, new BadgeRequirementUI(this, this.page + 1));
-        } else if(index <= size - 1) {
+        } else if (index <= size - 1) {
             int i = (this.page * size) + index;
-            if(i >= 0 && i < this.allGyms.size()) {
+            if (i >= 0 && i < this.allGyms.size()) {
                 GymData data = this.allGyms.get(i);
-                if(this.data.getRequirements().contains(data.getID())) {
+                if (this.data.getRequirements().contains(data.getID())) {
                     this.data.removeRequirement(data);
                 } else {
                     this.data.addRequirement(data);

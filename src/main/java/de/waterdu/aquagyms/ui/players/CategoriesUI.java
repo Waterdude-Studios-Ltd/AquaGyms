@@ -39,8 +39,8 @@ public class CategoriesUI implements Page {
 
         Settings settings = Config.settings();
 
-        for(Category category : settings.getCategories()) {
-            if(category.getDisplayIndex() > -1) {
+        for (Category category : settings.getCategories()) {
+            if (category.getDisplayIndex() > -1) {
                 if ((this.mode == Mode.GYM && category.isGym()) || (this.mode == Mode.E4 && category.isE4())) {
                     buttons.collect(Button.builder()
                             .name(category.getName())
@@ -52,7 +52,7 @@ public class CategoriesUI implements Page {
         }
 
         int i = settings.getCategoryPageGoBackIndex();
-        if(i > -1) {
+        if (i > -1) {
             buttons.collect(Button.builder()
                     .name(Config.format("back").prepend(ChatFormatting.RED.toString()))
                     .item(settings.goBackButton)
@@ -63,13 +63,13 @@ public class CategoriesUI implements Page {
 
     @Override
     public void onButtonClick(PlayerReference player, int index, Click click) {
-        for(Category category : Config.settings().getCategories()) {
-            if(category.getDisplayIndex() == index && ((this.mode == Mode.GYM && category.isGym()) || (this.mode == Mode.E4 && category.isE4()))) {
+        for (Category category : Config.settings().getCategories()) {
+            if (category.getDisplayIndex() == index && ((this.mode == Mode.GYM && category.isGym()) || (this.mode == Mode.E4 && category.isE4()))) {
                 AtlantisUI.open(player, this.mode == Mode.GYM ? new GymsUI(category, player) : new EliteFoursUI(category, player));
             }
         }
         int i = Config.settings().getCategoryPageGoBackIndex();
-        if(i > -1 && i == index) {
+        if (i > -1 && i == index) {
             AtlantisUI.open(player, new GymOrE4UI());
         }
     }

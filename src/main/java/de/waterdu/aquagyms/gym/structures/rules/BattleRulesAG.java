@@ -37,7 +37,7 @@ public class BattleRulesAG implements Cloneable {
     }
 
     public BattleRulesAG(boolean noInit) {
-        if(!noInit) {
+        if (!noInit) {
             this.init();
         }
     }
@@ -99,16 +99,16 @@ public class BattleRulesAG implements Cloneable {
     }
 
     public String validate(ServerPlayer player, List<? extends UPokemon<?>> team, boolean skipSpecies) {
-        for(Allowance allowance : this.bannedPokemon) {
+        for (Allowance allowance : this.bannedPokemon) {
             String validation = allowance.checkValidity(team);
-            if(!validation.isEmpty()) {
+            if (!validation.isEmpty()) {
                 return validation;
             }
         }
 
-        for(var pokemon : team) {
+        for (var pokemon : team) {
             String validation = this.validateSingle(pokemon, skipSpecies);
-            if(!validation.isEmpty()) {
+            if (!validation.isEmpty()) {
                 return validation;
             }
         }
@@ -124,26 +124,26 @@ public class BattleRulesAG implements Cloneable {
         var heldItem = pokemon.heldItem();
         var ability = pokemon.ability();
 
-        for(String bannedMove : this.bannedMoves) {
-            for(var move : pokemon.moveset().moves()) {
+        for (String bannedMove : this.bannedMoves) {
+            for (var move : pokemon.moveset().moves()) {
                 var name = move.template().displayName().getString();
-                if(name.equalsIgnoreCase(bannedMove) || move.name().equalsIgnoreCase(bannedMove)) {
+                if (name.equalsIgnoreCase(bannedMove) || move.name().equalsIgnoreCase(bannedMove)) {
                     return Config.format("moveViolation", name).get();
                 }
             }
         }
 
-        for(String bannedAbility : this.bannedAbilities) {
-            if(ability.name().equalsIgnoreCase(bannedAbility) || ability.displayName().getString().equalsIgnoreCase(bannedAbility)) {
+        for (String bannedAbility : this.bannedAbilities) {
+            if (ability.name().equalsIgnoreCase(bannedAbility) || ability.displayName().getString().equalsIgnoreCase(bannedAbility)) {
                 return Config.format("abilityViolation", ability.displayName().getString()).get();
             }
         }
 
-        if(!heldItem.isEmpty() && this.isItemBanned(heldItem.getItem(), true)) {
+        if (!heldItem.isEmpty() && this.isItemBanned(heldItem.getItem(), true)) {
             return Config.format("heldItemViolation", heldItem.getHoverName().getString()).get();
         }
 
-        if(pokemon.level() > this.enforcedCap) {
+        if (pokemon.level() > this.enforcedCap) {
             return Config.format("levelViolation", Integer.toString(this.enforcedCap)).get();
         }
 
@@ -151,13 +151,13 @@ public class BattleRulesAG implements Cloneable {
     }
 
     public String validatePlayer(ServerPlayer player, List<? extends UPokemon<?>> team) {
-        if(player.isCreative()) {
+        if (player.isCreative()) {
             return "";
         }
 
-        for(String clause : this.clauses) {
+        for (String clause : this.clauses) {
             var battleClause = Mods.pokemon().battleClause(clause);
-            if(battleClause != null && !battleClause.validate(team).isEmpty()) {
+            if (battleClause != null && !battleClause.validate(team).isEmpty()) {
                 return Config.format("clauseViolation", battleClause.displayName().getString()).get();
             }
         }
@@ -185,12 +185,12 @@ public class BattleRulesAG implements Cloneable {
                 return Config.format("itemViolation", stack.getHoverName().getString()).get();
             }
         }
-        for(PotionRestriction pr : this.potionRestrictions) {
+        for (PotionRestriction pr : this.potionRestrictions) {
             int count = pr.getAllowed();
             for (var stack : items) {
-                if(pr.matches(stack)) {
+                if (pr.matches(stack)) {
                     count -= stack.getCount();
-                    if(count < 0) {
+                    if (count < 0) {
                         return Config.format("potionViolation", stack.getHoverName().getString()).get();
                     }
                 }
@@ -201,17 +201,17 @@ public class BattleRulesAG implements Cloneable {
 
     private boolean isItemBanned(Item item, boolean held) {
         for (String bannedItem : this.bannedItems) {
-            if(bannedItem.contains("@")) {
-                if(bannedItem.contains("held@") && !held) {
+            if (bannedItem.contains("@")) {
+                if (bannedItem.contains("held@") && !held) {
                     return false;
-                } else if(bannedItem.contains("inventory@") && held) {
+                } else if (bannedItem.contains("inventory@") && held) {
                     return false;
                 } else {
                     bannedItem = bannedItem.replace("held@", "").replace("inventory@", "");
                 }
             }
 
-            if(bannedItem.equalsIgnoreCase("any") || bannedItem.equalsIgnoreCase("*")) {
+            if (bannedItem.equalsIgnoreCase("any") || bannedItem.equalsIgnoreCase("*")) {
                 return true;
             }
 
@@ -243,8 +243,8 @@ public class BattleRulesAG implements Cloneable {
 
     private String stringListToString(List<String> list) {
         StringBuilder builder = new StringBuilder();
-        for(String str : list) {
-            if(builder.length() != 0) {
+        for (String str : list) {
+            if (builder.length() != 0) {
                 builder.append(", ");
             }
             builder.append(str);
@@ -256,11 +256,11 @@ public class BattleRulesAG implements Cloneable {
         String r = ChatFormatting.RESET + "" + ChatFormatting.GRAY;
         String w = ChatFormatting.WHITE + "";
         StringBuilder allowances = new StringBuilder();
-        for(Allowance allowance : this.bannedPokemon) {
+        for (Allowance allowance : this.bannedPokemon) {
             allowances.append("\n").append(w).append(allowance.getCount()).append(" allowed out of ");
             boolean first = true;
-            for(SpeciesAG species : allowance.getSpecies()) {
-                if(species != null) {
+            for (SpeciesAG species : allowance.getSpecies()) {
+                if (species != null) {
                     if (!first) {
                         allowances.append(", ");
                     }
@@ -273,7 +273,7 @@ public class BattleRulesAG implements Cloneable {
                     }
                     if (!species.getHeldItem().isEmpty()) {
                         var item = ConfigurableItemStack.of(ModItems.namespace() + ":" + species.getHeldItem()).stack();
-                        if(!item.isEmpty()) {
+                        if (!item.isEmpty()) {
                             allowances.append(" w/ ").append(item.getHoverName().getString());
                         }
                     }
@@ -282,7 +282,7 @@ public class BattleRulesAG implements Cloneable {
             }
         }
         StringBuilder potions = new StringBuilder();
-        for(PotionRestriction pr : this.potionRestrictions) {
+        for (PotionRestriction pr : this.potionRestrictions) {
             if (potions.length() != 0) {
                 potions.append(", ");
             }

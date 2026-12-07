@@ -47,7 +47,7 @@ public class Category implements ItemFields {
 
     public ItemStack generateDisplayItem() {
         Item item = this.getItemField(0);
-        if(item != null) {
+        if (item != null) {
             ItemStack stack = new ItemStack(item);
             ItemUtils.setDisplayName(stack, this.getName());
             return stack;

@@ -69,7 +69,7 @@ public class Player {
     }
 
     public GymData getParent() {
-        if(this.parent == null) {
+        if (this.parent == null) {
             this.parent = Gyms.getData(this.parentID);
         }
         return this.parent;
@@ -103,7 +103,7 @@ public class Player {
     public void onLogin(de.waterdu.aquagyms.file.Player player) {
         this.name = player.getName();
         this.lastLogin = System.currentTimeMillis();
-        for(Iterator<RewardCommand> iterator = this.prizesToGive.iterator(); iterator.hasNext();) {
+        for (Iterator<RewardCommand> iterator = this.prizesToGive.iterator(); iterator.hasNext();) {
             RewardCommand rcw = iterator.next();
             CommandExecutor.run(rcw, false, player, null, null);
             iterator.remove();
@@ -120,7 +120,7 @@ public class Player {
 
     public ServerPlayer getPlayer() {
         ServerPlayer player = PlayerHelper.getPlayerForUUID(this.uuid);
-        if(player != null) {
+        if (player != null) {
             this.name = player.getName().getString();
         }
         return player;
@@ -137,22 +137,22 @@ public class Player {
 
     @SuppressWarnings("cast")
     public boolean equals(Object o) {
-        if(o instanceof Player) {
+        if (o instanceof Player) {
             Player compare = (Player)o;
             return this.uuid.equals(compare.uuid);
-        } else if(o instanceof ServerPlayer) {
+        } else if (o instanceof ServerPlayer) {
             ServerPlayer compare = (ServerPlayer)o;
-            if(this.uuid.equals(compare.getUUID())) {
+            if (this.uuid.equals(compare.getUUID())) {
                 this.name = compare.getName().getString();
                 return true;
             }
-        } else if(o instanceof UUID) {
+        } else if (o instanceof UUID) {
             UUID compare = (UUID)o;
             return this.uuid.equals(compare);
-        } else if(o instanceof String) {
+        } else if (o instanceof String) {
             String compare = (String)o;
             return this.name.equalsIgnoreCase(compare);
-        } else if(o instanceof de.waterdu.aquagyms.file.Player) {
+        } else if (o instanceof de.waterdu.aquagyms.file.Player) {
             de.waterdu.aquagyms.file.Player compare = (de.waterdu.aquagyms.file.Player)o;
             return this.uuid.equals(compare.getUUID());
         }
@@ -160,8 +160,8 @@ public class Player {
     }
 
     public Team getTeam() {
-        if(this.getParent().isCopyBaseTeam()) {
-            if(this.team == null || this.team.pokemon.isEmpty()) {
+        if (this.getParent().isCopyBaseTeam()) {
+            if (this.team == null || this.team.pokemon.isEmpty()) {
                 return new Team(this.getParent().getTeam(), this.getParent().getTeam());
             } else {
                 return this.team;

@@ -55,7 +55,7 @@ public class E4DatasUI implements Page {
     @SneakyThrows
     @Override
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
-        for(int i = 0; i < 4; i++) {
+        for (int i = 0; i < 4; i++) {
             GymDataE4 data = this.e4.getDataEliteFour(this.difficulty, i);
             buttons.collect(Button.builder()
                     .name(ChatFormatting.GOLD + "Elite Four " + (i + 1))
@@ -77,7 +77,7 @@ public class E4DatasUI implements Page {
         buttons.collect(this.getLocationButton("Leader Position", data.leaderPosition, i + 9));
         buttons.collect(this.getLocationButton("Challenger Position", data.challengerPosition, i + 18));
 
-        if(this.e4.hasPermanentNPCs()) {
+        if (this.e4.hasPermanentNPCs()) {
             buttons.collect(Button.builder()
                     .name(ChatFormatting.YELLOW + "Respawn NPCs")
                     .item(new ItemStack(Blocks.YELLOW_STAINED_GLASS_PANE))
@@ -119,18 +119,18 @@ public class E4DatasUI implements Page {
     @SneakyThrows
     @Override
     public void onButtonClick(PlayerReference player, int index, Click click) {
-        if(!PermGates.hasPermission(player, this, index)) {
+        if (!PermGates.hasPermission(player, this, index)) {
             return;
         }
-        if(index == -999) {
+        if (index == -999) {
             LastEditorUI.saveLastUI(player, this);
             return;
         }
-        if(index == 25) {
+        if (index == 25) {
             AquaGyms.CONFIG.save(this.e4);
             AtlantisUI.open(player, this.parent);
-        } else if(index == 34) {
-            if(this.e4.allowedDifficultyIDs.isEmpty()) {
+        } else if (index == 34) {
+            if (this.e4.allowedDifficultyIDs.isEmpty()) {
                 this.difficulty = Config.settings().getNextE4Difficulty(this.difficulty);
             } else {
                 int currentIndex = this.e4.allowedDifficultyIDs.indexOf(this.difficulty.getUuid());
@@ -138,9 +138,9 @@ public class E4DatasUI implements Page {
                 this.difficulty = Config.settings().getE4Difficulty(this.e4.allowedDifficultyIDs.get(nextIndex));
             }
             AtlantisUI.open(player, new E4DatasUI(this));
-        } else if(this.e4.hasPermanentNPCs() && index == 41) {
-            for(GymDataE4 gde4 : this.e4.getEliteFourData()) {
-                if(this.e4.getAllowedDifficultyIDs().contains(gde4.getData().getDifficultyID())) {
+        } else if (this.e4.hasPermanentNPCs() && index == 41) {
+            for (GymDataE4 gde4 : this.e4.getEliteFourData()) {
+                if (this.e4.getAllowedDifficultyIDs().contains(gde4.getData().getDifficultyID())) {
                     GymData data = gde4.getData();
                     data.killNPC();
                     var npc = data.spawnNPC();

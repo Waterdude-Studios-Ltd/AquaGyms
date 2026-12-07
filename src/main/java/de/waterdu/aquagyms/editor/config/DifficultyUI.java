@@ -51,13 +51,13 @@ public class DifficultyUI implements Page {
         Settings config = Config.settings();
         
         Item item = config.getRulesButtonItem().stack().getItem();
-        if(item == null) {
+        if (item == null) {
             item = Items.BOOK;
         }
 
-        if(this.selection == null) {
+        if (this.selection == null) {
             int i = 0;
-            for(Difficulty difficulty : this.e4 ? config.getE4Difficulties() : config.getDifficulties()) {
+            for (Difficulty difficulty : this.e4 ? config.getE4Difficulties() : config.getDifficulties()) {
                 buttons.collect(Button.builder()
                         .name(difficulty.getFormattedName())
                         .lore(ChatFormatting.RESET + "" + ChatFormatting.WHITE + "Wins for Reward: " + ChatFormatting.GRAY + difficulty.getWinsForReward())
@@ -98,7 +98,7 @@ public class DifficultyUI implements Page {
 
 
 
-            if(this.e4 ? config.getE4Difficulties().size() > 1 : config.getDifficulties().size() > 1) {
+            if (this.e4 ? config.getE4Difficulties().size() > 1 : config.getDifficulties().size() > 1) {
                 buttons.collect(Button.builder()
                         .name(ChatFormatting.RED + "Delete and Go Back")
                         .blankLoreLine()
@@ -125,16 +125,16 @@ public class DifficultyUI implements Page {
     @SneakyThrows
     @Override
     public void onButtonClick(PlayerReference player, int index, Click click) {
-        if(index == -999) {
+        if (index == -999) {
             LastEditorUI.saveLastUI(player, this);
             return;
         }
         Settings config = Config.settings();
-        if(this.selection == null) {
-            if(index == 32) {
+        if (this.selection == null) {
+            if (index == 32) {
                 AtlantisUI.open(player, new ConfigUI(this.page));
-            } else if(index == 30) {
-                if(this.e4) {
+            } else if (index == 30) {
+                if (this.e4) {
                     config.getE4Difficulties().add(new Difficulty("New Difficulty", ChatFormatting.WHITE));
                 } else {
                     config.getDifficulties().add(new Difficulty("New Difficulty", ChatFormatting.WHITE));
@@ -144,7 +144,7 @@ public class DifficultyUI implements Page {
             }
             else {
                 List<Difficulty> difficulties = this.e4 ? config.getE4Difficulties() : config.getDifficulties();
-                if(index >= 0 && index < difficulties.size()) {
+                if (index >= 0 && index < difficulties.size()) {
                     AtlantisUI.open(player, new DifficultyUI(this.page, this.e4, difficulties.get(index)));
                 }
             }
@@ -158,22 +158,22 @@ public class DifficultyUI implements Page {
                     AtlantisUI.open(player, new DifficultyUI(this));
                     break;
                 case 12:
-                    if(click.style().isNormal()) {
+                    if (click.style().isNormal()) {
                         this.selection.setWinsForReward(this.selection.getWinsForReward() + 1);
-                    } else if(click.style().isShift()) {
+                    } else if (click.style().isShift()) {
                         this.selection.setWinsForReward(this.selection.getWinsForReward() - 1);
                     }
                     AtlantisUI.open(player, new DifficultyUI(this));
                     break;
                 case 15:
-                    if(click.style().isShift()) {
+                    if (click.style().isShift()) {
                         if (this.e4) {
-                            if(config.getE4Difficulties().size() <= 1) {
+                            if (config.getE4Difficulties().size() <= 1) {
                                 return;
                             }
                             config.getE4Difficulties().remove(this.selection);
                         } else {
-                            if(config.getDifficulties().size() <= 1) {
+                            if (config.getDifficulties().size() <= 1) {
                                 return;
                             }
                             config.getDifficulties().remove(this.selection);

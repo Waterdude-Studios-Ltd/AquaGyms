@@ -53,10 +53,10 @@ public class EliteFourUI implements Page {
         AquaGyms.CONFIG.get(Decorations.class).createDecorations(buttons, 7);
         Player gp = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
         boolean gymOpen = this.data.isALeaderOnline(gp);
-        if(this.data.hasRequirements(gp)) {
+        if (this.data.hasRequirements(gp)) {
             long cooldown = this.data.isOnCooldown(player.uuid());
             if (cooldown <= 0) {
-                if(this.eliteFour.hasPermanentNPCs()) {
+                if (this.eliteFour.hasPermanentNPCs()) {
                     buttons.collect(Button.builder()
                             .name(Config.format("joinQueue").prepend(ChatFormatting.DARK_GRAY))
                             .lore(TextHelper.START + Config.format("cannotQueueE41"))
@@ -126,8 +126,8 @@ public class EliteFourUI implements Page {
                 .build());
 
         StringBuilder checkpointStr = new StringBuilder();
-        for(Integer checkpoint : this.eliteFour.getCheckpoints()) {
-            if(checkpointStr.length() != 0) {
+        for (Integer checkpoint : this.eliteFour.getCheckpoints()) {
+            if (checkpointStr.length() != 0) {
                 checkpointStr.append(TextHelper.NEWLINE);
             }
             checkpointStr.append(this.eliteFour.getLeaderTitle(checkpoint));
@@ -140,8 +140,8 @@ public class EliteFourUI implements Page {
                 .index(13)
                 .build());
 
-        if(this.data.getParent().hasWarp()) {
-            if(!this.data.isMeetRequirementsToWarp() || this.data.hasRequirements(gp)) {
+        if (this.data.getParent().hasWarp()) {
+            if (!this.data.isMeetRequirementsToWarp() || this.data.hasRequirements(gp)) {
                 buttons.collect(Button.builder()
                         .name(Config.format("warpE4").prepend(ChatFormatting.LIGHT_PURPLE))
                         .item(Config.settings().getWarpButtonItem().newStack())
@@ -167,12 +167,12 @@ public class EliteFourUI implements Page {
 
     @Override
     public void onButtonClick(PlayerReference player, int index, Click click) {
-        if(index == 10) {
+        if (index == 10) {
             Player gp = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
             boolean gymOpen = this.data.isALeaderOnline(gp);
             boolean canUseNPCs = this.eliteFour.hasNPCLeaders();
-            if((gymOpen || canUseNPCs) && !this.eliteFour.hasPermanentNPCs()) {
-                if(this.data.isOnCooldown(player.uuid()) <= 0 && this.data.hasRequirements(gp)) {
+            if ((gymOpen || canUseNPCs) && !this.eliteFour.hasPermanentNPCs()) {
+                if (this.data.isOnCooldown(player.uuid()) <= 0 && this.data.hasRequirements(gp)) {
                     String response = AquaGyms.QUEUE.addToQueue(player, this.data);
                     if (response.isEmpty()) {
                         MessageUtils.send(Config.neutral("joinedQueue", this.eliteFour.getLeaderTitle(this.ordinal),
@@ -185,14 +185,14 @@ public class EliteFourUI implements Page {
                     AtlantisUI.open(player, null);
                 }
             }
-        } else if(index == 16) {
+        } else if (index == 16) {
             Player gp = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
             gp.onForfeitE4Battle();
             AtlantisUI.open(player, null);
-        } else if(index == 14) {
+        } else if (index == 14) {
             Player gp = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
-            if(this.eliteFour.hasWarp()) {
-                if(!this.data.isMeetRequirementsToWarp() || this.data.hasRequirements(gp)) {
+            if (this.eliteFour.hasWarp()) {
+                if (!this.data.isMeetRequirementsToWarp() || this.data.hasRequirements(gp)) {
                     this.warpTo = this.data.getParent();
                     AtlantisUI.open(player, null);
                 }
@@ -202,7 +202,7 @@ public class EliteFourUI implements Page {
 
     @Override
     public void afterClose(PlayerReference player) {
-        if(this.warpTo != null) {
+        if (this.warpTo != null) {
             player.entity().ifPresent(entity -> AquaGyms.THREAD_POOL.schedule(() -> Concurrency.sync(() -> this.warpTo.teleportToWarp(entity)), 1, TimeUnit.SECONDS));
         }
     }

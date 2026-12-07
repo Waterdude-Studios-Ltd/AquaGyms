@@ -48,9 +48,9 @@ public class CategoryUI implements Page {
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
         Settings config = Config.settings();
 
-        if(this.selection == null) {
+        if (this.selection == null) {
             int i = 0;
-            for(Category category : config.getCategories()) {
+            for (Category category : config.getCategories()) {
                 buttons.collect(Button.builder()
                         .name(category.getName())
                         .lore(ChatFormatting.RESET + "" + ChatFormatting.WHITE + "Display Index: " + ChatFormatting.GRAY + category.getDisplayIndex())
@@ -94,7 +94,7 @@ public class CategoryUI implements Page {
             buttons.collect(this.getBooleanButton("Gym Category", this.selection.isGym(), 20));
             buttons.collect(this.getBooleanButton("Elite Four Category", this.selection.isE4(), 21));
 
-            if(config.categories.size() > 1) {
+            if (config.categories.size() > 1) {
                 buttons.collect(Button.builder()
                         .name(ChatFormatting.RED + "Delete and Go Back")
                         .blankLoreLine()
@@ -119,7 +119,7 @@ public class CategoryUI implements Page {
 
     private Button getItemButton(String name, ConfigurableItemStack value, int index) {
         Item selected = value.stack().getItem();
-        if(selected == null) {
+        if (selected == null) {
             selected = Item.BY_BLOCK.get(Blocks.BARRIER);
         }
         return Button.builder()
@@ -142,22 +142,22 @@ public class CategoryUI implements Page {
     @SneakyThrows
     @Override
     public void onButtonClick(PlayerReference player, int index, Click click) {
-        if(index == -999) {
+        if (index == -999) {
             LastEditorUI.saveLastUI(player, this);
             return;
         }
         Settings config = Config.settings();
-        if(this.selection == null) {
-            if(index == 32) {
+        if (this.selection == null) {
+            if (index == 32) {
                 AtlantisUI.open(player, new ConfigUI(this.page));
-            } else if(index == 30) {
+            } else if (index == 30) {
                 config.getCategories().add(new Category("New Category", ChatFormatting.WHITE, -1));
                 AquaGyms.CONFIG.save(Settings.class);
                 AtlantisUI.open(player, new CategoryUI(this));
             }
             else {
                 List<Category> categories = config.getCategories();
-                if(index >= 0 && index < categories.size()) {
+                if (index >= 0 && index < categories.size()) {
                     AtlantisUI.open(player, new CategoryUI(this.page, categories.get(index)));
                 }
             }
@@ -174,9 +174,9 @@ public class CategoryUI implements Page {
                     AtlantisUI.open(player, new ItemFieldUI("Display Item", this, this.selection, this.selection.getClass().getDeclaredField("displayItem")));
                     break;
                 case 19:
-                    if(click.style().isNormal()) {
+                    if (click.style().isNormal()) {
                         this.selection.setDisplayIndex(this.selection.getDisplayIndex() + 1);
-                    } else if(click.style().isShift()) {
+                    } else if (click.style().isShift()) {
                         this.selection.setDisplayIndex(this.selection.getDisplayIndex() - 1);
                     }
                     AtlantisUI.open(player, new CategoryUI(this));
@@ -190,7 +190,7 @@ public class CategoryUI implements Page {
                     AtlantisUI.open(player, new CategoryUI(this));
                     break;
                 case 16:
-                    if(config.categories.size() > 1 && click.style().isShift()) {
+                    if (config.categories.size() > 1 && click.style().isShift()) {
                         config.getCategories().remove(this.selection);
                         AquaGyms.CONFIG.save(Settings.class);
                         AtlantisUI.open(player, new CategoryUI(this.page, null));

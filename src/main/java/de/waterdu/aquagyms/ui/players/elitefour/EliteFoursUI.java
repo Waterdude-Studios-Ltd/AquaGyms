@@ -60,10 +60,10 @@ public class EliteFoursUI implements Page {
         int size = slots.size();
         int count = this.eliteFours.size();
         int maxPage = (count - 1) / size;
-        if(this.page > maxPage) {
+        if (this.page > maxPage) {
             this.page = 0;
         }
-        if(this.page < 0) {
+        if (this.page < 0) {
             this.page = maxPage;
         }
 
@@ -92,7 +92,7 @@ public class EliteFoursUI implements Page {
                 .item(Config.settings().getRightButtonItem())
                 .index(settings.nextPageE4Index)
                 .build());
-        if(Config.settings().getOnlyCategory(true) == null) {
+        if (Config.settings().getOnlyCategory(true) == null) {
             buttons.collect(Button.builder()
                     .name(Config.format("categories").prepend(Config.settings().getCategoryButtonColour()))
                     .item(Config.settings().getCategoryButtonItem().newStack())
@@ -104,20 +104,20 @@ public class EliteFoursUI implements Page {
     @Override
     public void onButtonClick(PlayerReference player, int index, Click click) {
         Settings settings = Config.settings();
-        if(index == settings.prevPageE4Index) {
+        if (index == settings.prevPageE4Index) {
             AtlantisUI.open(player, new EliteFoursUI(this.category, this.eliteFours, this.page - 1, player));
-        } else if(index == settings.nextPageE4Index) {
+        } else if (index == settings.nextPageE4Index) {
             AtlantisUI.open(player, new EliteFoursUI(this.category, this.eliteFours, this.page + 1, player));
-        } else if(index == settings.categoriesE4Index) {
-            if(Config.settings().getOnlyCategory(true) == null) {
+        } else if (index == settings.categoriesE4Index) {
+            if (Config.settings().getOnlyCategory(true) == null) {
                 AtlantisUI.open(player, new CategoriesUI(CategoriesUI.Mode.E4));
             }
         } else {
             List<Integer> slots = settings.e4Slots;
             int slotIndex = slots.indexOf(index);
-            if(slotIndex >= 0) {
+            if (slotIndex >= 0) {
                 int i = (this.page * slots.size()) + slotIndex;
-                if(i < this.eliteFours.size()) {
+                if (i < this.eliteFours.size()) {
                     EliteFour e4 = this.eliteFours.get(i);
                     AtlantisUI.open(player, new EliteFourPreviewUI(this, e4));
                 }

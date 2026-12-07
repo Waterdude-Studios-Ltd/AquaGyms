@@ -16,15 +16,15 @@ public class TextHelper {
 
     public static MutableComponent createCommandExecuteComponent(String... args) {
         MutableComponent tcs = null;
-        for(int i = 0; i < args.length; i+=2) {
+        for (int i = 0; i < args.length; i+=2) {
             MutableComponent newTcs = Text.of(args[i]).compile();
-            if(!args[i+1].isEmpty()) {
+            if (!args[i+1].isEmpty()) {
                 Style s = Style.EMPTY;
                 ClickEvent ce = new ClickEvent(ClickEvent.Action.RUN_COMMAND, args[i+1]);
                 s = s.withClickEvent(ce);
                 newTcs.setStyle(s);
             }
-            if(tcs == null) {
+            if (tcs == null) {
                 tcs = newTcs;
             } else {
                 tcs = tcs.append(newTcs);

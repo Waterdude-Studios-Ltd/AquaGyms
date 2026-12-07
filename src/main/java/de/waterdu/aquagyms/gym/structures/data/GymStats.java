@@ -26,7 +26,7 @@ public class GymStats {
     private int matchesPlayer = 0;
     
     public void addWin(boolean npc) {
-        if(npc) {
+        if (npc) {
             this.winsNPC++;
         } else {
             this.winsPlayer++;
@@ -34,7 +34,7 @@ public class GymStats {
     }
 
     public void addDraw(boolean npc) {
-        if(npc) {
+        if (npc) {
             this.drawsNPC++;
         } else {
             this.drawsPlayer++;
@@ -42,7 +42,7 @@ public class GymStats {
     }
 
     public void addLoss(boolean npc) {
-        if(npc) {
+        if (npc) {
             this.lossesNPC++;
         } else {
             this.lossesPlayer++;
@@ -50,7 +50,7 @@ public class GymStats {
     }
 
     public void addQueue(boolean npc) {
-        if(npc) {
+        if (npc) {
             this.queuesNPC++;
         } else {
             this.queuesPlayer++;
@@ -58,7 +58,7 @@ public class GymStats {
     }
 
     public void addMatch(boolean npc) {
-        if(npc) {
+        if (npc) {
             this.matchesNPC++;
         } else {
             this.matchesPlayer++;
@@ -66,7 +66,7 @@ public class GymStats {
     }
 
     public void addAbnormal(boolean npc) {
-        if(npc) {
+        if (npc) {
             this.abnormalsNPC++;
         } else {
             this.abnormalsPlayer++;

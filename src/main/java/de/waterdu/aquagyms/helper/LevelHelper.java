@@ -12,7 +12,7 @@ public class LevelHelper {
 
     public static ServerLevel getWorldOrOverworld(ConfigurableLevel dimension) {
         ServerLevel world = dimension.get();
-        if(world == null) {
+        if (world == null) {
             return LevelUtils.overworld();
         } else {
             return world;

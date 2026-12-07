@@ -96,7 +96,7 @@ public class SpectatorsUI implements Page {
     @SneakyThrows
     @Override
     public void onButtonClick(PlayerReference player, int index, Click click) {
-        if(index == -999) {
+        if (index == -999) {
             LastEditorUI.saveLastUI(player, this);
             return;
         }
@@ -104,7 +104,7 @@ public class SpectatorsUI implements Page {
         switch (index) {
             case 16:
                 AtlantisUI.open(player, this.parent);
-                if(this.clazz != null) {
+                if (this.clazz != null) {
                     AquaGyms.CONFIG.save(this.clazz);
                 }
                 break;

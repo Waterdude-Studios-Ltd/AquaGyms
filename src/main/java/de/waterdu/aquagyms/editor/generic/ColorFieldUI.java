@@ -69,7 +69,7 @@ public class ColorFieldUI implements Page {
                 .build());
 
         ChatFormatting[] values = ChatFormatting.values();
-        for(int i = 0; i < 16; i++) {
+        for (int i = 0; i < 16; i++) {
             int index = i + (i > 8 ? 1 : 0);
             ChatFormatting color = values[i];
             buttons.collect(Button.builder()
@@ -89,7 +89,7 @@ public class ColorFieldUI implements Page {
     @SneakyThrows
     @Override
     public void onButtonClick(PlayerReference player, int index, Click click) {
-        if(index == -999) {
+        if (index == -999) {
             LastEditorUI.saveLastUI(player, this);
             return;
         }
@@ -97,7 +97,7 @@ public class ColorFieldUI implements Page {
         switch (index) {
             case 32:
                 AtlantisUI.open(player, this.parent);
-                if(this.clazz != null) {
+                if (this.clazz != null) {
                     AquaGyms.CONFIG.save(this.clazz);
                 }
                 break;

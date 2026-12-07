@@ -60,7 +60,7 @@ public class SlotListFieldUI implements Page {
         Object o = this.instance != null ? this.instance : AquaGyms.CONFIG.get(this.clazz);
         ArrayList<Integer> al = (ArrayList<Integer>)this.field.get(o);
 
-        for(int i = 0; i < 54; i++) {
+        for (int i = 0; i < 54; i++) {
             boolean selected = al.contains(i);
             buttons.collect(new Button.Builder()
                     .name((selected ? ChatFormatting.GREEN : ChatFormatting.RED) + "Slot " + i)
@@ -76,21 +76,21 @@ public class SlotListFieldUI implements Page {
     @SneakyThrows
     @Override
     public void onButtonClick(PlayerReference player, int index, Click click) {
-        if(index == -999) {
+        if (index == -999) {
             LastEditorUI.saveLastUI(player, this);
             return;
         }
 
-        if(click.button().isMiddle()) {
+        if (click.button().isMiddle()) {
             AtlantisUI.open(player, this.parent);
-            if(this.clazz != null) {
+            if (this.clazz != null) {
                 AquaGyms.CONFIG.save(this.clazz);
             }
             return;
         }
         Object o = this.instance != null ? this.instance : AquaGyms.CONFIG.get(this.clazz);
         ArrayList<Integer> al = (ArrayList<Integer>)this.field.get(o);
-        if(al.contains(index)) {
+        if (al.contains(index)) {
             al.removeIf(i -> i == index);
         } else {
             al.removeIf(i -> i == index);

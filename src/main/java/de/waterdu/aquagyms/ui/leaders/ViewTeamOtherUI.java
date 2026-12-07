@@ -46,13 +46,13 @@ public class ViewTeamOtherUI implements Page {
 
     @Override
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
-        for(int k = 0; k < this.data.getTeamSize(); k++) {
+        for (int k = 0; k < this.data.getTeamSize(); k++) {
             int index = 30 + k + (k > 2 ? 6 : 0);
             PokemonData data = null;
-            if(this.team.getPokemon().size() > k) {
+            if (this.team.getPokemon().size() > k) {
                 data = this.team.getPokemon().get(k);
             }
-            if(data != null) {
+            if (data != null) {
                 try {
                     buttons.collect(Button.builder()
                             .name(ChatFormatting.GOLD + data.getLoreName())
@@ -75,10 +75,10 @@ public class ViewTeamOtherUI implements Page {
         NPCGym parent = this.data.getParent();
         EliteFour e4 = null;
         Text title = Config.format("leader");
-        if(parent instanceof GymDataE4) {
+        if (parent instanceof GymDataE4) {
             e4 = ((GymDataE4) parent).getParent();
             title = Config.format("eliteFour");
-        } else if(parent instanceof GymDataChampion) {
+        } else if (parent instanceof GymDataChampion) {
             e4 = ((GymDataChampion) parent).getParent();
             title = Config.format("champion");
         }

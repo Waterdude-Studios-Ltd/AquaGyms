@@ -82,7 +82,7 @@ public class TeamFieldUI implements Page {
     }
 
     private Button getButtonForPokemon(PokemonData pokemon, int index) throws PokemonImportException {
-        if(pokemon != null) {
+        if (pokemon != null) {
                 return Button.builder()
                         .name(ChatFormatting.AQUA + pokemon.getLoreName())
                         .lore(pokemon.getLoreString())
@@ -103,10 +103,10 @@ public class TeamFieldUI implements Page {
     @SneakyThrows
     @Override
     public void onButtonClick(PlayerReference player, int index, Click click) {
-        if(index == -999) {
+        if (index == -999) {
             LastEditorUI.saveLastUI(player, this);
-        } else if(index >= 0 && index <= 44 && click.style().isShift()) {
-            if(index < this.instance.pokemon.size()) {
+        } else if (index >= 0 && index <= 44 && click.style().isShift()) {
+            if (index < this.instance.pokemon.size()) {
                 this.instance.pokemon.remove(index);
                 AtlantisUI.open(player, new TeamFieldUI(this));
             }

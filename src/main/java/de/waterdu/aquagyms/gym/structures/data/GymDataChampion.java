@@ -70,8 +70,8 @@ public class GymDataChampion implements NPCGym {
     }
 
     public EliteFour getParent() {
-        if(this.eliteFour == null) {
-            for(EliteFour eliteFour : AquaGyms.CONFIG.all(EliteFour.class)) {
+        if (this.eliteFour == null) {
+            for (EliteFour eliteFour : AquaGyms.CONFIG.all(EliteFour.class)) {
                 for (GymDataChampion championData : eliteFour.getChampionData()) {
                     if (this.equals(championData)) {
                         this.eliteFour = eliteFour;

@@ -25,7 +25,7 @@ public class LastEditorUI {
 
     public static boolean openLastUI(PlayerReference player) {
         Page page = LAST_OPENS.remove(player.uuid());
-        if(page != null) {
+        if (page != null) {
             AtlantisUI.open(player, page);
         }
         return page != null;
