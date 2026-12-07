@@ -71,7 +71,7 @@ public final class Buttons {
         return Button.builder()
                 .name("<red>Delete and Go Back")
                 .blankLoreLine()
-                .loreLines("<dark_gray>Requires a shift click")
+                .loreLine("<dark_gray>Requires a shift click")
                 .item(Blocks.BARRIER)
                 .index(index);
     }
@@ -112,7 +112,7 @@ public final class Buttons {
     public static Button.Builder number(String name, int value, int index) {
         return Button.builder()
                 .name("<yellow>" + name)
-                .loreLines("<gray>" + value)
+                .loreLine("<gray>" + value)
                 .item(Blocks.YELLOW_STAINED_GLASS_PANE)
                 .index(index);
     }
@@ -123,7 +123,7 @@ public final class Buttons {
     public static Button.Builder toggle(String name, boolean value, int index) {
         return Button.builder()
                 .name("<gold>" + name)
-                .loreLines("<gray>" + (value ? "Yes" : "No"))
+                .loreLine("<gray>" + (value ? "Yes" : "No"))
                 .item(Blocks.ORANGE_STAINED_GLASS_PANE)
                 .index(index);
     }
@@ -187,7 +187,7 @@ public final class Buttons {
     public static Button.Builder colourCycle(String colour, int index) {
         return Button.builder()
                 .name(colour + Colors.friendlyName(colour))
-                .loreLines("<dark_gray>Click to cycle")
+                .loreLine("<dark_gray>Click to cycle")
                 .item(Colors.wool(colour))
                 .index(index);
     }
@@ -199,7 +199,7 @@ public final class Buttons {
         if (value == null) {
             return Button.builder()
                     .name("<light_purple>" + name)
-                    .loreLines("<dark_red>No Category")
+                    .loreLine("<dark_red>No Category")
                     .item(Blocks.BARRIER)
                     .index(index);
         }
@@ -245,7 +245,7 @@ public final class Buttons {
     public static Button.Builder difficulty(Difficulty difficulty, Item item, int index) {
         return Button.builder()
                 .name(difficulty.formattedName())
-                .loreLines("<white>Wins for Reward: <gray>" + difficulty.winsForReward())
+                .loreLine("<white>Wins for Reward: <gray>" + difficulty.winsForReward())
                 .item(item)
                 .index(index);
     }

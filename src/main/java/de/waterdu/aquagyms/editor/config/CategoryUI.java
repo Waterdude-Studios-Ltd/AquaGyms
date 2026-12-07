@@ -56,9 +56,9 @@ public class CategoryUI implements Page {
                 var slot = i;
                 buttons.collect(Button.builder()
                         .name(category.name())
-                        .loreLines("<white>Display Index: <gray>" + category.displayIndex())
-                        .loreLines("<white>Gyms: <gray>" + (category.isGym() ? "Yes" : "No"))
-                        .loreLines("<white>Elite Fours: <gray>" + (category.isE4() ? "Yes" : "No"))
+                        .loreLine("<white>Display Index: <gray>" + category.displayIndex())
+                        .loreLine("<white>Gyms: <gray>" + (category.isGym() ? "Yes" : "No"))
+                        .loreLine("<white>Elite Fours: <gray>" + (category.isE4() ? "Yes" : "No"))
                         .item(category.itemField(0))
                         .index(i++)
                         .sync()
@@ -89,8 +89,8 @@ public class CategoryUI implements Page {
             buttons.collect(Buttons.item("Display Item", this.selection.displayItem(), 12).sync().onClick(click -> AtlantisUI.open(player, new ItemFieldUI("Display Item", this, this.selection, ReflectionUtils.declaredField(this.selection.getClass(), "displayItem")))));
             buttons.collect(Button.builder()
                     .name("<yellow>Display Index: <gray>" + this.selection.displayIndex())
-                    .loreLines("<dark_gray>Left click +1")
-                    .loreLines("<dark_gray>Shift click -1")
+                    .loreLine("<dark_gray>Left click +1")
+                    .loreLine("<dark_gray>Shift click -1")
                     .item(Blocks.YELLOW_STAINED_GLASS_PANE)
                     .index(19)
                     .sync()

@@ -86,8 +86,8 @@ public class DifficultyUI implements Page {
             buttons.collect(Buttons.colourCycle(this.selection.color(), 11).sync().onClick(click -> this.cycleColour(player)));
             buttons.collect(Button.builder()
                     .name("<yellow>Wins for Reward: <gray>" + this.selection.winsForReward())
-                    .loreLines("<dark_gray>Left click +1")
-                    .loreLines("<dark_gray>Shift click -1")
+                    .loreLine("<dark_gray>Left click +1")
+                    .loreLine("<dark_gray>Shift click -1")
                     .item(Blocks.YELLOW_STAINED_GLASS_PANE)
                     .index(12)
                     .sync()

@@ -144,7 +144,7 @@ public class GymDataUI implements GatedPage {
     private Button.Builder unsupportedButton(String name, int index) {
         return Button.builder()
                 .name("<dark_gray>" + name)
-                .loreLines("<gray>Not supported by this Pokémon mod")
+                .loreLine("<gray>Not supported by this Pokémon mod")
                 .item(Blocks.GRAY_STAINED_GLASS_PANE)
                 .index(index);
     }
@@ -175,7 +175,7 @@ public class GymDataUI implements GatedPage {
         }
         return Button.builder()
                 .name("<aqua>" + name)
-                .loreLines("<gray>" + value + " player leader" + (value == 1 ? "" : "s"))
+                .loreLine("<gray>" + value + " player leader" + (value == 1 ? "" : "s"))
                 .item(Items.DIAMOND)
                 .index(index);
     }
@@ -186,8 +186,8 @@ public class GymDataUI implements GatedPage {
         }
         return Button.builder()
                 .name("<light_purple>" + name)
-                .loreLines("<gray>" + value.pokemon().size() + " Pokémon")
-                .loreLines("<gray>" + (value.isLocked() ? "Locked" : "Unlocked"))
+                .loreLine("<gray>" + value.pokemon().size() + " Pokémon")
+                .loreLine("<gray>" + (value.isLocked() ? "Locked" : "Unlocked"))
                 .item(Mods.pokemon().pokeBallItem("poke_ball"))
                 .index(index);
     }

@@ -52,8 +52,8 @@ public class RewardCommand {
                 .name("<aqua>" + this.command)
                 .loreLines("<gray>Message: <white>" + this.message)
                 .loreLines("<gray>Description: <white>" + this.descriptor)
-                .loreLines("<gray>Weight: <white>" + this.weight)
-                .loreLines("<gray>Repeats: <white>" + this.repeat)
+                .loreLine("<gray>Weight: <white>" + this.weight)
+                .loreLine("<gray>Repeats: <white>" + this.repeat)
                 .item(Items.PAPER)
                 .index(index);
     }
