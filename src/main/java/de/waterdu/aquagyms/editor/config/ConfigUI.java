@@ -1,6 +1,7 @@
 package de.waterdu.aquagyms.editor.config;
 
 import de.waterdu.aquagyms.AquaGyms;
+import de.waterdu.aquagyms.editor.GatedPage;
 import de.waterdu.aquagyms.editor.PermGates;
 import de.waterdu.aquagyms.editor.StartUI;
 import de.waterdu.aquagyms.editor.generic.ColorFieldUI;
@@ -14,17 +15,17 @@ import de.waterdu.aquagyms.file.Settings;
 import de.waterdu.aquagyms.helper.Buttons;
 import de.waterdu.aquagyms.helper.ChatFormatting;
 import de.waterdu.aquagyms.helper.Config;
+import de.waterdu.aquagyms.helper.ReflectionHelper;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
 import de.waterdu.atlantis.ui.api.ButtonCollector;
-import de.waterdu.atlantis.ui.api.Click;
-import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
 import de.waterdu.atlantis.util.item.ConfigurableItemStack;
-import lombok.SneakyThrows;
 
-public class ConfigUI implements Page {
+import java.util.function.Consumer;
+
+public class ConfigUI implements GatedPage {
 
     private final int page;
 
@@ -37,119 +38,433 @@ public class ConfigUI implements Page {
     }
 
     @Override
+    public int gatePage() {
+        return this.page;
+    }
+
+    @Override
     public PageOptions options(PlayerReference player) {
-        return PageOptions.builder().rows(6).title("Config Editor").inventoryHidden(true).build();
+        return PageOptions.builder()
+                .rows(6)
+                .title("Config Editor")
+                .inventoryHidden(true)
+                .outsideScreenClick(LastEditorUI.saveOnOutsideClick(this))
+                .build();
     }
 
     @Override
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
-        Buttons.Gated fields = Buttons.gated(player, this, this.page);
+        Buttons.Gated fields = Buttons.gated(player, this);
         
         Settings config = Config.settings();
 
-        buttons.collect(Buttons.goBack(49));
+        buttons.collect(Buttons.goBack(49).sync().onClick(click -> AtlantisUI.open(player, new StartUI())));
 
         int i = 0;
         if (this.page == 0) {
             buttons.collect(fields.submenu("---", i++));
-            buttons.collect(fields.toggle("Log File Saves to Console", config.isShouldPrintSaveMessage(), i++));
-            buttons.collect(fields.submenu("Gym Difficulties", i++));
-            buttons.collect(fields.submenu("Elite Four Difficulties", i++));
-            buttons.collect(fields.submenu("Categories", i++));
-            buttons.collect(fields.number("Category UI Rows", config.getCategoryScreenRows(), i++));
-            buttons.collect(fields.number("Gym UI Rows", config.getGymScreenRows(), i++));
-            buttons.collect(fields.number("Badge UI Rows", config.getBadgeScreenRows(), i++));
-            buttons.collect(fields.number("Leader UI Rows", config.getLeadersScreenRows(), i++));
-            buttons.collect(fields.number("Manage Gym UI Rows", config.getManageGymsScreenRows(), i++));
-            buttons.collect(fields.toggle("Take Elite Four Badges on Lose", config.isTakeE4BadgesOnLose(), i++));
-            buttons.collect(fields.toggle("Take Elite Four Badges on Lose (Champion)", config.isTakeE4BadgesOnLoseToChampionOverride(), i++));
-            buttons.collect(fields.toggle("Force Same Elite Four Team", config.isForceSameTeam(), i++));
-            buttons.collect(fields.toggle("Team Change on Elite Four Checkpoint", config.isChangeOnCheckpoint(), i++));
-            buttons.collect(fields.toggle("Team Change Before Champion", config.isChangeBeforeChampion(), i++));
-            buttons.collect(fields.toggle("Champions Must Use Same Team", config.isChampionsMustUseTeamFromE4(), i++));
-            buttons.collect(fields.toggle("Announce Gym Open/Close", config.isAnnounceGymOpenClose(), i++));
-            buttons.collect(fields.number("Gym Open/Close Spam Until Kick", config.getGymOpenCloseSpamKick(), i++));
-            buttons.collect(this.getItemButton(player, "Previous Page Button", config.getLeftButtonItem(), i++));
-            buttons.collect(this.getItemButton(player, "Next Page Button", config.getRightButtonItem(), i++));
-            buttons.collect(fields.colour("Page Button Colour", config.getLeftRightButtonColour(), i++));
-            buttons.collect(this.getItemButton(player, "Category Button", config.getCategoryButtonItem(), i++));
-            buttons.collect(fields.colour("Category Button Colour", config.getCategoryButtonColour(), i++));
-            buttons.collect(fields.number("Category UI Back Button Index", config.getCategoryPageGoBackIndex(), i++));
-            buttons.collect(this.getItemButton(player, "Rules Button", config.getRulesButtonItem(), i++));
-            buttons.collect(this.getItemButton(player, "Warp Button", config.getWarpButtonItem(), i++));
-            buttons.collect(this.getItemButton(player, "Can't Warp Button", config.getCantWarpButtonItem(), i++));
-            buttons.collect(this.getItemButton(player, "Join Queue Button", config.getJoinQueueButtonItem(), i++));
-            buttons.collect(this.getItemButton(player, "Can't Queue Button", config.getNoQueueButtonItem(), i++));
-            buttons.collect(this.getItemButton(player, "Leave Queue Button", config.getLeaveQueueButtonItem(), i++));
-            buttons.collect(this.getItemButton(player, "Already Defeated Button", config.getAlreadyDefeatedButtonItem(), i++));
-            buttons.collect(this.getItemButton(player, "Gyms Button", config.getGymsButtonItem(), i++));
-            buttons.collect(fields.colour("Gyms Button Colour", config.getGymsButtonColour(), i++));
-            buttons.collect(this.getItemButton(player, "Elite Fours Button", config.getE4ButtonItem(), i++));
-            buttons.collect(fields.colour("Elite Fours Button Colour", config.getE4ButtonColour(), i++));
-            buttons.collect(this.getItemButton(player, "Elite Four Checkpoint Button", config.getE4CheckpointButtonItem(), i++));
-            buttons.collect(fields.colour("Elite Four Checkpoint Button Colour", config.getE4CheckpointButtonColour(), i++));
-            buttons.collect(this.getItemButton(player, "Open Gyms Button", config.getGymsOpenButtonItem(), i++));
-            buttons.collect(fields.colour("Open Gyms Button Colour", config.getGymsOpenButtonColour(), i++));
-            buttons.collect(this.getItemButton(player, "Close Gyms Button", config.getGymsClosedButtonItem(), i++));
-            buttons.collect(fields.colour("Close Gyms Button Colour", config.getGymsClosedButtonColour(), i++));
-            buttons.collect(fields.number("Queue Check Interval (ticks)", config.getQueueCheckInterval(), i++));
-            buttons.collect(fields.number("Queue Teleport Delay (milliseconds)", config.getQueueTeleportDelay(), i++));
-            buttons.collect(fields.number("Champion Validation Interval (ticks)", config.getChampionValidationInterval(), i++));
-            buttons.collect(fields.number("Team Select Time (seconds)", config.getTeamSelectTime(), i++));
+            buttons.collect(fields.toggle("Log File Saves to Console", config.isShouldPrintSaveMessage(), i++)
+                    .sync()
+                    .onClick(click -> this.toggle(player, settings -> settings.setShouldPrintSaveMessage(!settings.isShouldPrintSaveMessage())))
+            );
+            buttons.collect(fields.submenu("Gym Difficulties", i++)
+                    .sync()
+                    .onClick(click -> AtlantisUI.open(player, new DifficultyUI(this.page, false, null)))
+            );
+            buttons.collect(fields.submenu("Elite Four Difficulties", i++)
+                    .sync()
+                    .onClick(click -> AtlantisUI.open(player, new DifficultyUI(this.page, true, null)))
+            );
+            buttons.collect(fields.submenu("Categories", i++)
+                    .sync()
+                    .onClick(click -> AtlantisUI.open(player, new CategoryUI(this.page, null)))
+            );
+            buttons.collect(fields.number("Category UI Rows", config.getCategoryScreenRows(), i++)
+                    .sync()
+                    .onClick(click -> AtlantisUI.open(player, new NumericalFieldUI("Category UI Rows", this,
+                            Settings.class, ReflectionHelper.field(Settings.class, "categoryScreenRows"), 1, 2, 3)))
+            );
+            buttons.collect(fields.number("Gym UI Rows", config.getGymScreenRows(), i++)
+                    .sync()
+                    .onClick(click -> AtlantisUI.open(player, new NumericalFieldUI("Gym UI Rows", this,
+                            Settings.class, ReflectionHelper.field(Settings.class, "gymScreenRows"), 1, 2, 3)))
+            );
+            buttons.collect(fields.number("Badge UI Rows", config.getBadgeScreenRows(), i++)
+                    .sync()
+                    .onClick(click -> AtlantisUI.open(player, new NumericalFieldUI("Badge UI Rows", this,
+                            Settings.class, ReflectionHelper.field(Settings.class, "badgeScreenRows"), 1, 2, 3)))
+            );
+            buttons.collect(fields.number("Leader UI Rows", config.getLeadersScreenRows(), i++)
+                    .sync()
+                    .onClick(click -> AtlantisUI.open(player, new NumericalFieldUI("Leader UI Rows", this,
+                            Settings.class, ReflectionHelper.field(Settings.class, "leadersScreenRows"), 1, 2, 3)))
+            );
+            buttons.collect(fields.number("Manage Gym UI Rows", config.getManageGymsScreenRows(), i++)
+                    .sync()
+                    .onClick(click -> AtlantisUI.open(player, new NumericalFieldUI("Manage Gym UI Rows", this,
+                            Settings.class, ReflectionHelper.field(Settings.class, "manageGymsScreenRows"), 1, 2, 3)))
+            );
+            buttons.collect(fields.toggle("Take Elite Four Badges on Lose", config.isTakeE4BadgesOnLose(), i++)
+                    .sync()
+                    .onClick(click -> this.toggle(player, settings -> settings.setTakeE4BadgesOnLose(!settings.isTakeE4BadgesOnLose())))
+            );
+            buttons.collect(fields.toggle("Take Elite Four Badges on Lose (Champion)", config.isTakeE4BadgesOnLoseToChampionOverride(), i++)
+                    .sync()
+                    .onClick(click -> this.toggle(player, settings -> settings.setTakeE4BadgesOnLoseToChampionOverride(!settings.isTakeE4BadgesOnLoseToChampionOverride())))
+            );
+            buttons.collect(fields.toggle("Force Same Elite Four Team", config.isForceSameTeam(), i++)
+                    .sync()
+                    .onClick(click -> this.toggle(player, settings -> settings.forceSameTeam = !settings.forceSameTeam))
+            );
+            buttons.collect(fields.toggle("Team Change on Elite Four Checkpoint", config.isChangeOnCheckpoint(), i++)
+                    .sync()
+                    .onClick(click -> this.toggle(player, settings -> settings.changeOnCheckpoint = !settings.changeOnCheckpoint))
+            );
+            buttons.collect(fields.toggle("Team Change Before Champion", config.isChangeBeforeChampion(), i++)
+                    .sync()
+                    .onClick(click -> this.toggle(player, settings -> settings.changeBeforeChampion = !settings.changeBeforeChampion))
+            );
+            buttons.collect(fields.toggle("Champions Must Use Same Team", config.isChampionsMustUseTeamFromE4(), i++)
+                    .sync()
+                    .onClick(click -> this.toggle(player, settings -> settings.championsMustUseTeamFromE4 = !settings.championsMustUseTeamFromE4))
+            );
+            buttons.collect(fields.toggle("Announce Gym Open/Close", config.isAnnounceGymOpenClose(), i++)
+                    .sync()
+                    .onClick(click -> this.toggle(player, settings -> settings.announceGymOpenClose = !settings.announceGymOpenClose))
+            );
+            buttons.collect(fields.number("Gym Open/Close Spam Until Kick", config.getGymOpenCloseSpamKick(), i++)
+                    .sync()
+                    .onClick(click -> AtlantisUI.open(player, new NumericalFieldUI("Gym Open/Close Spam Until Kick", this,
+                            Settings.class, ReflectionHelper.field(Settings.class, "gymOpenCloseSpamKick"), 1, 2, 3)))
+            );
+            buttons.collect(this.getItemButton(player, "Previous Page Button", config.getLeftButtonItem(), i++)
+                    .sync()
+                    .onClick(click -> AtlantisUI.open(player, new ItemFieldUI("Previous Page Button", this,
+                            Settings.class, ReflectionHelper.field(Settings.class, "leftButtonItem"))))
+            );
+            buttons.collect(this.getItemButton(player, "Next Page Button", config.getRightButtonItem(), i++)
+                    .sync()
+                    .onClick(click -> AtlantisUI.open(player, new ItemFieldUI("Next Page Button", this,
+                            Settings.class, ReflectionHelper.field(Settings.class, "rightButtonItem"))))
+            );
+            buttons.collect(fields.colour("Page Button Colour", config.getLeftRightButtonColour(), i++)
+                    .sync()
+                    .onClick(click -> AtlantisUI.open(player, new ColorFieldUI("Page Button Colour", this,
+                            Settings.class, ReflectionHelper.field(Settings.class, "leftRightButtonColour"))))
+            );
+            buttons.collect(this.getItemButton(player, "Category Button", config.getCategoryButtonItem(), i++)
+                    .sync()
+                    .onClick(click -> AtlantisUI.open(player, new ItemFieldUI("Category Button", this,
+                            Settings.class, ReflectionHelper.field(Settings.class, "categoryButtonItem"))))
+            );
+            buttons.collect(fields.colour("Category Button Colour", config.getCategoryButtonColour(), i++)
+                    .sync()
+                    .onClick(click -> AtlantisUI.open(player, new ColorFieldUI("Category Button Colour", this,
+                            Settings.class, ReflectionHelper.field(Settings.class, "categoryButtonColour"))))
+            );
+            buttons.collect(fields.number("Category UI Back Button Index", config.getCategoryPageGoBackIndex(), i++)
+                    .sync()
+                    .onClick(click -> AtlantisUI.open(player, new SlotFieldUI("Category UI Back Button Index", this,
+                            Settings.class, ReflectionHelper.field(Settings.class, "categoryPageGoBackIndex"))))
+            );
+            buttons.collect(this.getItemButton(player, "Rules Button", config.getRulesButtonItem(), i++)
+                    .sync()
+                    .onClick(click -> AtlantisUI.open(player, new ItemFieldUI("Rules Button", this,
+                            Settings.class, ReflectionHelper.field(Settings.class, "rulesButtonItem"))))
+            );
+            buttons.collect(this.getItemButton(player, "Warp Button", config.getWarpButtonItem(), i++)
+                    .sync()
+                    .onClick(click -> AtlantisUI.open(player, new ItemFieldUI("Warp Button", this,
+                            Settings.class, ReflectionHelper.field(Settings.class, "warpButtonItem"))))
+            );
+            buttons.collect(this.getItemButton(player, "Can't Warp Button", config.getCantWarpButtonItem(), i++)
+                    .sync()
+                    .onClick(click -> AtlantisUI.open(player, new ItemFieldUI("Can't Warp Button", this,
+                            Settings.class, ReflectionHelper.field(Settings.class, "cantWarpButtonItem"))))
+            );
+            buttons.collect(this.getItemButton(player, "Join Queue Button", config.getJoinQueueButtonItem(), i++)
+                    .sync()
+                    .onClick(click -> AtlantisUI.open(player, new ItemFieldUI("Join Queue Button", this,
+                            Settings.class, ReflectionHelper.field(Settings.class, "joinQueueButtonItem"))))
+            );
+            buttons.collect(this.getItemButton(player, "Can't Queue Button", config.getNoQueueButtonItem(), i++)
+                    .sync()
+                    .onClick(click -> AtlantisUI.open(player, new ItemFieldUI("Can't Queue Button", this,
+                            Settings.class, ReflectionHelper.field(Settings.class, "noQueueButtonItem"))))
+            );
+            buttons.collect(this.getItemButton(player, "Leave Queue Button", config.getLeaveQueueButtonItem(), i++)
+                    .sync()
+                    .onClick(click -> AtlantisUI.open(player, new ItemFieldUI("Leave Queue Button", this,
+                            Settings.class, ReflectionHelper.field(Settings.class, "leaveQueueButtonItem"))))
+            );
+            buttons.collect(this.getItemButton(player, "Already Defeated Button", config.getAlreadyDefeatedButtonItem(), i++)
+                    .sync()
+                    .onClick(click -> AtlantisUI.open(player, new ItemFieldUI("Already Defeated Button", this,
+                            Settings.class, ReflectionHelper.field(Settings.class, "alreadyDefeatedButtonItem"))))
+            );
+            buttons.collect(this.getItemButton(player, "Gyms Button", config.getGymsButtonItem(), i++)
+                    .sync()
+                    .onClick(click -> AtlantisUI.open(player, new ItemFieldUI("Gyms Button", this,
+                            Settings.class, ReflectionHelper.field(Settings.class, "gymsButtonItem"))))
+            );
+            buttons.collect(fields.colour("Gyms Button Colour", config.getGymsButtonColour(), i++)
+                    .sync()
+                    .onClick(click -> AtlantisUI.open(player, new ColorFieldUI("Gyms Button Colour", this,
+                            Settings.class, ReflectionHelper.field(Settings.class, "gymsButtonColour"))))
+            );
+            buttons.collect(this.getItemButton(player, "Elite Fours Button", config.getE4ButtonItem(), i++)
+                    .sync()
+                    .onClick(click -> AtlantisUI.open(player, new ItemFieldUI("Elite Fours Button", this,
+                            Settings.class, ReflectionHelper.field(Settings.class, "e4ButtonItem"))))
+            );
+            buttons.collect(fields.colour("Elite Fours Button Colour", config.getE4ButtonColour(), i++)
+                    .sync()
+                    .onClick(click -> AtlantisUI.open(player, new ColorFieldUI("Elite Fours Button Colour", this,
+                            Settings.class, ReflectionHelper.field(Settings.class, "e4ButtonColour"))))
+            );
+            buttons.collect(this.getItemButton(player, "Elite Four Checkpoint Button", config.getE4CheckpointButtonItem(), i++)
+                    .sync()
+                    .onClick(click -> AtlantisUI.open(player, new ItemFieldUI("Elite Four Checkpoint Button", this,
+                            Settings.class, ReflectionHelper.field(Settings.class, "e4CheckpointButtonItem"))))
+            );
+            buttons.collect(fields.colour("Elite Four Checkpoint Button Colour", config.getE4CheckpointButtonColour(), i++)
+                    .sync()
+                    .onClick(click -> AtlantisUI.open(player, new ColorFieldUI("Elite Four Checkpoint Button Colour", this,
+                            Settings.class, ReflectionHelper.field(Settings.class, "e4CheckpointButtonColour"))))
+            );
+            buttons.collect(this.getItemButton(player, "Open Gyms Button", config.getGymsOpenButtonItem(), i++)
+                    .sync()
+                    .onClick(click -> AtlantisUI.open(player, new ItemFieldUI("Open Gyms Button", this,
+                            Settings.class, ReflectionHelper.field(Settings.class, "gymsOpenButtonItem"))))
+            );
+            buttons.collect(fields.colour("Open Gyms Button Colour", config.getGymsOpenButtonColour(), i++)
+                    .sync()
+                    .onClick(click -> AtlantisUI.open(player, new ColorFieldUI("Open Gyms Button Colour", this,
+                            Settings.class, ReflectionHelper.field(Settings.class, "gymsOpenButtonColour"))))
+            );
+            buttons.collect(this.getItemButton(player, "Close Gyms Button", config.getGymsClosedButtonItem(), i++)
+                    .sync()
+                    .onClick(click -> AtlantisUI.open(player, new ItemFieldUI("Close Gyms Button", this,
+                            Settings.class, ReflectionHelper.field(Settings.class, "gymsClosedButtonItem"))))
+            );
+            buttons.collect(fields.colour("Close Gyms Button Colour", config.getGymsClosedButtonColour(), i++)
+                    .sync()
+                    .onClick(click -> AtlantisUI.open(player, new ColorFieldUI("Close Gyms Button Colour", this,
+                            Settings.class, ReflectionHelper.field(Settings.class, "gymsClosedButtonColour"))))
+            );
+            buttons.collect(fields.number("Queue Check Interval (ticks)", config.getQueueCheckInterval(), i++)
+                    .sync()
+                    .onClick(click -> AtlantisUI.open(player, new NumericalFieldUI("Queue Check Interval (ticks)", this,
+                            Settings.class, ReflectionHelper.field(Settings.class, "queueCheckInterval"), 20, 40, 60)))
+            );
+            buttons.collect(fields.number("Queue Teleport Delay (milliseconds)", config.getQueueTeleportDelay(), i++)
+                    .sync()
+                    .onClick(click -> AtlantisUI.open(player, new NumericalFieldUI("Queue Teleport Delay (milliseconds)", this,
+                            Settings.class, ReflectionHelper.field(Settings.class, "queueTeleportDelay"), 500, 1000, 2000)))
+            );
+            buttons.collect(fields.number("Champion Validation Interval (ticks)", config.getChampionValidationInterval(), i++)
+                    .sync()
+                    .onClick(click -> AtlantisUI.open(player, new NumericalFieldUI("Champion Validation Interval (ticks)", this,
+                            Settings.class, ReflectionHelper.field(Settings.class, "championValidationInterval"), 200, 600, 1200)))
+            );
+            buttons.collect(fields.number("Team Select Time (seconds)", config.getTeamSelectTime(), i++)
+                    .sync()
+                    .onClick(click -> AtlantisUI.open(player, new NumericalFieldUI("Team Select Time (seconds)", this,
+                            Settings.class, ReflectionHelper.field(Settings.class, "teamSelectTime"), 5, 10, 20)))
+            );
             
-            buttons.collect(Buttons.editorNextPage(53));
+            buttons.collect(Buttons.editorNextPage(53).sync().onClick(click -> AtlantisUI.open(player, new ConfigUI(1))));
         } else if (this.page == 1) {
-            buttons.collect(fields.number("Turn Time (seconds)", config.getTurnTime(), i++));
-            buttons.collect(fields.number("Champion Inactivity Demote Time (hours)", config.getChampionNoLoginDemoteHours(), i++));
-            buttons.collect(fields.number("Gym Leader Reward Interval (hours)", config.getRewardIntervalHours(), i++));
-            buttons.collect(fields.number("Gym Leader Reward Count", config.getWeightedRewardsCount(), i++));
-            buttons.collect(fields.submenu("Highest Leader Winrate Rewards", i++));
-            buttons.collect(fields.number("Gym Leader Reward Win Minimum", config.getWinPercentageMatchMinimum(), i++));
-            buttons.collect(fields.submenu("Most Gym Battles Rewards", i++));
-            buttons.collect(fields.submenu("Active Leader Rewards", i++));
-            buttons.collect(fields.toggle("Show Supporter Join Messages", config.isShowJoinMessages(), i++));
-            buttons.collect(fields.toggle("Skip to Gym Selection", config.isSkipToGyms(), i++));
-            buttons.collect(fields.toggle("Skip to Elite Four Selection", config.isSkipToEliteFours(), i++));
-            buttons.collect(fields.toggle("Show Leader Win/Loss Stats", config.isShowLeaderStats(), i++));
-            buttons.collect(fields.toggle("Challenger Loses on Endbattle/Disconnect", config.isChallengerLoseOnEndbattle(), i++));
-            buttons.collect(fields.toggle("Challenger Draws on Endbattle/Disconnect", config.isStalemateOnEndbattle(), i++));
-            buttons.collect(fields.toggle("Gym Leaders Can Use Remove Cooldown", config.isRemoveCooldownLeaders(), i++));
-            buttons.collect(fields.toggle("Gym Leaders Can Use Badges Other", config.isBadgesLeaders(), i++));
-            buttons.collect(fields.text("Command Name", config.command, i++));
-            buttons.collect(fields.text("Command Aliases (CSV)", config.aliases, i++));
-            buttons.collect(fields.toggle("Reset Leader Stats On Reward", config.resetStats, i++));
-            buttons.collect(fields.toggle("Give Leader Rewards", config.giveLeaderRewards, i++));
-            buttons.collect(fields.number("Challenge Expiry Time (seconds)", config.getChallengeExpiryTime(), i++));
-            buttons.collect(fields.toggle("Challengers Skip Team Selection", config.challengersSkipTeamSelection, i++));
-            buttons.collect(fields.toggle("Allow Illegal Stats", config.allowIllegalStats, i++));
-            buttons.collect(this.getItemButton(player, "Go Back Button", config.getGoBackButton(), i++));
-            buttons.collect(fields.toggle("Can Leaders Level In Battle", config.leadersLevelInBattle, i++));
-            buttons.collect(fields.toggle("Can Players Level In Battle", config.playersLevelInBattle, i++));
-            buttons.collect(fields.submenu("Gym UI Slots", i++));
-            buttons.collect(fields.submenu("Elite Four UI Slots", i++));
-            buttons.collect(fields.number("Prev Page Gyms Index", config.prevPageGymsIndex, i++));
-            buttons.collect(fields.number("Next Page Gyms Index", config.nextPageGymsIndex, i++));
-            buttons.collect(fields.number("Categories Gyms Index", config.categoriesGymsIndex, i++));
-            buttons.collect(fields.number("Prev Page Elite Fours Index", config.prevPageE4Index, i++));
-            buttons.collect(fields.number("Next Page Elite Fours Index", config.nextPageE4Index, i++));
-            buttons.collect(fields.number("Categories Elite Fours Index", config.categoriesE4Index, i++));
-            buttons.collect(fields.toggle("Leaders Have /ag givegymbadge", config.leadersHaveGiveGymBadge, i++));
-            buttons.collect(fields.toggle("Leaders Have /ag takegymbadge", config.leadersHaveTakeGymBadge, i++));
-            buttons.collect(fields.toggle("Challenger Loses on Disqualify", config.isChallengerLoseOnDisqualify(), i++));
-            buttons.collect(fields.toggle("Challenger Draws on Disqualify", config.isStalemateOnDisqualify(), i++));
-            buttons.collect(fields.toggle("Allow /endbattle", config.allowEndBattle, i++));
-            buttons.collect(fields.number("E4 UI Rows", config.getE4ScreenRows(), i++));
-            buttons.collect(fields.toggle("Allow /endbattle as Challenger", config.allowEndBattleChallenger, i++));
+            buttons.collect(fields.number("Turn Time (seconds)", config.getTurnTime(), i++)
+                    .sync()
+                    .onClick(click -> AtlantisUI.open(player, new NumericalFieldUI("Turn Time (seconds)", this,
+                            Settings.class, ReflectionHelper.field(Settings.class, "turnTime"), 5, 10, 20)))
+            );
+            buttons.collect(fields.number("Champion Inactivity Demote Time (hours)", config.getChampionNoLoginDemoteHours(), i++)
+                    .sync()
+                    .onClick(click -> AtlantisUI.open(player, new NumericalFieldUI("Champion Inactivity Demote Time (hours)", this,
+                            Settings.class, ReflectionHelper.field(Settings.class, "championNoLoginDemoteHours"), 1, 4, 12)))
+            );
+            buttons.collect(fields.number("Gym Leader Reward Interval (hours)", config.getRewardIntervalHours(), i++)
+                    .sync()
+                    .onClick(click -> AtlantisUI.open(player, new NumericalFieldUI("Gym Leader Reward Interval (hours)", this,
+                            Settings.class, ReflectionHelper.field(Settings.class, "rewardIntervalHours"), 1, 4, 12)))
+            );
+            buttons.collect(fields.number("Gym Leader Reward Count", config.getWeightedRewardsCount(), i++)
+                    .sync()
+                    .onClick(click -> AtlantisUI.open(player, new NumericalFieldUI("Gym Leader Reward Count", this,
+                            Settings.class, ReflectionHelper.field(Settings.class, "weightedRewardsCount"), 1, 2, 3)))
+            );
+            buttons.collect(fields.submenu("Highest Leader Winrate Rewards", i++)
+                    .sync()
+                    .onClick(click -> AtlantisUI.open(player, new RewardsUI(this, Config.settings().highestWinPercentageRewards)))
+            );
+            buttons.collect(fields.number("Gym Leader Reward Win Minimum", config.getWinPercentageMatchMinimum(), i++)
+                    .sync()
+                    .onClick(click -> AtlantisUI.open(player, new NumericalFieldUI("Gym Leader Reward Win Minimum", this,
+                            Settings.class, ReflectionHelper.field(Settings.class, "winPercentageMatchMinimum"), 1, 2, 3)))
+            );
+            buttons.collect(fields.submenu("Most Gym Battles Rewards", i++)
+                    .sync()
+                    .onClick(click -> AtlantisUI.open(player, new RewardsUI(this, Config.settings().highestBattleCountRewards)))
+            );
+            buttons.collect(fields.submenu("Active Leader Rewards", i++)
+                    .sync()
+                    .onClick(click -> AtlantisUI.open(player, new RewardsUI(this, Config.settings().winThresholdRewards)))
+            );
+            buttons.collect(fields.toggle("Show Supporter Join Messages", config.isShowJoinMessages(), i++)
+                    .sync()
+                    .onClick(click -> this.toggle(player, settings -> settings.showJoinMessages = !settings.showJoinMessages))
+            );
+            buttons.collect(fields.toggle("Skip to Gym Selection", config.isSkipToGyms(), i++)
+                    .sync()
+                    .onClick(click -> this.toggle(player, settings -> settings.skipToGyms = !settings.skipToGyms))
+            );
+            buttons.collect(fields.toggle("Skip to Elite Four Selection", config.isSkipToEliteFours(), i++)
+                    .sync()
+                    .onClick(click -> this.toggle(player, settings -> settings.skipToEliteFours = !settings.skipToEliteFours))
+            );
+            buttons.collect(fields.toggle("Show Leader Win/Loss Stats", config.isShowLeaderStats(), i++)
+                    .sync()
+                    .onClick(click -> this.toggle(player, settings -> settings.showLeaderStats = !settings.showLeaderStats))
+            );
+            buttons.collect(fields.toggle("Challenger Loses on Endbattle/Disconnect", config.isChallengerLoseOnEndbattle(), i++)
+                    .sync()
+                    .onClick(click -> this.toggle(player, settings -> settings.challengerLoseOnEndbattle = !settings.challengerLoseOnEndbattle))
+            );
+            buttons.collect(fields.toggle("Challenger Draws on Endbattle/Disconnect", config.isStalemateOnEndbattle(), i++)
+                    .sync()
+                    .onClick(click -> this.toggle(player, settings -> settings.stalemateOnEndbattle = !settings.stalemateOnEndbattle))
+            );
+            buttons.collect(fields.toggle("Gym Leaders Can Use Remove Cooldown", config.isRemoveCooldownLeaders(), i++)
+                    .sync()
+                    .onClick(click -> this.toggle(player, settings -> settings.removeCooldownLeaders = !settings.removeCooldownLeaders))
+            );
+            buttons.collect(fields.toggle("Gym Leaders Can Use Badges Other", config.isBadgesLeaders(), i++)
+                    .sync()
+                    .onClick(click -> this.toggle(player, settings -> settings.badgesLeaders = !settings.badgesLeaders))
+            );
+            buttons.collect(fields.text("Command Name", config.command, i++)
+                    .sync()
+                    .onClick(click -> AquaGyms.TEXT_LISTENER.put(player, Settings.class, ReflectionHelper.field(Settings.class, "command"), this))
+            );
+            buttons.collect(fields.text("Command Aliases (CSV)", config.aliases, i++)
+                    .sync()
+                    .onClick(click -> AquaGyms.TEXT_LISTENER.put(player, Settings.class, ReflectionHelper.field(Settings.class, "aliases"), this))
+            );
+            buttons.collect(fields.toggle("Reset Leader Stats On Reward", config.resetStats, i++)
+                    .sync()
+                    .onClick(click -> this.toggle(player, settings -> settings.resetStats = !settings.resetStats))
+            );
+            buttons.collect(fields.toggle("Give Leader Rewards", config.giveLeaderRewards, i++)
+                    .sync()
+                    .onClick(click -> this.toggle(player, settings -> settings.giveLeaderRewards = !settings.giveLeaderRewards))
+            );
+            buttons.collect(fields.number("Challenge Expiry Time (seconds)", config.getChallengeExpiryTime(), i++)
+                    .sync()
+                    .onClick(click -> AtlantisUI.open(player, new NumericalFieldUI("Challenge Expiry Time (seconds)", this,
+                            Settings.class, ReflectionHelper.field(Settings.class, "challengeExpiryTime"), 1, 5, 10)))
+            );
+            buttons.collect(fields.toggle("Challengers Skip Team Selection", config.challengersSkipTeamSelection, i++)
+                    .sync()
+                    .onClick(click -> this.toggle(player, settings -> settings.challengersSkipTeamSelection = !settings.challengersSkipTeamSelection))
+            );
+            buttons.collect(fields.toggle("Allow Illegal Stats", config.allowIllegalStats, i++)
+                    .sync()
+                    .onClick(click -> this.toggle(player, settings -> settings.allowIllegalStats = !settings.allowIllegalStats))
+            );
+            buttons.collect(this.getItemButton(player, "Go Back Button", config.getGoBackButton(), i++)
+                    .sync()
+                    .onClick(click -> AtlantisUI.open(player, new ItemFieldUI("Go Back Button", this,
+                            Settings.class, ReflectionHelper.field(Settings.class, "goBackButton"))))
+            );
+            buttons.collect(fields.toggle("Can Leaders Level In Battle", config.leadersLevelInBattle, i++)
+                    .sync()
+                    .onClick(click -> this.toggle(player, settings -> settings.leadersLevelInBattle = !settings.leadersLevelInBattle))
+            );
+            buttons.collect(fields.toggle("Can Players Level In Battle", config.playersLevelInBattle, i++)
+                    .sync()
+                    .onClick(click -> this.toggle(player, settings -> settings.playersLevelInBattle = !settings.playersLevelInBattle))
+            );
+            buttons.collect(fields.submenu("Gym UI Slots", i++)
+                    .sync()
+                    .onClick(click -> AtlantisUI.open(player, new SlotListFieldUI("Gym UI Slots", this,
+                            Settings.class, ReflectionHelper.field(Settings.class, "gymSlots"))))
+            );
+            buttons.collect(fields.submenu("Elite Four UI Slots", i++)
+                    .sync()
+                    .onClick(click -> AtlantisUI.open(player, new SlotListFieldUI("Elite Four UI Slots", this,
+                            Settings.class, ReflectionHelper.field(Settings.class, "e4Slots"))))
+            );
+            buttons.collect(fields.number("Prev Page Gyms Index", config.prevPageGymsIndex, i++)
+                    .sync()
+                    .onClick(click -> AtlantisUI.open(player, new SlotFieldUI("Prev Page Gyms Index", this,
+                            Settings.class, ReflectionHelper.field(Settings.class, "prevPageGymsIndex"))))
+            );
+            buttons.collect(fields.number("Next Page Gyms Index", config.nextPageGymsIndex, i++)
+                    .sync()
+                    .onClick(click -> AtlantisUI.open(player, new SlotFieldUI("Next Page Gyms Index", this,
+                            Settings.class, ReflectionHelper.field(Settings.class, "nextPageGymsIndex"))))
+            );
+            buttons.collect(fields.number("Categories Gyms Index", config.categoriesGymsIndex, i++)
+                    .sync()
+                    .onClick(click -> AtlantisUI.open(player, new SlotFieldUI("Categories Gyms Index", this,
+                            Settings.class, ReflectionHelper.field(Settings.class, "categoriesGymsIndex"))))
+            );
+            buttons.collect(fields.number("Prev Page Elite Fours Index", config.prevPageE4Index, i++)
+                    .sync()
+                    .onClick(click -> AtlantisUI.open(player, new SlotFieldUI("Prev Page Elite Fours Index", this,
+                            Settings.class, ReflectionHelper.field(Settings.class, "prevPageE4Index"))))
+            );
+            buttons.collect(fields.number("Next Page Elite Fours Index", config.nextPageE4Index, i++)
+                    .sync()
+                    .onClick(click -> AtlantisUI.open(player, new SlotFieldUI("Next Page Elite Fours Index", this,
+                            Settings.class, ReflectionHelper.field(Settings.class, "nextPageE4Index"))))
+            );
+            buttons.collect(fields.number("Categories Elite Fours Index", config.categoriesE4Index, i++)
+                    .sync()
+                    .onClick(click -> AtlantisUI.open(player, new SlotFieldUI("Categories Elite Fours Index", this,
+                            Settings.class, ReflectionHelper.field(Settings.class, "categoriesE4Index"))))
+            );
+            buttons.collect(fields.toggle("Leaders Have /ag givegymbadge", config.leadersHaveGiveGymBadge, i++)
+                    .sync()
+                    .onClick(click -> this.toggle(player, settings -> settings.leadersHaveGiveGymBadge = !settings.leadersHaveGiveGymBadge))
+            );
+            buttons.collect(fields.toggle("Leaders Have /ag takegymbadge", config.leadersHaveTakeGymBadge, i++)
+                    .sync()
+                    .onClick(click -> this.toggle(player, settings -> settings.leadersHaveTakeGymBadge = !settings.leadersHaveTakeGymBadge))
+            );
+            buttons.collect(fields.toggle("Challenger Loses on Disqualify", config.isChallengerLoseOnDisqualify(), i++)
+                    .sync()
+                    .onClick(click -> this.toggle(player, settings -> settings.challengerLoseOnDisqualify = !settings.challengerLoseOnDisqualify))
+            );
+            buttons.collect(fields.toggle("Challenger Draws on Disqualify", config.isStalemateOnDisqualify(), i++)
+                    .sync()
+                    .onClick(click -> this.toggle(player, settings -> settings.stalemateOnDisqualify = !settings.stalemateOnDisqualify))
+            );
+            buttons.collect(fields.toggle("Allow /endbattle", config.allowEndBattle, i++)
+                    .sync()
+                    .onClick(click -> this.toggle(player, settings -> settings.allowEndBattle = !settings.allowEndBattle))
+            );
+            buttons.collect(fields.number("E4 UI Rows", config.getE4ScreenRows(), i++)
+                    .sync()
+                    .onClick(click -> AtlantisUI.open(player, new NumericalFieldUI("E4 UI Rows", this,
+                            Settings.class, ReflectionHelper.field(Settings.class, "e4ScreenRows"), 1, 2, 3)))
+            );
+            buttons.collect(fields.toggle("Allow /endbattle as Challenger", config.allowEndBattleChallenger, i++)
+                    .sync()
+                    .onClick(click -> this.toggle(player, settings -> settings.allowEndBattleChallenger = !settings.allowEndBattleChallenger))
+            );
 
-            buttons.collect(Buttons.editorNextPage(53));
-            buttons.collect(Buttons.editorPreviousPage(45));
+            buttons.collect(Buttons.editorNextPage(53).sync().onClick(click -> AtlantisUI.open(player, new ConfigUI(2))));
+            buttons.collect(Buttons.editorPreviousPage(45).sync().onClick(click -> AtlantisUI.open(player, new ConfigUI(0))));
         } else if (this.page == 2) {
 
-            buttons.collect(Buttons.editorPreviousPage(45));
+            buttons.collect(Buttons.editorPreviousPage(45).sync().onClick(click -> AtlantisUI.open(player, new ConfigUI(1))));
         }
     }
 
-    private Button getItemButton(PlayerReference player, String name, ConfigurableItemStack value, int index) {
+    private Button.Builder getItemButton(PlayerReference player, String name, ConfigurableItemStack value, int index) {
         if (!PermGates.hasPermission(player, this, this.page, index)) {
             return Buttons.noPermission(index);
         }
@@ -157,406 +472,12 @@ public class ConfigUI implements Page {
                 .name(ChatFormatting.AQUA + name)
                 .lore(ChatFormatting.RESET + "" + ChatFormatting.GRAY + value.originalString())
                 .item(value)
-                .index(index)
-                .build();
+                .index(index);
     }
 
-    @SneakyThrows
-    @Override
-    public void onButtonClick(PlayerReference player, int index, Click click) {
-        if (!PermGates.hasPermission(player, this, this.page, index)) {
-            return;
-        }
-        if (index == -999) {
-            LastEditorUI.saveLastUI(player, this);
-            return;
-        }
-        if (index == 49) {
-            AtlantisUI.open(player, new StartUI());
-        } else {
-            Settings config = Config.settings();
-            if (this.page == 0) {
-                switch (index) {
-                    case 1:
-                        config.setShouldPrintSaveMessage(!config.isShouldPrintSaveMessage());
-                        AquaGyms.CONFIG.save(Settings.class);
-                        AtlantisUI.open(player, new ConfigUI(this.page));
-                        break;
-                    case 2:
-                        AtlantisUI.open(player, new DifficultyUI(this.page, false, null));
-                        break;
-                    case 3:
-                        AtlantisUI.open(player, new DifficultyUI(this.page, true, null));
-                        break;
-                    case 4:
-                        AtlantisUI.open(player, new CategoryUI(this.page, null));
-                        break;
-                    case 5:
-                        AtlantisUI.open(player, new NumericalFieldUI("Category UI Rows", this,
-                                Settings.class, Settings.class.getDeclaredField("categoryScreenRows"), 1, 2, 3));
-                        break;
-                    case 6:
-                        AtlantisUI.open(player, new NumericalFieldUI("Gym UI Rows", this,
-                                Settings.class, Settings.class.getDeclaredField("gymScreenRows"), 1, 2, 3));
-                        break;
-                    case 7:
-                        AtlantisUI.open(player, new NumericalFieldUI("Badge UI Rows", this,
-                                Settings.class, Settings.class.getDeclaredField("badgeScreenRows"), 1, 2, 3));
-                        break;
-                    case 8:
-                        AtlantisUI.open(player, new NumericalFieldUI("Leader UI Rows", this,
-                                Settings.class, Settings.class.getDeclaredField("leadersScreenRows"), 1, 2, 3));
-                        break;
-                    case 9:
-                        AtlantisUI.open(player, new NumericalFieldUI("Manage Gym UI Rows", this,
-                                Settings.class, Settings.class.getDeclaredField("manageGymsScreenRows"), 1, 2, 3));
-                        break;
-                    case 10:
-                        config.setTakeE4BadgesOnLose(!config.isTakeE4BadgesOnLose());
-                        AquaGyms.CONFIG.save(Settings.class);
-                        AtlantisUI.open(player, new ConfigUI(this.page));
-                        break;
-                    case 11:
-                        config.setTakeE4BadgesOnLoseToChampionOverride(!config.isTakeE4BadgesOnLoseToChampionOverride());
-                        AquaGyms.CONFIG.save(Settings.class);
-                        AtlantisUI.open(player, new ConfigUI(this.page));
-                        break;
-                    case 12:
-                        config.forceSameTeam = !config.forceSameTeam;
-                        AquaGyms.CONFIG.save(Settings.class);
-                        AtlantisUI.open(player, new ConfigUI(this.page));
-                        break;
-                    case 13:
-                        config.changeOnCheckpoint = !config.changeOnCheckpoint;
-                        AquaGyms.CONFIG.save(Settings.class);
-                        AtlantisUI.open(player, new ConfigUI(this.page));
-                        break;
-                    case 14:
-                        config.changeBeforeChampion = !config.changeBeforeChampion;
-                        AquaGyms.CONFIG.save(Settings.class);
-                        AtlantisUI.open(player, new ConfigUI(this.page));
-                        break;
-                    case 15:
-                        config.championsMustUseTeamFromE4 = !config.championsMustUseTeamFromE4;
-                        AquaGyms.CONFIG.save(Settings.class);
-                        AtlantisUI.open(player, new ConfigUI(this.page));
-                        break;
-                    case 16:
-                        config.announceGymOpenClose = !config.announceGymOpenClose;
-                        AquaGyms.CONFIG.save(Settings.class);
-                        AtlantisUI.open(player, new ConfigUI(this.page));
-                        break;
-                    case 17:
-                        AtlantisUI.open(player, new NumericalFieldUI("Gym Open/Close Spam Until Kick", this,
-                                Settings.class, Settings.class.getDeclaredField("gymOpenCloseSpamKick"), 1, 2, 3));
-                        break;
-                    case 18:
-                        AtlantisUI.open(player, new ItemFieldUI("Previous Page Button", this,
-                                Settings.class, Settings.class.getDeclaredField("leftButtonItem")));
-                        break;
-                    case 19:
-                        AtlantisUI.open(player, new ItemFieldUI("Next Page Button", this,
-                                Settings.class, Settings.class.getDeclaredField("rightButtonItem")));
-                        break;
-                    case 20:
-                        AtlantisUI.open(player, new ColorFieldUI("Page Button Colour", this,
-                                Settings.class, Settings.class.getDeclaredField("leftRightButtonColour")));
-                        break;
-                    case 21:
-                        AtlantisUI.open(player, new ItemFieldUI("Category Button", this,
-                                Settings.class, Settings.class.getDeclaredField("categoryButtonItem")));
-                        break;
-                    case 22:
-                        AtlantisUI.open(player, new ColorFieldUI("Category Button Colour", this,
-                                Settings.class, Settings.class.getDeclaredField("categoryButtonColour")));
-                        break;
-                    case 23:
-                        AtlantisUI.open(player, new SlotFieldUI("Category UI Back Button Index", this,
-                                Settings.class, Settings.class.getDeclaredField("categoryPageGoBackIndex")));
-                        break;
-                    case 24:
-                        AtlantisUI.open(player, new ItemFieldUI("Rules Button", this,
-                                Settings.class, Settings.class.getDeclaredField("rulesButtonItem")));
-                        break;
-                    case 25:
-                        AtlantisUI.open(player, new ItemFieldUI("Warp Button", this,
-                                Settings.class, Settings.class.getDeclaredField("warpButtonItem")));
-                        break;
-                    case 26:
-                        AtlantisUI.open(player, new ItemFieldUI("Can't Warp Button", this,
-                                Settings.class, Settings.class.getDeclaredField("cantWarpButtonItem")));
-                        break;
-                    case 27:
-                        AtlantisUI.open(player, new ItemFieldUI("Join Queue Button", this,
-                                Settings.class, Settings.class.getDeclaredField("joinQueueButtonItem")));
-                        break;
-                    case 28:
-                        AtlantisUI.open(player, new ItemFieldUI("Can't Queue Button", this,
-                                Settings.class, Settings.class.getDeclaredField("noQueueButtonItem")));
-                        break;
-                    case 29:
-                        AtlantisUI.open(player, new ItemFieldUI("Leave Queue Button", this,
-                                Settings.class, Settings.class.getDeclaredField("leaveQueueButtonItem")));
-                        break;
-                    case 30:
-                        AtlantisUI.open(player, new ItemFieldUI("Already Defeated Button", this,
-                                Settings.class, Settings.class.getDeclaredField("alreadyDefeatedButtonItem")));
-                        break;
-                    case 31:
-                        AtlantisUI.open(player, new ItemFieldUI("Gyms Button", this,
-                                Settings.class, Settings.class.getDeclaredField("gymsButtonItem")));
-                        break;
-                    case 32:
-                        AtlantisUI.open(player, new ColorFieldUI("Gyms Button Colour", this,
-                                Settings.class, Settings.class.getDeclaredField("gymsButtonColour")));
-                        break;
-                    case 33:
-                        AtlantisUI.open(player, new ItemFieldUI("Elite Fours Button", this,
-                                Settings.class, Settings.class.getDeclaredField("e4ButtonItem")));
-                        break;
-                    case 34:
-                        AtlantisUI.open(player, new ColorFieldUI("Elite Fours Button Colour", this,
-                                Settings.class, Settings.class.getDeclaredField("e4ButtonColour")));
-                        break;
-                    case 35:
-                        AtlantisUI.open(player, new ItemFieldUI("Elite Four Checkpoint Button", this,
-                                Settings.class, Settings.class.getDeclaredField("e4CheckpointButtonItem")));
-                        break;
-                    case 36:
-                        AtlantisUI.open(player, new ColorFieldUI("Elite Four Checkpoint Button Colour", this,
-                                Settings.class, Settings.class.getDeclaredField("e4CheckpointButtonColour")));
-                        break;
-                    case 37:
-                        AtlantisUI.open(player, new ItemFieldUI("Open Gyms Button", this,
-                                Settings.class, Settings.class.getDeclaredField("gymsOpenButtonItem")));
-                        break;
-                    case 38:
-                        AtlantisUI.open(player, new ColorFieldUI("Open Gyms Button Colour", this,
-                                Settings.class, Settings.class.getDeclaredField("gymsOpenButtonColour")));
-                        break;
-                    case 39:
-                        AtlantisUI.open(player, new ItemFieldUI("Close Gyms Button", this,
-                                Settings.class, Settings.class.getDeclaredField("gymsClosedButtonItem")));
-                        break;
-                    case 40:
-                        AtlantisUI.open(player, new ColorFieldUI("Close Gyms Button Colour", this,
-                                Settings.class, Settings.class.getDeclaredField("gymsClosedButtonColour")));
-                        break;
-                    case 41:
-                        AtlantisUI.open(player, new NumericalFieldUI("Queue Check Interval (ticks)", this,
-                                Settings.class, Settings.class.getDeclaredField("queueCheckInterval"), 20, 40, 60));
-                        break;
-                    case 42:
-                        AtlantisUI.open(player, new NumericalFieldUI("Queue Teleport Delay (milliseconds)", this,
-                                Settings.class, Settings.class.getDeclaredField("queueTeleportDelay"), 500, 1000, 2000));
-                        break;
-                    case 43:
-                        AtlantisUI.open(player, new NumericalFieldUI("Champion Validation Interval (ticks)", this,
-                                Settings.class, Settings.class.getDeclaredField("championValidationInterval"), 200, 600, 1200));
-                        break;
-                    case 44:
-                        AtlantisUI.open(player, new NumericalFieldUI("Team Select Time (seconds)", this,
-                                Settings.class, Settings.class.getDeclaredField("teamSelectTime"), 5, 10, 20));
-                        break;
-                    case 53:
-                        AtlantisUI.open(player, new ConfigUI(1));
-                        break;
-                }
-            } else if (this.page == 1) {
-                switch (index) {
-                    case 0:
-                        AtlantisUI.open(player, new NumericalFieldUI("Turn Time (seconds)", this,
-                                Settings.class, Settings.class.getDeclaredField("turnTime"), 5, 10, 20));
-                        break;
-                    case 1:
-                        AtlantisUI.open(player, new NumericalFieldUI("Champion Inactivity Demote Time (hours)", this,
-                                Settings.class, Settings.class.getDeclaredField("championNoLoginDemoteHours"), 1, 4, 12));
-                        break;
-                    case 2:
-                        AtlantisUI.open(player, new NumericalFieldUI("Gym Leader Reward Interval (hours)", this,
-                                Settings.class, Settings.class.getDeclaredField("rewardIntervalHours"), 1, 4, 12));
-                        break;
-                    case 3:
-                        AtlantisUI.open(player, new NumericalFieldUI("Gym Leader Reward Count", this,
-                                Settings.class, Settings.class.getDeclaredField("weightedRewardsCount"), 1, 2, 3));
-                        break;
-                    case 4:
-                        AtlantisUI.open(player, new RewardsUI(this, config.highestWinPercentageRewards));
-                        break;
-                    case 5:
-                        AtlantisUI.open(player, new NumericalFieldUI("Gym Leader Reward Win Minimum", this,
-                                Settings.class, Settings.class.getDeclaredField("winPercentageMatchMinimum"), 1, 2, 3));
-                        break;
-                    case 6:
-                        AtlantisUI.open(player, new RewardsUI(this, config.highestBattleCountRewards));
-                        break;
-                    case 7:
-                        AtlantisUI.open(player, new RewardsUI(this, config.winThresholdRewards));
-                        break;
-                    case 8:
-                        config.showJoinMessages = !config.showJoinMessages;
-                        AquaGyms.CONFIG.save(Settings.class);
-                        AtlantisUI.open(player, new ConfigUI(this.page));
-                        break;
-                    case 9:
-                        config.skipToGyms = !config.skipToGyms;
-                        AquaGyms.CONFIG.save(Settings.class);
-                        AtlantisUI.open(player, new ConfigUI(this.page));
-                        break;
-                    case 10:
-                        config.skipToEliteFours = !config.skipToEliteFours;
-                        AquaGyms.CONFIG.save(Settings.class);
-                        AtlantisUI.open(player, new ConfigUI(this.page));
-                        break;
-                    case 11:
-                        config.showLeaderStats = !config.showLeaderStats;
-                        AquaGyms.CONFIG.save(Settings.class);
-                        AtlantisUI.open(player, new ConfigUI(this.page));
-                        break;
-                    case 12:
-                        config.challengerLoseOnEndbattle = !config.challengerLoseOnEndbattle;
-                        AquaGyms.CONFIG.save(Settings.class);
-                        AtlantisUI.open(player, new ConfigUI(this.page));
-                        break;
-                    case 13:
-                        config.stalemateOnEndbattle = !config.stalemateOnEndbattle;
-                        AquaGyms.CONFIG.save(Settings.class);
-                        AtlantisUI.open(player, new ConfigUI(this.page));
-                        break;
-                    case 14:
-                        config.removeCooldownLeaders = !config.removeCooldownLeaders;
-                        AquaGyms.CONFIG.save(Settings.class);
-                        AtlantisUI.open(player, new ConfigUI(this.page));
-                        break;
-                    case 15:
-                        config.badgesLeaders = !config.badgesLeaders;
-                        AquaGyms.CONFIG.save(Settings.class);
-                        AtlantisUI.open(player, new ConfigUI(this.page));
-                        break;
-                    case 16:
-                        AquaGyms.TEXT_LISTENER.put(player, Settings.class, Settings.class.getDeclaredField("command"), this);
-                        break;
-                    case 17:
-                        AquaGyms.TEXT_LISTENER.put(player, Settings.class, Settings.class.getDeclaredField("aliases"), this);
-                        break;
-                    case 18:
-                        config.resetStats = !config.resetStats;
-                        AquaGyms.CONFIG.save(Settings.class);
-                        AtlantisUI.open(player, new ConfigUI(this.page));
-                        break;
-                    case 19:
-                        config.giveLeaderRewards = !config.giveLeaderRewards;
-                        AquaGyms.CONFIG.save(Settings.class);
-                        AtlantisUI.open(player, new ConfigUI(this.page));
-                        break;
-                    case 20:
-                        AtlantisUI.open(player, new NumericalFieldUI("Challenge Expiry Time (seconds)", this,
-                                Settings.class, Settings.class.getDeclaredField("challengeExpiryTime"), 1, 5, 10));
-                        break;
-                    case 21:
-                        config.challengersSkipTeamSelection = !config.challengersSkipTeamSelection;
-                        AquaGyms.CONFIG.save(Settings.class);
-                        AtlantisUI.open(player, new ConfigUI(this.page));
-                        break;
-                    case 22:
-                        config.allowIllegalStats = !config.allowIllegalStats;
-                        AquaGyms.CONFIG.save(Settings.class);
-                        AtlantisUI.open(player, new ConfigUI(this.page));
-                        break;
-                    case 23:
-                        AtlantisUI.open(player, new ItemFieldUI("Go Back Button", this,
-                                Settings.class, Settings.class.getDeclaredField("goBackButton")));
-                        break;
-                    case 24:
-                        config.leadersLevelInBattle = !config.leadersLevelInBattle;
-                        AquaGyms.CONFIG.save(Settings.class);
-                        AtlantisUI.open(player, new ConfigUI(this.page));
-                        break;
-                    case 25:
-                        config.playersLevelInBattle = !config.playersLevelInBattle;
-                        AquaGyms.CONFIG.save(Settings.class);
-                        AtlantisUI.open(player, new ConfigUI(this.page));
-                        break;
-                    case 26:
-                        AtlantisUI.open(player, new SlotListFieldUI("Gym UI Slots", this,
-                                Settings.class, Settings.class.getDeclaredField("gymSlots")));
-                        break;
-                    case 27:
-                        AtlantisUI.open(player, new SlotListFieldUI("Elite Four UI Slots", this,
-                                Settings.class, Settings.class.getDeclaredField("e4Slots")));
-                        break;
-                    case 28:
-                        AtlantisUI.open(player, new SlotFieldUI("Prev Page Gyms Index", this,
-                                Settings.class, Settings.class.getDeclaredField("prevPageGymsIndex")));
-                        break;
-                    case 29:
-                        AtlantisUI.open(player, new SlotFieldUI("Next Page Gyms Index", this,
-                                Settings.class, Settings.class.getDeclaredField("nextPageGymsIndex")));
-                        break;
-                    case 30:
-                        AtlantisUI.open(player, new SlotFieldUI("Categories Gyms Index", this,
-                                Settings.class, Settings.class.getDeclaredField("categoriesGymsIndex")));
-                        break;
-                    case 31:
-                        AtlantisUI.open(player, new SlotFieldUI("Prev Page Elite Fours Index", this,
-                                Settings.class, Settings.class.getDeclaredField("prevPageE4Index")));
-                        break;
-                    case 32:
-                        AtlantisUI.open(player, new SlotFieldUI("Next Page Elite Fours Index", this,
-                                Settings.class, Settings.class.getDeclaredField("nextPageE4Index")));
-                        break;
-                    case 33:
-                        AtlantisUI.open(player, new SlotFieldUI("Categories Elite Fours Index", this,
-                                Settings.class, Settings.class.getDeclaredField("categoriesE4Index")));
-                        break;
-                    case 34:
-                        config.leadersHaveGiveGymBadge = !config.leadersHaveGiveGymBadge;
-                        AquaGyms.CONFIG.save(Settings.class);
-                        AtlantisUI.open(player, new ConfigUI(this.page));
-                        break;
-                    case 35:
-                        config.leadersHaveTakeGymBadge = !config.leadersHaveTakeGymBadge;
-                        AquaGyms.CONFIG.save(Settings.class);
-                        AtlantisUI.open(player, new ConfigUI(this.page));
-                        break;
-                    case 36:
-                        config.challengerLoseOnDisqualify = !config.challengerLoseOnDisqualify;
-                        AquaGyms.CONFIG.save(Settings.class);
-                        AtlantisUI.open(player, new ConfigUI(this.page));
-                        break;
-                    case 37:
-                        config.stalemateOnDisqualify = !config.stalemateOnDisqualify;
-                        AquaGyms.CONFIG.save(Settings.class);
-                        AtlantisUI.open(player, new ConfigUI(this.page));
-                        break;
-                    case 38:
-                        config.allowEndBattle = !config.allowEndBattle;
-                        AquaGyms.CONFIG.save(Settings.class);
-                        AtlantisUI.open(player, new ConfigUI(this.page));
-                        break;
-                    case 39:
-                        AtlantisUI.open(player, new NumericalFieldUI("E4 UI Rows", this,
-                                Settings.class, Settings.class.getDeclaredField("e4ScreenRows"), 1, 2, 3));
-                        break;
-                    case 40:
-                        config.allowEndBattleChallenger = !config.allowEndBattleChallenger;
-                        AquaGyms.CONFIG.save(Settings.class);
-                        AtlantisUI.open(player, new ConfigUI(this.page));
-                        break;
-                    case 45:
-                        AtlantisUI.open(player, new ConfigUI(0));
-                        break;
-                    case 53:
-                        AtlantisUI.open(player, new ConfigUI(2));
-                        break;
-                }
-            } else if (this.page == 2) {
-                switch (index) {
-                    case 45:
-                        AtlantisUI.open(player, new ConfigUI(1));
-                        break;
-                }
-            }
-        }
+    private void toggle(PlayerReference player, Consumer<Settings> change) {
+        change.accept(Config.settings());
+        AquaGyms.CONFIG.save(Settings.class);
+        AtlantisUI.open(player, new ConfigUI(this.page));
     }
 }

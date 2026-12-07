@@ -136,7 +136,7 @@ public class Gym implements NPCGym, Data {
         this.gymData.removeIf(data -> !this.allowedDifficultyIDs.contains(data.difficultyID));
     }
 
-    public Button getButton(int index) {
+    public Button.Builder getButton(int index) {
         Category category = this.getCategoryObject();
         String yes = Config.format("yes").get();
         String no = Config.format("no").get();
@@ -151,8 +151,7 @@ public class Gym implements NPCGym, Data {
                 .lore(r + Config.format("npcLeaders") + ": " + ChatFormatting.WHITE + (this.useLeaderNPCs ? yes : no))
                 .lore(r + Config.format("virtualTeams") + ": " + ChatFormatting.WHITE + (this.virtualPokemon ? yes : no))
                 .item(this.getFirstData().generateBadge())
-                .index(index)
-                .build();
+                .index(index);
     }
 
     public boolean isOpen() {

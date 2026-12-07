@@ -7,7 +7,6 @@ import de.waterdu.atlantis.file.datatypes.Configuration;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
 import de.waterdu.atlantis.ui.api.ButtonCollector;
-import de.waterdu.atlantis.ui.api.Click;
 import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
@@ -55,7 +54,12 @@ public class NumericalFieldUI implements Page {
 
     @Override
     public PageOptions options(PlayerReference player) {
-        return PageOptions.builder().rows(4).title("Numerical Field").inventoryHidden(true).build();
+        return PageOptions.builder()
+                .rows(4)
+                .title("Numerical Field")
+                .inventoryHidden(true)
+                .outsideScreenClick(LastEditorUI.saveOnOutsideClick(this))
+                .build();
     }
 
     @SneakyThrows
@@ -74,76 +78,85 @@ public class NumericalFieldUI implements Page {
                 .name(ChatFormatting.RED + "-" + this.modifiers[0])
                 .item(new ItemStack(Blocks.RED_STAINED_GLASS_PANE))
                 .index(12)
+                .sync()
+                .onClick(click -> this.modify(player, 12))
                 .build()
         );
         buttons.collect(Button.builder()
                 .name(ChatFormatting.RED + "-" + this.modifiers[1])
                 .item(new ItemStack(Blocks.RED_STAINED_GLASS_PANE))
                 .index(11)
+                .sync()
+                .onClick(click -> this.modify(player, 11))
                 .build()
         );
         buttons.collect(Button.builder()
                 .name(ChatFormatting.RED + "-" + this.modifiers[2])
                 .item(new ItemStack(Blocks.RED_STAINED_GLASS_PANE))
                 .index(10)
+                .sync()
+                .onClick(click -> this.modify(player, 10))
                 .build()
         );
         buttons.collect(Button.builder()
                 .name(ChatFormatting.GREEN + "+" + this.modifiers[0])
                 .item(new ItemStack(Blocks.LIME_STAINED_GLASS_PANE))
                 .index(14)
+                .sync()
+                .onClick(click -> this.modify(player, 14))
                 .build()
         );
         buttons.collect(Button.builder()
                 .name(ChatFormatting.GREEN + "+" + this.modifiers[1])
                 .item(new ItemStack(Blocks.LIME_STAINED_GLASS_PANE))
                 .index(15)
+                .sync()
+                .onClick(click -> this.modify(player, 15))
                 .build()
         );
         buttons.collect(Button.builder()
                 .name(ChatFormatting.GREEN + "+" + this.modifiers[2])
                 .item(new ItemStack(Blocks.LIME_STAINED_GLASS_PANE))
                 .index(16)
+                .sync()
+                .onClick(click -> this.modify(player, 16))
                 .build()
         );
-        buttons.collect(Buttons.saveAndGoBack(22));
+        buttons.collect(Buttons.saveAndGoBack(22).sync().onClick(click -> this.save(player)));
+    }
+
+    private void save(PlayerReference player) {
+        AtlantisUI.open(player, this.parent);
+        if (this.clazz != null) {
+            AquaGyms.CONFIG.save(this.clazz);
+        }
     }
 
     @SneakyThrows
-    @Override
-    public void onButtonClick(PlayerReference player, int index, Click click) {
-        if (index == -999) {
-            LastEditorUI.saveLastUI(player, this);
-            return;
+    private void modify(PlayerReference player, int slot) {
+        int sign = slot > 12 ? 1 : -1;
+        int modifier;
+        if (slot == 10 || slot == 16) {
+            modifier = this.modifiers[2];
+        } else if (slot == 11 || slot == 15) {
+            modifier = this.modifiers[1];
+        } else {
+            modifier = this.modifiers[0];
         }
-        if (index == 22) {
-            AtlantisUI.open(player, this.parent);
-            if (this.clazz != null) {
-                AquaGyms.CONFIG.save(this.clazz);
-            }
-        } else if (index == 10 || index == 11 || index == 12 || index == 14 || index == 15 || index == 16) {
-            int sign = index > 12 ? 1 : -1;
-            int modifier;
-            if (index == 10 || index == 16) {
-                modifier = this.modifiers[2];
-            } else if (index == 11 || index == 15) {
-                modifier = this.modifiers[1];
-            } else {
-                modifier = this.modifiers[0];
-            }
-            Object o = this.instance != null ? this.instance : AquaGyms.CONFIG.get(this.clazz);
-            int v = 0;
-            if (this.field.getType().getSimpleName().equalsIgnoreCase("integer") || this.field.getType().getSimpleName().equalsIgnoreCase("int")) {
-                v = (int)this.field.get(o) + (modifier * sign);
-                this.field.set(o, v);
-            } else if (this.field.getType().getSimpleName().equalsIgnoreCase("short")) {
-                v = (short)this.field.get(o) + (modifier * sign);
-                this.field.set(o, (short)v);
-            } else if (this.field.getType().getSimpleName().equalsIgnoreCase("long")) {
-                v = (int)this.field.get(o) + (modifier * sign);
-                this.field.set(o, (long)v);
-            }
-            AtlantisUI.open(player, new NumericalFieldUI(this));
+
+        Object o = this.instance != null ? this.instance : AquaGyms.CONFIG.get(this.clazz);
+        int v = 0;
+        if (this.field.getType().getSimpleName().equalsIgnoreCase("integer") || this.field.getType().getSimpleName().equalsIgnoreCase("int")) {
+            v = (int)this.field.get(o) + (modifier * sign);
+            this.field.set(o, v);
+        } else if (this.field.getType().getSimpleName().equalsIgnoreCase("short")) {
+            v = (short)this.field.get(o) + (modifier * sign);
+            this.field.set(o, (short)v);
+        } else if (this.field.getType().getSimpleName().equalsIgnoreCase("long")) {
+            v = (int)this.field.get(o) + (modifier * sign);
+            this.field.set(o, (long)v);
         }
+
+        AtlantisUI.open(player, new NumericalFieldUI(this));
     }
 }

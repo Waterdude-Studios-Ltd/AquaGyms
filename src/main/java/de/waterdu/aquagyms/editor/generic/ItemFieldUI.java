@@ -8,7 +8,6 @@ import de.waterdu.atlantis.file.datatypes.Configuration;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
 import de.waterdu.atlantis.ui.api.ButtonCollector;
-import de.waterdu.atlantis.ui.api.Click;
 import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
@@ -59,7 +58,12 @@ public class ItemFieldUI implements Page {
 
     @Override
     public PageOptions options(PlayerReference player) {
-        return PageOptions.builder().rows(4).title("Item Field").inventoryHidden(true).build();
+        return PageOptions.builder()
+                .rows(4)
+                .title("Item Field")
+                .inventoryHidden(true)
+                .outsideScreenClick(LastEditorUI.saveOnOutsideClick(this))
+                .build();
     }
 
     @SneakyThrows
@@ -77,10 +81,10 @@ public class ItemFieldUI implements Page {
                 .index(30)
                 .build()
         );
-        buttons.collect(Buttons.saveAndGoBack(32));
+        buttons.collect(Buttons.saveAndGoBack(32).sync().onClick(click -> this.save(player)));
 
-        buttons.collect(Buttons.editorNextPage(35));
-        buttons.collect(Buttons.editorPreviousPage(27));
+        buttons.collect(Buttons.editorNextPage(35).sync().onClick(click -> AtlantisUI.open(player, new ItemFieldUI(this, this.page + 1))));
+        buttons.collect(Buttons.editorPreviousPage(27).sync().onClick(click -> AtlantisUI.open(player, new ItemFieldUI(this, this.page - 1))));
 
         List<Item> allItems = ImmutableList.copyOf(BuiltInRegistries.ITEM);
 
@@ -100,38 +104,37 @@ public class ItemFieldUI implements Page {
             if (index >= count) {
                 break;
             }
-            buttons.collect(Button.builder().item(allItems.get(index + 1)).stackOverride(true).index(i).build());
+            int slot = i;
+            buttons.collect(Button.builder()
+                    .item(allItems.get(index + 1))
+                    .stackOverride(true)
+                    .index(slot)
+                    .sync()
+                    .onClick(click -> this.selectItem(player, slot))
+                    .build()
+            );
             index++;
         }
     }
 
-    @SneakyThrows
-    @Override
-    public void onButtonClick(PlayerReference player, int index, Click click) {
-        if (index == -999) {
-            LastEditorUI.saveLastUI(player, this);
-            return;
+    private void save(PlayerReference player) {
+        AtlantisUI.open(player, this.parent);
+        if (this.clazz != null) {
+            AquaGyms.CONFIG.save(this.clazz);
         }
+    }
+
+    @SneakyThrows
+    private void selectItem(PlayerReference player, int slot) {
         int rows = this.options(player).rows();
         int size = 9 * (rows - 1);
-        if (index == 32) {
-            AtlantisUI.open(player, this.parent);
-            if (this.clazz != null) {
-                AquaGyms.CONFIG.save(this.clazz);
-            }
-        } else if (index == 27) {
-            AtlantisUI.open(player, new ItemFieldUI(this, this.page - 1));
-        } else if (index == 35) {
-            AtlantisUI.open(player, new ItemFieldUI(this, this.page + 1));
-        } else if (index <= size - 1) {
-            List<Item> allItems = ImmutableList.copyOf(BuiltInRegistries.ITEM);
-            int i = (this.page * size) + index;
-            if (i >= 0 && i < allItems.size() - 1) {
-                Item item = allItems.get(i + 1);
-                Object o = this.instance != null ? this.instance : AquaGyms.CONFIG.get(this.clazz);
-                this.field.set(o, ConfigurableItemStack.of(item));
-                AtlantisUI.open(player, new ItemFieldUI(this, this.page));
-            }
+        List<Item> allItems = ImmutableList.copyOf(BuiltInRegistries.ITEM);
+        int i = (this.page * size) + slot;
+        if (i >= 0 && i < allItems.size() - 1) {
+            Item item = allItems.get(i + 1);
+            Object o = this.instance != null ? this.instance : AquaGyms.CONFIG.get(this.clazz);
+            this.field.set(o, ConfigurableItemStack.of(item));
+            AtlantisUI.open(player, new ItemFieldUI(this, this.page));
         }
     }
 }

@@ -88,7 +88,7 @@ public class GymStats {
         this.abnormalsPlayer = 0;
     }
     
-    public Button getButton(int index) {
+    public Button.Builder getButton(int index) {
         return Button.builder()
                 .index(index)
                 .item(Items.END_CRYSTAL)
@@ -105,7 +105,6 @@ public class GymStats {
                 .loreLine(ChatFormatting.GRAY + "Player Queues: " + ChatFormatting.WHITE + this.queuesPlayer)
                 .loreLine(ChatFormatting.GRAY + "Player Matches: " + ChatFormatting.WHITE + this.matchesPlayer)
                 .loreLine(ChatFormatting.GRAY + "Player Abnormals: " + ChatFormatting.WHITE + this.abnormalsPlayer)
-                .loreLine(ChatFormatting.DARK_GRAY + "Shift click to reset stats")
-        .build();
+                .loreLine(ChatFormatting.DARK_GRAY + "Shift click to reset stats");
     }
 }

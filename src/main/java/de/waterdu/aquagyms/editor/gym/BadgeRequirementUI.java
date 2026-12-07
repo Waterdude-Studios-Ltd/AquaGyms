@@ -9,11 +9,9 @@ import de.waterdu.aquagyms.helper.ModItems;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
 import de.waterdu.atlantis.ui.api.ButtonCollector;
-import de.waterdu.atlantis.ui.api.Click;
 import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
-import lombok.SneakyThrows;
 
 import java.util.List;
 
@@ -43,10 +41,14 @@ public class BadgeRequirementUI implements Page {
 
     @Override
     public PageOptions options(PlayerReference player) {
-        return PageOptions.builder().rows(4).title("Requirements Editor").inventoryHidden(true).build();
+        return PageOptions.builder()
+                .rows(4)
+                .title("Requirements Editor")
+                .inventoryHidden(true)
+                .outsideScreenClick(LastEditorUI.saveOnOutsideClick(this))
+                .build();
     }
 
-    @SneakyThrows
     @Override
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
         buttons.collect(Button.builder()
@@ -56,10 +58,10 @@ public class BadgeRequirementUI implements Page {
                 .index(30)
                 .build()
         );
-        buttons.collect(Buttons.goBack(32));
+        buttons.collect(Buttons.goBack(32).sync().onClick(click -> AtlantisUI.open(player, this.parent)));
 
-        buttons.collect(Buttons.editorNextPage(35));
-        buttons.collect(Buttons.editorPreviousPage(27));
+        buttons.collect(Buttons.editorNextPage(35).sync().onClick(click -> AtlantisUI.open(player, new BadgeRequirementUI(this, this.page + 1))));
+        buttons.collect(Buttons.editorPreviousPage(27).sync().onClick(click -> AtlantisUI.open(player, new BadgeRequirementUI(this, this.page - 1))));
 
         int rows = this.options(player).rows();
         int size = 9 * (rows - 1);
@@ -78,44 +80,34 @@ public class BadgeRequirementUI implements Page {
                 break;
             }
             GymData data = this.allGyms.get(index);
+            int slot = i;
             buttons.collect(Button.builder()
                     .name(data.getBadgeName())
                     .lore(data.getItemLore())
                     .item(data.generateBadge())
                     .index(i)
                     .effect(this.data.getRequirements().contains(data.getID()))
+                    .sync()
+                    .onClick(click -> this.toggleRequirement(player, size, slot))
                     .build()
             );
             index++;
         }
     }
 
-    @SneakyThrows
-    @Override
-    public void onButtonClick(PlayerReference player, int index, Click click) {
-        if (index == -999) {
-            LastEditorUI.saveLastUI(player, this);
+    private void toggleRequirement(PlayerReference player, int size, int index) {
+        int i = (this.page * size) + index;
+        if (i < 0 || i >= this.allGyms.size()) {
             return;
         }
-        int rows = this.options(player).rows();
-        int size = 9 * (rows - 1);
-        if (index == 32) {
-            AtlantisUI.open(player, this.parent);
-        } else if (index == 27) {
-            AtlantisUI.open(player, new BadgeRequirementUI(this, this.page - 1));
-        } else if (index == 35) {
-            AtlantisUI.open(player, new BadgeRequirementUI(this, this.page + 1));
-        } else if (index <= size - 1) {
-            int i = (this.page * size) + index;
-            if (i >= 0 && i < this.allGyms.size()) {
-                GymData data = this.allGyms.get(i);
-                if (this.data.getRequirements().contains(data.getID())) {
-                    this.data.removeRequirement(data);
-                } else {
-                    this.data.addRequirement(data);
-                }
-                AtlantisUI.open(player, new BadgeRequirementUI(this, this.page));
-            }
+
+        GymData data = this.allGyms.get(i);
+        if (this.data.getRequirements().contains(data.getID())) {
+            this.data.removeRequirement(data);
+        } else {
+            this.data.addRequirement(data);
         }
+
+        AtlantisUI.open(player, new BadgeRequirementUI(this, this.page));
     }
 }

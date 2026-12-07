@@ -9,7 +9,6 @@ import de.waterdu.aquagyms.ui.players.gym.GymsUI;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
 import de.waterdu.atlantis.ui.api.ButtonCollector;
-import de.waterdu.atlantis.ui.api.Click;
 import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
@@ -23,12 +22,16 @@ public class GymOrE4UI implements Page {
                 .name(Config.format("gyms").prepend(Config.settings().getGymsButtonColour().toString()))
                 .item(Config.settings().getGymsButtonItem())
                 .index(11)
+                .sync()
+                .onClick(click -> this.openGyms(player))
                 .build()
         );
         buttons.collect(Button.builder()
                 .name(Config.format("eliteFours").prepend(Config.settings().getE4ButtonColour().toString()))
                 .item(Config.settings().getE4ButtonItem())
                 .index(15)
+                .sync()
+                .onClick(click -> this.openEliteFours(player))
                 .build()
         );
     }
@@ -41,22 +44,21 @@ public class GymOrE4UI implements Page {
                 .build();
     }
 
-    @Override
-    public void onButtonClick(PlayerReference player, int index, Click click) {
-        if (index == 11) {
-            Category category = Config.settings().getOnlyCategory(false);
-            if (category != null) {
-                AtlantisUI.open(player, new GymsUI(category, player));
-            } else {
-                AtlantisUI.open(player, new CategoriesUI(CategoriesUI.Mode.GYM));
-            }
-        } else if (index == 15) {
-            Category category = Config.settings().getOnlyCategory(true);
-            if (category != null) {
-                AtlantisUI.open(player, new EliteFoursUI(category, player));
-            } else {
-                AtlantisUI.open(player, new CategoriesUI(CategoriesUI.Mode.E4));
-            }
+    private void openGyms(PlayerReference player) {
+        Category category = Config.settings().getOnlyCategory(false);
+        if (category != null) {
+            AtlantisUI.open(player, new GymsUI(category, player));
+        } else {
+            AtlantisUI.open(player, new CategoriesUI(CategoriesUI.Mode.GYM));
+        }
+    }
+
+    private void openEliteFours(PlayerReference player) {
+        Category category = Config.settings().getOnlyCategory(true);
+        if (category != null) {
+            AtlantisUI.open(player, new EliteFoursUI(category, player));
+        } else {
+            AtlantisUI.open(player, new CategoriesUI(CategoriesUI.Mode.E4));
         }
     }
 }

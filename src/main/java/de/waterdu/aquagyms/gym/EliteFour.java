@@ -191,7 +191,7 @@ public class EliteFour implements Data {
         return builder.toString();
     }
 
-    public Button getButton(int index) {
+    public Button.Builder getButton(int index) {
         Category category = this.getCategoryObject();
         String r = ChatFormatting.RESET + "" + ChatFormatting.GRAY;
         return Button.builder()
@@ -201,8 +201,7 @@ public class EliteFour implements Data {
                 .lore(r + Config.format("weightWord") + ": " + ChatFormatting.WHITE + this.weight)
                 .lore(r + Config.format("dimensionWord") + ": " + ChatFormatting.WHITE + this.dimension)
                 .item(this.getDisplay())
-                .index(index)
-                .build();
+                .index(index);
     }
 
     public String getLeaderTitle(int ordinal) {

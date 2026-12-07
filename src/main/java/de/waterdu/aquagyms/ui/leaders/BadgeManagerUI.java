@@ -12,9 +12,9 @@ import de.waterdu.atlantis.permission.Permissions;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
 import de.waterdu.atlantis.ui.api.ButtonCollector;
-import de.waterdu.atlantis.ui.api.Click;
 import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
+import de.waterdu.atlantis.util.concurrency.Concurrency;
 import de.waterdu.atlantis.util.entity.PlayerReference;
 import de.waterdu.atlantis.util.text.MessageUtils;
 import net.minecraft.server.level.ServerPlayer;
@@ -43,6 +43,7 @@ public class BadgeManagerUI implements Page {
                 .inventoryHidden(true)
                 .rows(Config.settings().getBadgeScreenRows())
                 .title(Config.format(this.mode == Mode.GIVE ? "giveBadgesUI" : "takeBadgesUI", this.target.getName()))
+                .outsideScreenClick(click -> Concurrency.sync(() -> this.closeIfOffline(player)))
                 .build();
     }
 
@@ -75,12 +76,15 @@ public class BadgeManagerUI implements Page {
                 break;
             }
             GymData gd = badges.get(index);
+            int slot = i;
             if (this.mode == Mode.GIVE) {
                 buttons.collect(Button.builder()
                         .name(gd.getBadgeName() + " " + (target.hasBadge(gd, true) ? Config.format("owned").prepend(ChatFormatting.RED) : Config.format("notOwned").prepend(ChatFormatting.GREEN)))
                         .lore(gd.getItemLore())
                         .item(gd.generateBadge())
                         .index(i)
+                        .sync()
+                        .onClick(click -> this.toggleBadge(player, slot))
                         .build()
                 );
             } else {
@@ -89,64 +93,84 @@ public class BadgeManagerUI implements Page {
                         .lore(gd.getItemLore())
                         .item(gd.generateBadge())
                         .index(i)
+                        .sync()
+                        .onClick(click -> this.toggleBadge(player, slot))
                         .build()
                 );
             }
             index++;
         }
 
-        buttons.collect(Buttons.previousPage(size));
-        buttons.collect(Buttons.nextPage(size + 8));
+        buttons.collect(Buttons.previousPage(size).sync().onClick(click -> this.changePage(player, -1)));
+        buttons.collect(Buttons.nextPage(size + 8).sync().onClick(click -> this.changePage(player, 1)));
     }
 
-    @Override
-    public void onButtonClick(PlayerReference player, int index, Click click) {
+    private boolean closeIfOffline(PlayerReference player) {
         if (player == null || this.target == null || player.entityDirect().hasDisconnected() || this.target.hasDisconnected()) {
             if (player != null) {
                 MessageUtils.send(Config.negative("goneOffline"), player);
             }
+
             AtlantisUI.open(player, null);
-            return;
+            return true;
         }
+
         Player leader = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
         Player target = AquaGyms.CONFIG.get(Player.class, this.target.getUUID()).getNow(null);
         if (leader == null || target == null) {
             MessageUtils.send(Config.negative("goneOffline"), player);
             AtlantisUI.open(player, null);
+            return true;
+        }
+
+        return false;
+    }
+
+    private void changePage(PlayerReference player, int change) {
+        if (this.closeIfOffline(player)) {
             return;
         }
+
+        AtlantisUI.open(player, new BadgeManagerUI(this.target, this.mode, this.page + change));
+    }
+
+    private void toggleBadge(PlayerReference player, int slot) {
+        if (this.closeIfOffline(player)) {
+            return;
+        }
+
+        Player leader = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
+        Player target = AquaGyms.CONFIG.get(Player.class, this.target.getUUID()).getNow(null);
         List<GymData> badges;
         if (Permissions.check(player, "aquagyms.admin", PermissionDefault.GAMEMASTER)) {
             badges = Gyms.getEverything();
         } else {
             badges = leader.getLeaderOfAll();
         }
+
         int rows = this.options(player).rows();
         int size = 9 * (rows - 1);
-        if (index == size) {
-            AtlantisUI.open(player, new BadgeManagerUI(this.target, this.mode, this.page - 1));
-        } else if (index == size + 8) {
-            AtlantisUI.open(player, new BadgeManagerUI(this.target, this.mode, this.page + 1));
-        } else if (index <= size - 1) {
-            int i = (this.page * size) + index;
-            if (i < badges.size()) {
-                GymData badge = badges.get(i);
-                if (this.mode == Mode.GIVE) {
-                    if (target.addBadge(badge, player.name())) {
-                        MessageUtils.send(Config.positive("giveGymBadge", badge.getBadgeName(), this.target.getName()), player);
-                    } else {
-                        MessageUtils.send(Config.negative("giveGymBadgeMissing", badge.getBadgeName(), this.target.getName()), player);
-                    }
-                } else {
-                    if (target.removeBadge(badge)) {
-                        MessageUtils.send(Config.positive("takeGymBadge", badge.getBadgeName(), this.target.getName()), player);
-                    } else {
-                        MessageUtils.send(Config.negative("takeGymBadgeMissing", badge.getBadgeName(), this.target.getName()), player);
-                    }
-                }
-                AtlantisUI.open(player, this);
+        int i = (this.page * size) + slot;
+        if (i >= badges.size()) {
+            return;
+        }
+
+        GymData badge = badges.get(i);
+        if (this.mode == Mode.GIVE) {
+            if (target.addBadge(badge, player.name())) {
+                MessageUtils.send(Config.positive("giveGymBadge", badge.getBadgeName(), this.target.getName()), player);
+            } else {
+                MessageUtils.send(Config.negative("giveGymBadgeMissing", badge.getBadgeName(), this.target.getName()), player);
+            }
+        } else {
+            if (target.removeBadge(badge)) {
+                MessageUtils.send(Config.positive("takeGymBadge", badge.getBadgeName(), this.target.getName()), player);
+            } else {
+                MessageUtils.send(Config.negative("takeGymBadgeMissing", badge.getBadgeName(), this.target.getName()), player);
             }
         }
+
+        AtlantisUI.open(player, this);
     }
 
     public enum Mode {

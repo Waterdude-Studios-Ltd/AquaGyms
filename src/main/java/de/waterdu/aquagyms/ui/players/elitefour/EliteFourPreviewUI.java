@@ -15,7 +15,6 @@ import de.waterdu.aquagyms.helper.TimeHelper;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
 import de.waterdu.atlantis.ui.api.ButtonCollector;
-import de.waterdu.atlantis.ui.api.Click;
 import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
@@ -62,6 +61,8 @@ public class EliteFourPreviewUI implements Page {
                     .lore(ChatFormatting.RESET + "" + Config.format("alreadyDefeatedE4").prepend(ChatFormatting.GRAY))
                     .item(Config.settings().getAlreadyDefeatedButtonItem())
                     .index(10)
+                    .sync()
+                    .onClick(click -> this.challenge(player))
                     .build()
             );
         } else {
@@ -72,6 +73,8 @@ public class EliteFourPreviewUI implements Page {
                             .name(Config.format("challengeWord").prepend(ChatFormatting.GREEN))
                             .item(Config.settings().getJoinQueueButtonItem())
                             .index(10)
+                            .sync()
+                            .onClick(click -> this.challenge(player))
                             .build()
                     );
                 } else {
@@ -81,6 +84,8 @@ public class EliteFourPreviewUI implements Page {
                             .lore(TextHelper.START + TimeHelper.millisecondsToHoursAndMinutes(cooldown))
                             .item(Config.settings().getNoQueueButtonItem())
                             .index(10)
+                            .sync()
+                            .onClick(click -> this.challenge(player))
                             .build()
                     );
                 }
@@ -90,6 +95,8 @@ public class EliteFourPreviewUI implements Page {
                         .lore(this.first.getRequirementsLore(true))
                         .item(Config.settings().getNoQueueButtonItem())
                         .index(10)
+                        .sync()
+                        .onClick(click -> this.challenge(player))
                         .build()
                 );
             }
@@ -108,49 +115,44 @@ public class EliteFourPreviewUI implements Page {
                 .blankLoreLine()
                 .lore(TextHelper.START + this.first.getRuleString())
                 .item(Config.settings().getRulesButtonItem().newStack())
-                .index(13);
+                .index(13)
+                .sync()
+                .onClick(click -> AtlantisUI.open(player, new EliteFourPreviewUI(this.parent, this.eliteFour, Config.settings().getNextE4Difficulty(this.difficulty))));
         if (this.eliteFour.getAllowedDifficultyIDs().size() != 1 && Config.settings().getE4Difficulties().size() != 1) {
             rules.blankLoreLine().lore(TextHelper.START + Config.format("difficultyCycle"));
         }
 
         buttons.collect(rules.build());
 
-        buttons.collect(Buttons.warpE4(this.first, gp, 14));
+        buttons.collect(Buttons.warpE4(this.first, gp, 14).sync().onClick(click -> this.warp(player)));
 
         buttons.collect(Button.builder()
                 .name(Config.format("showE4s").prepend(Config.settings().getE4ButtonColour()))
                 .item(Config.settings().getE4ButtonItem().newStack())
                 .index(16)
+                .sync()
+                .onClick(click -> AtlantisUI.open(player, this.parent))
                 .build()
         );
     }
 
-    @Override
-    public void onButtonClick(PlayerReference player, int index, Click click) {
+    private void warp(PlayerReference player) {
         Player gp = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
-        switch (index) {
-            case 13:
-                AtlantisUI.open(player, new EliteFourPreviewUI(this.parent, this.eliteFour, Config.settings().getNextE4Difficulty(this.difficulty)));
-                break;
-            case 14:
-                if (this.eliteFour.hasWarp()) {
-                    if (!this.first.isMeetRequirementsToWarp() || this.first.hasRequirements(gp)) {
-                        this.first.getParent().teleportToWarp(player.entityDirect());
-                        AtlantisUI.open(player, null);
-                    }
-                }
-                break;
-            case 16:
-                AtlantisUI.open(player, this.parent);
-                break;
-            case 10:
-                if (!gp.hasBadge(this.eliteFour.getDataChampion(this.difficulty).getData(), false)) {
-                    if (this.first.isOnCooldown(player.uuid()) <= 0 && this.first.hasRequirements(gp)) {
-                        gp.setActiveE4Challenge(this.eliteFour, this.difficulty);
-                        AtlantisUI.open(player, null);
-                    }
-                }
-                break;
+        if (this.eliteFour.hasWarp()) {
+            if (!this.first.isMeetRequirementsToWarp() || this.first.hasRequirements(gp)) {
+                this.first.getParent().teleportToWarp(player.entityDirect());
+                AtlantisUI.open(player, null);
+            }
+        }
+    }
+
+    private void challenge(PlayerReference player) {
+        Player gp = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
+        if (!gp.hasBadge(this.eliteFour.getDataChampion(this.difficulty).getData(), false)) {
+            if (this.first.isOnCooldown(player.uuid()) <= 0 && this.first.hasRequirements(gp)) {
+                gp.setActiveE4Challenge(this.eliteFour, this.difficulty);
+                AtlantisUI.open(player, null);
+            }
         }
     }
 }

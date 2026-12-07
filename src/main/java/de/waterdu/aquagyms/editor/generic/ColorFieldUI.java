@@ -8,7 +8,6 @@ import de.waterdu.atlantis.file.datatypes.Configuration;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
 import de.waterdu.atlantis.ui.api.ButtonCollector;
-import de.waterdu.atlantis.ui.api.Click;
 import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
@@ -51,7 +50,12 @@ public class ColorFieldUI implements Page {
 
     @Override
     public PageOptions options(PlayerReference player) {
-        return PageOptions.builder().rows(4).title("Color Field").inventoryHidden(true).build();
+        return PageOptions.builder()
+                .rows(4)
+                .title("Color Field")
+                .inventoryHidden(true)
+                .outsideScreenClick(LastEditorUI.saveOnOutsideClick(this))
+                .build();
     }
 
     @SneakyThrows
@@ -77,92 +81,26 @@ public class ColorFieldUI implements Page {
                     .name(color + color.getFriendlyName())
                     .item(new ItemStack(GuiHelper.getWoolForMetadata(color.getMetadata())))
                     .index(index)
+                    .sync()
+                    .onClick(click -> this.selectColour(player, color))
                     .build()
             );
         }
 
-        buttons.collect(Buttons.saveAndGoBack(32));
+        buttons.collect(Buttons.saveAndGoBack(32).sync().onClick(click -> this.saveAndGoBack(player)));
+    }
+
+    private void saveAndGoBack(PlayerReference player) {
+        AtlantisUI.open(player, this.parent);
+        if (this.clazz != null) {
+            AquaGyms.CONFIG.save(this.clazz);
+        }
     }
 
     @SneakyThrows
-    @Override
-    public void onButtonClick(PlayerReference player, int index, Click click) {
-        if (index == -999) {
-            LastEditorUI.saveLastUI(player, this);
-            return;
-        }
+    private void selectColour(PlayerReference player, ChatFormatting colour) {
         Object o = this.instance != null ? this.instance : AquaGyms.CONFIG.get(this.clazz);
-        switch (index) {
-            case 32:
-                AtlantisUI.open(player, this.parent);
-                if (this.clazz != null) {
-                    AquaGyms.CONFIG.save(this.clazz);
-                }
-                break;
-            case 0:
-                this.field.set(o, ChatFormatting.BLACK);
-                AtlantisUI.open(player, new ColorFieldUI(this));
-                break;
-            case 1:
-                this.field.set(o, ChatFormatting.DARK_BLUE);
-                AtlantisUI.open(player, new ColorFieldUI(this));
-                break;
-            case 2:
-                this.field.set(o, ChatFormatting.DARK_GREEN);
-                AtlantisUI.open(player, new ColorFieldUI(this));
-                break;
-            case 3:
-                this.field.set(o, ChatFormatting.DARK_AQUA);
-                AtlantisUI.open(player, new ColorFieldUI(this));
-                break;
-            case 4:
-                this.field.set(o, ChatFormatting.DARK_RED);
-                AtlantisUI.open(player, new ColorFieldUI(this));
-                break;
-            case 5:
-                this.field.set(o, ChatFormatting.DARK_PURPLE);
-                AtlantisUI.open(player, new ColorFieldUI(this));
-                break;
-            case 6:
-                this.field.set(o, ChatFormatting.GOLD);
-                AtlantisUI.open(player, new ColorFieldUI(this));
-                break;
-            case 7:
-                this.field.set(o, ChatFormatting.GRAY);
-                AtlantisUI.open(player, new ColorFieldUI(this));
-                break;
-            case 8:
-                this.field.set(o, ChatFormatting.DARK_GRAY);
-                AtlantisUI.open(player, new ColorFieldUI(this));
-                break;
-            case 10:
-                this.field.set(o, ChatFormatting.BLUE);
-                AtlantisUI.open(player, new ColorFieldUI(this));
-                break;
-            case 11:
-                this.field.set(o, ChatFormatting.GREEN);
-                AtlantisUI.open(player, new ColorFieldUI(this));
-                break;
-            case 12:
-                this.field.set(o, ChatFormatting.AQUA);
-                AtlantisUI.open(player, new ColorFieldUI(this));
-                break;
-            case 13:
-                this.field.set(o, ChatFormatting.RED);
-                AtlantisUI.open(player, new ColorFieldUI(this));
-                break;
-            case 14:
-                this.field.set(o, ChatFormatting.LIGHT_PURPLE);
-                AtlantisUI.open(player, new ColorFieldUI(this));
-                break;
-            case 15:
-                this.field.set(o, ChatFormatting.YELLOW);
-                AtlantisUI.open(player, new ColorFieldUI(this));
-                break;
-            case 16:
-                this.field.set(o, ChatFormatting.WHITE);
-                AtlantisUI.open(player, new ColorFieldUI(this));
-                break;
-        }
+        this.field.set(o, colour);
+        AtlantisUI.open(player, new ColorFieldUI(this));
     }
 }

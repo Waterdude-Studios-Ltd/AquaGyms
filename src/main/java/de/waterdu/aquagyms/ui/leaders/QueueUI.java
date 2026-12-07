@@ -16,6 +16,7 @@ import de.waterdu.atlantis.ui.api.ButtonCollector;
 import de.waterdu.atlantis.ui.api.Click;
 import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
+import de.waterdu.atlantis.util.concurrency.Concurrency;
 import de.waterdu.atlantis.util.entity.PlayerReference;
 import de.waterdu.atlantis.util.text.MessageUtils;
 import net.minecraft.ChatFormatting;
@@ -53,6 +54,7 @@ public class QueueUI implements Page {
                 .inventoryHidden(true)
                 .rows(2)
                 .title(Config.format("queueUI"))
+                .outsideScreenClick(click -> Concurrency.sync(() -> AtlantisUI.open(player, new QueueUI(player))))
                 .build();
     }
 
@@ -70,10 +72,10 @@ public class QueueUI implements Page {
         }
 
         if (this.page != 0) {
-            buttons.collect(Buttons.previousPage(size));
+            buttons.collect(Buttons.previousPage(size).sync().onClick(click -> AtlantisUI.open(player, new QueueUI(this, this.page - 1))));
         }
         if (this.page != maxPage) {
-            buttons.collect(Buttons.nextPage(size + 8));
+            buttons.collect(Buttons.nextPage(size + 8).sync().onClick(click -> AtlantisUI.open(player, new QueueUI(this, this.page + 1))));
         }
 
         int index = this.page * size;
@@ -82,12 +84,13 @@ public class QueueUI implements Page {
                 break;
             }
             QueueData queueData = this.queue.get(index);
-            buttons.collect(queueData.getButton(index, i));
+            int slot = i;
+            buttons.collect(queueData.getButton(index, i).sync().onClick(click -> this.respondToQueueEntry(player, click, slot)));
             index++;
         }
 
         if (this.challenge != null) {
-            buttons.collect(this.challenge.getButton(13));
+            buttons.collect(this.challenge.getButton(13).sync().onClick(click -> this.respondToChallenge(player, click)));
         } else {
             buttons.collect(new Button.Builder()
                     .name(Config.format("noChallenger").prepend(ChatFormatting.RED))
@@ -98,62 +101,58 @@ public class QueueUI implements Page {
         }
     }
 
-    @Override
-    public void onButtonClick(PlayerReference player, int index, Click click) {
-        Player gp = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
-
-        if (index == -999) {
-            AtlantisUI.open(player, new QueueUI(player));
-        } else if (index == 13) {
-            if (this.challenge != null) {
-                if (click.style().isShift()) {
-                    ServerPlayer challenger = this.challenge.getChallengerPlayer();
-                    if (challenger != null) {
-                        MessageUtils.send(Config.neutral("cancelledChallengeByLeader", player.name(), this.challenge.getGymData().getVenueName()), challenger);
-                    }
-                    AquaGyms.QUEUE.cancelChallenges(this.challenge.getChallenger());
-                    AtlantisUI.open(player, new QueueUI(player));
-                } else {
-                    AtlantisUI.open(player, null);
-                    try {
-                        Gyms.acceptChallenge(player.entityDirect(), gp);
-                    } catch (PokemonImportException e) {
-                        e.printStackTrace();
-                    }
-                }
+    private void respondToChallenge(PlayerReference player, Click click) {
+        if (click.style().isShift()) {
+            ServerPlayer challenger = this.challenge.getChallengerPlayer();
+            if (challenger != null) {
+                MessageUtils.send(Config.neutral("cancelledChallengeByLeader", player.name(), this.challenge.getGymData().getVenueName()), challenger);
             }
-        } else if (index == 9) {
-            AtlantisUI.open(player, new QueueUI(this, this.page - 1));
-        } else if (index == 17) {
-            AtlantisUI.open(player, new QueueUI(this, this.page + 1));
+
+            AquaGyms.QUEUE.cancelChallenges(this.challenge.getChallenger());
+            AtlantisUI.open(player, new QueueUI(player));
         } else {
-            int rows = this.options(player).rows();
-            int size = 9 * (rows - 1);
-            int i = (this.page * size) + index;
-            if (i >= 0 && i < this.queue.size()) {
-                QueueData data = this.queue.get(i);
-                if (click.style().isShift()) {
-                    ServerPlayer challenger = data.getPlayerEntity();
-                    if (challenger != null) {
-                        MessageUtils.send(Config.neutral("removedFromQueue", player.name(), data.getData().getVenueName()), challenger);
-                    }
-                } else {
-                    if (this.challenge != null) {
-                        ServerPlayer challenger = this.challenge.getChallengerPlayer();
-                        if (challenger != null) {
-                            MessageUtils.send(Config.neutral("cancelledChallengeByLeader", player.name(), this.challenge.getGymData().getVenueName()), challenger);
-                        }
-                        AquaGyms.QUEUE.cancelChallenges(this.challenge.getChallenger());
-                    }
-                    AquaGyms.QUEUE.addChallenge(new Challenge(player.uuid(), player.name(), data.getData().getID(),
-                            data.getPlayer(), data.getName()));
-                    for (RewardCommand rc : data.getData().getChallengeCommandsPlayer()) {
-                        CommandExecutor.run(rc, false, AquaGyms.CONFIG.get(Player.class, data.getPlayer()).getNow(null), data.getData(), player.entityDirect());
-                    }
-                }
-                AquaGyms.QUEUE.removeFromQueue(data.getPlayer());
-                AtlantisUI.open(player, new QueueUI(player));
+            Player gp = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
+            AtlantisUI.open(player, null);
+            try {
+                Gyms.acceptChallenge(player.entityDirect(), gp);
+            } catch (PokemonImportException e) {
+                e.printStackTrace();
             }
         }
+    }
+
+    private void respondToQueueEntry(PlayerReference player, Click click, int slot) {
+        int rows = this.options(player).rows();
+        int size = 9 * (rows - 1);
+        int i = (this.page * size) + slot;
+        if (i < 0 || i >= this.queue.size()) {
+            return;
+        }
+
+        QueueData data = this.queue.get(i);
+        if (click.style().isShift()) {
+            ServerPlayer challenger = data.getPlayerEntity();
+            if (challenger != null) {
+                MessageUtils.send(Config.neutral("removedFromQueue", player.name(), data.getData().getVenueName()), challenger);
+            }
+        } else {
+            if (this.challenge != null) {
+                ServerPlayer challenger = this.challenge.getChallengerPlayer();
+                if (challenger != null) {
+                    MessageUtils.send(Config.neutral("cancelledChallengeByLeader", player.name(), this.challenge.getGymData().getVenueName()), challenger);
+                }
+
+                AquaGyms.QUEUE.cancelChallenges(this.challenge.getChallenger());
+            }
+
+            AquaGyms.QUEUE.addChallenge(new Challenge(player.uuid(), player.name(), data.getData().getID(),
+                    data.getPlayer(), data.getName()));
+            for (RewardCommand rc : data.getData().getChallengeCommandsPlayer()) {
+                CommandExecutor.run(rc, false, AquaGyms.CONFIG.get(Player.class, data.getPlayer()).getNow(null), data.getData(), player.entityDirect());
+            }
+        }
+
+        AquaGyms.QUEUE.removeFromQueue(data.getPlayer());
+        AtlantisUI.open(player, new QueueUI(player));
     }
 }

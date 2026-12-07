@@ -16,7 +16,6 @@ import de.waterdu.atlantis.trident.TridentLogger;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
 import de.waterdu.atlantis.ui.api.ButtonCollector;
-import de.waterdu.atlantis.ui.api.Click;
 import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
@@ -74,6 +73,8 @@ public class InQueueUI implements Page {
                     .name(Config.format("leaveQueue"))
                     .item(Blocks.BARRIER)
                     .index(16)
+                    .sync()
+                    .onClick(click -> this.leaveQueue(player))
                     .build()
             );
         } else if (this.challenge != null) {
@@ -88,6 +89,8 @@ public class InQueueUI implements Page {
                     .name(Config.format("withdrawChallenge"))
                     .item(Blocks.BARRIER)
                     .index(16)
+                    .sync()
+                    .onClick(click -> this.withdrawChallenge(player))
                     .build()
             );
         } else {
@@ -96,25 +99,20 @@ public class InQueueUI implements Page {
         }
     }
 
-    @Override
-    public void onButtonClick(PlayerReference player, int index, Click click) {
-        if (index == 16) {
-            if (this.queuingFor != null) {
-                AquaGyms.QUEUE.removeFromQueue(player);
-                MessageUtils.send(Config.neutral("leftQueue"), player);
-            } else if (this.challenge != null) {
-                AquaGyms.QUEUE.cancelChallenges(player.uuid());
-                MessageUtils.send(Config.neutral("withdrawnChallenge"), player);
-                ServerPlayer leader = this.challenge.getLeaderPlayer();
-                if (leader != null) {
-                    MessageUtils.send(Config.neutral("withdrawnChallengeL"), player);
-                }
-            } else {
-                AquaGyms.QUEUE.removeFromQueue(player);
-                AquaGyms.QUEUE.cancelChallenges(player.uuid());
-                MessageUtils.send(Config.negative("leftQueue"), player);
-            }
-            AtlantisUI.open(player, null);
+    private void leaveQueue(PlayerReference player) {
+        AquaGyms.QUEUE.removeFromQueue(player);
+        MessageUtils.send(Config.neutral("leftQueue"), player);
+        AtlantisUI.open(player, null);
+    }
+
+    private void withdrawChallenge(PlayerReference player) {
+        AquaGyms.QUEUE.cancelChallenges(player.uuid());
+        MessageUtils.send(Config.neutral("withdrawnChallenge"), player);
+        ServerPlayer leader = this.challenge.getLeaderPlayer();
+        if (leader != null) {
+            MessageUtils.send(Config.neutral("withdrawnChallengeL"), player);
         }
+
+        AtlantisUI.open(player, null);
     }
 }

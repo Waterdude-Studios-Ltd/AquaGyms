@@ -8,7 +8,6 @@ import de.waterdu.atlantis.file.datatypes.Configuration;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
 import de.waterdu.atlantis.ui.api.ButtonCollector;
-import de.waterdu.atlantis.ui.api.Click;
 import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
@@ -52,7 +51,11 @@ public class LocationFieldUI implements Page {
 
     @Override
     public PageOptions options(PlayerReference player) {
-        return PageOptions.builder().title("Location Field").inventoryHidden(true).build();
+        return PageOptions.builder()
+                .title("Location Field")
+                .inventoryHidden(true)
+                .outsideScreenClick(LastEditorUI.saveOnOutsideClick(this))
+                .build();
     }
 
     @SneakyThrows
@@ -70,35 +73,25 @@ public class LocationFieldUI implements Page {
                 .lore(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Shift click to snap to grid")
                 .item(new ItemStack(Blocks.LIME_STAINED_GLASS_PANE))
                 .index(10)
+                .sync()
+                .onClick(click -> this.setPosition(player, new Position(player.entityDirect(), click.style().isShift())))
                 .build()
         );
-        buttons.collect(Buttons.clear(12));
-        buttons.collect(Buttons.saveAndGoBack(16));
+        buttons.collect(Buttons.clear(12).sync().onClick(click -> this.setPosition(player, null)));
+        buttons.collect(Buttons.saveAndGoBack(16).sync().onClick(click -> this.goBackAndSave(player)));
+    }
+
+    private void goBackAndSave(PlayerReference player) {
+        AtlantisUI.open(player, this.parent);
+        if (this.clazz != null) {
+            AquaGyms.CONFIG.save(this.clazz);
+        }
     }
 
     @SneakyThrows
-    @Override
-    public void onButtonClick(PlayerReference player, int index, Click click) {
-        if (index == -999) {
-            LastEditorUI.saveLastUI(player, this);
-            return;
-        }
+    private void setPosition(PlayerReference player, Position position) {
         Object o = this.instance != null ? this.instance : AquaGyms.CONFIG.get(this.clazz);
-        switch (index) {
-            case 16:
-                AtlantisUI.open(player, this.parent);
-                if (this.clazz != null) {
-                    AquaGyms.CONFIG.save(this.clazz);
-                }
-                break;
-            case 10:
-                this.field.set(o, new Position(player.entityDirect(), click.style().isShift()));
-                AtlantisUI.open(player, new LocationFieldUI(this));
-                break;
-            case 12:
-                this.field.set(o, null);
-                AtlantisUI.open(player, new LocationFieldUI(this));
-                break;
-        }
+        this.field.set(o, position);
+        AtlantisUI.open(player, new LocationFieldUI(this));
     }
 }

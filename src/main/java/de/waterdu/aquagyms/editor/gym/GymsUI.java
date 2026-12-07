@@ -1,6 +1,7 @@
 package de.waterdu.aquagyms.editor.gym;
 
 import de.waterdu.aquagyms.AquaGyms;
+import de.waterdu.aquagyms.editor.GatedPage;
 import de.waterdu.aquagyms.editor.PermGates;
 import de.waterdu.aquagyms.editor.StartUI;
 import de.waterdu.aquagyms.editor.generic.LastEditorUI;
@@ -11,11 +12,8 @@ import de.waterdu.aquagyms.helper.TypeHelper;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
 import de.waterdu.atlantis.ui.api.ButtonCollector;
-import de.waterdu.atlantis.ui.api.Click;
-import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
-import lombok.SneakyThrows;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 
@@ -23,7 +21,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
-public class GymsUI implements Page {
+public class GymsUI implements GatedPage {
 
     private final List<Gym> gyms;
     protected int page;
@@ -47,10 +45,14 @@ public class GymsUI implements Page {
 
     @Override
     public PageOptions options(PlayerReference player) {
-        return PageOptions.builder().rows(6).title("Gyms Editor").inventoryHidden(true).build();
+        return PageOptions.builder()
+                .rows(6)
+                .title("Gyms Editor")
+                .inventoryHidden(true)
+                .outsideScreenClick(LastEditorUI.saveOnOutsideClick(this))
+                .build();
     }
 
-    @SneakyThrows
     @Override
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
         int rows = this.options(player).rows();
@@ -64,10 +66,10 @@ public class GymsUI implements Page {
             this.page = 0;
         }
         if (this.page != 0) {
-            buttons.collect(Buttons.editorPreviousPage(45));
+            buttons.collect(Buttons.editorPreviousPage(45).sync().onClick(click -> AtlantisUI.open(player, new GymsUI(this, this.page - 1))));
         }
         if (this.page != maxPage) {
-            buttons.collect(Buttons.editorNextPage(53));
+            buttons.collect(Buttons.editorNextPage(53).sync().onClick(click -> AtlantisUI.open(player, new GymsUI(this, this.page + 1))));
         }
 
         int index = this.page * size;
@@ -76,7 +78,8 @@ public class GymsUI implements Page {
                 break;
             }
             Gym gym = this.gyms.get(index);
-            buttons.collect(gym.getButton(i));
+            int slot = i;
+            buttons.collect(gym.getButton(slot).sync().onClick(click -> this.openGym(player, slot)));
             index++;
         }
 
@@ -87,39 +90,30 @@ public class GymsUI implements Page {
                     .name(ChatFormatting.GREEN + "Create New Gym")
                     .item(new ItemStack(Blocks.LIME_STAINED_GLASS_PANE))
                     .index(48)
+                    .sync()
+                    .onClick(click -> this.createGym(player))
                     .build()
             );
         }
-        buttons.collect(Buttons.saveAndGoBack(50));
+        buttons.collect(Buttons.saveAndGoBack(50).sync().onClick(click -> this.save(player)));
     }
 
-    @SneakyThrows
-    @Override
-    public void onButtonClick(PlayerReference player, int index, Click click) {
-        if (!PermGates.hasPermission(player, this, index)) {
-            return;
-        }
-        if (index == -999) {
-            LastEditorUI.saveLastUI(player, this);
-            return;
-        }
-        if (index == 50) {
-            AquaGyms.CONFIG.save(Gym.class);
-            AtlantisUI.open(player, new StartUI());
-        } else if (index == 48) {
-            AquaGyms.CONFIG.put(Gym.class, new Gym("New Gym", TypeHelper.Normal, player.entityDirect()));
-            AtlantisUI.open(player, new GymsUI(this.page));
-        } else if (index == 45) {
-            AtlantisUI.open(player, new GymsUI(this, this.page - 1));
-        } else if (index == 53) {
-            AtlantisUI.open(player, new GymsUI(this, this.page + 1));
-        } else {
-            int rows = this.options(player).rows();
-            int size = 9 * (rows - 1);
-            int i = (this.page * size) + index;
-            if (i >= 0 && i < this.gyms.size()) {
-                AtlantisUI.open(player, new GymUI(this, this.gyms.get(i)));
-            }
+    private void save(PlayerReference player) {
+        AquaGyms.CONFIG.save(Gym.class);
+        AtlantisUI.open(player, new StartUI());
+    }
+
+    private void createGym(PlayerReference player) {
+        AquaGyms.CONFIG.put(Gym.class, new Gym("New Gym", TypeHelper.Normal, player.entityDirect()));
+        AtlantisUI.open(player, new GymsUI(this.page));
+    }
+
+    private void openGym(PlayerReference player, int slot) {
+        int rows = this.options(player).rows();
+        int size = 9 * (rows - 1);
+        int i = (this.page * size) + slot;
+        if (i >= 0 && i < this.gyms.size()) {
+            AtlantisUI.open(player, new GymUI(this, this.gyms.get(i)));
         }
     }
 }

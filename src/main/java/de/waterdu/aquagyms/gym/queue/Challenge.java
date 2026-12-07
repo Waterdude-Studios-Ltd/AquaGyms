@@ -70,7 +70,7 @@ public class Challenge {
         return challenger != null && !Mods.pokemon().isInBattle(challenger);
     }
 
-    public Button getButton(int index) {
+    public Button.Builder getButton(int index) {
         String r = ChatFormatting.RESET + "" + ChatFormatting.GRAY;
         return Button.builder()
                 .name(ChatFormatting.AQUA + this.challengerName)
@@ -80,7 +80,6 @@ public class Challenge {
                 .lore(r + Config.format("acceptChallengeButton").prepend(ChatFormatting.DARK_GRAY))
                 .lore(r + Config.format("declineChallengeButton").prepend(ChatFormatting.DARK_GRAY))
                 .item(PlayerHelper.getSkull(this.challenger))
-                .index(index)
-                .build();
+                .index(index);
     }
 }

@@ -64,18 +64,21 @@ public class GymManagerUI implements Page {
             }
             GymData gd = gyms.get(index);
             String[] strings = gd.getItemLore().split("\n");
+            int slot = i;
             buttons.collect(Button.builder()
                     .name(strings[0])
                     .lore(strings[1])
                     .item(gd.generateBadge())
-                    .index(i)
+                    .index(slot)
+                    .sync()
+                    .onClick(click -> this.openTeamManager(player, slot))
                     .build()
             );
             index++;
         }
 
-        buttons.collect(Buttons.previousPage(size));
-        buttons.collect(Buttons.nextPage(size + 8));
+        buttons.collect(Buttons.previousPage(size).sync().onClick(click -> AtlantisUI.open(player, new GymManagerUI(this.page - 1, this.count))));
+        buttons.collect(Buttons.nextPage(size + 8).sync().onClick(click -> AtlantisUI.open(player, new GymManagerUI(this.page + 1, this.count))));
 
         buttons.collect(Button.builder()
                 .name(Config.format("gymsAllOpenClosed").prepend(Config.settings().getGymsOpenButtonColour()))
@@ -83,44 +86,41 @@ public class GymManagerUI implements Page {
                 .lore(TextHelper.START + Config.format("gymsAllClosedDesc"))
                 .item(Config.settings().getGymsOpenButtonItem())
                 .index(size + 4)
+                .sync()
+                .onClick(click -> this.setAllOpen(player, click))
                 .build()
         );
     }
 
-    @Override
-    public void onButtonClick(PlayerReference player, int index, Click click) {
-        if (index < 0) {
-            return;
+    private void setAllOpen(PlayerReference player, Click click) {
+        Player gp = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
+        List<GymData> gyms = gp.getLeaderOfAll();
+        boolean open = click.style().isNormal();
+        for (GymData data : gyms) {
+            gp.setOpen(data, open, false);
         }
+
+        if (Config.settings().isAnnounceGymOpenClose()) {
+            if (open) {
+                MessageUtils.sendToAll(Config.neutral("openGymsAll", player.name()));
+            } else {
+                MessageUtils.sendToAll(Config.neutral("closeGymsAll", player.name()));
+            }
+        }
+    }
+
+    private void openTeamManager(PlayerReference player, int slot) {
         int rows = this.options(player).rows();
         int size = 9 * (rows - 1);
         Player gp = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
         List<GymData> gyms = gp.getLeaderOfAll();
-        if (index == size) {
-            AtlantisUI.open(player, new GymManagerUI(this.page - 1, this.count));
-        } else if (index == size + 8) {
-            AtlantisUI.open(player, new GymManagerUI(this.page + 1, this.count));
-        } else if (index == size + 4) {
-            boolean open = click.style().isNormal();
-            for (GymData data : gyms) {
-                gp.setOpen(data, open, false);
-            }
-            if (Config.settings().isAnnounceGymOpenClose()) {
-                if (open) {
-                    MessageUtils.sendToAll(Config.neutral("openGymsAll", player.name()));
-                } else {
-                    MessageUtils.sendToAll(Config.neutral("closeGymsAll", player.name()));
-                }
-            }
-        } else if (index <= size - 1) {
-            int i = (this.page * size) + index;
-            if (i < gyms.size()) {
-                GymData gym = gyms.get(i);
-                try {
-                    AtlantisUI.open(player, new TeamManagerUI(gym, gp));
-                } catch (PokemonImportException e) {
-                    e.printStackTrace();
-                }
+        int i = (this.page * size) + slot;
+        if (i < gyms.size()) {
+            GymData gym = gyms.get(i);
+            try {
+                AtlantisUI.open(player, new TeamManagerUI(gym, gp));
+            } catch (PokemonImportException e) {
+                e.printStackTrace();
             }
         }
     }

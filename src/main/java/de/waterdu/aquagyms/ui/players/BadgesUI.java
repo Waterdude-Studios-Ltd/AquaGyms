@@ -7,7 +7,6 @@ import de.waterdu.aquagyms.helper.Buttons;
 import de.waterdu.aquagyms.helper.Config;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.ButtonCollector;
-import de.waterdu.atlantis.ui.api.Click;
 import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
@@ -61,18 +60,7 @@ public class BadgesUI implements Page {
             index++;
         }
 
-        buttons.collect(Buttons.previousPage(size));
-        buttons.collect(Buttons.nextPage(size + 8));
-    }
-
-    @Override
-    public void onButtonClick(PlayerReference player, int index, Click click) {
-        int rows = this.options(player).rows();
-        int size = 9 * (rows - 1);
-        if (index == size) {
-            AtlantisUI.open(player, new BadgesUI(this.player, this.page - 1));
-        } else if (index == size + 8) {
-            AtlantisUI.open(player, new BadgesUI(this.player, this.page + 1));
-        }
+        buttons.collect(Buttons.previousPage(size).sync().onClick(click -> AtlantisUI.open(player, new BadgesUI(this.player, this.page - 1))));
+        buttons.collect(Buttons.nextPage(size + 8).sync().onClick(click -> AtlantisUI.open(player, new BadgesUI(this.player, this.page + 1))));
     }
 }

@@ -12,11 +12,9 @@ import de.waterdu.aquagyms.helper.Config;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
 import de.waterdu.atlantis.ui.api.ButtonCollector;
-import de.waterdu.atlantis.ui.api.Click;
 import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
-import lombok.SneakyThrows;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -55,10 +53,14 @@ public class DifficultiesUI implements Page {
 
     @Override
     public PageOptions options(PlayerReference player) {
-        return PageOptions.builder().rows(4).title("Difficulties Editor").inventoryHidden(true).build();
+        return PageOptions.builder()
+                .rows(4)
+                .title("Difficulties Editor")
+                .inventoryHidden(true)
+                .outsideScreenClick(LastEditorUI.saveOnOutsideClick(this))
+                .build();
     }
 
-    @SneakyThrows
     @Override
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
         Settings config = Config.settings();
@@ -92,38 +94,38 @@ public class DifficultiesUI implements Page {
 
         for (int i = 0; i < difficulties.size(); i++) {
             Difficulty difficulty = difficulties.get(i);
-            buttons.collect(Buttons.difficulty(difficulty, item, i));
+            int slot = i;
+            buttons.collect(Buttons.difficulty(difficulty, item, i).sync().onClick(click -> this.toggleDifficulty(player, slot)));
         }
 
-        buttons.collect(Buttons.saveAndGoBack(32));
+        buttons.collect(Buttons.saveAndGoBack(32).sync().onClick(click -> this.saveAndGoBack(player)));
     }
 
-    @SneakyThrows
-    @Override
-    public void onButtonClick(PlayerReference player, int index, Click click) {
-        if (index == -999) {
-            LastEditorUI.saveLastUI(player, this);
-            return;
+    private void saveAndGoBack(PlayerReference player) {
+        if (this.gym != null) {
+            AquaGyms.CONFIG.save(this.gym);
+        } else {
+            AquaGyms.CONFIG.save(this.e4);
         }
+
+        AtlantisUI.open(player, this.parent);
+    }
+
+    private void toggleDifficulty(PlayerReference player, int index) {
         Settings config = Config.settings();
         List<Difficulty> difficulties = this.gym != null ? config.getDifficulties() : config.getE4Difficulties();
-        if (index == 32) {
-            if (this.gym != null) {
-                AquaGyms.CONFIG.save(this.gym);
-            } else {
-                AquaGyms.CONFIG.save(this.e4);
-            }
-            AtlantisUI.open(player, this.parent);
-        } else if (index >= 0 && index < difficulties.size()) {
-            Difficulty difficulty = difficulties.get(index);
-            List<UUID> allowedDifficulties = this.gym != null ? this.gym.allowedDifficultyIDs : this.e4.allowedDifficultyIDs;
-            if (allowedDifficulties.contains(difficulty.getUuid())) {
-                allowedDifficulties.remove(difficulty.getUuid());
-            } else {
-                allowedDifficulties.add(difficulty.getUuid());
-            }
-
-            AtlantisUI.open(player, new DifficultiesUI(this));
+        if (index >= difficulties.size()) {
+            return;
         }
+
+        Difficulty difficulty = difficulties.get(index);
+        List<UUID> allowedDifficulties = this.gym != null ? this.gym.allowedDifficultyIDs : this.e4.allowedDifficultyIDs;
+        if (allowedDifficulties.contains(difficulty.getUuid())) {
+            allowedDifficulties.remove(difficulty.getUuid());
+        } else {
+            allowedDifficulties.add(difficulty.getUuid());
+        }
+
+        AtlantisUI.open(player, new DifficultiesUI(this));
     }
 }

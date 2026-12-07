@@ -14,7 +14,6 @@ import de.waterdu.atlantis.ui.api.Click;
 import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
-import lombok.SneakyThrows;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 
@@ -35,14 +34,19 @@ public class LeadersUI implements Page {
 
     @Override
     public PageOptions options(PlayerReference player) {
-        return PageOptions.builder().rows(6).title("Leaders Editor").inventoryHidden(true).build();
+        return PageOptions.builder()
+                .rows(6)
+                .title("Leaders Editor")
+                .inventoryHidden(true)
+                .outsideScreenClick(LastEditorUI.saveOnOutsideClick(this))
+                .build();
     }
 
-    @SneakyThrows
     @Override
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
         int i = 0;
         for (Player p : this.data.getLeaders()) {
+            int slot = i++;
             buttons.collect(Button.builder()
                     .name(ChatFormatting.AQUA + p.getName())
                     .lore(ChatFormatting.RESET + "" + ChatFormatting.GRAY + "Team Size: " + ChatFormatting.WHITE + p.getTeam().getPokemon().size())
@@ -51,7 +55,9 @@ public class LeadersUI implements Page {
                     .lore(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Left click to edit team")
                     .lore(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Shift click to remove")
                     .item(p.getSkull())
-                    .index(i++)
+                    .index(slot)
+                    .sync()
+                    .onClick(click -> this.clickLeader(player, click, slot))
                     .build()
             );
         }
@@ -60,30 +66,24 @@ public class LeadersUI implements Page {
                 .name(ChatFormatting.GREEN + "Add Leader")
                 .item(new ItemStack(Blocks.LIME_STAINED_GLASS_PANE))
                 .index(48)
+                .sync()
+                .onClick(click -> AquaGyms.TEXT_LISTENER.put(player, this.data, this))
                 .build()
         );
-        buttons.collect(Buttons.goBack(50));
+        buttons.collect(Buttons.goBack(50).sync().onClick(click -> AtlantisUI.open(player, this.parent)));
     }
 
-    @SneakyThrows
-    @Override
-    public void onButtonClick(PlayerReference player, int index, Click click) {
-        if (index == -999) {
-            LastEditorUI.saveLastUI(player, this);
+    private void clickLeader(PlayerReference player, Click click, int index) {
+        if (index >= this.data.getLeaders().size()) {
             return;
         }
-        if (index == 48) {
-            AquaGyms.TEXT_LISTENER.put(player, this.data, this);
-        } else if (index == 50) {
-            AtlantisUI.open(player, this.parent);
-        } else if (index >= 0 && index < this.data.getLeaders().size()) {
-            Player p = this.data.getLeaders().get(index);
-            if (!click.style().isShift()) {
-                AtlantisUI.open(player, new TeamFieldUI(p.getName() + "'s Team", this, p.getTeam(), false));
-            } else {
-                this.data.removeLeader(index);
-                AtlantisUI.open(player, new LeadersUI(this));
-            }
+
+        Player p = this.data.getLeaders().get(index);
+        if (!click.style().isShift()) {
+            AtlantisUI.open(player, new TeamFieldUI(p.getName() + "'s Team", this, p.getTeam(), false));
+        } else {
+            this.data.removeLeader(index);
+            AtlantisUI.open(player, new LeadersUI(this));
         }
     }
 }

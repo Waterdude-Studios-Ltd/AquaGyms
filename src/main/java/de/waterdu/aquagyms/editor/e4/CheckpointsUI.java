@@ -8,11 +8,9 @@ import de.waterdu.aquagyms.helper.ChatFormatting;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
 import de.waterdu.atlantis.ui.api.ButtonCollector;
-import de.waterdu.atlantis.ui.api.Click;
 import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
-import lombok.SneakyThrows;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 
@@ -33,10 +31,13 @@ public class CheckpointsUI implements Page {
 
     @Override
     public PageOptions options(PlayerReference player) {
-        return PageOptions.builder().title("Checkpoints Editor").inventoryHidden(true).build();
+        return PageOptions.builder()
+                .title("Checkpoints Editor")
+                .inventoryHidden(true)
+                .outsideScreenClick(LastEditorUI.saveOnOutsideClick(this))
+                .build();
     }
 
-    @SneakyThrows
     @Override
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
         
@@ -51,6 +52,8 @@ public class CheckpointsUI implements Page {
                 .lore(ChatFormatting.RESET + "" + ChatFormatting.GRAY + (is0 ? "Checkpoint" : "Not Checkpoint"))
                 .item(new ItemStack(is2 ? Blocks.LIME_STAINED_GLASS_PANE : Blocks.RED_STAINED_GLASS_PANE))
                 .index(10)
+                .sync()
+                .onClick(click -> this.toggleCheckpoint(player, 0))
                 .build()
         );
         buttons.collect(Button.builder()
@@ -58,6 +61,8 @@ public class CheckpointsUI implements Page {
                 .lore(ChatFormatting.RESET + "" + ChatFormatting.GRAY + (is1 ? "Checkpoint" : "Not Checkpoint"))
                 .item(new ItemStack(is2 ? Blocks.LIME_STAINED_GLASS_PANE : Blocks.RED_STAINED_GLASS_PANE))
                 .index(11)
+                .sync()
+                .onClick(click -> this.toggleCheckpoint(player, 1))
                 .build()
         );
         buttons.collect(Button.builder()
@@ -65,6 +70,8 @@ public class CheckpointsUI implements Page {
                 .lore(ChatFormatting.RESET + "" + ChatFormatting.GRAY + (is2 ? "Checkpoint" : "Not Checkpoint"))
                 .item(new ItemStack(is2 ? Blocks.LIME_STAINED_GLASS_PANE : Blocks.RED_STAINED_GLASS_PANE))
                 .index(12)
+                .sync()
+                .onClick(click -> this.toggleCheckpoint(player, 2))
                 .build()
         );
         buttons.collect(Button.builder()
@@ -72,50 +79,26 @@ public class CheckpointsUI implements Page {
                 .lore(ChatFormatting.RESET + "" + ChatFormatting.GRAY + (is3 ? "Checkpoint" : "Not Checkpoint"))
                 .item(new ItemStack(is2 ? Blocks.LIME_STAINED_GLASS_PANE : Blocks.RED_STAINED_GLASS_PANE))
                 .index(13)
+                .sync()
+                .onClick(click -> this.toggleCheckpoint(player, 3))
                 .build()
         );
 
-        buttons.collect(Buttons.saveAndGoBack(16));
+        buttons.collect(Buttons.saveAndGoBack(16).sync().onClick(click -> this.save(player)));
     }
 
-    @SneakyThrows
-    @Override
-    public void onButtonClick(PlayerReference player, int index, Click click) {
-        if (index == -999) {
-            LastEditorUI.saveLastUI(player, this);
-            return;
+    private void save(PlayerReference player) {
+        AquaGyms.CONFIG.save(this.e4);
+        AtlantisUI.open(player, this.parent);
+    }
+
+    private void toggleCheckpoint(PlayerReference player, int checkpoint) {
+        if (this.e4.getCheckpoints().contains(checkpoint)) {
+            this.e4.getCheckpoints().remove(checkpoint);
+        } else {
+            this.e4.getCheckpoints().add(checkpoint);
         }
-        if (index == 16) {
-            AquaGyms.CONFIG.save(this.e4);
-            AtlantisUI.open(player, this.parent);
-        } else if (index == 10) {
-            if (this.e4.getCheckpoints().contains(0)) {
-                this.e4.getCheckpoints().remove(0);
-            } else {
-                this.e4.getCheckpoints().add(0);
-            }
-            AtlantisUI.open(player, new CheckpointsUI(this));
-        } else if (index == 11) {
-            if (this.e4.getCheckpoints().contains(1)) {
-                this.e4.getCheckpoints().remove(1);
-            } else {
-                this.e4.getCheckpoints().add(1);
-            }
-            AtlantisUI.open(player, new CheckpointsUI(this));
-        } else if (index == 12) {
-            if (this.e4.getCheckpoints().contains(2)) {
-                this.e4.getCheckpoints().remove(2);
-            } else {
-                this.e4.getCheckpoints().add(2);
-            }
-            AtlantisUI.open(player, new CheckpointsUI(this));
-        } else if (index == 13) {
-            if (this.e4.getCheckpoints().contains(3)) {
-                this.e4.getCheckpoints().remove(3);
-            } else {
-                this.e4.getCheckpoints().add(3);
-            }
-            AtlantisUI.open(player, new CheckpointsUI(this));
-        }
+
+        AtlantisUI.open(player, new CheckpointsUI(this));
     }
 }

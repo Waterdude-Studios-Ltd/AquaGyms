@@ -208,15 +208,14 @@ public class GymData {
         return this.badgeName;
     }
 
-    public Button getButton(int index) {
+    public Button.Builder getButton(int index) {
         Difficulty difficulty = this.getDifficulty();
         String r = ChatFormatting.RESET + "" + ChatFormatting.GRAY;
         return Button.builder()
                 .name(this.getVenueName())
                 .lore(r + "Difficulty: " + ChatFormatting.WHITE + difficulty.getFormattedName())
                 .item(this.generateBadge())
-                .index(index)
-                .build();
+                .index(index);
     }
 
     public Text getBadgeName() {

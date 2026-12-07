@@ -55,7 +55,11 @@ public class SpectatorsUI implements Page {
 
     @Override
     public PageOptions options(PlayerReference player) {
-        return PageOptions.builder().title("Spectators Editor").inventoryHidden(true).build();
+        return PageOptions.builder()
+                .title("Spectators Editor")
+                .inventoryHidden(true)
+                .outsideScreenClick(LastEditorUI.saveOnOutsideClick(this))
+                .build();
     }
 
     @SneakyThrows
@@ -72,10 +76,12 @@ public class SpectatorsUI implements Page {
                 .lore(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Shift click to snap to grid")
                 .item(new ItemStack(Blocks.LIME_STAINED_GLASS_PANE))
                 .index(10)
+                .sync()
+                .onClick(click -> this.addPosition(player, click))
                 .build()
         );
-        buttons.collect(Buttons.clear(12));
-        buttons.collect(Buttons.saveAndGoBack(16));
+        buttons.collect(Buttons.clear(12).sync().onClick(click -> this.clearPositions(player)));
+        buttons.collect(Buttons.saveAndGoBack(16).sync().onClick(click -> this.goBackAndSave(player)));
     }
 
     private Button getLocationButton(String name, ArrayList<Position> value, int index) {
@@ -87,30 +93,25 @@ public class SpectatorsUI implements Page {
                 .build();
     }
 
+    private void goBackAndSave(PlayerReference player) {
+        AtlantisUI.open(player, this.parent);
+        if (this.clazz != null) {
+            AquaGyms.CONFIG.save(this.clazz);
+        }
+    }
+
     @SneakyThrows
-    @Override
-    public void onButtonClick(PlayerReference player, int index, Click click) {
-        if (index == -999) {
-            LastEditorUI.saveLastUI(player, this);
-            return;
-        }
+    private void addPosition(PlayerReference player, Click click) {
         Object o = this.instance != null ? this.instance : AquaGyms.CONFIG.get(this.clazz);
-        switch (index) {
-            case 16:
-                AtlantisUI.open(player, this.parent);
-                if (this.clazz != null) {
-                    AquaGyms.CONFIG.save(this.clazz);
-                }
-                break;
-            case 10:
-                List<Position> pos = (ArrayList<Position>) this.field.get(o);
-                pos.add(new Position(player.entityDirect(), click.style().isShift()));
-                AtlantisUI.open(player, new SpectatorsUI(this));
-                break;
-            case 12:
-                this.field.set(o, new ArrayList<Position>());
-                AtlantisUI.open(player, new SpectatorsUI(this));
-                break;
-        }
+        List<Position> pos = (ArrayList<Position>) this.field.get(o);
+        pos.add(new Position(player.entityDirect(), click.style().isShift()));
+        AtlantisUI.open(player, new SpectatorsUI(this));
+    }
+
+    @SneakyThrows
+    private void clearPositions(PlayerReference player) {
+        Object o = this.instance != null ? this.instance : AquaGyms.CONFIG.get(this.clazz);
+        this.field.set(o, new ArrayList<Position>());
+        AtlantisUI.open(player, new SpectatorsUI(this));
     }
 }

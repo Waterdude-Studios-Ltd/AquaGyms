@@ -3,6 +3,8 @@ package de.waterdu.aquagyms.event;
 import de.waterdu.aquagyms.AquaGyms;
 import de.waterdu.aquagyms.api.AquaGymsEvents;
 import de.waterdu.aquagyms.api.RemoveLeaderEvent;
+import de.waterdu.aquagyms.editor.GatedPage;
+import de.waterdu.aquagyms.editor.PermGates;
 import de.waterdu.aquagyms.file.Settings;
 import de.waterdu.aquagyms.gym.EliteFour;
 import de.waterdu.aquagyms.gym.Gym;
@@ -19,6 +21,7 @@ import de.waterdu.aquagyms.ui.leaders.TeamManagerUI;
 import de.waterdu.atlantis.mod.Mods;
 import de.waterdu.atlantis.mod.impl.common.event.entity.EntityJoinLevelEventPayload;
 import de.waterdu.atlantis.mod.impl.common.event.entity.PlayerEventPayload;
+import de.waterdu.atlantis.mod.impl.common.event.meta.PageEventPayload;
 import de.waterdu.atlantis.mod.impl.common.event.player.CommandEventPayload;
 import de.waterdu.atlantis.mod.impl.common.event.server.ServerLifecycleEventPayload;
 import de.waterdu.atlantis.mod.impl.common.event.server.ServerTickEventPayload;
@@ -47,6 +50,7 @@ public class Events {
         loader.event(UEvent.SERVER_TICK_PRE).listen(this::onTick);
         loader.event(UEvent.SERVER_STOPPING).listen(this::onServerStopping);
         loader.event(AquaGymsEvents.REMOVE_LEADER).listen(this::onRemoveLeader);
+        loader.event(UEvent.PRESS_PAGE).listen(this::onPressPage);
     }
 
     /**
@@ -298,6 +302,17 @@ public class Events {
             if (page instanceof GymManagerUI || page instanceof TeamManagerUI) {
                 AtlantisUI.close(player);
             }
+        }
+
+        return InteractionResult.PASS;
+    }
+
+    /**
+     * Stops a click on a slot of a {@link GatedPage} that {@link PermGates} locks for the player.
+     */
+    private InteractionResult onPressPage(PageEventPayload.Press payload) {
+        if (payload.page() instanceof GatedPage page && !PermGates.hasPermission(payload.player(), page, page.gatePage(), payload.click().index())) {
+            return InteractionResult.FAIL;
         }
 
         return InteractionResult.PASS;

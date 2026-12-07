@@ -10,11 +10,9 @@ import de.waterdu.aquagyms.helper.TypeHelper;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
 import de.waterdu.atlantis.ui.api.ButtonCollector;
-import de.waterdu.atlantis.ui.api.Click;
 import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
-import lombok.SneakyThrows;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 
@@ -54,10 +52,14 @@ public class TypingsUI implements Page {
 
     @Override
     public PageOptions options(PlayerReference player) {
-        return PageOptions.builder().rows(4).title("Typings Editor").inventoryHidden(true).build();
+        return PageOptions.builder()
+                .rows(4)
+                .title("Typings Editor")
+                .inventoryHidden(true)
+                .outsideScreenClick(LastEditorUI.saveOnOutsideClick(this))
+                .build();
     }
 
-    @SneakyThrows
     @Override
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
         List<TypeHelper> typeList;
@@ -85,53 +87,51 @@ public class TypingsUI implements Page {
         for (int i = 0; i < values.length; i++) {
             TypeHelper type = values[i];
             boolean contains = typeList.contains(type);
+            int slot = i;
             buttons.collect(Button.builder()
                     .name((contains ? ChatFormatting.GREEN : ChatFormatting.RED) + type.getName().get())
                     .item(this.gemToStack(type))
-                    .index(i)
+                    .index(slot)
                     .effect(contains)
+                    .sync()
+                    .onClick(click -> this.toggleType(player, slot))
                     .build()
             );
         }
 
-        buttons.collect(Buttons.saveAndGoBack(32));
+        buttons.collect(Buttons.saveAndGoBack(32).sync().onClick(click -> this.save(player)));
     }
 
     private ItemStack gemToStack(TypeHelper gem) {
         return new ItemStack(gem.getItem());
     }
 
-    @SneakyThrows
-    @Override
-    public void onButtonClick(PlayerReference player, int index, Click click) {
-        if (index == -999) {
-            LastEditorUI.saveLastUI(player, this);
-            return;
+    private void save(PlayerReference player) {
+        if (this.gym != null) {
+            AquaGyms.CONFIG.save(this.gym);
+        } else {
+            AquaGyms.CONFIG.save(this.e4);
         }
-        if (index == 32) {
-            if (this.gym != null) {
-                AquaGyms.CONFIG.save(this.gym);
-            } else {
-                AquaGyms.CONFIG.save(this.e4);
-            }
-            AtlantisUI.open(player, this.parent);
-        } else if (index >= 0 && index <= 18) {
-            TypeHelper type = TypeHelper.values()[index];
 
-            List<TypeHelper> typeList;
-            if (this.gym != null) {
-                typeList = this.gym.types;
-            } else {
-                typeList = this.e4.getTypes().get(this.e4Ordinal);
-            }
+        AtlantisUI.open(player, this.parent);
+    }
 
-            if (typeList.contains(type)) {
-                typeList.remove(type);
-            } else {
-                typeList.add(type);
-            }
+    private void toggleType(PlayerReference player, int slot) {
+        TypeHelper type = TypeHelper.values()[slot];
 
-            AtlantisUI.open(player, new TypingsUI(this));
+        List<TypeHelper> typeList;
+        if (this.gym != null) {
+            typeList = this.gym.types;
+        } else {
+            typeList = this.e4.getTypes().get(this.e4Ordinal);
         }
+
+        if (typeList.contains(type)) {
+            typeList.remove(type);
+        } else {
+            typeList.add(type);
+        }
+
+        AtlantisUI.open(player, new TypingsUI(this));
     }
 }

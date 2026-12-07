@@ -14,7 +14,6 @@ import de.waterdu.aquagyms.helper.TimeHelper;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
 import de.waterdu.atlantis.ui.api.ButtonCollector;
-import de.waterdu.atlantis.ui.api.Click;
 import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.concurrency.Concurrency;
@@ -64,6 +63,8 @@ public class EliteFourUI implements Page {
                             .lore(TextHelper.START + Config.format("cannotQueueE42"))
                             .item(Config.settings().getNoQueueButtonItem().newStack())
                             .index(10)
+                            .sync()
+                            .onClick(click -> this.joinQueue(player))
                             .build()
                     );
                 } else {
@@ -73,6 +74,8 @@ public class EliteFourUI implements Page {
                                 .lore(TextHelper.START + Config.format("playerBattle"))
                                 .item(Config.settings().getJoinQueueButtonItem().newStack())
                                 .index(10)
+                                .sync()
+                                .onClick(click -> this.joinQueue(player))
                                 .build()
                         );
                     } else {
@@ -82,6 +85,8 @@ public class EliteFourUI implements Page {
                                     .lore(TextHelper.START + Config.format("npcBattle"))
                                     .item(Config.settings().getJoinQueueButtonItem().newStack())
                                     .index(10)
+                                    .sync()
+                                    .onClick(click -> this.joinQueue(player))
                                     .build()
                             );
                         } else {
@@ -90,6 +95,8 @@ public class EliteFourUI implements Page {
                                     .lore(TextHelper.START + (this.ordinal == 4 ? Config.format("noChampOnline") : Config.format("noE4Online")))
                                     .item(Config.settings().getNoQueueButtonItem().newStack())
                                     .index(10)
+                                    .sync()
+                                    .onClick(click -> this.joinQueue(player))
                                     .build()
                             );
                         }
@@ -102,6 +109,8 @@ public class EliteFourUI implements Page {
                         .lore(TextHelper.START + TimeHelper.millisecondsToHoursAndMinutes(cooldown))
                         .item(Config.settings().getNoQueueButtonItem().newStack())
                         .index(10)
+                        .sync()
+                        .onClick(click -> this.joinQueue(player))
                         .build()
                 );
             }
@@ -111,6 +120,8 @@ public class EliteFourUI implements Page {
                     .lore(this.data.getRequirementsLore(true))
                     .item(Config.settings().getNoQueueButtonItem().newStack())
                     .index(10)
+                    .sync()
+                    .onClick(click -> this.joinQueue(player))
                     .build()
             );
         }
@@ -131,6 +142,8 @@ public class EliteFourUI implements Page {
                 .name(Config.format("forfeit").prepend(ChatFormatting.DARK_RED))
                 .item(new ItemStack(Blocks.TNT))
                 .index(16)
+                .sync()
+                .onClick(click -> this.forfeit(player))
                 .build()
         );
 
@@ -150,40 +163,42 @@ public class EliteFourUI implements Page {
                 .build()
         );
 
-        buttons.collect(Buttons.warpE4(this.data, gp, 14));
+        buttons.collect(Buttons.warpE4(this.data, gp, 14).sync().onClick(click -> this.warp(player)));
     }
 
-    @Override
-    public void onButtonClick(PlayerReference player, int index, Click click) {
-        if (index == 10) {
-            Player gp = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
-            boolean gymOpen = this.data.isALeaderOnline(gp);
-            boolean canUseNPCs = this.eliteFour.hasNPCLeaders();
-            if ((gymOpen || canUseNPCs) && !this.eliteFour.hasPermanentNPCs()) {
-                if (this.data.isOnCooldown(player.uuid()) <= 0 && this.data.hasRequirements(gp)) {
-                    String response = AquaGyms.QUEUE.addToQueue(player, this.data);
-                    if (response.isEmpty()) {
-                        MessageUtils.send(Config.neutral("joinedQueue", this.eliteFour.getLeaderTitle(this.ordinal),
-                                        this.eliteFour.getQualifiedName(),
-                                        this.data.getDifficulty().getFormattedName()),
-                                player);
-                    } else {
-                        MessageUtils.send(Config.negative("joinedQueueError", response), player);
-                    }
-                    AtlantisUI.open(player, null);
+    private void joinQueue(PlayerReference player) {
+        Player gp = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
+        boolean gymOpen = this.data.isALeaderOnline(gp);
+        boolean canUseNPCs = this.eliteFour.hasNPCLeaders();
+        if ((gymOpen || canUseNPCs) && !this.eliteFour.hasPermanentNPCs()) {
+            if (this.data.isOnCooldown(player.uuid()) <= 0 && this.data.hasRequirements(gp)) {
+                String response = AquaGyms.QUEUE.addToQueue(player, this.data);
+                if (response.isEmpty()) {
+                    MessageUtils.send(Config.neutral("joinedQueue", this.eliteFour.getLeaderTitle(this.ordinal),
+                                    this.eliteFour.getQualifiedName(),
+                                    this.data.getDifficulty().getFormattedName()),
+                            player);
+                } else {
+                    MessageUtils.send(Config.negative("joinedQueueError", response), player);
                 }
+
+                AtlantisUI.open(player, null);
             }
-        } else if (index == 16) {
-            Player gp = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
-            gp.onForfeitE4Battle();
-            AtlantisUI.open(player, null);
-        } else if (index == 14) {
-            Player gp = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
-            if (this.eliteFour.hasWarp()) {
-                if (!this.data.isMeetRequirementsToWarp() || this.data.hasRequirements(gp)) {
-                    this.warpTo = this.data.getParent();
-                    AtlantisUI.open(player, null);
-                }
+        }
+    }
+
+    private void forfeit(PlayerReference player) {
+        Player gp = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
+        gp.onForfeitE4Battle();
+        AtlantisUI.open(player, null);
+    }
+
+    private void warp(PlayerReference player) {
+        Player gp = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
+        if (this.eliteFour.hasWarp()) {
+            if (!this.data.isMeetRequirementsToWarp() || this.data.hasRequirements(gp)) {
+                this.warpTo = this.data.getParent();
+                AtlantisUI.open(player, null);
             }
         }
     }

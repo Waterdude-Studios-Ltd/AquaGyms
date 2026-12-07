@@ -28,7 +28,7 @@ public class QueueData {
         return PlayerHelper.getPlayerForUUID(this.player);
     }
 
-    public Button getButton(int ordinal, int index) {
+    public Button.Builder getButton(int ordinal, int index) {
         String r = ChatFormatting.RESET + "" + ChatFormatting.GRAY;
         return Button.builder()
                 .name(ChatFormatting.AQUA + this.name)
@@ -38,7 +38,6 @@ public class QueueData {
                 .lore(r + ChatFormatting.DARK_GRAY + Config.format("challengeChallengerButton").prepend(ChatFormatting.DARK_GRAY))
                 .lore(r + ChatFormatting.DARK_GRAY + Config.format("kickFromQueueButton").prepend(ChatFormatting.DARK_GRAY))
                 .item(PlayerHelper.getSkull(this.player))
-                .index(index)
-                .build();
+                .index(index);
     }
 }

@@ -8,11 +8,9 @@ import de.waterdu.aquagyms.helper.ChatFormatting;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
 import de.waterdu.atlantis.ui.api.ButtonCollector;
-import de.waterdu.atlantis.ui.api.Click;
 import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
-import lombok.SneakyThrows;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 
@@ -35,40 +33,39 @@ public class RewardsUI implements Page {
 
     @Override
     public PageOptions options(PlayerReference player) {
-        return PageOptions.builder().rows(6).title("Rewards Editor").inventoryHidden(true).build();
+        return PageOptions.builder()
+                .rows(6)
+                .title("Rewards Editor")
+                .inventoryHidden(true)
+                .outsideScreenClick(LastEditorUI.saveOnOutsideClick(this))
+                .build();
     }
 
-    @SneakyThrows
     @Override
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
         int i = 0;
         for (RewardCommand rc : this.list) {
-            buttons.collect(rc.getButton(i++));
+            int slot = i++;
+            buttons.collect(rc.getButton(slot).sync().onClick(click -> this.removeCommand(player, slot)));
         }
 
         buttons.collect(Button.builder()
                 .name(ChatFormatting.GREEN + "Add New Command")
                 .item(new ItemStack(Blocks.LIME_STAINED_GLASS_PANE))
                 .index(48)
+                .sync()
+                .onClick(click -> AquaGyms.TEXT_LISTENER.put(player, this.list, this, new RewardCommand()))
                 .build()
         );
-        buttons.collect(Buttons.goBack(50));
+        buttons.collect(Buttons.goBack(50).sync().onClick(click -> AtlantisUI.open(player, this.parent)));
     }
 
-    @SneakyThrows
-    @Override
-    public void onButtonClick(PlayerReference player, int index, Click click) {
-        if (index == -999) {
-            LastEditorUI.saveLastUI(player, this);
+    private void removeCommand(PlayerReference player, int index) {
+        if (index >= this.list.size()) {
             return;
         }
-        if (index == 48) {
-            AquaGyms.TEXT_LISTENER.put(player, this.list, this, new RewardCommand());
-        } else if (index == 50) {
-            AtlantisUI.open(player, this.parent);
-        } else if (index >= 0 && index < this.list.size()) {
-            this.list.remove(index);
-            AtlantisUI.open(player, new RewardsUI(this));
-        }
+
+        this.list.remove(index);
+        AtlantisUI.open(player, new RewardsUI(this));
     }
 }

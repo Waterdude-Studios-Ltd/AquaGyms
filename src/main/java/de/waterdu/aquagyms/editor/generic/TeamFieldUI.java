@@ -6,6 +6,7 @@ import de.waterdu.aquagyms.gym.structures.pokemon.PokemonData;
 import de.waterdu.aquagyms.gym.structures.pokemon.Team;
 import de.waterdu.aquagyms.helper.Buttons;
 import de.waterdu.aquagyms.helper.ChatFormatting;
+import de.waterdu.aquagyms.helper.ReflectionHelper;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
 import de.waterdu.atlantis.ui.api.ButtonCollector;
@@ -41,7 +42,12 @@ public class TeamFieldUI implements Page {
 
     @Override
     public PageOptions options(PlayerReference player) {
-        return PageOptions.builder().rows(6).title("Team Field").inventoryHidden(true).build();
+        return PageOptions.builder()
+                .rows(6)
+                .title("Team Field")
+                .inventoryHidden(true)
+                .outsideScreenClick(LastEditorUI.saveOnOutsideClick(this))
+                .build();
     }
 
     @SneakyThrows
@@ -49,7 +55,8 @@ public class TeamFieldUI implements Page {
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
         int i = 0;
         for (PokemonData pokemon : this.instance.getPokemon()) {
-            buttons.collect(this.getButtonForPokemon(pokemon, i++));
+            int slot = i++;
+            buttons.collect(this.getButtonForPokemon(pokemon, slot).sync().onClick(click -> this.removePokemon(player, slot, click)));
         }
         buttons.collect(Button.builder()
                 .name(ChatFormatting.YELLOW + "Mode: " + ChatFormatting.WHITE + (this.addMode ? "Add to Team" : "Set Team"))
@@ -57,6 +64,8 @@ public class TeamFieldUI implements Page {
                 .lore(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Click to toggle mode")
                 .item(new ItemStack(Blocks.YELLOW_STAINED_GLASS_PANE))
                 .index(84)
+                .sync()
+                .onClick(click -> AtlantisUI.open(player, new TeamFieldUI(this, !this.addMode)))
                 .build()
         );
         buttons.collect(Button.builder()
@@ -69,18 +78,22 @@ public class TeamFieldUI implements Page {
                 .lore(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Middle click to use a PokePaste URL")
                 .item(new ItemStack(Blocks.LIME_STAINED_GLASS_PANE))
                 .index(82)
+                .sync()
+                .onClick(click -> this.assignTeam(player, click))
                 .build()
         );
         buttons.collect(Button.builder()
                 .name(this.instance.isLocked() ? ChatFormatting.RED + "Locked" : ChatFormatting.GREEN + "Unlocked")
                 .item(new ItemStack(this.instance.isLocked() ? Blocks.RED_STAINED_GLASS_PANE : Blocks.LIME_STAINED_GLASS_PANE))
                 .index(86)
+                .sync()
+                .onClick(click -> this.toggleLock(player))
                 .build()
         );
-        buttons.collect(Buttons.goBack(88));
+        buttons.collect(Buttons.goBack(88).sync().onClick(click -> AtlantisUI.open(player, this.parent)));
     }
 
-    private Button getButtonForPokemon(PokemonData pokemon, int index) throws PokemonImportException {
+    private Button.Builder getButtonForPokemon(PokemonData pokemon, int index) throws PokemonImportException {
         if (pokemon != null) {
                 return Button.builder()
                         .name(ChatFormatting.AQUA + pokemon.getLoreName())
@@ -88,44 +101,32 @@ public class TeamFieldUI implements Page {
                         .blankLoreLine()
                         .lore(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Shift click to remove from team")
                         .item((pokemon.create()).toItem())
-                        .index(index)
-                        .build();
+                        .index(index);
         } else {
             return Buttons.noPokemon(index);
         }
     }
 
-    @SneakyThrows
-    @Override
-    public void onButtonClick(PlayerReference player, int index, Click click) {
-        if (index == -999) {
-            LastEditorUI.saveLastUI(player, this);
-        } else if (index >= 0 && index <= 44 && click.style().isShift()) {
-            if (index < this.instance.pokemon.size()) {
-                this.instance.pokemon.remove(index);
+    private void removePokemon(PlayerReference player, int slot, Click click) {
+        if (slot <= 44 && click.style().isShift()) {
+            if (slot < this.instance.pokemon.size()) {
+                this.instance.pokemon.remove(slot);
                 AtlantisUI.open(player, new TeamFieldUI(this));
             }
-        } else {
-            switch (index) {
-                case 84:
-                    AtlantisUI.open(player, new TeamFieldUI(this, !this.addMode));
-                    break;
-                case 88:
-                    AtlantisUI.open(player, this.parent);
-                    break;
-                case 82:
-                    if (click.button().isMiddle()) {
-                        AquaGyms.TEXT_LISTENER.put(player, this.instance, this.instance.getClass().getDeclaredField("pokepaste"), this);
-                    } else if (click.style().isNormal()) {
-                        this.instance.copy(player, !this.addMode);
-                        AtlantisUI.open(player, new TeamFieldUI(this));
-                    }
-                    break;
-                case 86:
-                    this.instance.setLocked(!this.instance.isLocked());
-                    AtlantisUI.open(player, new TeamFieldUI(this));
-                    break;
-            }
         }
+    }
+
+    private void assignTeam(PlayerReference player, Click click) {
+        if (click.button().isMiddle()) {
+            AquaGyms.TEXT_LISTENER.put(player, this.instance, ReflectionHelper.field(this.instance.getClass(), "pokepaste"), this);
+        } else if (click.style().isNormal()) {
+            this.instance.copy(player, !this.addMode);
+            AtlantisUI.open(player, new TeamFieldUI(this));
+        }
+    }
+
+    private void toggleLock(PlayerReference player) {
+        this.instance.setLocked(!this.instance.isLocked());
+        AtlantisUI.open(player, new TeamFieldUI(this));
     }
 }

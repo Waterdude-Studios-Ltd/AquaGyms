@@ -49,7 +49,12 @@ public class SlotFieldUI implements Page {
 
     @Override
     public PageOptions options(PlayerReference player) {
-        return PageOptions.builder().rows(6).title("Slot Field").inventoryHidden(true).build();
+        return PageOptions.builder()
+                .rows(6)
+                .title("Slot Field")
+                .inventoryHidden(true)
+                .outsideScreenClick(LastEditorUI.saveOnOutsideClick(this))
+                .build();
     }
 
     @SneakyThrows
@@ -59,6 +64,7 @@ public class SlotFieldUI implements Page {
         int slot = (int)this.field.get(o);
 
         for (int i = 0; i < 54; i++) {
+            int index = i;
             boolean selected = i == slot;
             buttons.collect(new Button.Builder()
                     .name((selected ? ChatFormatting.GREEN : ChatFormatting.RED) + "Slot " + i)
@@ -67,19 +73,15 @@ public class SlotFieldUI implements Page {
                     .loreLine("")
                     .loreLine(ChatFormatting.DARK_GRAY + "Middle click to go back")
                     .item(selected ? Blocks.RED_STAINED_GLASS_PANE : Blocks.LIME_STAINED_GLASS_PANE)
+                    .sync()
+                    .onClick(click -> this.selectSlot(player, click, index))
                     .build()
             );
         }
     }
 
     @SneakyThrows
-    @Override
-    public void onButtonClick(PlayerReference player, int index, Click click) {
-        if (index == -999) {
-            LastEditorUI.saveLastUI(player, this);
-            return;
-        }
-
+    private void selectSlot(PlayerReference player, Click click, int index) {
         if (click.button().isMiddle()) {
             AtlantisUI.open(player, this.parent);
             if (this.clazz != null) {
@@ -87,6 +89,7 @@ public class SlotFieldUI implements Page {
             }
             return;
         }
+
         Object o = this.instance != null ? this.instance : AquaGyms.CONFIG.get(this.clazz);
         this.field.set(o, index);
         AtlantisUI.open(player, new SlotFieldUI(this));

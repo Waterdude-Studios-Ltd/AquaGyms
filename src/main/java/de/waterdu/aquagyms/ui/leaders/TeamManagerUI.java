@@ -24,12 +24,10 @@ import de.waterdu.atlantis.trident.TridentLogger;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
 import de.waterdu.atlantis.ui.api.ButtonCollector;
-import de.waterdu.atlantis.ui.api.Click;
 import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
 import de.waterdu.atlantis.util.text.MessageUtils;
-import lombok.SneakyThrows;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 
@@ -103,8 +101,9 @@ public class TeamManagerUI implements Page {
                 break;
             }
             UPokemon<?> pokemon = validPokemon.get(index);
+            int slot = i;
             try {
-                buttons.collect(Buttons.pokemon(pokemon, i));
+                buttons.collect(Buttons.pokemon(pokemon, i).sync().onClick(click -> this.selectPokemon(player, slot)));
             } catch (PokemonImportException e) {
                 e.printStackTrace();
             }
@@ -113,16 +112,17 @@ public class TeamManagerUI implements Page {
 
         for (int k = 0; k < this.data.getTeamSize(); k++) {
             int index3 = 39 + k + (k > 2 ? 6 : 0);
+            int teamIndex = k;
             UPokemon<?> pokemon = this.team[k];
             if (pokemon != null) {
                 PokemonData pd = new PokemonData(pokemon);
                 try {
-                    buttons.collect(Buttons.teamMember(pokemon, pd, index3));
+                    buttons.collect(Buttons.teamMember(pokemon, pd, index3).sync().onClick(click -> this.removeFromTeam(player, teamIndex)));
                 } catch (PokemonImportException e) {
                     e.printStackTrace();
                 }
             } else {
-                buttons.collect(Buttons.emptyPartySlot(index3));
+                buttons.collect(Buttons.emptyPartySlot(index3).sync().onClick(click -> this.removeFromTeam(player, teamIndex)));
             }
         }
 
@@ -132,6 +132,8 @@ public class TeamManagerUI implements Page {
                     .lore(TextHelper.START + Config.format("saveTeamChampError"))
                     .item(new ItemStack(Blocks.BEDROCK))
                     .index(52)
+                    .sync()
+                    .onClick(click -> this.saveTeam(player))
                     .build()
             );
         } else {
@@ -141,6 +143,8 @@ public class TeamManagerUI implements Page {
                         .lore(TextHelper.START + Config.format("saveTeamLockedError"))
                         .item(new ItemStack(Blocks.BEDROCK))
                         .index(52)
+                        .sync()
+                        .onClick(click -> this.saveTeam(player))
                         .build()
                 );
             } else {
@@ -157,6 +161,8 @@ public class TeamManagerUI implements Page {
                             .lore(TextHelper.START + Config.format("saveTeamOK", this.data.getVenueName()))
                             .item(new ItemStack(Blocks.EMERALD_BLOCK))
                             .index(52)
+                            .sync()
+                            .onClick(click -> this.saveTeam(player))
                             .build()
                     );
                 } else {
@@ -165,6 +171,8 @@ public class TeamManagerUI implements Page {
                             .lore(TextHelper.START + Config.format("saveTeamEmptyError"))
                             .item(new ItemStack(Blocks.REDSTONE_BLOCK))
                             .index(52)
+                            .sync()
+                            .onClick(click -> this.saveTeam(player))
                             .build()
                     );
                 }
@@ -185,8 +193,8 @@ public class TeamManagerUI implements Page {
                 .build()
         );
 
-        buttons.collect(Buttons.previousPage(size));
-        buttons.collect(Buttons.nextPage(size + 8));
+        buttons.collect(Buttons.previousPage(size).sync().onClick(click -> AtlantisUI.open(player, new TeamManagerUI(this.data, this.page - 1, this.team, this.virtual))));
+        buttons.collect(Buttons.nextPage(size + 8).sync().onClick(click -> AtlantisUI.open(player, new TeamManagerUI(this.data, this.page + 1, this.team, this.virtual))));
 
         if (playerData.isOpen(this.data)) {
             buttons.collect(Button.builder()
@@ -194,6 +202,8 @@ public class TeamManagerUI implements Page {
                     .lore(TextHelper.START + Config.format("gymsOpenDesc"))
                     .item(Config.settings().getGymsOpenButtonItem())
                     .index(size + 3)
+                    .sync()
+                    .onClick(click -> this.toggleOpen(player))
                     .build()
             );
         } else {
@@ -202,6 +212,8 @@ public class TeamManagerUI implements Page {
                     .lore(TextHelper.START + Config.format("gymsClosedDesc"))
                     .item(Config.settings().getGymsClosedButtonItem())
                     .index(size + 3)
+                    .sync()
+                    .onClick(click -> this.toggleOpen(player))
                     .build()
             );
         }
@@ -210,6 +222,8 @@ public class TeamManagerUI implements Page {
                 .name(Config.format("goBack").prepend(ChatFormatting.BLUE))
                 .item(ModItems.shared("eject_button", "minecraft:red_dye").newStack())
                 .index(size + 5)
+                .sync()
+                .onClick(click -> AtlantisUI.open(player, new GymManagerUI()))
                 .build()
         );
     }
@@ -265,61 +279,64 @@ public class TeamManagerUI implements Page {
         return this.data.getLeaderPlayerObject(leader).getTeam().isLocked();
     }
 
-    @SneakyThrows
-    @Override
-    public void onButtonClick(PlayerReference player, int index, Click click) {
+    private boolean canEdit(Player playerData) {
         NPCGym parent = this.data.getParent();
-        Player playerData = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
-        boolean canEdit = !(parent instanceof GymDataChampion && Config.settings().isChampionsMustUseTeamFromE4()) &&
-                !this.isLocked(playerData);
+        return !(parent instanceof GymDataChampion && Config.settings().isChampionsMustUseTeamFromE4()) && !this.isLocked(playerData);
+    }
 
-        int rows = this.options(player).rows();
-        int size = 9 * (rows - 3);
-        if (index == size) {
-            AtlantisUI.open(player, new TeamManagerUI(this.data, this.page - 1, this.team, this.virtual));
-        } else if (index == size + 3) {
-            playerData.toggleOpen(this.data, true);
-            AtlantisUI.open(player, new TeamManagerUI(this.data, this.page, this.team, this.virtual));
-        } else if (index == size + 5) {
-            AtlantisUI.open(player, new GymManagerUI());
-        } else if (index == size + 8) {
-            AtlantisUI.open(player, new TeamManagerUI(this.data, this.page + 1, this.team, this.virtual));
-        } else if (index == 52) {
-            if (canEdit) {
-                boolean validTeam = false;
-                for (UPokemon<?> pokemon : this.team) {
-                    if (pokemon != null) {
-                        validTeam = true;
-                        break;
-                    }
-                }
-                if (validTeam) {
-                    PlayerHelper.markTeam(Arrays.stream(this.team).filter(Objects::nonNull).toList(), playerData, this.data, true);
-                    MessageUtils.send(Config.format("prefixNeutral").append("Updated your team!"), player);
-                    AtlantisUI.open(player, new GymManagerUI());
-                }
+    private void toggleOpen(PlayerReference player) {
+        Player playerData = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
+        playerData.toggleOpen(this.data, true);
+        AtlantisUI.open(player, new TeamManagerUI(this.data, this.page, this.team, this.virtual));
+    }
+
+    private void saveTeam(PlayerReference player) {
+        Player playerData = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
+        if (!this.canEdit(playerData)) {
+            return;
+        }
+
+        boolean validTeam = false;
+        for (UPokemon<?> pokemon : this.team) {
+            if (pokemon != null) {
+                validTeam = true;
+                break;
             }
         }
-        else if (index == 39 || index == 40 || index == 41 || index == 48 || index == 49 || index == 50) {
-            if (canEdit) {
-                int i = index - 39 - (index > 41 ? 6 : 0);
-                if (i < this.data.getTeamSize()) {
-                    this.team[i] = null;
-                    AtlantisUI.open(player, this);
-                }
-            }
-        } else if (index <= size - 1) {
-            if (canEdit) {
-                int i = (this.page * size) + index;
-                List<UPokemon<?>> validPokemon = this.validPokemon(player);
 
-                if (i < validPokemon.size() && i >= 0) {
-                    UPokemon<?> pokemon = validPokemon.get(i);
-                    if (pokemon != null) {
-                        this.setPokemonOnTeam(pokemon);
-                        AtlantisUI.open(player, this);
-                    }
-                }
+        if (validTeam) {
+            PlayerHelper.markTeam(Arrays.stream(this.team).filter(Objects::nonNull).toList(), playerData, this.data, true);
+            MessageUtils.send(Config.format("prefixNeutral").append("Updated your team!"), player);
+            AtlantisUI.open(player, new GymManagerUI());
+        }
+    }
+
+    private void removeFromTeam(PlayerReference player, int index) {
+        Player playerData = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
+        if (!this.canEdit(playerData)) {
+            return;
+        }
+
+        if (index < this.data.getTeamSize()) {
+            this.team[index] = null;
+            AtlantisUI.open(player, this);
+        }
+    }
+
+    private void selectPokemon(PlayerReference player, int slot) {
+        Player playerData = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
+        if (!this.canEdit(playerData)) {
+            return;
+        }
+
+        int size = 9 * (this.options(player).rows() - 3);
+        int i = (this.page * size) + slot;
+        List<UPokemon<?>> validPokemon = this.validPokemon(player);
+        if (i < validPokemon.size() && i >= 0) {
+            UPokemon<?> pokemon = validPokemon.get(i);
+            if (pokemon != null) {
+                this.setPokemonOnTeam(pokemon);
+                AtlantisUI.open(player, this);
             }
         }
     }

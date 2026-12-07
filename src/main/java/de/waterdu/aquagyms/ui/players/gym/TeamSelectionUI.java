@@ -21,7 +21,6 @@ import de.waterdu.atlantis.mod.wrapper.pokemon.pokemon.UPokemon;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
 import de.waterdu.atlantis.ui.api.ButtonCollector;
-import de.waterdu.atlantis.ui.api.Click;
 import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.concurrency.Concurrency;
@@ -93,8 +92,9 @@ public class TeamSelectionUI implements Page {
                 break;
             }
             UPokemon<?> pokemon = validPokemon.get(index);
+            int slot = i;
             try {
-                buttons.collect(Buttons.pokemon(pokemon, i));
+                buttons.collect(Buttons.pokemon(pokemon, i).sync().onClick(click -> this.selectPokemon(player, slot)));
             } catch (PokemonImportException e) {
                 e.printStackTrace();
             }
@@ -103,16 +103,17 @@ public class TeamSelectionUI implements Page {
 
         for (int k = 0; k < data.getTeamSize(); k++) {
             int index3 = 39 + k + (k > 2 ? 6 : 0);
+            int teamIndex = k;
             UPokemon<?> pokemon = this.team[k];
             if (pokemon != null) {
                 PokemonData pd = new PokemonData(pokemon);
                 try {
-                    buttons.collect(Buttons.teamMember(pokemon, pd, index3));
+                    buttons.collect(Buttons.teamMember(pokemon, pd, index3).sync().onClick(click -> this.removeFromTeam(player, teamIndex)));
                 } catch (PokemonImportException e) {
                     e.printStackTrace();
                 }
             } else {
-                buttons.collect(Buttons.emptyPartySlot(index3));
+                buttons.collect(Buttons.emptyPartySlot(index3).sync().onClick(click -> this.removeFromTeam(player, teamIndex)));
             }
         }
 
@@ -129,6 +130,8 @@ public class TeamSelectionUI implements Page {
                     .lore(Config.format("startBattleDesc"))
                     .item(Blocks.EMERALD_BLOCK)
                     .index(43)
+                    .sync()
+                    .onClick(click -> this.startBattle(player))
                     .build()
             );
         } else {
@@ -137,6 +140,8 @@ public class TeamSelectionUI implements Page {
                     .lore(Config.format("startBattleError"))
                     .item(Blocks.REDSTONE_BLOCK)
                     .index(43)
+                    .sync()
+                    .onClick(click -> this.startBattle(player))
                     .build()
             );
         }
@@ -146,6 +151,8 @@ public class TeamSelectionUI implements Page {
                 .lore(Config.format("forfeitDesc"))
                 .item(Blocks.TNT)
                 .index(52)
+                .sync()
+                .onClick(click -> this.forfeit(player))
                 .build()
         );
 
@@ -174,56 +181,53 @@ public class TeamSelectionUI implements Page {
                 .build()
         );
 
-        buttons.collect(Buttons.previousPage(size));
-        buttons.collect(Buttons.nextPage(size + 8));
+        buttons.collect(Buttons.previousPage(size).sync().onClick(click -> this.refresh(player, -1)));
+        buttons.collect(Buttons.nextPage(size + 8).sync().onClick(click -> this.refresh(player, 1)));
     }
 
-    @Override
-    public void onButtonClick(PlayerReference player, int index, Click click) {
-        GymData data = this.challenge.getGymData();
+    private void startBattle(PlayerReference player) {
+        boolean validTeam = false;
+        for (UPokemon<?> pokemon : this.team) {
+            if (pokemon != null) {
+                validTeam = true;
+                break;
+            }
+        }
 
-        int rows = this.options(player).rows();
-        int size = 9 * (rows - 3);
-        if (index == size) {
-            this.refresh(player, -1);
-        } else if (index == size + 8) {
-            this.refresh(player, 1);
-        } else if (index == 43) {
-            boolean validTeam = false;
-            for (UPokemon<?> pokemon : this.team) {
-                if (pokemon != null) {
-                    validTeam = true;
-                    break;
-                }
-            }
-            if (validTeam) {
-                this.start = true;
-                this.close(player);
-            }
-        } else if (index == 52) {
-            ServerPlayer leader = this.challenge.getLeaderPlayer();
-            if (leader != null) {
-                MessageUtils.send(Config.neutral("forfeitL", player.uuid()), leader);
-            }
-            MessageUtils.send(Config.neutral("forfeitC"), player);
-            AquaGyms.QUEUE.cancelChallenges(player.uuid());
+        if (validTeam) {
+            this.start = true;
             this.close(player);
         }
-        else if (index == 39 || index == 40 || index == 41 || index == 48 || index == 49 || index == 50) {
-            int i = index - 39 - (index > 41 ? 6 : 0);
-            if (i < data.getTeamSize()) {
-                this.team[i] = null;
+    }
+
+    private void forfeit(PlayerReference player) {
+        ServerPlayer leader = this.challenge.getLeaderPlayer();
+        if (leader != null) {
+            MessageUtils.send(Config.neutral("forfeitL", player.uuid()), leader);
+        }
+
+        MessageUtils.send(Config.neutral("forfeitC"), player);
+        AquaGyms.QUEUE.cancelChallenges(player.uuid());
+        this.close(player);
+    }
+
+    private void removeFromTeam(PlayerReference player, int index) {
+        GymData data = this.challenge.getGymData();
+        if (index < data.getTeamSize()) {
+            this.team[index] = null;
+            this.refresh(player);
+        }
+    }
+
+    private void selectPokemon(PlayerReference player, int slot) {
+        int size = 9 * (this.options(player).rows() - 3);
+        int i = (this.page * size) + slot;
+        List<UPokemon<?>> validPokemon = this.validPokemon(player);
+        if (i < validPokemon.size() && i >= 0) {
+            UPokemon<?> pokemon = validPokemon.get(i);
+            if (pokemon != null) {
+                this.setPokemonOnTeam(pokemon);
                 this.refresh(player);
-            }
-        } else if (index <= size - 1) {
-            int i = (this.page * size) + index;
-            List<UPokemon<?>> validPokemon = this.validPokemon(player);
-            if (i < validPokemon.size() && i >= 0) {
-                UPokemon<?> pokemon = validPokemon.get(i);
-                if (pokemon != null) {
-                    this.setPokemonOnTeam(pokemon);
-                    this.refresh(player);
-                }
             }
         }
     }

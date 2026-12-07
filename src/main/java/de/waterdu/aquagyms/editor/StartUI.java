@@ -8,15 +8,13 @@ import de.waterdu.aquagyms.helper.Buttons;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
 import de.waterdu.atlantis.ui.api.ButtonCollector;
-import de.waterdu.atlantis.ui.api.Click;
-import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
 import net.minecraft.ChatFormatting;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
-public class StartUI implements Page {
+public class StartUI implements GatedPage {
     
     @Override
     public PageOptions options(PlayerReference player) {
@@ -32,6 +30,8 @@ public class StartUI implements Page {
                     .name(ChatFormatting.AQUA + "Configuration")
                     .item(new ItemStack(Items.PAPER))
                     .index(10)
+                    .sync()
+                    .onClick(click -> AtlantisUI.open(player, new ConfigUI()))
                     .build()
             );
         }
@@ -43,6 +43,8 @@ public class StartUI implements Page {
                     .name(ChatFormatting.AQUA + "Language")
                     .item(new ItemStack(Items.BOOK))
                     .index(12)
+                    .sync()
+                    .onClick(click -> AtlantisUI.open(player, new LangUI()))
                     .build()
             );
         }
@@ -54,6 +56,8 @@ public class StartUI implements Page {
                     .name(ChatFormatting.AQUA + "Gyms")
                     .item(new ItemStack(Items.IRON_INGOT))
                     .index(14)
+                    .sync()
+                    .onClick(click -> AtlantisUI.open(player, new GymsUI()))
                     .build()
             );
         }
@@ -65,6 +69,8 @@ public class StartUI implements Page {
                     .name(ChatFormatting.AQUA + "Elite Fours")
                     .item(new ItemStack(Items.GOLD_INGOT))
                     .index(16)
+                    .sync()
+                    .onClick(click -> AtlantisUI.open(player, new EliteFoursUI()))
                     .build()
             );
         }
@@ -72,26 +78,5 @@ public class StartUI implements Page {
 
     private void addNoPermButton(ButtonCollector buttons, int index) {
         buttons.collect(Buttons.noPermission(index));
-    }
-
-    @Override
-    public void onButtonClick(PlayerReference player, int index, Click click) {
-        if (!PermGates.hasPermission(player, this, index)) {
-            return;
-        }
-        switch (index) {
-            case 10:
-                AtlantisUI.open(player, new ConfigUI());
-                break;
-            case 12:
-                AtlantisUI.open(player, new LangUI());
-                break;
-            case 14:
-                AtlantisUI.open(player, new GymsUI());
-                break;
-            case 16:
-                AtlantisUI.open(player, new EliteFoursUI());
-                break;
-        }
     }
 }
