@@ -5,7 +5,6 @@ import de.waterdu.aquagyms.editor.StartUI;
 import de.waterdu.aquagyms.editor.generic.LastEditorUI;
 import de.waterdu.aquagyms.file.Messages;
 import de.waterdu.aquagyms.helper.Buttons;
-import de.waterdu.aquagyms.helper.ChatFormatting;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
 import de.waterdu.atlantis.ui.api.ButtonCollector;
@@ -13,7 +12,6 @@ import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
 import lombok.SneakyThrows;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 
 import java.lang.reflect.Field;
@@ -80,9 +78,9 @@ public class LangUI implements Page {
 
     private Button.Builder getStringButton(String name, String value, int index) {
         return Button.builder()
-                .name(ChatFormatting.GREEN + name)
-                .loreLines(ChatFormatting.RESET + "" + ChatFormatting.GRAY + "Unformatted: " + ChatFormatting.WHITE + value)
-                .loreLines(ChatFormatting.RESET + "" + ChatFormatting.GRAY + "Formatted: " + ChatFormatting.WHITE + value.replace("&", "\u00A7"))
+                .name("<green>" + name)
+                .loreLines("<gray>Unformatted: <white>" + value)
+                .loreLines("<gray>Formatted: <white>" + value.replace("&", "\u00A7"))
                 .item(Blocks.LIME_STAINED_GLASS_PANE)
                 .index(index);
     }

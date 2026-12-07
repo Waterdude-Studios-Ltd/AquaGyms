@@ -5,7 +5,6 @@ import de.waterdu.aquagyms.editor.generic.LastEditorUI;
 import de.waterdu.aquagyms.gym.EliteFour;
 import de.waterdu.aquagyms.gym.Gym;
 import de.waterdu.aquagyms.helper.Buttons;
-import de.waterdu.aquagyms.helper.ChatFormatting;
 import de.waterdu.aquagyms.helper.TypeHelper;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
@@ -65,8 +64,8 @@ public class TypingsUI implements Page {
         List<TypeHelper> typeList;
         if (this.gym != null) {
             buttons.collect(Button.builder()
-                    .name(ChatFormatting.LIGHT_PURPLE + this.name)
-                    .loreLines(ChatFormatting.RESET + "" + ChatFormatting.GRAY + this.gym.getTypeString())
+                    .name("<light_purple>" + this.name)
+                    .loreLines("<gray>" + this.gym.getTypeString())
                     .item(Blocks.MAGENTA_STAINED_GLASS_PANE)
                     .index(30)
                     .build()
@@ -74,8 +73,8 @@ public class TypingsUI implements Page {
             typeList = this.gym.types;
         } else {
             buttons.collect(Button.builder()
-                    .name(ChatFormatting.LIGHT_PURPLE + this.name)
-                    .loreLines(ChatFormatting.RESET + "" + ChatFormatting.GRAY + this.e4.getTypeStringForOrdinal(this.e4Ordinal))
+                    .name("<light_purple>" + this.name)
+                    .loreLines("<gray>" + this.e4.getTypeStringForOrdinal(this.e4Ordinal))
                     .item(Blocks.MAGENTA_STAINED_GLASS_PANE)
                     .index(30)
                     .build()
@@ -89,7 +88,7 @@ public class TypingsUI implements Page {
             boolean contains = typeList.contains(type);
             int slot = i;
             buttons.collect(Button.builder()
-                    .name((contains ? ChatFormatting.GREEN : ChatFormatting.RED) + type.getName().get())
+                    .name((contains ? "<green>" : "<red>") + type.getName().get())
                     .item(this.gemToStack(type))
                     .index(slot)
                     .effect(contains)

@@ -19,7 +19,6 @@ import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.concurrency.Concurrency;
 import de.waterdu.atlantis.util.entity.PlayerReference;
 import de.waterdu.atlantis.util.text.MessageUtils;
-import net.minecraft.ChatFormatting;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.Blocks;
 
@@ -93,7 +92,7 @@ public class QueueUI implements Page {
             buttons.collect(this.challenge.getButton(13).sync().onClick(click -> this.respondToChallenge(player, click)));
         } else {
             buttons.collect(new Button.Builder()
-                    .name(Config.format("noChallenger").prepend(ChatFormatting.RED))
+                    .name(Config.format("noChallenger").prepend("<red>"))
                     .item(Blocks.BARRIER)
                     .index(13)
                     .build()

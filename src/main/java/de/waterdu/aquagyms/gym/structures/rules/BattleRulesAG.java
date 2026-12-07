@@ -2,7 +2,6 @@ package de.waterdu.aquagyms.gym.structures.rules;
 
 import com.google.common.collect.Lists;
 import de.waterdu.aquagyms.gym.structures.data.GymData;
-import de.waterdu.aquagyms.helper.ChatFormatting;
 import de.waterdu.aquagyms.helper.Config;
 import de.waterdu.aquagyms.helper.ModItems;
 import de.waterdu.atlantis.mod.Mods;
@@ -253,8 +252,8 @@ public class BattleRulesAG implements Cloneable {
     }
 
     public String getLore() {
-        String r = ChatFormatting.RESET + "" + ChatFormatting.GRAY;
-        String w = ChatFormatting.WHITE + "";
+        String r = "<reset><gray>";
+        String w = "<white>";
         StringBuilder allowances = new StringBuilder();
         for (Allowance allowance : this.bannedPokemon) {
             allowances.append("\n").append(w).append(allowance.getCount()).append(" allowed out of ");

@@ -4,7 +4,6 @@ import de.waterdu.aquagyms.AquaGyms;
 import de.waterdu.aquagyms.file.Player;
 import de.waterdu.aquagyms.gym.structures.data.GymData;
 import de.waterdu.aquagyms.helper.Buttons;
-import de.waterdu.aquagyms.helper.ChatFormatting;
 import de.waterdu.aquagyms.helper.Config;
 import de.waterdu.aquagyms.helper.Gyms;
 import de.waterdu.atlantis.permission.PermissionDefault;
@@ -79,7 +78,7 @@ public class BadgeManagerUI implements Page {
             int slot = i;
             if (this.mode == Mode.GIVE) {
                 buttons.collect(Button.builder()
-                        .name(gd.getBadgeName() + " " + (target.hasBadge(gd, true) ? Config.format("owned").prepend(ChatFormatting.RED) : Config.format("notOwned").prepend(ChatFormatting.GREEN)))
+                        .name(gd.getBadgeName() + " " + (target.hasBadge(gd, true) ? Config.format("owned").prepend("<red>") : Config.format("notOwned").prepend("<green>")))
                         .loreLines(gd.getItemLore())
                         .item(gd.generateBadge())
                         .index(i)
@@ -89,7 +88,7 @@ public class BadgeManagerUI implements Page {
                 );
             } else {
                 buttons.collect(Button.builder()
-                        .name(gd.getBadgeName() + " " + (target.hasBadge(gd, true) ? Config.format("owned").prepend(ChatFormatting.GREEN) : Config.format("notOwned").prepend(ChatFormatting.RED)))
+                        .name(gd.getBadgeName() + " " + (target.hasBadge(gd, true) ? Config.format("owned").prepend("<green>") : Config.format("notOwned").prepend("<red>")))
                         .loreLines(gd.getItemLore())
                         .item(gd.generateBadge())
                         .index(i)

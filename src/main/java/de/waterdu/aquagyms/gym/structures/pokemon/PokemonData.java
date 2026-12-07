@@ -2,7 +2,6 @@ package de.waterdu.aquagyms.gym.structures.pokemon;
 
 import de.waterdu.aquagyms.exceptions.PokemonImportException;
 import de.waterdu.aquagyms.gym.structures.data.GymData;
-import de.waterdu.aquagyms.helper.ChatFormatting;
 import de.waterdu.aquagyms.helper.Config;
 import de.waterdu.aquagyms.helper.TextHelper;
 import de.waterdu.aquagyms.helper.TypeHelper;
@@ -25,8 +24,8 @@ import java.util.List;
 public class PokemonData {
 
     private static final String[] STAT_COLOURS = {
-            ChatFormatting.RED.toString(), ChatFormatting.GOLD.toString(), ChatFormatting.YELLOW.toString(),
-            ChatFormatting.BLUE.toString(), ChatFormatting.GREEN.toString(), ChatFormatting.LIGHT_PURPLE.toString()
+            "<red>", "<gold>", "<yellow>",
+            "<blue>", "<green>", "<light_purple>"
     };
     private static final String[] STATS = {UStat.HP, UStat.ATTACK, UStat.DEFENSE, UStat.SPECIAL_ATTACK, UStat.SPECIAL_DEFENSE, UStat.SPEED};
 
@@ -83,15 +82,15 @@ public class PokemonData {
         var moveList = pokemon.moveset().moves();
         for (var i = 0; i < 4; i++) {
             if (!moves.isEmpty()) {
-                moves.append(ChatFormatting.GRAY);
+                moves.append("<gray>");
                 moves.append(", ");
             }
             if (i < moveList.size()) {
                 var move = moveList.get(i);
-                moves.append(TypeHelper.getElementForType(move.template().elementalType()).getChatFormattingCode());
+                moves.append(TypeHelper.getElementForType(move.template().elementalType()).getColour());
                 moves.append(move.template().displayName().getString());
             } else {
-                moves.append(ChatFormatting.DARK_GRAY).append("---");
+                moves.append("<dark_gray>").append("---");
             }
         }
         var held = pokemon.heldItem();
@@ -100,12 +99,12 @@ public class PokemonData {
         var types = pokemon.types();
         var type = types.isEmpty() ? "" : TypeHelper.getElementForType(types.getFirst()).getName().get();
         if (types.size() > 1) {
-            type += ChatFormatting.GRAY + " + " + TypeHelper.getElementForType(types.get(1)).getName();
+            type += "<gray> + " + TypeHelper.getElementForType(types.get(1)).getName();
         }
 
         return TextHelper.START + type +
                 TextHelper.NEWLINE + Config.format("level", pokemon.level()) + TextHelper.NEWLINE +
-                (pokemon.isShiny() ? TextHelper.NEWLINE + ChatFormatting.GOLD +
+                (pokemon.isShiny() ? TextHelper.NEWLINE + "<gold>" +
                         Config.format("shiny") + TextHelper.NEWLINE : "") +
                 TextHelper.NEWLINE + Config.format("heldItem", item) +
                 TextHelper.NEWLINE + Config.format("ability", pokemon.ability().displayName().getString()) +
@@ -114,7 +113,7 @@ public class PokemonData {
                 Config.format("ivs") + PokemonData.stats(pokemon.ivs()) + TextHelper.NEWLINE +
                 Config.format("evs") + PokemonData.stats(pokemon.evs()) +
                 TextHelper.NEWLINE + TextHelper.NEWLINE +
-                Config.format("moves") + ChatFormatting.WHITE + moves;
+                Config.format("moves") + "<white>" + moves;
     }
 
     private static String stats(UStatsStore<?> store) {

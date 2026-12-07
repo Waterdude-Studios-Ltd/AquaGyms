@@ -13,7 +13,6 @@ import de.waterdu.aquagyms.editor.generic.SlotListFieldUI;
 import de.waterdu.aquagyms.editor.gym.RewardsUI;
 import de.waterdu.aquagyms.file.Settings;
 import de.waterdu.aquagyms.helper.Buttons;
-import de.waterdu.aquagyms.helper.ChatFormatting;
 import de.waterdu.aquagyms.helper.Config;
 import de.waterdu.aquagyms.helper.ReflectionHelper;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
@@ -469,8 +468,8 @@ public class ConfigUI implements GatedPage {
             return Buttons.noPermission(index);
         }
         return Button.builder()
-                .name(ChatFormatting.AQUA + name)
-                .loreLines(ChatFormatting.RESET + "" + ChatFormatting.GRAY + value.originalString())
+                .name("<aqua>" + name)
+                .loreLines("<gray>" + value.originalString())
                 .item(value)
                 .index(index);
     }

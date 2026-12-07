@@ -14,7 +14,6 @@ import de.waterdu.aquagyms.gym.structures.data.GymDataE4;
 import de.waterdu.aquagyms.gym.structures.pokemon.PokemonData;
 import de.waterdu.aquagyms.gym.structures.rules.BattleRulesAG;
 import de.waterdu.aquagyms.helper.Buttons;
-import de.waterdu.aquagyms.helper.ChatFormatting;
 import de.waterdu.aquagyms.helper.Config;
 import de.waterdu.aquagyms.helper.PlayerHelper;
 import de.waterdu.atlantis.mod.wrapper.pokemon.pokemon.UPokemon;
@@ -126,7 +125,7 @@ public class TeamSelectionUI implements Page {
         }
         if (validTeam) {
             buttons.collect(Button.builder()
-                    .name(Config.format("startBattle").prepend(ChatFormatting.GREEN.toString()))
+                    .name(Config.format("startBattle").prepend("<green>"))
                     .loreLines(Config.format("startBattleDesc"))
                     .item(Blocks.EMERALD_BLOCK)
                     .index(43)
@@ -136,7 +135,7 @@ public class TeamSelectionUI implements Page {
             );
         } else {
             buttons.collect(Button.builder()
-                    .name(Config.format("startBattle").prepend(ChatFormatting.RED.toString()))
+                    .name(Config.format("startBattle").prepend("<red>"))
                     .loreLines(Config.format("startBattleError"))
                     .item(Blocks.REDSTONE_BLOCK)
                     .index(43)
@@ -147,7 +146,7 @@ public class TeamSelectionUI implements Page {
         }
 
         buttons.collect(Button.builder()
-                .name(Config.format("forfeit").prepend(ChatFormatting.DARK_RED.toString()))
+                .name(Config.format("forfeit").prepend("<dark_red>"))
                 .loreLines(Config.format("forfeitDesc"))
                 .item(Blocks.TNT)
                 .index(52)
@@ -175,7 +174,7 @@ public class TeamSelectionUI implements Page {
                 .build()
         );
         buttons.collect(Button.builder()
-                .name(Text.of(this.npc ? Config.format("npc").get() : this.challenge.getLeaderName()).prepend(title + " ").prepend(ChatFormatting.AQUA.toString()))
+                .name(Text.of(this.npc ? Config.format("npc").get() : this.challenge.getLeaderName()).prepend(title + " ").prepend("<aqua>"))
                 .item(this.npc ? new ItemStack(Blocks.COMMAND_BLOCK) : this.challenge.getLeaderPlayerObject().getSkull())
                 .index(46)
                 .build()

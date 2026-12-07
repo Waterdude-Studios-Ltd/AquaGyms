@@ -2,7 +2,6 @@ package de.waterdu.aquagyms.gym.queue;
 
 import de.waterdu.aquagyms.gym.structures.data.GymData;
 import de.waterdu.aquagyms.gym.structures.data.Player;
-import de.waterdu.aquagyms.helper.ChatFormatting;
 import de.waterdu.aquagyms.helper.Config;
 import de.waterdu.aquagyms.helper.Gyms;
 import de.waterdu.aquagyms.helper.PlayerHelper;
@@ -71,14 +70,14 @@ public class Challenge {
     }
 
     public Button.Builder getButton(int index) {
-        String r = ChatFormatting.RESET + "" + ChatFormatting.GRAY;
+        String r = "<reset><gray>";
         return Button.builder()
-                .name(ChatFormatting.AQUA + this.challengerName)
+                .name("<aqua>" + this.challengerName)
                 .loreLines(r + Config.format("inChallenger"))
                 .loreLines(r + this.getGymData().getVenueName())
                 .blankLoreLine()
-                .loreLines(r + Config.format("acceptChallengeButton").prepend(ChatFormatting.DARK_GRAY))
-                .loreLines(r + Config.format("declineChallengeButton").prepend(ChatFormatting.DARK_GRAY))
+                .loreLines(r + Config.format("acceptChallengeButton").prepend("<dark_gray>"))
+                .loreLines(r + Config.format("declineChallengeButton").prepend("<dark_gray>"))
                 .item(PlayerHelper.getSkull(this.challenger))
                 .index(index);
     }

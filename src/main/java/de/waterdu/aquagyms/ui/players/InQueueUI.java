@@ -10,7 +10,6 @@ import de.waterdu.aquagyms.gym.structures.data.GymData;
 import de.waterdu.aquagyms.gym.structures.data.GymDataChampion;
 import de.waterdu.aquagyms.gym.structures.data.GymDataE4;
 import de.waterdu.aquagyms.gym.structures.data.Player;
-import de.waterdu.aquagyms.helper.ChatFormatting;
 import de.waterdu.aquagyms.helper.Config;
 import de.waterdu.atlantis.trident.TridentLogger;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
@@ -80,7 +79,7 @@ public class InQueueUI implements Page {
         } else if (this.challenge != null) {
             Player p = this.challenge.getLeaderPlayerObject();
             buttons.collect(Button.builder()
-                    .name(Text.of(ChatFormatting.AQUA + p.getName()))
+                    .name(Text.of("<aqua>" + p.getName()))
                     .item(p.getSkull())
                     .index(11)
                     .build()

@@ -1,7 +1,6 @@
 package de.waterdu.aquagyms.editor.generic;
 
 import de.waterdu.aquagyms.AquaGyms;
-import de.waterdu.aquagyms.helper.ChatFormatting;
 import de.waterdu.atlantis.file.datatypes.Configuration;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
@@ -69,11 +68,11 @@ public class SlotListFieldUI implements Page {
             boolean selected = al.contains(i);
             int slot = i;
             buttons.collect(new Button.Builder()
-                    .name((selected ? ChatFormatting.GREEN : ChatFormatting.RED) + "Slot " + i)
+                    .name((selected ? "<green>" : "<red>") + "Slot " + i)
                     .index(i)
                     .loreLine(selected ? "Yes" : "No")
                     .loreLine("")
-                    .loreLine(ChatFormatting.DARK_GRAY + "Middle click to go back")
+                    .loreLine("<dark_gray>Middle click to go back")
                     .item(selected ? Blocks.LIME_STAINED_GLASS_PANE : Blocks.RED_STAINED_GLASS_PANE)
                     .sync()
                     .onClick(click -> this.clickSlot(player, click, slot))

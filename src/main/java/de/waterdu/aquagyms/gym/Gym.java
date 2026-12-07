@@ -9,7 +9,6 @@ import de.waterdu.aquagyms.gym.structures.NPCGym;
 import de.waterdu.aquagyms.gym.structures.data.Category;
 import de.waterdu.aquagyms.gym.structures.data.Difficulty;
 import de.waterdu.aquagyms.gym.structures.data.GymData;
-import de.waterdu.aquagyms.helper.ChatFormatting;
 import de.waterdu.aquagyms.helper.Config;
 import de.waterdu.aquagyms.helper.PlayerHelper;
 import de.waterdu.aquagyms.helper.Position;
@@ -44,7 +43,7 @@ public class Gym implements NPCGym, Data {
     public UUID id = UUID.randomUUID();
     public Text name;
     public Text scoreboardName = Text.empty();
-    public ChatFormatting colour = ChatFormatting.AQUA;
+    public String colour = "<aqua>";
     public List<TypeHelper> types = Lists.newArrayList();
     public int category;
     public UUID categoryID;
@@ -140,16 +139,16 @@ public class Gym implements NPCGym, Data {
         Category category = this.getCategoryObject();
         String yes = Config.format("yes").get();
         String no = Config.format("no").get();
-        String r = ChatFormatting.RESET + "" + ChatFormatting.GRAY;
+        String r = "<reset><gray>";
         return Button.builder()
                 .name(this.getQualifiedName())
                 .loreLines(r + Config.format("typesWord") + ": " + this.getTypeString())
-                .loreLines(r + Config.format("categoryWord") + ": " + (category == null ? Config.format("none").prepend(ChatFormatting.DARK_RED) : category.getName()))
-                .loreLines(r + Config.format("weightWord") + ": " + ChatFormatting.WHITE + this.weight)
-                .loreLines(r + Config.format("dimensionWord") + ": " + ChatFormatting.WHITE + this.dimension)
-                .loreLines(r + Config.format("permanentNPCs") + ": " + ChatFormatting.WHITE + (this.permanentNPCs ? yes : no))
-                .loreLines(r + Config.format("npcLeaders") + ": " + ChatFormatting.WHITE + (this.useLeaderNPCs ? yes : no))
-                .loreLines(r + Config.format("virtualTeams") + ": " + ChatFormatting.WHITE + (this.virtualPokemon ? yes : no))
+                .loreLines(r + Config.format("categoryWord") + ": " + (category == null ? Config.format("none").prepend("<dark_red>") : category.getName()))
+                .loreLines(r + Config.format("weightWord") + ": <white>" + this.weight)
+                .loreLines(r + Config.format("dimensionWord") + ": <white>" + this.dimension)
+                .loreLines(r + Config.format("permanentNPCs") + ": <white>" + (this.permanentNPCs ? yes : no))
+                .loreLines(r + Config.format("npcLeaders") + ": <white>" + (this.useLeaderNPCs ? yes : no))
+                .loreLines(r + Config.format("virtualTeams") + ": <white>" + (this.virtualPokemon ? yes : no))
                 .item(this.getFirstData().generateBadge())
                 .index(index);
     }
@@ -257,12 +256,12 @@ public class Gym implements NPCGym, Data {
     public String getTypeString() {
         StringBuilder builder = new StringBuilder();
         if (this.types.isEmpty()) {
-            builder.append(ChatFormatting.WHITE);
+            builder.append("<white>");
             builder.append(Config.format("any"));
         } else {
             for (TypeHelper type : this.types) {
                 if (!builder.toString().isEmpty()) {
-                    builder.append(ChatFormatting.GRAY);
+                    builder.append("<gray>");
                     builder.append(" + ");
                 }
                 builder.append(type.getName());
@@ -274,7 +273,7 @@ public class Gym implements NPCGym, Data {
     public String getDifficultyString() {
         StringBuilder builder = new StringBuilder();
         if (this.allowedDifficultyIDs.isEmpty()) {
-            builder.append(ChatFormatting.GRAY).append(Config.format("any"));
+            builder.append("<gray>").append(Config.format("any"));
         } else {
             Settings config = Config.settings();
             for (Iterator<UUID> iterator = this.allowedDifficultyIDs.iterator(); iterator.hasNext();) {
@@ -282,7 +281,7 @@ public class Gym implements NPCGym, Data {
                 Difficulty difficulty = config.getGymDifficulty(uuid);
                 if (difficulty != null) {
                     if (!builder.toString().isEmpty()) {
-                        builder.append(ChatFormatting.GRAY);
+                        builder.append("<gray>");
                         builder.append(", ");
                     }
                     builder.append(difficulty.getFormattedName());

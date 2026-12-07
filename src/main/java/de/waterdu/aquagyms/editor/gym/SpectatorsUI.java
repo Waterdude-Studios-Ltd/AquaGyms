@@ -3,7 +3,6 @@ package de.waterdu.aquagyms.editor.gym;
 import de.waterdu.aquagyms.AquaGyms;
 import de.waterdu.aquagyms.editor.generic.LastEditorUI;
 import de.waterdu.aquagyms.helper.Buttons;
-import de.waterdu.aquagyms.helper.ChatFormatting;
 import de.waterdu.aquagyms.helper.Position;
 import de.waterdu.atlantis.file.datatypes.Configuration;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
@@ -14,7 +13,6 @@ import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
 import lombok.SneakyThrows;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 
 import java.lang.reflect.Field;
@@ -72,8 +70,8 @@ public class SpectatorsUI implements Page {
         buttons.collect(this.getLocationButton(this.name, pos, 14));
 
         buttons.collect(Button.builder()
-                .name(ChatFormatting.GREEN + "Add")
-                .loreLines(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Shift click to snap to grid")
+                .name("<green>Add")
+                .loreLines("<dark_gray>Shift click to snap to grid")
                 .item(Blocks.LIME_STAINED_GLASS_PANE)
                 .index(10)
                 .sync()
@@ -86,8 +84,8 @@ public class SpectatorsUI implements Page {
 
     private Button getLocationButton(String name, ArrayList<Position> value, int index) {
         return Button.builder()
-                .name(ChatFormatting.DARK_AQUA + name)
-                .loreLines(ChatFormatting.RESET + "" + ChatFormatting.GRAY + (value == null ? "None" : value.size() + " position" + (value.size() == 1 ? "" : "s")))
+                .name("<dark_aqua>" + name)
+                .loreLines("<gray>" + (value == null ? "None" : value.size() + " position" + (value.size() == 1 ? "" : "s")))
                 .item(Blocks.CYAN_STAINED_GLASS_PANE)
                 .index(index)
                 .build();

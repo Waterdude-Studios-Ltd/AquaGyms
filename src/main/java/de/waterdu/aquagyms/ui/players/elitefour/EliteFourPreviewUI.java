@@ -8,7 +8,6 @@ import de.waterdu.aquagyms.gym.structures.data.Difficulty;
 import de.waterdu.aquagyms.gym.structures.data.GymData;
 import de.waterdu.aquagyms.gym.structures.data.GymDataE4;
 import de.waterdu.aquagyms.helper.Buttons;
-import de.waterdu.aquagyms.helper.ChatFormatting;
 import de.waterdu.aquagyms.helper.Config;
 import de.waterdu.aquagyms.helper.TextHelper;
 import de.waterdu.aquagyms.helper.TimeHelper;
@@ -57,8 +56,8 @@ public class EliteFourPreviewUI implements Page {
 
         if (gp.hasBadge(this.eliteFour.getDataChampion(this.difficulty).getData(), false)) {
             buttons.collect(Button.builder()
-                    .name(Config.format("alreadyDefeated").prepend(ChatFormatting.GOLD))
-                    .loreLines(ChatFormatting.RESET + "" + Config.format("alreadyDefeatedE4").prepend(ChatFormatting.GRAY))
+                    .name(Config.format("alreadyDefeated").prepend("<gold>"))
+                    .loreLines(Config.format("alreadyDefeatedE4").prepend("<gray>"))
                     .item(Config.settings().getAlreadyDefeatedButtonItem())
                     .index(10)
                     .sync()
@@ -70,7 +69,7 @@ public class EliteFourPreviewUI implements Page {
                 long cooldown = this.first.isOnCooldown(player.uuid());
                 if (cooldown <= 0) {
                     buttons.collect(Button.builder()
-                            .name(Config.format("challengeWord").prepend(ChatFormatting.GREEN))
+                            .name(Config.format("challengeWord").prepend("<green>"))
                             .item(Config.settings().getJoinQueueButtonItem())
                             .index(10)
                             .sync()
@@ -79,7 +78,7 @@ public class EliteFourPreviewUI implements Page {
                     );
                 } else {
                     buttons.collect(Button.builder()
-                            .name(Config.format("joinQueue").prepend(ChatFormatting.DARK_GRAY))
+                            .name(Config.format("joinQueue").prepend("<dark_gray>"))
                             .loreLines(TextHelper.START + Config.format("cooldown"))
                             .loreLines(TextHelper.START + TimeHelper.millisecondsToHoursAndMinutes(cooldown))
                             .item(Config.settings().getNoQueueButtonItem())
@@ -91,7 +90,7 @@ public class EliteFourPreviewUI implements Page {
                 }
             } else {
                 buttons.collect(Button.builder()
-                        .name(Config.format("joinQueue").prepend(ChatFormatting.DARK_GRAY))
+                        .name(Config.format("joinQueue").prepend("<dark_gray>"))
                         .loreLines(this.first.getRequirementsLore(true))
                         .item(Config.settings().getNoQueueButtonItem())
                         .index(10)
@@ -104,7 +103,7 @@ public class EliteFourPreviewUI implements Page {
 
         buttons.collect(Button.builder()
                 .name(this.eliteFour.getQualifiedName())
-                .loreLines(ChatFormatting.RESET + this.eliteFour.getTypeString())
+                .loreLines(this.eliteFour.getTypeString())
                 .item(this.eliteFour.getDisplay())
                 .index(12)
                 .build()

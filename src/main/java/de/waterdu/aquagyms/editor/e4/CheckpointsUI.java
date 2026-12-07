@@ -4,14 +4,12 @@ import de.waterdu.aquagyms.AquaGyms;
 import de.waterdu.aquagyms.editor.generic.LastEditorUI;
 import de.waterdu.aquagyms.gym.EliteFour;
 import de.waterdu.aquagyms.helper.Buttons;
-import de.waterdu.aquagyms.helper.ChatFormatting;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
 import de.waterdu.atlantis.ui.api.ButtonCollector;
 import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 
 public class CheckpointsUI implements Page {
@@ -48,8 +46,8 @@ public class CheckpointsUI implements Page {
         boolean is3 = this.e4.getCheckpoints().contains(3);
         
         buttons.collect(Button.builder()
-                .name((is0 ? ChatFormatting.GREEN : ChatFormatting.RED) + "Elite Four 1")
-                .loreLines(ChatFormatting.RESET + "" + ChatFormatting.GRAY + (is0 ? "Checkpoint" : "Not Checkpoint"))
+                .name((is0 ? "<green>" : "<red>") + "Elite Four 1")
+                .loreLines("<gray>" + (is0 ? "Checkpoint" : "Not Checkpoint"))
                 .item(is2 ? Blocks.LIME_STAINED_GLASS_PANE : Blocks.RED_STAINED_GLASS_PANE)
                 .index(10)
                 .sync()
@@ -57,8 +55,8 @@ public class CheckpointsUI implements Page {
                 .build()
         );
         buttons.collect(Button.builder()
-                .name((is1 ? ChatFormatting.GREEN : ChatFormatting.RED) + "Elite Four 2")
-                .loreLines(ChatFormatting.RESET + "" + ChatFormatting.GRAY + (is1 ? "Checkpoint" : "Not Checkpoint"))
+                .name((is1 ? "<green>" : "<red>") + "Elite Four 2")
+                .loreLines("<gray>" + (is1 ? "Checkpoint" : "Not Checkpoint"))
                 .item(is2 ? Blocks.LIME_STAINED_GLASS_PANE : Blocks.RED_STAINED_GLASS_PANE)
                 .index(11)
                 .sync()
@@ -66,8 +64,8 @@ public class CheckpointsUI implements Page {
                 .build()
         );
         buttons.collect(Button.builder()
-                .name((is2 ? ChatFormatting.GREEN : ChatFormatting.RED) + "Elite Four 3")
-                .loreLines(ChatFormatting.RESET + "" + ChatFormatting.GRAY + (is2 ? "Checkpoint" : "Not Checkpoint"))
+                .name((is2 ? "<green>" : "<red>") + "Elite Four 3")
+                .loreLines("<gray>" + (is2 ? "Checkpoint" : "Not Checkpoint"))
                 .item(is2 ? Blocks.LIME_STAINED_GLASS_PANE : Blocks.RED_STAINED_GLASS_PANE)
                 .index(12)
                 .sync()
@@ -75,8 +73,8 @@ public class CheckpointsUI implements Page {
                 .build()
         );
         buttons.collect(Button.builder()
-                .name((is3 ? ChatFormatting.GREEN : ChatFormatting.RED) + "Elite Four 4")
-                .loreLines(ChatFormatting.RESET + "" + ChatFormatting.GRAY + (is3 ? "Checkpoint" : "Not Checkpoint"))
+                .name((is3 ? "<green>" : "<red>") + "Elite Four 4")
+                .loreLines("<gray>" + (is3 ? "Checkpoint" : "Not Checkpoint"))
                 .item(is2 ? Blocks.LIME_STAINED_GLASS_PANE : Blocks.RED_STAINED_GLASS_PANE)
                 .index(13)
                 .sync()

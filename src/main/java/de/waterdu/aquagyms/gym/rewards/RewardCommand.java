@@ -1,13 +1,11 @@
 package de.waterdu.aquagyms.gym.rewards;
 
-import de.waterdu.aquagyms.helper.ChatFormatting;
 import de.waterdu.atlantis.ui.api.Button;
 import de.waterdu.atlantis.util.text.Text;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 @Setter
@@ -49,11 +47,11 @@ public class RewardCommand {
 
     public Button.Builder getButton(int index) {
         return Button.builder()
-                .name(ChatFormatting.AQUA + this.command)
-                .loreLines(ChatFormatting.RESET + "" + ChatFormatting.GRAY + "Message: " + ChatFormatting.WHITE + this.message)
-                .loreLines(ChatFormatting.RESET + "" + ChatFormatting.GRAY + "Description: " + ChatFormatting.WHITE + this.descriptor)
-                .loreLines(ChatFormatting.RESET + "" + ChatFormatting.GRAY + "Weight: " + ChatFormatting.WHITE + this.weight)
-                .loreLines(ChatFormatting.RESET + "" + ChatFormatting.GRAY + "Repeats: " + ChatFormatting.WHITE + this.repeat)
+                .name("<aqua>" + this.command)
+                .loreLines("<gray>Message: <white>" + this.message)
+                .loreLines("<gray>Description: <white>" + this.descriptor)
+                .loreLines("<gray>Weight: <white>" + this.weight)
+                .loreLines("<gray>Repeats: <white>" + this.repeat)
                 .item(Items.PAPER)
                 .index(index);
     }

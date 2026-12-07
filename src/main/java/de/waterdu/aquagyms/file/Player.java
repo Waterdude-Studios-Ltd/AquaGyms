@@ -17,7 +17,6 @@ import de.waterdu.aquagyms.gym.structures.data.GymData;
 import de.waterdu.aquagyms.gym.structures.data.GymDataChampion;
 import de.waterdu.aquagyms.gym.structures.data.GymDataE4;
 import de.waterdu.aquagyms.gym.structures.pokemon.Team;
-import de.waterdu.aquagyms.helper.ChatFormatting;
 import de.waterdu.aquagyms.helper.Config;
 import de.waterdu.aquagyms.helper.Gyms;
 import de.waterdu.aquagyms.helper.LevelHelper;
@@ -436,9 +435,9 @@ public class Player implements PlayerData {
                         continue;
                     }
                     if (builder.length() != 0) {
-                        builder.append(ChatFormatting.RESET).append(ChatFormatting.GRAY).append(" - ");
+                        builder.append("<reset>").append("<gray>").append(" - ");
                     }
-                    builder.append(ChatFormatting.WHITE).append(pokemon.species().displayName().getString());
+                    builder.append("<white>").append(pokemon.species().displayName().getString());
                 }
                 team = builder.toString();
             }

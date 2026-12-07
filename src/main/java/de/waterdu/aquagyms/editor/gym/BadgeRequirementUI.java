@@ -3,7 +3,6 @@ package de.waterdu.aquagyms.editor.gym;
 import de.waterdu.aquagyms.editor.generic.LastEditorUI;
 import de.waterdu.aquagyms.gym.structures.data.GymData;
 import de.waterdu.aquagyms.helper.Buttons;
-import de.waterdu.aquagyms.helper.ChatFormatting;
 import de.waterdu.aquagyms.helper.Gyms;
 import de.waterdu.aquagyms.helper.ModItems;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
@@ -52,7 +51,7 @@ public class BadgeRequirementUI implements Page {
     @Override
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
         buttons.collect(Button.builder()
-                .name(ChatFormatting.AQUA + this.name)
+                .name("<aqua>" + this.name)
                 .loreLines(this.data.getRequirementsLore(true, true))
                 .item(ModItems.pick("pixelmon:rainbow_badge", null, "minecraft:gold_nugget").newStack())
                 .index(30)

@@ -13,7 +13,6 @@ import de.waterdu.aquagyms.gym.rewards.RewardCommand;
 import de.waterdu.aquagyms.gym.structures.NPCGym;
 import de.waterdu.aquagyms.gym.structures.pokemon.Team;
 import de.waterdu.aquagyms.gym.structures.rules.BattleRulesAG;
-import de.waterdu.aquagyms.helper.ChatFormatting;
 import de.waterdu.aquagyms.helper.Config;
 import de.waterdu.aquagyms.helper.Gyms;
 import de.waterdu.aquagyms.helper.LevelHelper;
@@ -103,7 +102,7 @@ public class GymData {
     public Text loseMessage = Text.of("Whoa! You're the real deal, kid!");
     public String skin = "";
     public Text ruleString = Text.of(TextHelper.START + "Rule 1: You do not talk about AquaGyms" +
-            TextHelper.NEWLINE + "Rule 2: " + ChatFormatting.ITALIC + "You do not talk about AquaGyms" +
+            TextHelper.NEWLINE + "Rule 2: <italic>You do not talk about AquaGyms" +
             TextHelper.NEWLINE + "Rule 3: Someone yells 'Forfeit!', Struggles, blacks out, the fight is over");
     public boolean allowRebattle = false;
     public String battleGimmick = "";
@@ -210,10 +209,10 @@ public class GymData {
 
     public Button.Builder getButton(int index) {
         Difficulty difficulty = this.getDifficulty();
-        String r = ChatFormatting.RESET + "" + ChatFormatting.GRAY;
+        String r = "<reset><gray>";
         return Button.builder()
                 .name(this.getVenueName())
-                .loreLines(r + "Difficulty: " + ChatFormatting.WHITE + difficulty.getFormattedName())
+                .loreLines(r + "Difficulty: <white>" + difficulty.getFormattedName())
                 .item(this.generateBadge())
                 .index(index);
     }
@@ -440,11 +439,11 @@ public class GymData {
                 .append(TextHelper.NEWLINE)
                 .append(Config.format("difficulty")).append(this.getDifficulty().getFormattedName())
                 .append(TextHelper.NEWLINE)
-                .append(Config.format("givenBy")).append(ChatFormatting.WHITE).append(badge.getLeaderName())
+                .append(Config.format("givenBy")).append("<white>").append(badge.getLeaderName())
                 .append(TextHelper.NEWLINE)
-                .append(Config.format("obtained")).append(ChatFormatting.WHITE).append(badge.getObtainedAtStr())
+                .append(Config.format("obtained")).append("<white>").append(badge.getObtainedAtStr())
                 .append(TextHelper.NEWLINE)
-                .append(Config.format("teamUsed")).append(ChatFormatting.WHITE).append(badge.getTeamUsed());
+                .append(Config.format("teamUsed")).append("<white>").append(badge.getTeamUsed());
     }
 
     public String getID() {
@@ -457,8 +456,8 @@ public class GymData {
     }
 
     public Text getVenueName() {
-        return Text.empty().append(ChatFormatting.GRAY).append(this.getParent().getQualifiedName())
-                .append(ChatFormatting.GRAY).append(" - ").append(this.getDifficulty().getFormattedName()).append(ChatFormatting.GRAY);
+        return Text.empty().append("<gray>").append(this.getParent().getQualifiedName())
+                .append("<gray>").append(" - ").append(this.getDifficulty().getFormattedName()).append("<gray>");
     }
 
     public Text getNPCName() {

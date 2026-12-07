@@ -1,7 +1,6 @@
 package de.waterdu.aquagyms.gym.structures.data;
 
 import de.waterdu.aquagyms.file.interfaces.ItemFields;
-import de.waterdu.aquagyms.helper.ChatFormatting;
 import de.waterdu.atlantis.trident.TridentLogger;
 import de.waterdu.atlantis.util.item.ConfigurableItemStack;
 import de.waterdu.atlantis.util.item.ItemUtils;
@@ -22,13 +21,13 @@ public class Category implements ItemFields {
 
     public UUID uuid;
     public Text name;
-    public ChatFormatting color;
+    public String color;
     public ConfigurableItemStack displayItem = ConfigurableItemStack.of("pixelmon:poke_ball");
     public int displayIndex = 0;
     public boolean gym;
     public boolean e4;
 
-    public Category(String name, ChatFormatting color, int displayIndex) {
+    public Category(String name, String color, int displayIndex) {
         this.uuid = UUID.randomUUID();
         this.name = Immutable.of(name);
         this.color = color;

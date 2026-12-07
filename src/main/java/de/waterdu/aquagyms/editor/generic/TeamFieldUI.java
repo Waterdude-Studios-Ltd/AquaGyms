@@ -5,7 +5,6 @@ import de.waterdu.aquagyms.exceptions.PokemonImportException;
 import de.waterdu.aquagyms.gym.structures.pokemon.PokemonData;
 import de.waterdu.aquagyms.gym.structures.pokemon.Team;
 import de.waterdu.aquagyms.helper.Buttons;
-import de.waterdu.aquagyms.helper.ChatFormatting;
 import de.waterdu.aquagyms.helper.ReflectionHelper;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
@@ -15,7 +14,6 @@ import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
 import lombok.SneakyThrows;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 
 public class TeamFieldUI implements Page {
@@ -59,9 +57,9 @@ public class TeamFieldUI implements Page {
             buttons.collect(this.getButtonForPokemon(pokemon, slot).sync().onClick(click -> this.removePokemon(player, slot, click)));
         }
         buttons.collect(Button.builder()
-                .name(ChatFormatting.YELLOW + "Mode: " + ChatFormatting.WHITE + (this.addMode ? "Add to Team" : "Set Team"))
+                .name("<yellow>Mode: <white>" + (this.addMode ? "Add to Team" : "Set Team"))
                 .blankLoreLine()
-                .loreLines(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Click to toggle mode")
+                .loreLines("<dark_gray>Click to toggle mode")
                 .item(Blocks.YELLOW_STAINED_GLASS_PANE)
                 .index(84)
                 .sync()
@@ -69,13 +67,13 @@ public class TeamFieldUI implements Page {
                 .build()
         );
         buttons.collect(Button.builder()
-                .name(ChatFormatting.GREEN + "Assign Team")
+                .name("<green>Assign Team")
                 .blankLoreLine()
-                .loreLines(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Click to assign your party to this team")
+                .loreLines("<dark_gray>Click to assign your party to this team")
                 .blankLoreLine()
-                .loreLines(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Shift click to copy this team into your party" + ChatFormatting.DARK_RED + " (will delete existing party)")
+                .loreLines("<dark_gray>Shift click to copy this team into your party<dark_red> (will delete existing party)")
                 .blankLoreLine()
-                .loreLines(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Middle click to use a PokePaste URL")
+                .loreLines("<dark_gray>Middle click to use a PokePaste URL")
                 .item(Blocks.LIME_STAINED_GLASS_PANE)
                 .index(82)
                 .sync()
@@ -83,7 +81,7 @@ public class TeamFieldUI implements Page {
                 .build()
         );
         buttons.collect(Button.builder()
-                .name(this.instance.isLocked() ? ChatFormatting.RED + "Locked" : ChatFormatting.GREEN + "Unlocked")
+                .name(this.instance.isLocked() ? "<red>Locked" : "<green>Unlocked")
                 .item(this.instance.isLocked() ? Blocks.RED_STAINED_GLASS_PANE : Blocks.LIME_STAINED_GLASS_PANE)
                 .index(86)
                 .sync()
@@ -96,10 +94,10 @@ public class TeamFieldUI implements Page {
     private Button.Builder getButtonForPokemon(PokemonData pokemon, int index) throws PokemonImportException {
         if (pokemon != null) {
                 return Button.builder()
-                        .name(ChatFormatting.AQUA + pokemon.getLoreName())
+                        .name("<aqua>" + pokemon.getLoreName())
                         .loreLines(pokemon.getLoreString())
                         .blankLoreLine()
-                        .loreLines(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Shift click to remove from team")
+                        .loreLines("<dark_gray>Shift click to remove from team")
                         .item((pokemon.create()).toItem())
                         .index(index);
         } else {

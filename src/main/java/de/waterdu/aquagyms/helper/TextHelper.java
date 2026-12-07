@@ -7,11 +7,19 @@ import net.minecraft.network.chat.Style;
 
 public class TextHelper {
 
-    public static final String START = ChatFormatting.RESET + "" + ChatFormatting.GRAY;
-    public static final String NEWLINE = "\n" + ChatFormatting.RESET + "" + ChatFormatting.GRAY;
+    public static final String START = "<gray>";
+    public static final String NEWLINE = "\n<reset><gray>";
 
     private TextHelper() {
         throw new IllegalStateException("Cannot instantiate this class");
+    }
+
+    /**
+     * @param text text with color codes or formatting tags
+     * @return the text without its color codes and formatting tags
+     */
+    public static String plain(String text) {
+        return Text.of(text).compile(false).getString();
     }
 
     public static MutableComponent createCommandExecuteComponent(String... args) {

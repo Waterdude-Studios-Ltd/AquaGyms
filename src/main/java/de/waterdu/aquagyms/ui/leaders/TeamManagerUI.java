@@ -12,7 +12,6 @@ import de.waterdu.aquagyms.gym.structures.data.GymDataE4;
 import de.waterdu.aquagyms.gym.structures.pokemon.PokemonData;
 import de.waterdu.aquagyms.gym.structures.rules.BattleRulesAG;
 import de.waterdu.aquagyms.helper.Buttons;
-import de.waterdu.aquagyms.helper.ChatFormatting;
 import de.waterdu.aquagyms.helper.Config;
 import de.waterdu.aquagyms.helper.ModItems;
 import de.waterdu.aquagyms.helper.PlayerHelper;
@@ -28,7 +27,6 @@ import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
 import de.waterdu.atlantis.util.text.MessageUtils;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 
 import java.util.ArrayList;
@@ -128,7 +126,7 @@ public class TeamManagerUI implements Page {
 
         if (!canEdit) {
             buttons.collect(Button.builder()
-                    .name(Config.format("saveTeam").prepend(ChatFormatting.DARK_GRAY))
+                    .name(Config.format("saveTeam").prepend("<dark_gray>"))
                     .loreLines(TextHelper.START + Config.format("saveTeamChampError"))
                     .item(Blocks.BEDROCK)
                     .index(52)
@@ -139,7 +137,7 @@ public class TeamManagerUI implements Page {
         } else {
             if (this.isLocked(playerData)) {
                 buttons.collect(Button.builder()
-                        .name(Config.format("saveTeam").prepend(ChatFormatting.DARK_GRAY))
+                        .name(Config.format("saveTeam").prepend("<dark_gray>"))
                         .loreLines(TextHelper.START + Config.format("saveTeamLockedError"))
                         .item(Blocks.BEDROCK)
                         .index(52)
@@ -157,7 +155,7 @@ public class TeamManagerUI implements Page {
                 }
                 if (validTeam) {
                     buttons.collect(Button.builder()
-                            .name(Config.format("saveTeam").prepend(ChatFormatting.GREEN))
+                            .name(Config.format("saveTeam").prepend("<green>"))
                             .loreLines(TextHelper.START + Config.format("saveTeamOK", this.data.getVenueName()))
                             .item(Blocks.EMERALD_BLOCK)
                             .index(52)
@@ -167,7 +165,7 @@ public class TeamManagerUI implements Page {
                     );
                 } else {
                     buttons.collect(Button.builder()
-                            .name(Config.format("saveTeam").prepend(ChatFormatting.RED))
+                            .name(Config.format("saveTeam").prepend("<red>"))
                             .loreLines(TextHelper.START + Config.format("saveTeamEmptyError"))
                             .item(Blocks.REDSTONE_BLOCK)
                             .index(52)
@@ -219,7 +217,7 @@ public class TeamManagerUI implements Page {
         }
 
         buttons.collect(Button.builder()
-                .name(Config.format("goBack").prepend(ChatFormatting.BLUE))
+                .name(Config.format("goBack").prepend("<blue>"))
                 .item(ModItems.shared("eject_button", "minecraft:red_dye").newStack())
                 .index(size + 5)
                 .sync()

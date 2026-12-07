@@ -2,7 +2,6 @@ package de.waterdu.aquagyms.editor.generic;
 
 import de.waterdu.aquagyms.AquaGyms;
 import de.waterdu.aquagyms.helper.Buttons;
-import de.waterdu.aquagyms.helper.ChatFormatting;
 import de.waterdu.atlantis.file.datatypes.Configuration;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
@@ -11,7 +10,6 @@ import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
 import lombok.SneakyThrows;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 
 import java.lang.reflect.Field;
@@ -68,14 +66,14 @@ public class NumericalFieldUI implements Page {
         Object o = this.instance != null ? this.instance : AquaGyms.CONFIG.get(this.clazz);
         
         buttons.collect(Button.builder()
-                .name(ChatFormatting.YELLOW + this.name)
-                .loreLines(ChatFormatting.RESET + "" + ChatFormatting.GRAY + this.field.get(o))
+                .name("<yellow>" + this.name)
+                .loreLines("<gray>" + this.field.get(o))
                 .item(Blocks.YELLOW_STAINED_GLASS_PANE)
                 .index(13)
                 .build()
         );
         buttons.collect(Button.builder()
-                .name(ChatFormatting.RED + "-" + this.modifiers[0])
+                .name("<red>-" + this.modifiers[0])
                 .item(Blocks.RED_STAINED_GLASS_PANE)
                 .index(12)
                 .sync()
@@ -83,7 +81,7 @@ public class NumericalFieldUI implements Page {
                 .build()
         );
         buttons.collect(Button.builder()
-                .name(ChatFormatting.RED + "-" + this.modifiers[1])
+                .name("<red>-" + this.modifiers[1])
                 .item(Blocks.RED_STAINED_GLASS_PANE)
                 .index(11)
                 .sync()
@@ -91,7 +89,7 @@ public class NumericalFieldUI implements Page {
                 .build()
         );
         buttons.collect(Button.builder()
-                .name(ChatFormatting.RED + "-" + this.modifiers[2])
+                .name("<red>-" + this.modifiers[2])
                 .item(Blocks.RED_STAINED_GLASS_PANE)
                 .index(10)
                 .sync()
@@ -99,7 +97,7 @@ public class NumericalFieldUI implements Page {
                 .build()
         );
         buttons.collect(Button.builder()
-                .name(ChatFormatting.GREEN + "+" + this.modifiers[0])
+                .name("<green>+" + this.modifiers[0])
                 .item(Blocks.LIME_STAINED_GLASS_PANE)
                 .index(14)
                 .sync()
@@ -107,7 +105,7 @@ public class NumericalFieldUI implements Page {
                 .build()
         );
         buttons.collect(Button.builder()
-                .name(ChatFormatting.GREEN + "+" + this.modifiers[1])
+                .name("<green>+" + this.modifiers[1])
                 .item(Blocks.LIME_STAINED_GLASS_PANE)
                 .index(15)
                 .sync()
@@ -115,7 +113,7 @@ public class NumericalFieldUI implements Page {
                 .build()
         );
         buttons.collect(Button.builder()
-                .name(ChatFormatting.GREEN + "+" + this.modifiers[2])
+                .name("<green>+" + this.modifiers[2])
                 .item(Blocks.LIME_STAINED_GLASS_PANE)
                 .index(16)
                 .sync()

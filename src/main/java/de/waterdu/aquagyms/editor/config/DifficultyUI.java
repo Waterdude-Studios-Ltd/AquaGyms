@@ -5,7 +5,7 @@ import de.waterdu.aquagyms.editor.generic.LastEditorUI;
 import de.waterdu.aquagyms.file.Settings;
 import de.waterdu.aquagyms.gym.structures.data.Difficulty;
 import de.waterdu.aquagyms.helper.Buttons;
-import de.waterdu.aquagyms.helper.ChatFormatting;
+import de.waterdu.aquagyms.helper.Colors;
 import de.waterdu.aquagyms.helper.Config;
 import de.waterdu.aquagyms.helper.ReflectionHelper;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
@@ -16,7 +16,6 @@ import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 
@@ -66,7 +65,7 @@ public class DifficultyUI implements Page {
                 buttons.collect(Buttons.difficulty(difficulty, item, i++).sync().onClick(click -> this.openDifficulty(player, slot)));
             }
             buttons.collect(Button.builder()
-                    .name(ChatFormatting.GREEN + "Create New Difficulty")
+                    .name("<green>Create New Difficulty")
                     .item(Blocks.LIME_STAINED_GLASS_PANE)
                     .index(30)
                     .sync()
@@ -77,7 +76,7 @@ public class DifficultyUI implements Page {
         } else {
             buttons.collect(Button.builder()
                     .name(this.selection.getFormattedName())
-                    .loreLines(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Click to rename")
+                    .loreLines("<dark_gray>Click to rename")
                     .item(item)
                     .index(10)
                     .sync()
@@ -86,9 +85,9 @@ public class DifficultyUI implements Page {
             );
             buttons.collect(Buttons.colourCycle(this.selection.getColor(), 11).sync().onClick(click -> this.cycleColour(player)));
             buttons.collect(Button.builder()
-                    .name(ChatFormatting.YELLOW + "Wins for Reward: " + ChatFormatting.GRAY + this.selection.getWinsForReward())
-                    .loreLines(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Left click +1")
-                    .loreLines(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Shift click -1")
+                    .name("<yellow>Wins for Reward: <gray>" + this.selection.getWinsForReward())
+                    .loreLines("<dark_gray>Left click +1")
+                    .loreLines("<dark_gray>Shift click -1")
                     .item(Blocks.YELLOW_STAINED_GLASS_PANE)
                     .index(12)
                     .sync()
@@ -102,7 +101,7 @@ public class DifficultyUI implements Page {
                 buttons.collect(Buttons.deleteAndGoBack(15).sync().onClick(click -> this.delete(player, click)));
             } else {
                 buttons.collect(Button.builder()
-                        .name(ChatFormatting.DARK_GRAY + "Can't delete a lone difficulty!")
+                        .name("<dark_gray>Can't delete a lone difficulty!")
                         .item(Blocks.BARRIER)
                         .index(15)
                         .sync()
@@ -126,9 +125,9 @@ public class DifficultyUI implements Page {
     private void createDifficulty(PlayerReference player) {
         Settings config = Config.settings();
         if (this.e4) {
-            config.getE4Difficulties().add(new Difficulty("New Difficulty", ChatFormatting.WHITE));
+            config.getE4Difficulties().add(new Difficulty("New Difficulty", "<white>"));
         } else {
-            config.getDifficulties().add(new Difficulty("New Difficulty", ChatFormatting.WHITE));
+            config.getDifficulties().add(new Difficulty("New Difficulty", "<white>"));
         }
 
         AquaGyms.CONFIG.save(Settings.class);
@@ -136,7 +135,7 @@ public class DifficultyUI implements Page {
     }
 
     private void cycleColour(PlayerReference player) {
-        this.selection.setColor(this.selection.getColor().getNext());
+        this.selection.setColor(Colors.next(this.selection.getColor()));
         AtlantisUI.open(player, new DifficultyUI(this));
     }
 

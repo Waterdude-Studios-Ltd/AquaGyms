@@ -12,7 +12,6 @@ import de.waterdu.aquagyms.gym.structures.data.GymDataChampion;
 import de.waterdu.aquagyms.gym.structures.data.GymDataE4;
 import de.waterdu.aquagyms.gym.structures.rules.BattleRulesAG;
 import de.waterdu.aquagyms.helper.Buttons;
-import de.waterdu.aquagyms.helper.ChatFormatting;
 import de.waterdu.aquagyms.helper.Config;
 import de.waterdu.aquagyms.helper.Gyms;
 import de.waterdu.aquagyms.helper.ReflectionHelper;
@@ -24,7 +23,6 @@ import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 
@@ -64,7 +62,7 @@ public class RulesFieldUI implements Page {
     @Override
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
         buttons.collect(Button.builder()
-                .name(ChatFormatting.GREEN + "Add Clause")
+                .name("<green>Add Clause")
                 .item(Blocks.LIME_STAINED_GLASS_PANE)
                 .index(10)
                 .sync()
@@ -72,7 +70,7 @@ public class RulesFieldUI implements Page {
                 .build()
         );
         buttons.collect(Button.builder()
-                .name(ChatFormatting.RED + "Clear Clauses")
+                .name("<red>Clear Clauses")
                 .item(Blocks.RED_STAINED_GLASS_PANE)
                 .index(19)
                 .sync()
@@ -80,11 +78,11 @@ public class RulesFieldUI implements Page {
                 .build()
         );
         buttons.collect(Button.builder()
-                .name(ChatFormatting.GREEN + "Add To Allowance")
-                .loreLines(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Examples:")
-                .loreLines(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "0 Blaziken - 2")
-                .loreLines(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "1 Necrozma ultranecrozium_z")
-                .loreLines(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "0 Landorus-Therian")
+                .name("<green>Add To Allowance")
+                .loreLines("<dark_gray>Examples:")
+                .loreLines("<dark_gray>0 Blaziken - 2")
+                .loreLines("<dark_gray>1 Necrozma ultranecrozium_z")
+                .loreLines("<dark_gray>0 Landorus-Therian")
                 .item(Blocks.LIME_STAINED_GLASS_PANE)
                 .index(11)
                 .sync()
@@ -92,7 +90,7 @@ public class RulesFieldUI implements Page {
                 .build()
         );
         buttons.collect(Button.builder()
-                .name(ChatFormatting.RED + "Clear Allowances")
+                .name("<red>Clear Allowances")
                 .item(Blocks.RED_STAINED_GLASS_PANE)
                 .index(20)
                 .sync()
@@ -100,7 +98,7 @@ public class RulesFieldUI implements Page {
                 .build()
         );
         buttons.collect(Button.builder()
-                .name(ChatFormatting.GREEN + "Add Banned Item")
+                .name("<green>Add Banned Item")
                 .item(Blocks.LIME_STAINED_GLASS_PANE)
                 .index(12)
                 .sync()
@@ -108,7 +106,7 @@ public class RulesFieldUI implements Page {
                 .build()
         );
         buttons.collect(Button.builder()
-                .name(ChatFormatting.RED + "Clear Banned Items")
+                .name("<red>Clear Banned Items")
                 .item(Blocks.RED_STAINED_GLASS_PANE)
                 .index(21)
                 .sync()
@@ -116,7 +114,7 @@ public class RulesFieldUI implements Page {
                 .build()
         );
         buttons.collect(Button.builder()
-                .name(ChatFormatting.GREEN + "Add Banned Move")
+                .name("<green>Add Banned Move")
                 .item(Blocks.LIME_STAINED_GLASS_PANE)
                 .index(13)
                 .sync()
@@ -124,7 +122,7 @@ public class RulesFieldUI implements Page {
                 .build()
         );
         buttons.collect(Button.builder()
-                .name(ChatFormatting.RED + "Clear Banned Moves")
+                .name("<red>Clear Banned Moves")
                 .item(Blocks.RED_STAINED_GLASS_PANE)
                 .index(22)
                 .sync()
@@ -132,7 +130,7 @@ public class RulesFieldUI implements Page {
                 .build()
         );
         buttons.collect(Button.builder()
-                .name(ChatFormatting.GREEN + "Add Banned Ability")
+                .name("<green>Add Banned Ability")
                 .item(Blocks.LIME_STAINED_GLASS_PANE)
                 .index(14)
                 .sync()
@@ -140,7 +138,7 @@ public class RulesFieldUI implements Page {
                 .build()
         );
         buttons.collect(Button.builder()
-                .name(ChatFormatting.RED + "Clear Banned Abilities")
+                .name("<red>Clear Banned Abilities")
                 .item(Blocks.RED_STAINED_GLASS_PANE)
                 .index(23)
                 .sync()
@@ -148,8 +146,8 @@ public class RulesFieldUI implements Page {
                 .build()
         );
         buttons.collect(Button.builder()
-                .name(ChatFormatting.GREEN + "Add Potion Restriction")
-                .loreLines(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Example - 3x pixelmon:hyper_potion")
+                .name("<green>Add Potion Restriction")
+                .loreLines("<dark_gray>Example - 3x pixelmon:hyper_potion")
                 .item(Blocks.LIME_STAINED_GLASS_PANE)
                 .index(15)
                 .sync()
@@ -157,7 +155,7 @@ public class RulesFieldUI implements Page {
                 .build()
         );
         buttons.collect(Button.builder()
-                .name(ChatFormatting.RED + "Clear Potion Restrictions")
+                .name("<red>Clear Potion Restrictions")
                 .item(Blocks.RED_STAINED_GLASS_PANE)
                 .index(24)
                 .sync()
@@ -165,9 +163,9 @@ public class RulesFieldUI implements Page {
                 .build()
         );
         buttons.collect(Button.builder()
-                .name(ChatFormatting.GREEN + "Increase Enforced Level Cap")
-                .loreLines(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Left click +1")
-                .loreLines(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Shift click +5")
+                .name("<green>Increase Enforced Level Cap")
+                .loreLines("<dark_gray>Left click +1")
+                .loreLines("<dark_gray>Shift click +5")
                 .item(Blocks.LIME_STAINED_GLASS_PANE)
                 .index(16)
                 .sync()
@@ -175,9 +173,9 @@ public class RulesFieldUI implements Page {
                 .build()
         );
         buttons.collect(Button.builder()
-                .name(ChatFormatting.RED + "Decrease Enforced Level Cap")
-                .loreLines(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Left click -1")
-                .loreLines(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Shift click -5")
+                .name("<red>Decrease Enforced Level Cap")
+                .loreLines("<dark_gray>Left click -1")
+                .loreLines("<dark_gray>Shift click -5")
                 .item(Blocks.RED_STAINED_GLASS_PANE)
                 .index(25)
                 .sync()
@@ -187,7 +185,7 @@ public class RulesFieldUI implements Page {
 
         buttons.collect(this.getRulesButton(this.name, this.instance, 38).sync().onClick(click -> this.cloneRules(click)));
         buttons.collect(Button.builder()
-                .name(ChatFormatting.DARK_RED + "Reset")
+                .name("<dark_red>Reset")
                 .item(Blocks.BARRIER)
                 .index(40)
                 .sync()
@@ -203,12 +201,12 @@ public class RulesFieldUI implements Page {
             item = Items.BOOK;
         }
         return Button.builder()
-                .name(ChatFormatting.LIGHT_PURPLE + name)
-                .loreLines(ChatFormatting.RESET + "" + ChatFormatting.GRAY + value.getLore())
+                .name("<light_purple>" + name)
+                .loreLines("<gray>" + value.getLore())
                 .blankLoreLine()
-                .loreLines(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Click to clone these rules throughout this facility")
-                .loreLines(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Shift click to clone these rules throughout this Category")
-                .loreLines(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Middle click to clone these rules throughout this Difficulty")
+                .loreLines("<dark_gray>Click to clone these rules throughout this facility")
+                .loreLines("<dark_gray>Shift click to clone these rules throughout this Category")
+                .loreLines("<dark_gray>Middle click to clone these rules throughout this Difficulty")
                 .item(item)
                 .index(index);
     }

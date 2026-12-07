@@ -22,7 +22,6 @@ import de.waterdu.aquagyms.gym.structures.data.GymData;
 import de.waterdu.aquagyms.gym.structures.data.GymDataChampion;
 import de.waterdu.aquagyms.gym.structures.data.GymDataE4;
 import de.waterdu.aquagyms.gym.structures.pokemon.Team;
-import de.waterdu.aquagyms.helper.ChatFormatting;
 import de.waterdu.aquagyms.helper.Config;
 import de.waterdu.aquagyms.helper.Gyms;
 import de.waterdu.aquagyms.helper.PlayerHelper;
@@ -52,12 +51,12 @@ import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.Mth;
-import org.apache.commons.lang3.math.NumberUtils;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import net.minecraft.util.Mth;
+import org.apache.commons.lang3.math.NumberUtils;
 
 public class Command extends ArgumentCommand {
 
@@ -164,15 +163,13 @@ public class Command extends ArgumentCommand {
                 }
             } else if (this.match(args[0], "about")) {
                 this.send(sender, Config.format("prefixNeutral").append(AquaGyms.version()));
-                this.send(sender, ChatFormatting.AQUA + "By Waterdude - https://www.discord.gg/Ff3bEwb");
-                this.send(sender, Config.format("aboutHelp").prepend(ChatFormatting.AQUA));
+                this.send(sender, "<aqua>By Waterdude - https://www.discord.gg/Ff3bEwb");
+                this.send(sender, Config.format("aboutHelp").prepend("<aqua>"));
             } else if (this.match(args[0], "?") || this.match(args[0], "help")) {
-                this.send(sender, Text.of(Config.format("prefixNeutral").get() + ChatFormatting.GRAY +
-                        "Please refer to the " + ChatFormatting.AQUA + "Aqua" + ChatFormatting.DARK_AQUA + "Gyms " + ChatFormatting.GRAY +
-                        "wiki, which can be found at https://gitlab.com/atlantis-development/aquagyms/-/wikis/ !").compile()
+                this.send(sender, Text.of(Config.format("prefixNeutral").get() + "<gray>Please refer to the <aqua>Aqua<dark_aqua>Gyms <gray>wiki, which can be found at https://gitlab.com/atlantis-development/aquagyms/-/wikis/ !").compile()
                         .setStyle(Style.EMPTY
                                 .withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, "https://gitlab.com/atlantis-development/aquagyms/-/wikis/"))
-                                .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Text.of(ChatFormatting.AQUA + "Click to visit!").compile()))
+                                .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Text.of("<aqua>Click to visit!").compile()))
                         )
                 );
             } else if (this.match(args[0], "badges")) {
@@ -503,17 +500,17 @@ public class Command extends ArgumentCommand {
                         GymData data = gym.getData(difficulty);
                         if (this.match(args[3], "npc")) {
                             this.send(sender, Config.format("prefixNeutral").get() + gym.getQualifiedName() +
-                                    ChatFormatting.GRAY + " - " + difficulty.getFormattedName() + ChatFormatting.GRAY + " " + 
+                                    "<gray> - " + difficulty.getFormattedName() + "<gray> " + 
                                     Config.format("npcRewards"));
                             for (RewardCommand rc : data.getPlayerWinCommandsNPC()) {
-                                this.send(sender, rc.getDescriptor().prepend(ChatFormatting.GRAY));
+                                this.send(sender, rc.getDescriptor().prepend("<gray>"));
                             }
                         } else if (this.match(args[3], "player")) {
                             this.send(sender, Config.format("prefixNeutral").get() + gym.getQualifiedName() +
-                                    ChatFormatting.GRAY + " - " + difficulty.getFormattedName() + ChatFormatting.GRAY + " " + 
+                                    "<gray> - " + difficulty.getFormattedName() + "<gray> " + 
                                     Config.format("playerRewards"));
                             for (RewardCommand rc : data.getPlayerWinCommandsPlayer()) {
-                                this.send(sender, rc.getDescriptor().prepend(ChatFormatting.GRAY));
+                                this.send(sender, rc.getDescriptor().prepend("<gray>"));
                             }
                         }
                     } else {
@@ -716,17 +713,17 @@ public class Command extends ArgumentCommand {
                             GymData data = e4.getInternalData(difficulty, stage);
                             if (this.match(args[4], "npc")) {
                                 this.send(sender, Config.format("prefixNeutral").get() + e4.getQualifiedName() +
-                                        ChatFormatting.GRAY + " (" + args[2].toUpperCase() + ") - " +
-                                        difficulty.getFormattedName() + ChatFormatting.GRAY + " " + Config.format("npcRewards"));
+                                        "<gray> (" + args[2].toUpperCase() + ") - " +
+                                        difficulty.getFormattedName() + "<gray> " + Config.format("npcRewards"));
                                 for (RewardCommand rc : data.getPlayerWinCommandsNPC()) {
-                                    this.send(sender, rc.getDescriptor().prepend(ChatFormatting.GRAY));
+                                    this.send(sender, rc.getDescriptor().prepend("<gray>"));
                                 }
                             } else if (this.match(args[4], "player")) {
                                 this.send(sender, Config.format("prefixNeutral").get() + e4.getQualifiedName() +
-                                        ChatFormatting.GRAY + " - " + difficulty.getFormattedName() +
-                                        ChatFormatting.GRAY + " " + Config.format("playerRewards"));
+                                        "<gray> - " + difficulty.getFormattedName() +
+                                        "<gray> " + Config.format("playerRewards"));
                                 for (RewardCommand rc : data.getPlayerWinCommandsPlayer()) {
-                                    this.send(sender, rc.getDescriptor().prepend(ChatFormatting.GRAY));
+                                    this.send(sender, rc.getDescriptor().prepend("<gray>"));
                                 }
                             }
                         } else {

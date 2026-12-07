@@ -7,7 +7,6 @@ import de.waterdu.aquagyms.editor.generic.LastEditorUI;
 import de.waterdu.aquagyms.gym.Gym;
 import de.waterdu.aquagyms.gym.structures.data.GymData;
 import de.waterdu.aquagyms.helper.Buttons;
-import de.waterdu.aquagyms.helper.ChatFormatting;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
 import de.waterdu.atlantis.ui.api.ButtonCollector;
@@ -16,7 +15,6 @@ import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.EntityUtils;
 import de.waterdu.atlantis.util.entity.PlayerReference;
 import lombok.SneakyThrows;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 
 public class GymDatasUI implements GatedPage {
@@ -58,7 +56,7 @@ public class GymDatasUI implements GatedPage {
                 buttons.collect(Buttons.noPermission(21));
             } else {
                 buttons.collect(Button.builder()
-                        .name(ChatFormatting.YELLOW + "Respawn NPC")
+                        .name("<yellow>Respawn NPC")
                         .item(Blocks.YELLOW_STAINED_GLASS_PANE)
                         .index(21)
                         .sync()

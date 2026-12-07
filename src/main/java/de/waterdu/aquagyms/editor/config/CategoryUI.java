@@ -6,7 +6,7 @@ import de.waterdu.aquagyms.editor.generic.LastEditorUI;
 import de.waterdu.aquagyms.file.Settings;
 import de.waterdu.aquagyms.gym.structures.data.Category;
 import de.waterdu.aquagyms.helper.Buttons;
-import de.waterdu.aquagyms.helper.ChatFormatting;
+import de.waterdu.aquagyms.helper.Colors;
 import de.waterdu.aquagyms.helper.Config;
 import de.waterdu.aquagyms.helper.ReflectionHelper;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
@@ -17,7 +17,6 @@ import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 
 import java.util.List;
@@ -57,9 +56,9 @@ public class CategoryUI implements Page {
                 int slot = i;
                 buttons.collect(Button.builder()
                         .name(category.getName())
-                        .loreLines(ChatFormatting.RESET + "" + ChatFormatting.WHITE + "Display Index: " + ChatFormatting.GRAY + category.getDisplayIndex())
-                        .loreLines(ChatFormatting.RESET + "" + ChatFormatting.WHITE + "Gyms: " + ChatFormatting.GRAY + (category.isGym() ? "Yes" : "No"))
-                        .loreLines(ChatFormatting.RESET + "" + ChatFormatting.WHITE + "Elite Fours: " + ChatFormatting.GRAY + (category.isE4() ? "Yes" : "No"))
+                        .loreLines("<white>Display Index: <gray>" + category.getDisplayIndex())
+                        .loreLines("<white>Gyms: <gray>" + (category.isGym() ? "Yes" : "No"))
+                        .loreLines("<white>Elite Fours: <gray>" + (category.isE4() ? "Yes" : "No"))
                         .item(category.getItemField(0))
                         .index(i++)
                         .sync()
@@ -68,7 +67,7 @@ public class CategoryUI implements Page {
                 );
             }
             buttons.collect(Button.builder()
-                    .name(ChatFormatting.GREEN + "Create New Category")
+                    .name("<green>Create New Category")
                     .item(Blocks.LIME_STAINED_GLASS_PANE)
                     .index(30)
                     .sync()
@@ -79,7 +78,7 @@ public class CategoryUI implements Page {
         } else {
             buttons.collect(Button.builder()
                     .name(this.selection.getName())
-                    .loreLines(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Click to rename")
+                    .loreLines("<dark_gray>Click to rename")
                     .item(this.selection.getItemField(0))
                     .index(10)
                     .sync()
@@ -89,9 +88,9 @@ public class CategoryUI implements Page {
             buttons.collect(Buttons.colourCycle(this.selection.getColor(), 11).sync().onClick(click -> this.cycleColour(player)));
             buttons.collect(Buttons.item("Display Item", this.selection.getDisplayItem(), 12).sync().onClick(click -> AtlantisUI.open(player, new ItemFieldUI("Display Item", this, this.selection, ReflectionHelper.field(this.selection.getClass(), "displayItem")))));
             buttons.collect(Button.builder()
-                    .name(ChatFormatting.YELLOW + "Display Index: " + ChatFormatting.GRAY + this.selection.getDisplayIndex())
-                    .loreLines(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Left click +1")
-                    .loreLines(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Shift click -1")
+                    .name("<yellow>Display Index: <gray>" + this.selection.getDisplayIndex())
+                    .loreLines("<dark_gray>Left click +1")
+                    .loreLines("<dark_gray>Shift click -1")
                     .item(Blocks.YELLOW_STAINED_GLASS_PANE)
                     .index(19)
                     .sync()
@@ -105,7 +104,7 @@ public class CategoryUI implements Page {
                 buttons.collect(Buttons.deleteAndGoBack(16).sync().onClick(click -> this.delete(player, click)));
             } else {
                 buttons.collect(Button.builder()
-                        .name(ChatFormatting.DARK_GRAY + "Can't delete a lone category!")
+                        .name("<dark_gray>Can't delete a lone category!")
                         .item(Blocks.BARRIER)
                         .index(16)
                         .sync()
@@ -125,13 +124,13 @@ public class CategoryUI implements Page {
     }
 
     private void createCategory(PlayerReference player) {
-        Config.settings().getCategories().add(new Category("New Category", ChatFormatting.WHITE, -1));
+        Config.settings().getCategories().add(new Category("New Category", "<white>", -1));
         AquaGyms.CONFIG.save(Settings.class);
         AtlantisUI.open(player, new CategoryUI(this));
     }
 
     private void cycleColour(PlayerReference player) {
-        this.selection.setColor(this.selection.getColor().getNext());
+        this.selection.setColor(Colors.next(this.selection.getColor()));
         AtlantisUI.open(player, new CategoryUI(this));
     }
 

@@ -3,7 +3,6 @@ package de.waterdu.aquagyms.editor.generic;
 import com.google.common.collect.ImmutableList;
 import de.waterdu.aquagyms.AquaGyms;
 import de.waterdu.aquagyms.helper.Buttons;
-import de.waterdu.aquagyms.helper.ChatFormatting;
 import de.waterdu.atlantis.file.datatypes.Configuration;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
@@ -15,7 +14,6 @@ import de.waterdu.atlantis.util.item.ConfigurableItemStack;
 import lombok.SneakyThrows;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
 
 import java.lang.reflect.Field;
 import java.util.List;
@@ -75,8 +73,8 @@ public class ItemFieldUI implements Page {
         Item selected = item.stack().getItem();
         
         buttons.collect(Button.builder()
-                .name(ChatFormatting.AQUA + this.name)
-                .loreLines(ChatFormatting.RESET + "" + ChatFormatting.GRAY + item.originalString())
+                .name("<aqua>" + this.name)
+                .loreLines("<gray>" + item.originalString())
                 .item(selected)
                 .index(30)
                 .build()

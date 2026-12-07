@@ -1,7 +1,6 @@
 package de.waterdu.aquagyms.gym.queue;
 
 import de.waterdu.aquagyms.gym.structures.data.GymData;
-import de.waterdu.aquagyms.helper.ChatFormatting;
 import de.waterdu.aquagyms.helper.Config;
 import de.waterdu.aquagyms.helper.PlayerHelper;
 import de.waterdu.aquagyms.helper.TextHelper;
@@ -29,14 +28,14 @@ public class QueueData {
     }
 
     public Button.Builder getButton(int ordinal, int index) {
-        String r = ChatFormatting.RESET + "" + ChatFormatting.GRAY;
+        String r = "<reset><gray>";
         return Button.builder()
-                .name(ChatFormatting.AQUA + this.name)
+                .name("<aqua>" + this.name)
                 .loreLines(r + Config.format("inQueue", TextHelper.getCounter(ordinal + 1)))
                 .loreLines(r + this.data.getVenueName())
                 .blankLoreLine()
-                .loreLines(r + ChatFormatting.DARK_GRAY + Config.format("challengeChallengerButton").prepend(ChatFormatting.DARK_GRAY))
-                .loreLines(r + ChatFormatting.DARK_GRAY + Config.format("kickFromQueueButton").prepend(ChatFormatting.DARK_GRAY))
+                .loreLines(r + "<dark_gray>" + Config.format("challengeChallengerButton").prepend("<dark_gray>"))
+                .loreLines(r + "<dark_gray>" + Config.format("kickFromQueueButton").prepend("<dark_gray>"))
                 .item(PlayerHelper.getSkull(this.player))
                 .index(index);
     }

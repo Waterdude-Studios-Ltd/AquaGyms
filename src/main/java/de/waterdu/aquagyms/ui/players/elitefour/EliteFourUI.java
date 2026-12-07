@@ -7,7 +7,6 @@ import de.waterdu.aquagyms.gym.EliteFour;
 import de.waterdu.aquagyms.gym.structures.NPCGym;
 import de.waterdu.aquagyms.gym.structures.data.GymData;
 import de.waterdu.aquagyms.helper.Buttons;
-import de.waterdu.aquagyms.helper.ChatFormatting;
 import de.waterdu.aquagyms.helper.Config;
 import de.waterdu.aquagyms.helper.TextHelper;
 import de.waterdu.aquagyms.helper.TimeHelper;
@@ -20,7 +19,6 @@ import de.waterdu.atlantis.util.concurrency.Concurrency;
 import de.waterdu.atlantis.util.entity.PlayerReference;
 import de.waterdu.atlantis.util.text.MessageUtils;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 
 import java.util.concurrent.TimeUnit;
@@ -58,7 +56,7 @@ public class EliteFourUI implements Page {
             if (cooldown <= 0) {
                 if (this.eliteFour.hasPermanentNPCs()) {
                     buttons.collect(Button.builder()
-                            .name(Config.format("joinQueue").prepend(ChatFormatting.DARK_GRAY))
+                            .name(Config.format("joinQueue").prepend("<dark_gray>"))
                             .loreLines(TextHelper.START + Config.format("cannotQueueE41"))
                             .loreLines(TextHelper.START + Config.format("cannotQueueE42"))
                             .item(Config.settings().getNoQueueButtonItem().newStack())
@@ -70,7 +68,7 @@ public class EliteFourUI implements Page {
                 } else {
                     if (gymOpen) {
                         buttons.collect(Button.builder()
-                                .name(Config.format("joinQueue").prepend(ChatFormatting.GREEN))
+                                .name(Config.format("joinQueue").prepend("<green>"))
                                 .loreLines(TextHelper.START + Config.format("playerBattle"))
                                 .item(Config.settings().getJoinQueueButtonItem().newStack())
                                 .index(10)
@@ -81,7 +79,7 @@ public class EliteFourUI implements Page {
                     } else {
                         if (this.eliteFour.hasNPCLeaders()) {
                             buttons.collect(Button.builder()
-                                    .name(Config.format("joinQueue").prepend(ChatFormatting.GREEN))
+                                    .name(Config.format("joinQueue").prepend("<green>"))
                                     .loreLines(TextHelper.START + Config.format("npcBattle"))
                                     .item(Config.settings().getJoinQueueButtonItem().newStack())
                                     .index(10)
@@ -91,7 +89,7 @@ public class EliteFourUI implements Page {
                             );
                         } else {
                             buttons.collect(Button.builder()
-                                    .name(Config.format("joinQueue").prepend(ChatFormatting.DARK_GRAY))
+                                    .name(Config.format("joinQueue").prepend("<dark_gray>"))
                                     .loreLines(TextHelper.START + (this.ordinal == 4 ? Config.format("noChampOnline") : Config.format("noE4Online")))
                                     .item(Config.settings().getNoQueueButtonItem().newStack())
                                     .index(10)
@@ -104,7 +102,7 @@ public class EliteFourUI implements Page {
                 }
             } else {
                 buttons.collect(Button.builder()
-                        .name(Config.format("joinQueue").prepend(ChatFormatting.DARK_GRAY))
+                        .name(Config.format("joinQueue").prepend("<dark_gray>"))
                         .loreLines(TextHelper.START + Config.format("cooldown"))
                         .loreLines(TextHelper.START + TimeHelper.millisecondsToHoursAndMinutes(cooldown))
                         .item(Config.settings().getNoQueueButtonItem().newStack())
@@ -116,7 +114,7 @@ public class EliteFourUI implements Page {
             }
         } else {
             buttons.collect(Button.builder()
-                    .name(Config.format("joinQueue").prepend(ChatFormatting.DARK_GRAY))
+                    .name(Config.format("joinQueue").prepend("<dark_gray>"))
                     .loreLines(this.data.getRequirementsLore(true))
                     .item(Config.settings().getNoQueueButtonItem().newStack())
                     .index(10)
@@ -128,7 +126,7 @@ public class EliteFourUI implements Page {
 
         buttons.collect(Button.builder()
                 .name(this.eliteFour.getQualifiedName())
-                .loreLines(TextHelper.START + Config.format("versus") + ChatFormatting.WHITE + this.eliteFour.getLeaderTitle(this.ordinal))
+                .loreLines(TextHelper.START + Config.format("versus") + "<white>" + this.eliteFour.getLeaderTitle(this.ordinal))
                 .loreLines(TextHelper.START + Config.format("typing") + this.eliteFour.getTypeStringForOrdinal(this.ordinal))
                 .loreLines(TextHelper.START + Config.format("difficulty") + this.data.getDifficulty().getFormattedName())
                 .blankLoreLine()
@@ -139,7 +137,7 @@ public class EliteFourUI implements Page {
         );
 
         buttons.collect(Button.builder()
-                .name(Config.format("forfeit").prepend(ChatFormatting.DARK_RED))
+                .name(Config.format("forfeit").prepend("<dark_red>"))
                 .item(Blocks.TNT)
                 .index(16)
                 .sync()
@@ -157,7 +155,7 @@ public class EliteFourUI implements Page {
 
         buttons.collect(Button.builder()
                 .name(Config.format("checkpoints").prepend(Config.settings().getE4CheckpointButtonColour()))
-                .loreLines(TextHelper.START + (checkpointStr.length() == 0 ? Config.format("noCheckpoints").prepend(ChatFormatting.RED) : checkpointStr))
+                .loreLines(TextHelper.START + (checkpointStr.length() == 0 ? Config.format("noCheckpoints").prepend("<red>") : checkpointStr))
                 .item(Config.settings().getE4CheckpointButtonItem().newStack())
                 .index(13)
                 .build()

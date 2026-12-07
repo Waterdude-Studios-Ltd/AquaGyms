@@ -18,7 +18,6 @@ import de.waterdu.aquagyms.gym.structures.NPCGym;
 import de.waterdu.aquagyms.gym.structures.data.GymData;
 import de.waterdu.aquagyms.gym.structures.data.GymDataE4;
 import de.waterdu.aquagyms.gym.structures.rules.BattleRulesAG;
-import de.waterdu.aquagyms.helper.ChatFormatting;
 import de.waterdu.aquagyms.helper.CommandExecutor;
 import de.waterdu.aquagyms.helper.Config;
 import de.waterdu.aquagyms.helper.EconomyHelper;
@@ -379,16 +378,16 @@ public class Queue {
                                         String message = Config.format("challengeAcceptedResponse",
                                                 data.getNPCName(), data.getParent().getQualifiedName()).get();
                                         if (parent instanceof Gym) {
-                                            message = ChatFormatting.AQUA + message.replace("%t",
+                                            message = "<aqua>" + message.replace("%t",
                                                     Config.format("leader"));
                                         } else if (parent instanceof GymDataE4) {
-                                            message = ChatFormatting.AQUA + message.replace("%t",
+                                            message = "<aqua>" + message.replace("%t",
                                                     Config.format("eliteFour"));
                                         } else {
-                                            message = ChatFormatting.AQUA + message.replace("%t",
+                                            message = "<aqua>" + message.replace("%t",
                                                     Config.format("champion"));
                                         }
-                                        message = Config.format("prefixNeutral").get() + ChatFormatting.GRAY + message;
+                                        message = Config.format("prefixNeutral").get() + "<gray>" + message;
                                         MessageUtils.send(Text.of(message), challengerPlayer);
                                         Player pd = AquaGyms.CONFIG.get(Player.class, challengerPlayer.getUUID()).getNow(null);
 

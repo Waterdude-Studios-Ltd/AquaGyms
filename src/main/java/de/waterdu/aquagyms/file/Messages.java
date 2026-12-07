@@ -147,12 +147,12 @@ public class Messages implements Configuration {
     public String challenge = "&dYou have been challenged by %1 for %2&d!";
     public String challengeAcceptedResponse = "%1&7 of &b%2&7 has accepted your challenge!";
 
-    public String battleVictoryO = "&b%1&6 has defeated &b%2&6 of the " + "%3&6!";
-    public String battleVictoryC = "You have defeated &b%1&6 of the " + "%2&6!";
+    public String battleVictoryO = "&b%1&6 has defeated &b%2&6 of the %3&6!";
+    public String battleVictoryC = "You have defeated &b%1&6 of the %2&6!";
     public String battleDefeatL = "You have lost against the challenger &b%1&c!";
     public String battleVictoryL = "You have defeated the challenger &b%1&6!";
-    public String battleDefeatC = "You have lost against &b%1&c of the " + "%2&c!";
-    public String battleDrawC = "You have drawn against &b%1&7 of the " + "%2&7!";
+    public String battleDefeatC = "You have lost against &b%1&c of the %2&c!";
+    public String battleDrawC = "You have drawn against &b%1&7 of the %2&7!";
     public String battleDrawL = "You have drawn against the challenger &b%1&7!";
 
     public String onWarp = "Warped to %1&7.";

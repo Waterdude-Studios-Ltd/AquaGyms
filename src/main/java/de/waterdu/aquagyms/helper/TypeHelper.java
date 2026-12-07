@@ -11,70 +11,72 @@ import java.util.Locale;
 
 public enum TypeHelper {
 
-    Normal(ChatFormatting.WHITE + "Normal"),
-    Fire(ChatFormatting.RED + "Fire"),
-    Water(ChatFormatting.DARK_AQUA + "Water"),
-    Electric(ChatFormatting.YELLOW + "Electric"),
-    Grass(ChatFormatting.DARK_GREEN + "Grass"),
-    Ice(ChatFormatting.AQUA + "Ice"),
-    Fighting(ChatFormatting.DARK_RED + "Fighting"),
-    Poison(ChatFormatting.DARK_PURPLE + "Poison"),
-    Ground(ChatFormatting.GOLD + "Ground"),
-    Flying(ChatFormatting.AQUA + "Flying"),
-    Psychic(ChatFormatting.LIGHT_PURPLE + "Psychic"),
-    Bug(ChatFormatting.GREEN + "Bug"),
-    Rock(ChatFormatting.GOLD + "Rock"),
-    Ghost(ChatFormatting.DARK_PURPLE + "Ghost"),
-    Dragon(ChatFormatting.BLUE + "Dragon"),
-    Dark(ChatFormatting.DARK_GRAY + "Dark"),
-    Steel(ChatFormatting.GRAY + "Steel"),
-    Fairy(ChatFormatting.LIGHT_PURPLE + "Fairy"),
+    Normal("<white>", "Normal"),
+    Fire("<red>", "Fire"),
+    Water("<dark_aqua>", "Water"),
+    Electric("<yellow>", "Electric"),
+    Grass("<dark_green>", "Grass"),
+    Ice("<aqua>", "Ice"),
+    Fighting("<dark_red>", "Fighting"),
+    Poison("<dark_purple>", "Poison"),
+    Ground("<gold>", "Ground"),
+    Flying("<aqua>", "Flying"),
+    Psychic("<light_purple>", "Psychic"),
+    Bug("<green>", "Bug"),
+    Rock("<gold>", "Rock"),
+    Ghost("<dark_purple>", "Ghost"),
+    Dragon("<blue>", "Dragon"),
+    Dark("<dark_gray>", "Dark"),
+    Steel("<gray>", "Steel"),
+    Fairy("<light_purple>", "Fairy"),
     ;
 
+    private final String colour;
     private final Text name;
 
-    TypeHelper(String name) {
-        this.name = Text.of(name);
+    TypeHelper(String colour, String name) {
+        this.colour = colour;
+        this.name = Text.of(colour + name);
     }
 
     public Text getName() {
         switch (this) {
             case Ice:
-                return Config.format("ice").prepend(ChatFormatting.AQUA);
+                return Config.format("ice").prepend("<aqua>");
             case Fire:
-                return Config.format("fire").prepend(ChatFormatting.RED);
+                return Config.format("fire").prepend("<red>");
             case Water:
-                return Config.format("water").prepend(ChatFormatting.DARK_AQUA);
+                return Config.format("water").prepend("<dark_aqua>");
             case Psychic:
-                return Config.format("psychic").prepend(ChatFormatting.LIGHT_PURPLE);
+                return Config.format("psychic").prepend("<light_purple>");
             case Fighting:
-                return Config.format("fighting").prepend(ChatFormatting.DARK_RED);
+                return Config.format("fighting").prepend("<dark_red>");
             case Normal:
-                return Config.format("normal").prepend(ChatFormatting.WHITE);
+                return Config.format("normal").prepend("<white>");
             case Ground:
-                return Config.format("ground").prepend(ChatFormatting.GOLD);
+                return Config.format("ground").prepend("<gold>");
             case Flying:
-                return Config.format("flying").prepend(ChatFormatting.AQUA);
+                return Config.format("flying").prepend("<aqua>");
             case Grass:
-                return Config.format("grass").prepend(ChatFormatting.DARK_GREEN);
+                return Config.format("grass").prepend("<dark_green>");
             case Bug:
-                return Config.format("bug").prepend(ChatFormatting.GREEN);
+                return Config.format("bug").prepend("<green>");
             case Dark:
-                return Config.format("dark").prepend(ChatFormatting.DARK_GRAY);
+                return Config.format("dark").prepend("<dark_gray>");
             case Rock:
-                return Config.format("rock").prepend(ChatFormatting.GOLD);
+                return Config.format("rock").prepend("<gold>");
             case Fairy:
-                return Config.format("fairy").prepend(ChatFormatting.LIGHT_PURPLE);
+                return Config.format("fairy").prepend("<light_purple>");
             case Ghost:
-                return Config.format("ghost").prepend(ChatFormatting.DARK_PURPLE);
+                return Config.format("ghost").prepend("<dark_purple>");
             case Steel:
-                return Config.format("steel").prepend(ChatFormatting.GRAY);
+                return Config.format("steel").prepend("<gray>");
             case Dragon:
-                return Config.format("dragon").prepend(ChatFormatting.BLUE);
+                return Config.format("dragon").prepend("<blue>");
             case Poison:
-                return Config.format("poison").prepend(ChatFormatting.DARK_PURPLE);
+                return Config.format("poison").prepend("<dark_purple>");
             case Electric:
-                return Config.format("electric").prepend(ChatFormatting.YELLOW);
+                return Config.format("electric").prepend("<yellow>");
         }
         return this.name;
     }
@@ -110,8 +112,8 @@ public enum TypeHelper {
         return ConfigurableItemStack.of(ModItems.PIXELMON + ":" + name + "_z").stack().getItem();
     }
 
-    public String getChatFormattingCode() {
-        return this.name.get().substring(0, 2);
+    public String getColour() {
+        return this.colour;
     }
 
     public static TypeHelper getRandomElement() {
@@ -138,7 +140,7 @@ public enum TypeHelper {
     public static ArrayList<String> getListOfTypeNames() {
         ArrayList<String> names = Lists.newArrayList();
         for (TypeHelper th : TypeHelper.values()) {
-            names.add(ChatFormatting.getTextWithoutFormattingCodes(th.name.get()));
+            names.add(TextHelper.plain(th.name.get()));
         }
         return names;
     }

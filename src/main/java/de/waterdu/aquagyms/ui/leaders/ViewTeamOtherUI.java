@@ -11,7 +11,6 @@ import de.waterdu.aquagyms.gym.structures.data.Player;
 import de.waterdu.aquagyms.gym.structures.pokemon.PokemonData;
 import de.waterdu.aquagyms.gym.structures.pokemon.Team;
 import de.waterdu.aquagyms.helper.Buttons;
-import de.waterdu.aquagyms.helper.ChatFormatting;
 import de.waterdu.aquagyms.helper.Config;
 import de.waterdu.aquagyms.helper.TextHelper;
 import de.waterdu.atlantis.ui.api.Button;
@@ -55,7 +54,7 @@ public class ViewTeamOtherUI implements Page {
             if (data != null) {
                 try {
                     buttons.collect(Button.builder()
-                            .name(ChatFormatting.GOLD + data.getLoreName())
+                            .name("<gold>" + data.getLoreName())
                             .loreLines(data.getLoreString())
                             .item((data.create()).toItem())
                             .index(index)
@@ -87,7 +86,7 @@ public class ViewTeamOtherUI implements Page {
                 .build()
         );
         buttons.collect(Button.builder()
-                .name(TextHelper.START + ChatFormatting.AQUA + title + " " + (this.player == null ? Config.format("npc") : this.player.getName()))
+                .name(TextHelper.START + "<aqua>" + title + " " + (this.player == null ? Config.format("npc") : this.player.getName()))
                 .item((this.player == null ? new ItemStack(Blocks.COMMAND_BLOCK) : this.player.getSkull()))
                 .index(12)
                 .build()

@@ -2,8 +2,7 @@ package de.waterdu.aquagyms.editor.generic;
 
 import de.waterdu.aquagyms.AquaGyms;
 import de.waterdu.aquagyms.helper.Buttons;
-import de.waterdu.aquagyms.helper.ChatFormatting;
-import de.waterdu.aquagyms.helper.GuiHelper;
+import de.waterdu.aquagyms.helper.Colors;
 import de.waterdu.atlantis.file.datatypes.Configuration;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
@@ -12,9 +11,9 @@ import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
 import lombok.SneakyThrows;
-import net.minecraft.world.item.ItemStack;
 
 import java.lang.reflect.Field;
+import java.util.List;
 
 public class ColorFieldUI implements Page {
 
@@ -63,23 +62,23 @@ public class ColorFieldUI implements Page {
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
         Object o = this.instance != null ? this.instance : AquaGyms.CONFIG.get(this.clazz);
 
-        ChatFormatting tf = (ChatFormatting)this.field.get(o);
+        String tf = (String)this.field.get(o);
 
         buttons.collect(Button.builder()
                 .name(tf + this.name)
-                .loreLines(ChatFormatting.RESET + "" + ChatFormatting.GRAY + tf.getFriendlyName())
-                .item(GuiHelper.getWoolForMetadata(tf.getMetadata()))
+                .loreLines("<gray>" + Colors.friendlyName(tf))
+                .item(Colors.wool(tf))
                 .index(30)
                 .build()
         );
 
-        ChatFormatting[] values = ChatFormatting.values();
-        for (int i = 0; i < 16; i++) {
+        List<String> colors = Colors.named();
+        for (int i = 0; i < colors.size(); i++) {
             int index = i + (i > 8 ? 1 : 0);
-            ChatFormatting color = values[i];
+            String color = colors.get(i);
             buttons.collect(Button.builder()
-                    .name(color + color.getFriendlyName())
-                    .item(GuiHelper.getWoolForMetadata(color.getMetadata()))
+                    .name(color + Colors.friendlyName(color))
+                    .item(Colors.wool(color))
                     .index(index)
                     .sync()
                     .onClick(click -> this.selectColour(player, color))
@@ -98,7 +97,7 @@ public class ColorFieldUI implements Page {
     }
 
     @SneakyThrows
-    private void selectColour(PlayerReference player, ChatFormatting colour) {
+    private void selectColour(PlayerReference player, String colour) {
         Object o = this.instance != null ? this.instance : AquaGyms.CONFIG.get(this.clazz);
         this.field.set(o, colour);
         AtlantisUI.open(player, new ColorFieldUI(this));

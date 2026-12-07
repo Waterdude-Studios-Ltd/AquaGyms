@@ -274,9 +274,9 @@ public class Gyms {
                 message = Config.format("acceptChallengeC", message);
                 eliteFour = ((GymDataChampion) parent).getEliteFour();
             }
-            message.prepend(ChatFormatting.GRAY).prepend(neutral);
+            message.prepend("<gray>").prepend(neutral);
             Gyms.send(challenger, message);
-            Gyms.send(player, Config.format("challengeAccepted").prepend(ChatFormatting.GREEN).prepend(ChatFormatting.BOLD).prepend(neutral));
+            Gyms.send(player, Config.format("challengeAccepted").prepend("<green>").prepend(neutral));
             Gyms.send(player, Config.format("challenger", challenger.getName()).prepend(neutral));
             Gyms.send(player, Config.format("venue", challenge.getGymData().getVenueName()).prepend(neutral));
             Gyms.send(player, Config.format("waitingForTeam1").prepend(neutral));

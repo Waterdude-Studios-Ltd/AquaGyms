@@ -6,7 +6,6 @@ import de.waterdu.aquagyms.AquaGyms;
 import de.waterdu.aquagyms.gym.rewards.RewardCommand;
 import de.waterdu.aquagyms.gym.structures.data.Category;
 import de.waterdu.aquagyms.gym.structures.data.Difficulty;
-import de.waterdu.aquagyms.helper.ChatFormatting;
 import de.waterdu.aquagyms.helper.ModItems;
 import de.waterdu.atlantis.file.auto.FileBackedObject;
 import de.waterdu.atlantis.file.auto.LoadOrder;
@@ -68,10 +67,10 @@ public class Settings implements Configuration {
 
     public ConfigurableItemStack leftButtonItem = ModItems.pick("pixelmon:trade_holder_left", null, "minecraft:spectral_arrow");
     public ConfigurableItemStack rightButtonItem = ModItems.pick("pixelmon:trade_holder_right", null, "minecraft:spectral_arrow");
-    public ChatFormatting leftRightButtonColour = ChatFormatting.LIGHT_PURPLE;
+    public String leftRightButtonColour = "<light_purple>";
 
     public ConfigurableItemStack categoryButtonItem = ModItems.pick("pixelmon:lustrous_orb", null, "minecraft:compass");
-    public ChatFormatting categoryButtonColour = ChatFormatting.YELLOW;
+    public String categoryButtonColour = "<yellow>";
     public int categoryPageGoBackIndex = -1;
 
     public ConfigurableItemStack rulesButtonItem = ConfigurableItemStack.of("minecraft:book");
@@ -85,18 +84,18 @@ public class Settings implements Configuration {
     public ConfigurableItemStack alreadyDefeatedButtonItem = ModItems.pick("pixelmon:nugget", null, "minecraft:gold_nugget");
 
     public ConfigurableItemStack gymsButtonItem = ModItems.shared("revive", "minecraft:totem_of_undying");
-    public ChatFormatting gymsButtonColour = ChatFormatting.YELLOW;
+    public String gymsButtonColour = "<yellow>";
 
     public ConfigurableItemStack e4ButtonItem = ModItems.shared("max_revive", "minecraft:nether_star");
-    public ChatFormatting e4ButtonColour = ChatFormatting.GOLD;
+    public String e4ButtonColour = "<gold>";
 
     public ConfigurableItemStack e4CheckpointButtonItem = ModItems.shared("sticky_barb", "minecraft:lodestone");
-    public ChatFormatting e4CheckpointButtonColour = ChatFormatting.DARK_AQUA;
+    public String e4CheckpointButtonColour = "<dark_aqua>";
 
     public ConfigurableItemStack gymsOpenButtonItem = ModItems.pick("pixelmon:soul_dew", "cobblemon:rare_candy", "minecraft:lime_concrete");
-    public ChatFormatting gymsOpenButtonColour = ChatFormatting.GOLD;
+    public String gymsOpenButtonColour = "<gold>";
     public ConfigurableItemStack gymsClosedButtonItem = ModItems.shared("iron_ball", "minecraft:red_concrete");
-    public ChatFormatting gymsClosedButtonColour = ChatFormatting.RED;
+    public String gymsClosedButtonColour = "<red>";
 
     public int queueCheckInterval = 120;
     public int queueTeleportDelay = 2000;
@@ -154,21 +153,21 @@ public class Settings implements Configuration {
     public Map<String, String> formRemappings = Maps.newHashMap();
 
     public Settings() {
-        this.difficulties.add(new Difficulty("Standard", ChatFormatting.GREEN));
-        this.difficulties.add(new Difficulty("Advanced", ChatFormatting.YELLOW));
-        this.difficulties.add(new Difficulty("Expert", ChatFormatting.RED));
+        this.difficulties.add(new Difficulty("Standard", "<green>"));
+        this.difficulties.add(new Difficulty("Advanced", "<yellow>"));
+        this.difficulties.add(new Difficulty("Expert", "<red>"));
 
-        this.categories.add(new Category("Kanto", ChatFormatting.BLUE, 11));
-        this.categories.add(new Category("Johto", ChatFormatting.BLUE, 12));
-        this.categories.add(new Category("Hoenn", ChatFormatting.BLUE, 13));
-        this.categories.add(new Category("Sinnoh", ChatFormatting.BLUE, 14));
-        this.categories.add(new Category("Unova", ChatFormatting.BLUE, 15));
-        this.categories.add(new Category("Kalos", ChatFormatting.BLUE, 21));
-        this.categories.add(new Category("Alola", ChatFormatting.BLUE, 22));
-        this.categories.add(new Category("Galar", ChatFormatting.BLUE, 23));
+        this.categories.add(new Category("Kanto", "<blue>", 11));
+        this.categories.add(new Category("Johto", "<blue>", 12));
+        this.categories.add(new Category("Hoenn", "<blue>", 13));
+        this.categories.add(new Category("Sinnoh", "<blue>", 14));
+        this.categories.add(new Category("Unova", "<blue>", 15));
+        this.categories.add(new Category("Kalos", "<blue>", 21));
+        this.categories.add(new Category("Alola", "<blue>", 22));
+        this.categories.add(new Category("Galar", "<blue>", 23));
 
-        this.e4Difficulties.add(new Difficulty("Standard", ChatFormatting.RED));
-        this.e4Difficulties.add(new Difficulty("Rematch", ChatFormatting.DARK_RED));
+        this.e4Difficulties.add(new Difficulty("Standard", "<red>"));
+        this.e4Difficulties.add(new Difficulty("Rematch", "<dark_red>"));
 
         this.highestWinPercentageRewards.add(new RewardCommand("give @p " + ModItems.namespace() + ":rare_candy 32",
                 Text.of("You have earned 32 Rare Candy!"), Text.of("32x Rare Candy"), 5, false));

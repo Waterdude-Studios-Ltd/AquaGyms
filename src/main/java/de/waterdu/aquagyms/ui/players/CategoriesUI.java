@@ -4,7 +4,6 @@ import de.waterdu.aquagyms.AquaGyms;
 import de.waterdu.aquagyms.file.Decorations;
 import de.waterdu.aquagyms.file.Settings;
 import de.waterdu.aquagyms.gym.structures.data.Category;
-import de.waterdu.aquagyms.helper.ChatFormatting;
 import de.waterdu.aquagyms.helper.Config;
 import de.waterdu.aquagyms.ui.players.elitefour.EliteFoursUI;
 import de.waterdu.aquagyms.ui.players.gym.GymsUI;
@@ -57,7 +56,7 @@ public class CategoriesUI implements Page {
         int i = settings.getCategoryPageGoBackIndex();
         if (i > -1) {
             buttons.collect(Button.builder()
-                    .name(Config.format("back").prepend(ChatFormatting.RED.toString()))
+                    .name(Config.format("back").prepend("<red>"))
                     .item(settings.goBackButton)
                     .index(i)
                     .sync()

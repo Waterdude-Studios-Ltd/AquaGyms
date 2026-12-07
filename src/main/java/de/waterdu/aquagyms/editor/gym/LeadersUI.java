@@ -6,7 +6,6 @@ import de.waterdu.aquagyms.editor.generic.TeamFieldUI;
 import de.waterdu.aquagyms.gym.structures.data.GymData;
 import de.waterdu.aquagyms.gym.structures.data.Player;
 import de.waterdu.aquagyms.helper.Buttons;
-import de.waterdu.aquagyms.helper.ChatFormatting;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
 import de.waterdu.atlantis.ui.api.ButtonCollector;
@@ -14,7 +13,6 @@ import de.waterdu.atlantis.ui.api.Click;
 import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 
 public class LeadersUI implements Page {
@@ -48,12 +46,12 @@ public class LeadersUI implements Page {
         for (Player p : this.data.getLeaders()) {
             int slot = i++;
             buttons.collect(Button.builder()
-                    .name(ChatFormatting.AQUA + p.getName())
-                    .loreLines(ChatFormatting.RESET + "" + ChatFormatting.GRAY + "Team Size: " + ChatFormatting.WHITE + p.getTeam().getPokemon().size())
-                    .loreLines(ChatFormatting.RESET + "" + ChatFormatting.GRAY + "Locked: " + ChatFormatting.WHITE + (p.getTeam().isLocked() ? "Yes" : "No"))
+                    .name("<aqua>" + p.getName())
+                    .loreLines("<gray>Team Size: <white>" + p.getTeam().getPokemon().size())
+                    .loreLines("<gray>Locked: <white>" + (p.getTeam().isLocked() ? "Yes" : "No"))
                     .blankLoreLine()
-                    .loreLines(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Left click to edit team")
-                    .loreLines(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Shift click to remove")
+                    .loreLines("<dark_gray>Left click to edit team")
+                    .loreLines("<dark_gray>Shift click to remove")
                     .item(p.getSkull())
                     .index(slot)
                     .sync()
@@ -63,7 +61,7 @@ public class LeadersUI implements Page {
         }
 
         buttons.collect(Button.builder()
-                .name(ChatFormatting.GREEN + "Add Leader")
+                .name("<green>Add Leader")
                 .item(Blocks.LIME_STAINED_GLASS_PANE)
                 .index(48)
                 .sync()

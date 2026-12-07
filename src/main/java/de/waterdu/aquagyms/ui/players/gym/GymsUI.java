@@ -6,7 +6,6 @@ import de.waterdu.aquagyms.file.Settings;
 import de.waterdu.aquagyms.gym.Gym;
 import de.waterdu.aquagyms.gym.structures.data.Category;
 import de.waterdu.aquagyms.helper.Buttons;
-import de.waterdu.aquagyms.helper.ChatFormatting;
 import de.waterdu.aquagyms.helper.Config;
 import de.waterdu.aquagyms.helper.Gyms;
 import de.waterdu.aquagyms.helper.TextHelper;
@@ -78,7 +77,7 @@ public class GymsUI implements Page {
                     .name(gym.getQualifiedName())
                     .loreLines(TextHelper.START + Config.format("typing") + gym.getTypeString())
                     .blankLoreLine()
-                    .loreLines(TextHelper.START + (gym.isOpen() ? Config.format("open").prepend(ChatFormatting.GREEN).get() : Config.format("closed").prepend(ChatFormatting.RED).get()))
+                    .loreLines(TextHelper.START + (gym.isOpen() ? Config.format("open").prepend("<green>").get() : Config.format("closed").prepend("<red>").get()))
                     .item(gym.getFirstData().generateBadge())
                     .index(slot)
                     .sync()

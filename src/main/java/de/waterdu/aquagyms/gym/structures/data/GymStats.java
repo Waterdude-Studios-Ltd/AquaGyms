@@ -4,7 +4,6 @@ import de.waterdu.atlantis.ui.api.Button;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import net.minecraft.ChatFormatting;
 import net.minecraft.world.item.Items;
 
 @Getter
@@ -92,19 +91,19 @@ public class GymStats {
         return Button.builder()
                 .index(index)
                 .item(Items.END_CRYSTAL)
-                .name(ChatFormatting.GOLD + "Stats")
-                .loreLine(ChatFormatting.GRAY + "NPC Wins: " + ChatFormatting.WHITE + this.winsNPC)
-                .loreLine(ChatFormatting.GRAY + "NPC Draws: " + ChatFormatting.WHITE + this.drawsNPC)
-                .loreLine(ChatFormatting.GRAY + "NPC Losses: " + ChatFormatting.WHITE + this.lossesNPC)
-                .loreLine(ChatFormatting.GRAY + "NPC Queues: " + ChatFormatting.WHITE + this.queuesNPC)
-                .loreLine(ChatFormatting.GRAY + "NPC Matches: " + ChatFormatting.WHITE + this.matchesNPC)
-                .loreLine(ChatFormatting.GRAY + "NPC Abnormals: " + ChatFormatting.WHITE + this.abnormalsNPC)
-                .loreLine(ChatFormatting.GRAY + "Player Wins: " + ChatFormatting.WHITE + this.winsPlayer)
-                .loreLine(ChatFormatting.GRAY + "Player Draws: " + ChatFormatting.WHITE + this.drawsPlayer)
-                .loreLine(ChatFormatting.GRAY + "Player Losses: " + ChatFormatting.WHITE + this.lossesPlayer)
-                .loreLine(ChatFormatting.GRAY + "Player Queues: " + ChatFormatting.WHITE + this.queuesPlayer)
-                .loreLine(ChatFormatting.GRAY + "Player Matches: " + ChatFormatting.WHITE + this.matchesPlayer)
-                .loreLine(ChatFormatting.GRAY + "Player Abnormals: " + ChatFormatting.WHITE + this.abnormalsPlayer)
-                .loreLine(ChatFormatting.DARK_GRAY + "Shift click to reset stats");
+                .name("<gold>Stats")
+                .loreLine("<gray>NPC Wins: <white>" + this.winsNPC)
+                .loreLine("<gray>NPC Draws: <white>" + this.drawsNPC)
+                .loreLine("<gray>NPC Losses: <white>" + this.lossesNPC)
+                .loreLine("<gray>NPC Queues: <white>" + this.queuesNPC)
+                .loreLine("<gray>NPC Matches: <white>" + this.matchesNPC)
+                .loreLine("<gray>NPC Abnormals: <white>" + this.abnormalsNPC)
+                .loreLine("<gray>Player Wins: <white>" + this.winsPlayer)
+                .loreLine("<gray>Player Draws: <white>" + this.drawsPlayer)
+                .loreLine("<gray>Player Losses: <white>" + this.lossesPlayer)
+                .loreLine("<gray>Player Queues: <white>" + this.queuesPlayer)
+                .loreLine("<gray>Player Matches: <white>" + this.matchesPlayer)
+                .loreLine("<gray>Player Abnormals: <white>" + this.abnormalsPlayer)
+                .loreLine("<dark_gray>Shift click to reset stats");
     }
 }

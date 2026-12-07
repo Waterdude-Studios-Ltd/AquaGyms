@@ -10,7 +10,6 @@ import de.waterdu.aquagyms.gym.structures.data.Difficulty;
 import de.waterdu.aquagyms.gym.structures.data.GymData;
 import de.waterdu.aquagyms.gym.structures.data.GymDataChampion;
 import de.waterdu.aquagyms.gym.structures.data.GymDataE4;
-import de.waterdu.aquagyms.helper.ChatFormatting;
 import de.waterdu.aquagyms.helper.Config;
 import de.waterdu.aquagyms.helper.ModItems;
 import de.waterdu.aquagyms.helper.PlayerHelper;
@@ -56,7 +55,7 @@ public class EliteFour implements Data {
     public UUID categoryID;
     public int weight = 0;
     public ConfigurableItemStack displayItem = ModItems.shared("thunder_stone", "minecraft:lightning_rod");
-    public ChatFormatting colour = ChatFormatting.AQUA;
+    public String colour = "<aqua>";
     public Set<Integer> checkpoints = new HashSet<>();
     public List<Integer> allowedDifficulties = Lists.newArrayList();
     public List<UUID> allowedDifficultyIDs = Lists.newArrayList();
@@ -170,17 +169,17 @@ public class EliteFour implements Data {
         StringBuilder builder = new StringBuilder();
         for (List<TypeHelper> typeList : this.types) {
             if (!builder.toString().isEmpty()) {
-                builder.append(ChatFormatting.GRAY);
+                builder.append("<gray>");
                 builder.append(", ");
             }
             boolean first = true;
             if (typeList.isEmpty()) {
-                builder.append(ChatFormatting.WHITE);
+                builder.append("<white>");
                 builder.append(Config.format("any"));
             } else {
                 for (TypeHelper type : typeList) {
                     if (!first) {
-                        builder.append(ChatFormatting.GRAY);
+                        builder.append("<gray>");
                         builder.append(" + ");
                     }
                     builder.append(type.getName());
@@ -193,37 +192,37 @@ public class EliteFour implements Data {
 
     public Button.Builder getButton(int index) {
         Category category = this.getCategoryObject();
-        String r = ChatFormatting.RESET + "" + ChatFormatting.GRAY;
+        String r = "<reset><gray>";
         return Button.builder()
                 .name(this.getQualifiedName())
                 .loreLines(r + Config.format("typesWord") + ": " + this.getTypeString())
-                .loreLines(r + Config.format("categoryWord") + ": " + (category == null ? Config.format("none").prepend(ChatFormatting.DARK_RED) : category.getName()))
-                .loreLines(r + Config.format("weightWord") + ": " + ChatFormatting.WHITE + this.weight)
-                .loreLines(r + Config.format("dimensionWord") + ": " + ChatFormatting.WHITE + this.dimension)
+                .loreLines(r + Config.format("categoryWord") + ": " + (category == null ? Config.format("none").prepend("<dark_red>") : category.getName()))
+                .loreLines(r + Config.format("weightWord") + ": <white>" + this.weight)
+                .loreLines(r + Config.format("dimensionWord") + ": <white>" + this.dimension)
                 .item(this.getDisplay())
                 .index(index);
     }
 
     public String getLeaderTitle(int ordinal) {
         if (ordinal == 4) {
-            return Config.format("champion").prepend(ChatFormatting.GOLD).get();
+            return Config.format("champion").prepend("<gold>").get();
         }
         return TextHelper.getCounter(ordinal + 1) + " " + Config.format("eliteFour");
     }
 
     public String getTypeStringForOrdinal(int ordinal) {
         if (ordinal == 4) {
-            return Config.format("any").prepend(ChatFormatting.WHITE).get();
+            return Config.format("any").prepend("<white>").get();
         }
         StringBuilder builder = new StringBuilder();
         List<TypeHelper> typeList = this.types.get(ordinal);
         if (typeList.isEmpty()) {
-            builder.append(ChatFormatting.WHITE);
+            builder.append("<white>");
             builder.append(Config.format("any"));
         } else {
             for (TypeHelper type : typeList) {
                 if (!builder.toString().isEmpty()) {
-                    builder.append(ChatFormatting.GRAY);
+                    builder.append("<gray>");
                     builder.append(" + ");
                 }
                 builder.append(type.getName());
@@ -235,7 +234,7 @@ public class EliteFour implements Data {
     public String getDifficultyString() {
         StringBuilder builder = new StringBuilder();
         if (this.allowedDifficultyIDs.isEmpty()) {
-            builder.append(ChatFormatting.GRAY).append(Config.format("any"));
+            builder.append("<gray>").append(Config.format("any"));
         } else {
             Settings config = Config.settings();
             for (Iterator<UUID> iterator = this.allowedDifficultyIDs.iterator(); iterator.hasNext();) {
@@ -243,7 +242,7 @@ public class EliteFour implements Data {
                 Difficulty difficulty = config.getE4Difficulty(uuid);
                 if (difficulty != null) {
                     if (!builder.toString().isEmpty()) {
-                        builder.append(ChatFormatting.GRAY);
+                        builder.append("<gray>");
                         builder.append(", ");
                     }
                     builder.append(difficulty.getFormattedName());

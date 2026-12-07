@@ -12,7 +12,6 @@ import de.waterdu.aquagyms.gym.EliteFour;
 import de.waterdu.aquagyms.gym.structures.data.Category;
 import de.waterdu.aquagyms.gym.structures.data.Difficulty;
 import de.waterdu.aquagyms.helper.Buttons;
-import de.waterdu.aquagyms.helper.ChatFormatting;
 import de.waterdu.aquagyms.helper.Config;
 import de.waterdu.aquagyms.helper.ReflectionHelper;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
@@ -20,11 +19,11 @@ import de.waterdu.atlantis.ui.api.ButtonCollector;
 import de.waterdu.atlantis.ui.api.Click;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
-import net.minecraft.world.item.Item;
 
 import java.lang.reflect.Field;
 import java.util.List;
 import java.util.UUID;
+import net.minecraft.world.item.Item;
 
 public class EliteFourUI implements GatedPage {
 
@@ -141,7 +140,7 @@ public class EliteFourUI implements GatedPage {
         for (UUID uuid : this.e4.getAllowedDifficultyIDs()) {
             Difficulty difficulty = config.getE4Difficulty(uuid);
             if (builder.length() != 0) {
-                builder.append(ChatFormatting.GRAY).append(", ");
+                builder.append("<gray>").append(", ");
             }
             builder.append(difficulty.getFormattedName());
         }

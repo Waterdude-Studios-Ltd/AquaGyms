@@ -7,7 +7,6 @@ import de.waterdu.aquagyms.gym.EliteFour;
 import de.waterdu.aquagyms.gym.Gym;
 import de.waterdu.aquagyms.gym.structures.data.Difficulty;
 import de.waterdu.aquagyms.helper.Buttons;
-import de.waterdu.aquagyms.helper.ChatFormatting;
 import de.waterdu.aquagyms.helper.Config;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
@@ -16,7 +15,6 @@ import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 
@@ -74,8 +72,8 @@ public class DifficultiesUI implements Page {
 
         if (this.gym != null) {
             buttons.collect(Button.builder()
-                    .name(ChatFormatting.LIGHT_PURPLE + this.name)
-                    .loreLines(ChatFormatting.RESET + "" + ChatFormatting.GRAY + this.gym.getDifficultyString())
+                    .name("<light_purple>" + this.name)
+                    .loreLines("<gray>" + this.gym.getDifficultyString())
                     .item(Blocks.MAGENTA_STAINED_GLASS_PANE)
                     .index(30)
                     .build()
@@ -83,8 +81,8 @@ public class DifficultiesUI implements Page {
             difficulties = config.getDifficulties();
         } else {
             buttons.collect(Button.builder()
-                    .name(ChatFormatting.LIGHT_PURPLE + this.name)
-                    .loreLines(ChatFormatting.RESET + "" + ChatFormatting.GRAY + this.e4.getDifficultyString())
+                    .name("<light_purple>" + this.name)
+                    .loreLines("<gray>" + this.e4.getDifficultyString())
                     .item(Blocks.MAGENTA_STAINED_GLASS_PANE)
                     .index(30)
                     .build()

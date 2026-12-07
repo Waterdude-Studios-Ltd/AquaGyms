@@ -13,7 +13,6 @@ import de.waterdu.aquagyms.gym.structures.data.GymData;
 import de.waterdu.aquagyms.gym.structures.data.GymDataChampion;
 import de.waterdu.aquagyms.gym.structures.data.GymDataE4;
 import de.waterdu.aquagyms.helper.Buttons;
-import de.waterdu.aquagyms.helper.ChatFormatting;
 import de.waterdu.aquagyms.helper.Config;
 import de.waterdu.aquagyms.helper.Position;
 import de.waterdu.aquagyms.helper.ReflectionHelper;
@@ -25,7 +24,6 @@ import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.EntityUtils;
 import de.waterdu.atlantis.util.entity.PlayerReference;
 import lombok.SneakyThrows;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 
@@ -64,7 +62,7 @@ public class E4DatasUI implements GatedPage {
             int ordinal = i;
             GymDataE4 data = this.e4.getDataEliteFour(this.difficulty, i);
             buttons.collect(Button.builder()
-                    .name(ChatFormatting.GOLD + "Elite Four " + (i + 1))
+                    .name("<gold>Elite Four " + (i + 1))
                     .item(Items.NETHER_STAR)
                     .index(i + 10)
                     .sync()
@@ -90,7 +88,7 @@ public class E4DatasUI implements GatedPage {
         int i = 14;
         GymDataChampion data = this.e4.getDataChampion(this.difficulty);
         buttons.collect(Button.builder()
-                .name(ChatFormatting.GOLD + "Champion")
+                .name("<gold>Champion")
                 .item(Items.NETHER_STAR)
                 .index(i)
                 .sync()
@@ -110,7 +108,7 @@ public class E4DatasUI implements GatedPage {
 
         if (this.e4.hasPermanentNPCs()) {
             buttons.collect(Button.builder()
-                    .name(ChatFormatting.YELLOW + "Respawn NPCs")
+                    .name("<yellow>Respawn NPCs")
                     .item(Blocks.YELLOW_STAINED_GLASS_PANE)
                     .index(41)
                     .sync()
@@ -122,7 +120,7 @@ public class E4DatasUI implements GatedPage {
         buttons.collect(Buttons.saveAndGoBack(25).sync().onClick(click -> this.saveAndGoBack(player)));
         buttons.collect(Button.builder()
                 .name(this.difficulty.getFormattedName())
-                .loreLines(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Click to cycle")
+                .loreLines("<dark_gray>Click to cycle")
                 .item(Items.BOOK)
                 .index(34)
                 .sync()

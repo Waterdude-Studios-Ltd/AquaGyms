@@ -15,7 +15,6 @@ import de.waterdu.aquagyms.gym.structures.data.GymData;
 import de.waterdu.aquagyms.gym.structures.pokemon.Team;
 import de.waterdu.aquagyms.gym.structures.rules.BattleRulesAG;
 import de.waterdu.aquagyms.helper.Buttons;
-import de.waterdu.aquagyms.helper.ChatFormatting;
 import de.waterdu.aquagyms.helper.Config;
 import de.waterdu.aquagyms.helper.ReflectionHelper;
 import de.waterdu.atlantis.mod.Mods;
@@ -29,7 +28,6 @@ import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 
@@ -145,8 +143,8 @@ public class GymDataUI implements GatedPage {
 
     private Button.Builder getUnsupportedButton(String name, int index) {
         return Button.builder()
-                .name(ChatFormatting.DARK_GRAY + name)
-                .loreLines(ChatFormatting.RESET + "" + ChatFormatting.GRAY + "Not supported by this Pokémon mod")
+                .name("<dark_gray>" + name)
+                .loreLines("<gray>Not supported by this Pokémon mod")
                 .item(Blocks.GRAY_STAINED_GLASS_PANE)
                 .index(index);
     }
@@ -176,8 +174,8 @@ public class GymDataUI implements GatedPage {
             return Buttons.noPermission(index);
         }
         return Button.builder()
-                .name(ChatFormatting.AQUA + name)
-                .loreLines(ChatFormatting.RESET + "" + ChatFormatting.GRAY + value + " player leader" + (value == 1 ? "" : "s"))
+                .name("<aqua>" + name)
+                .loreLines("<gray>" + value + " player leader" + (value == 1 ? "" : "s"))
                 .item(Items.DIAMOND)
                 .index(index);
     }
@@ -187,9 +185,9 @@ public class GymDataUI implements GatedPage {
             return Buttons.noPermission(index);
         }
         return Button.builder()
-                .name(ChatFormatting.LIGHT_PURPLE + name)
-                .loreLines(ChatFormatting.RESET + "" + ChatFormatting.GRAY + value.getPokemon().size() + " Pokémon")
-                .loreLines(ChatFormatting.RESET + "" + ChatFormatting.GRAY + (value.isLocked() ? "Locked" : "Unlocked"))
+                .name("<light_purple>" + name)
+                .loreLines("<gray>" + value.getPokemon().size() + " Pokémon")
+                .loreLines("<gray>" + (value.isLocked() ? "Locked" : "Unlocked"))
                 .item(Mods.pokemon().pokeBallItem("poke_ball"))
                 .index(index);
     }
@@ -203,8 +201,8 @@ public class GymDataUI implements GatedPage {
             item = Items.BOOK;
         }
         return Button.builder()
-                .name(ChatFormatting.LIGHT_PURPLE + name)
-                .loreLines(ChatFormatting.RESET + "" + ChatFormatting.GRAY + value.getLore())
+                .name("<light_purple>" + name)
+                .loreLines("<gray>" + value.getLore())
                 .item(item)
                 .index(index);
     }

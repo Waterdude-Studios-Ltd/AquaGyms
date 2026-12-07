@@ -10,8 +10,6 @@ import de.waterdu.atlantis.ui.api.Button;
 import de.waterdu.atlantis.ui.api.ButtonCollector;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
-import net.minecraft.ChatFormatting;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 public class StartUI implements GatedPage {
@@ -27,7 +25,7 @@ public class StartUI implements GatedPage {
             this.addNoPermButton(buttons, 10);
         } else {
             buttons.collect(Button.builder()
-                    .name(ChatFormatting.AQUA + "Configuration")
+                    .name("<aqua>Configuration")
                     .item(Items.PAPER)
                     .index(10)
                     .sync()
@@ -40,7 +38,7 @@ public class StartUI implements GatedPage {
             this.addNoPermButton(buttons, 12);
         } else {
             buttons.collect(Button.builder()
-                    .name(ChatFormatting.AQUA + "Language")
+                    .name("<aqua>Language")
                     .item(Items.BOOK)
                     .index(12)
                     .sync()
@@ -53,7 +51,7 @@ public class StartUI implements GatedPage {
             this.addNoPermButton(buttons, 14);
         } else {
             buttons.collect(Button.builder()
-                    .name(ChatFormatting.AQUA + "Gyms")
+                    .name("<aqua>Gyms")
                     .item(Items.IRON_INGOT)
                     .index(14)
                     .sync()
@@ -66,7 +64,7 @@ public class StartUI implements GatedPage {
             this.addNoPermButton(buttons, 16);
         } else {
             buttons.collect(Button.builder()
-                    .name(ChatFormatting.AQUA + "Elite Fours")
+                    .name("<aqua>Elite Fours")
                     .item(Items.GOLD_INGOT)
                     .index(16)
                     .sync()

@@ -2,7 +2,6 @@ package de.waterdu.aquagyms.gym.structures.data;
 
 import de.waterdu.aquagyms.AquaGyms;
 import de.waterdu.aquagyms.file.Settings;
-import de.waterdu.aquagyms.helper.ChatFormatting;
 import de.waterdu.aquagyms.helper.Config;
 import de.waterdu.atlantis.util.text.Text;
 import lombok.Getter;
@@ -18,10 +17,10 @@ public class Difficulty {
 
     public UUID uuid;
     public Text name;
-    public ChatFormatting color;
+    public String color;
     public int winsForReward = 15;
 
-    public Difficulty(String name, ChatFormatting color) {
+    public Difficulty(String name, String color) {
         this.uuid = UUID.randomUUID();
         this.name = Text.Immutable.of(name);
         this.color = color;

@@ -4,14 +4,12 @@ import de.waterdu.aquagyms.AquaGyms;
 import de.waterdu.aquagyms.editor.generic.LastEditorUI;
 import de.waterdu.aquagyms.gym.rewards.RewardCommand;
 import de.waterdu.aquagyms.helper.Buttons;
-import de.waterdu.aquagyms.helper.ChatFormatting;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
 import de.waterdu.atlantis.ui.api.ButtonCollector;
 import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 
 import java.util.List;
@@ -50,7 +48,7 @@ public class RewardsUI implements Page {
         }
 
         buttons.collect(Button.builder()
-                .name(ChatFormatting.GREEN + "Add New Command")
+                .name("<green>Add New Command")
                 .item(Blocks.LIME_STAINED_GLASS_PANE)
                 .index(48)
                 .sync()

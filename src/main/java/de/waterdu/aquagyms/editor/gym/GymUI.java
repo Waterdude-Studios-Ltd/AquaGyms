@@ -12,7 +12,6 @@ import de.waterdu.aquagyms.gym.Gym;
 import de.waterdu.aquagyms.gym.structures.data.Category;
 import de.waterdu.aquagyms.gym.structures.data.Difficulty;
 import de.waterdu.aquagyms.helper.Buttons;
-import de.waterdu.aquagyms.helper.ChatFormatting;
 import de.waterdu.aquagyms.helper.Config;
 import de.waterdu.aquagyms.helper.Position;
 import de.waterdu.aquagyms.helper.ReflectionHelper;
@@ -22,7 +21,6 @@ import de.waterdu.atlantis.ui.api.ButtonCollector;
 import de.waterdu.atlantis.ui.api.Click;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 
 import java.lang.reflect.Field;
@@ -109,7 +107,7 @@ public class GymUI implements GatedPage {
         buttons.collect(Buttons.deleteAndGoBack(20).sync().onClick(click -> this.deleteAndGoBack(player, click)));
         buttons.collect(Buttons.saveAndGoBack(22).sync().onClick(click -> this.saveAndGoBack(player)));
         buttons.collect(Button.builder()
-                .name(ChatFormatting.YELLOW + "Clone and Go Back")
+                .name("<yellow>Clone and Go Back")
                 .item(Blocks.YELLOW_STAINED_GLASS_PANE)
                 .index(24)
                 .sync()
@@ -181,7 +179,7 @@ public class GymUI implements GatedPage {
                 break;
             }
             if (builder.length() != 0) {
-                builder.append(ChatFormatting.GRAY).append(", ");
+                builder.append("<gray>").append(", ");
             }
             builder.append(difficulty.getFormattedName());
         }
