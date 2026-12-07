@@ -22,7 +22,6 @@ import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.EntityUtils;
 import de.waterdu.atlantis.util.entity.PlayerReference;
 import de.waterdu.atlantis.util.java.ReflectionUtils;
-import lombok.SneakyThrows;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 
@@ -36,7 +35,7 @@ public class E4DatasUI implements GatedPage {
         this.e4 = e4;
         this.parent = parent;
         var config = Config.settings();
-        this.difficulty = e4.getAllowedDifficultyIDs().isEmpty() ? config.getE4Difficulties().get(0) : config.getE4Difficulty(e4.getAllowedDifficultyIDs().get(0));
+        this.difficulty = e4.allowedDifficultyIDs().isEmpty() ? config.e4Difficulties().get(0) : config.getE4Difficulty(e4.allowedDifficultyIDs().get(0));
     }
 
     public E4DatasUI(E4DatasUI copy) {
@@ -145,15 +144,14 @@ public class E4DatasUI implements GatedPage {
         AtlantisUI.open(player, new E4DatasUI(this));
     }
 
-    @SneakyThrows
     private void respawnNPCs() {
         if (!this.e4.hasPermanentNPCs()) {
             return;
         }
 
-        for (var gde4 : this.e4.getEliteFourData()) {
-            if (this.e4.getAllowedDifficultyIDs().contains(gde4.getData().getDifficultyID())) {
-                var data = gde4.getData();
+        for (var gde4 : this.e4.eliteFourData()) {
+            if (this.e4.allowedDifficultyIDs().contains(gde4.data().difficultyID())) {
+                var data = gde4.data();
                 data.killNPC();
                 var npc = data.spawnNPC();
                 data.setupNPC(null, npc, false);

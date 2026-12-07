@@ -74,7 +74,7 @@ public class RulesFieldUI implements Page {
                 .item(Blocks.RED_STAINED_GLASS_PANE)
                 .index(19)
                 .sync()
-                .onClick(click -> this.changeAndReopen(player, () -> this.instance.getClauses().clear()))
+                .onClick(click -> this.changeAndReopen(player, () -> this.instance.clauses().clear()))
                 .build()
         );
         buttons.collect(Button.builder()
@@ -94,7 +94,7 @@ public class RulesFieldUI implements Page {
                 .item(Blocks.RED_STAINED_GLASS_PANE)
                 .index(20)
                 .sync()
-                .onClick(click -> this.changeAndReopen(player, () -> this.instance.getBannedPokemon().clear()))
+                .onClick(click -> this.changeAndReopen(player, () -> this.instance.bannedPokemon().clear()))
                 .build()
         );
         buttons.collect(Button.builder()
@@ -110,7 +110,7 @@ public class RulesFieldUI implements Page {
                 .item(Blocks.RED_STAINED_GLASS_PANE)
                 .index(21)
                 .sync()
-                .onClick(click -> this.changeAndReopen(player, () -> this.instance.getBannedItems().clear()))
+                .onClick(click -> this.changeAndReopen(player, () -> this.instance.bannedItems().clear()))
                 .build()
         );
         buttons.collect(Button.builder()
@@ -126,7 +126,7 @@ public class RulesFieldUI implements Page {
                 .item(Blocks.RED_STAINED_GLASS_PANE)
                 .index(22)
                 .sync()
-                .onClick(click -> this.changeAndReopen(player, () -> this.instance.getBannedMoves().clear()))
+                .onClick(click -> this.changeAndReopen(player, () -> this.instance.bannedMoves().clear()))
                 .build()
         );
         buttons.collect(Button.builder()
@@ -142,7 +142,7 @@ public class RulesFieldUI implements Page {
                 .item(Blocks.RED_STAINED_GLASS_PANE)
                 .index(23)
                 .sync()
-                .onClick(click -> this.changeAndReopen(player, () -> this.instance.getBannedAbilities().clear()))
+                .onClick(click -> this.changeAndReopen(player, () -> this.instance.bannedAbilities().clear()))
                 .build()
         );
         buttons.collect(Button.builder()
@@ -159,7 +159,7 @@ public class RulesFieldUI implements Page {
                 .item(Blocks.RED_STAINED_GLASS_PANE)
                 .index(24)
                 .sync()
-                .onClick(click -> this.changeAndReopen(player, () -> this.instance.getPotionRestrictions().clear()))
+                .onClick(click -> this.changeAndReopen(player, () -> this.instance.potionRestrictions().clear()))
                 .build()
         );
         buttons.collect(Button.builder()
@@ -196,7 +196,7 @@ public class RulesFieldUI implements Page {
     }
 
     private Button.Builder getRulesButton(String name, BattleRulesAG value, int index) {
-        var item = Config.settings().getRulesButtonItem().stack().getItem();
+        var item = Config.settings().rulesButtonItem().stack().getItem();
         if (item == null) {
             item = Items.BOOK;
         }
@@ -255,7 +255,7 @@ public class RulesFieldUI implements Page {
             }
         } else if (click.style().isNormal()) {
             if (isGym) {
-                for (var data : gym.getGymData()) {
+                for (var data : gym.gymData()) {
                     if (this.npc) {
                         data.setBattleRulesNPC(this.instance.clone());
                     } else {
@@ -263,25 +263,25 @@ public class RulesFieldUI implements Page {
                     }
                 }
             } else {
-                for (var dataE4 : trueE4.getEliteFourData()) {
+                for (var dataE4 : trueE4.eliteFourData()) {
                     if (this.npc) {
-                        dataE4.getData().setBattleRulesNPC(this.instance.clone());
+                        dataE4.data().setBattleRulesNPC(this.instance.clone());
                     } else {
-                        dataE4.getData().setBattleRulesPlayer(this.instance.clone());
+                        dataE4.data().setBattleRulesPlayer(this.instance.clone());
                     }
                 }
-                for (var dataE4 : trueE4.getChampionData()) {
+                for (var dataE4 : trueE4.championData()) {
                     if (this.npc) {
-                        dataE4.getData().setBattleRulesNPC(this.instance.clone());
+                        dataE4.data().setBattleRulesNPC(this.instance.clone());
                     } else {
-                        dataE4.getData().setBattleRulesPlayer(this.instance.clone());
+                        dataE4.data().setBattleRulesPlayer(this.instance.clone());
                     }
                 }
             }
         } else if (click.style().isShift()) {
             var category = parent.getCategoryObject();
             for (var g : Gyms.getGymsForCategory(category)) {
-                for (var data : g.getGymData()) {
+                for (var data : g.gymData()) {
                     if (this.npc) {
                         data.setBattleRulesNPC(this.instance.clone());
                     } else {
@@ -290,18 +290,18 @@ public class RulesFieldUI implements Page {
                 }
             }
             for (var e : Gyms.getEliteFoursForCategory(category)) {
-                for (var dataE4 : e.getEliteFourData()) {
+                for (var dataE4 : e.eliteFourData()) {
                     if (this.npc) {
-                        dataE4.getData().setBattleRulesNPC(this.instance.clone());
+                        dataE4.data().setBattleRulesNPC(this.instance.clone());
                     } else {
-                        dataE4.getData().setBattleRulesPlayer(this.instance.clone());
+                        dataE4.data().setBattleRulesPlayer(this.instance.clone());
                     }
                 }
-                for (var dataE4 : e.getChampionData()) {
+                for (var dataE4 : e.championData()) {
                     if (this.npc) {
-                        dataE4.getData().setBattleRulesNPC(this.instance.clone());
+                        dataE4.data().setBattleRulesNPC(this.instance.clone());
                     } else {
-                        dataE4.getData().setBattleRulesPlayer(this.instance.clone());
+                        dataE4.data().setBattleRulesPlayer(this.instance.clone());
                     }
                 }
             }

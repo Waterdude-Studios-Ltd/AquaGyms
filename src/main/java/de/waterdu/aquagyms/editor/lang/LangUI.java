@@ -11,7 +11,7 @@ import de.waterdu.atlantis.ui.api.ButtonCollector;
 import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
-import lombok.SneakyThrows;
+import de.waterdu.atlantis.util.java.ReflectionUtils;
 import net.minecraft.world.level.block.Blocks;
 
 import java.lang.reflect.Field;
@@ -38,7 +38,6 @@ public class LangUI implements Page {
                 .build();
     }
 
-    @SneakyThrows
     @Override
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
         var messages = AquaGyms.CONFIG.get(Messages.class);
@@ -71,7 +70,7 @@ public class LangUI implements Page {
             }
             var field = fields[index];
             var slot = i;
-            buttons.collect(this.getStringButton(field.getName(), (String)field.get(messages), i).sync().onClick(click -> this.editField(player, size, slot)));
+            buttons.collect(this.getStringButton(field.getName(), (String) ReflectionUtils.read(field, messages), i).sync().onClick(click -> this.editField(player, size, slot)));
             index++;
         }
     }

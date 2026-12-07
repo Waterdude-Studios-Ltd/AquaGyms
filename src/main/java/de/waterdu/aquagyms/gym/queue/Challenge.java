@@ -8,16 +8,10 @@ import de.waterdu.atlantis.file.AtlantisData;
 import de.waterdu.atlantis.mod.Mods;
 import de.waterdu.atlantis.ui.api.Button;
 import de.waterdu.atlantis.util.server.ServerUtils;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
 import net.minecraft.server.level.ServerPlayer;
 
 import java.util.UUID;
 
-@Setter
-@Getter
-@NoArgsConstructor
 public class Challenge {
 
     private UUID leader;
@@ -27,6 +21,8 @@ public class Challenge {
     private String challengerName;
 
     private long createdAt = System.currentTimeMillis();
+
+    public Challenge() {}
 
     public Challenge(UUID leader, String leaderName, String gym, UUID challenger, String challengerName) {
         this.leader = leader;
@@ -81,5 +77,21 @@ public class Challenge {
                 .loreLines(r + Config.format("declineChallengeButton").prepend("<dark_gray>"))
                 .item(AtlantisData.headItem(this.challenger))
                 .index(index);
+    }
+
+    public UUID leader() {
+        return this.leader;
+    }
+
+    public String leaderName() {
+        return this.leaderName;
+    }
+
+    public UUID challenger() {
+        return this.challenger;
+    }
+
+    public long createdAt() {
+        return this.createdAt;
     }
 }

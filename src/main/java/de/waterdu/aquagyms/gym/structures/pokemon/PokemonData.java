@@ -10,17 +10,9 @@ import de.waterdu.atlantis.mod.impl.util.ShowdownFormat;
 import de.waterdu.atlantis.mod.wrapper.pokemon.pokemon.UPokemon;
 import de.waterdu.atlantis.mod.wrapper.pokemon.pokemon.properties.stats.UStat;
 import de.waterdu.atlantis.mod.wrapper.pokemon.pokemon.properties.stats.UStatsStore;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
 
 import java.util.List;
 
-@Setter
-@Getter
-@NoArgsConstructor
-@AllArgsConstructor
 public class PokemonData {
 
     private static final String[] STAT_COLOURS = {
@@ -30,6 +22,8 @@ public class PokemonData {
     private static final String[] STATS = {UStat.HP, UStat.ATTACK, UStat.DEFENSE, UStat.SPECIAL_ATTACK, UStat.SPECIAL_DEFENSE, UStat.SPEED};
 
     public String data = "";
+
+    public PokemonData() {}
 
     public PokemonData(UPokemon<?> copy) {
         this.data = ShowdownFormat.write(copy);
@@ -42,7 +36,7 @@ public class PokemonData {
     public UPokemon<?> create(GymData data) throws PokemonImportException {
         var pokemon = this.create();
         if (data.isRaiseToLevelCap() || data.isRaiseToLevelCapLeadersOnly()) {
-            pokemon.setLevel(data.getLevelCap());
+            pokemon.setLevel(data.levelCap());
         }
         for (var move : pokemon.moveset().moves()) {
             if (data.isMaxPP()) {
@@ -62,7 +56,7 @@ public class PokemonData {
      * Imports every set in Showdown text, throwing if none could be read.
      */
     public static List<UPokemon<?>> importAll(String text) throws PokemonImportException {
-        var pokemon = ShowdownFormat.read(Mods.pokemon(), text, Config.settings().getFormRemappings());
+        var pokemon = ShowdownFormat.read(Mods.pokemon(), text, Config.settings().formRemappings());
         if (pokemon.isEmpty()) {
             throw new PokemonImportException(text);
         }

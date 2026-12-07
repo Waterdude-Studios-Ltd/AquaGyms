@@ -1,6 +1,5 @@
 package de.waterdu.aquagyms.helper;
 
-import com.google.common.collect.Lists;
 import de.waterdu.atlantis.mod.Mods;
 import de.waterdu.atlantis.mod.wrapper.pokemon.pokemon.properties.UElementalType;
 import de.waterdu.atlantis.util.item.ConfigurableItemStack;
@@ -142,7 +141,7 @@ public enum TypeHelper {
     }
 
     public static ArrayList<String> getListOfTypeNames() {
-        ArrayList<String> names = Lists.newArrayList();
+        ArrayList<String> names = new ArrayList<>();
         for (var th : TypeHelper.values()) {
             names.add(TextUtils.plain(th.name.get()));
         }

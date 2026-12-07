@@ -1,11 +1,11 @@
 package de.waterdu.aquagyms.placeholder;
 
-import com.google.common.collect.Lists;
 import de.waterdu.aquagyms.file.Player;
 import de.waterdu.aquagyms.gym.structures.data.GymData;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.server.level.ServerPlayer;
 
-import java.util.List;
 
 public class LeaderOf extends AquaGymsExtension {
 
@@ -43,11 +43,11 @@ public class LeaderOf extends AquaGymsExtension {
 
     @Override
     public List<String> description() {
-        return Lists.newArrayList("Gets gyms the player is a leader of");
+        return new ArrayList<>(List.of("Gets gyms the player is a leader of"));
     }
 
     @Override
     public List<String> examples() {
-        return Lists.newArrayList("%aquagyms_leaderof%");
+        return new ArrayList<>(List.of("%aquagyms_leaderof%"));
     }
 }

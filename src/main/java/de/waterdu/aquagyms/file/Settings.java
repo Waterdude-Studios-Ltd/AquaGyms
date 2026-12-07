@@ -1,7 +1,5 @@
 package de.waterdu.aquagyms.file;
 
-import com.google.common.collect.Lists;
-import com.google.common.collect.Maps;
 import de.waterdu.aquagyms.AquaGyms;
 import de.waterdu.aquagyms.gym.rewards.RewardCommand;
 import de.waterdu.aquagyms.gym.structures.data.Category;
@@ -15,16 +13,14 @@ import de.waterdu.atlantis.util.config.DatabaseSettings;
 import de.waterdu.atlantis.util.item.ConfigurableItemStack;
 import de.waterdu.atlantis.util.item.PokemonItems;
 import de.waterdu.atlantis.util.text.Text;
-import lombok.Getter;
-import lombok.Setter;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 
-@Setter
-@Getter
 @FileBackedObject(mod = AquaGyms.ID, path = "config.json", order = LoadOrder.FIRST)
 public class Settings implements Configuration {
 
@@ -33,10 +29,10 @@ public class Settings implements Configuration {
 
     public boolean shouldPrintSaveMessage = true;
 
-    public List<Difficulty> difficulties = Lists.newArrayList();
-    public List<Difficulty> e4Difficulties = Lists.newArrayList();
+    public List<Difficulty> difficulties = new ArrayList<>();
+    public List<Difficulty> e4Difficulties = new ArrayList<>();
 
-    public List<Category> categories = Lists.newArrayList();
+    public List<Category> categories = new ArrayList<>();
 
     public short categoryScreenRows = 4;
     public short gymScreenRows = 3;
@@ -45,8 +41,8 @@ public class Settings implements Configuration {
     public short leadersScreenRows = 3;
     public short manageGymsScreenRows = 3;
 
-    public List<Integer> gymSlots = Lists.newArrayList(1, 2, 3, 4, 5, 6, 7, 10, 11, 12, 13, 14, 15, 16);
-    public List<Integer> e4Slots = Lists.newArrayList(2,4,6,12,14);
+    public List<Integer> gymSlots = new ArrayList<>(List.of(1, 2, 3, 4, 5, 6, 7, 10, 11, 12, 13, 14, 15, 16));
+    public List<Integer> e4Slots = new ArrayList<>(List.of(2,4,6,12,14));
 
     public int prevPageGymsIndex = 18;
     public int nextPageGymsIndex = 26;
@@ -109,10 +105,10 @@ public class Settings implements Configuration {
 
     public int rewardIntervalHours = 168;
     public int weightedRewardsCount = 3;
-    public List<RewardCommand> highestWinPercentageRewards = Lists.newArrayList();
+    public List<RewardCommand> highestWinPercentageRewards = new ArrayList<>();
     public int winPercentageMatchMinimum = 5;
-    public List<RewardCommand> highestBattleCountRewards = Lists.newArrayList();
-    public List<RewardCommand> winThresholdRewards = Lists.newArrayList();
+    public List<RewardCommand> highestBattleCountRewards = new ArrayList<>();
+    public List<RewardCommand> winThresholdRewards = new ArrayList<>();
 
     public boolean showJoinMessages = true;
 
@@ -150,7 +146,7 @@ public class Settings implements Configuration {
     public boolean allowEndBattle = true;
     public boolean allowEndBattleChallenger = true;
 
-    public Map<String, String> formRemappings = Maps.newHashMap();
+    public Map<String, String> formRemappings = new HashMap<>();
 
     public Settings() {
         this.difficulties.add(new Difficulty("Standard", "<green>"));
@@ -202,7 +198,7 @@ public class Settings implements Configuration {
 
     public Category getCategory(UUID id) {
         for (var category : this.categories) {
-            if (category.getUuid().equals(id)) {
+            if (category.uuid().equals(id)) {
                 return category;
             }
         }
@@ -278,19 +274,19 @@ public class Settings implements Configuration {
     }
 
     public List<Text> getListOfCategoryNames() {
-        List<Text> names = Lists.newArrayList();
+        List<Text> names = new ArrayList<>();
         this.categories.forEach(cat -> names.add(cat.getNameNoFormatting()));
         return names;
     }
 
     public List<Text> getListOfDifficultyNames() {
-        List<Text> names = Lists.newArrayList();
+        List<Text> names = new ArrayList<>();
         this.difficulties.forEach(dif -> names.add(dif.getName()));
         return names;
     }
 
     public List<Text> getListOfE4DifficultyNames() {
-        List<Text> names = Lists.newArrayList();
+        List<Text> names = new ArrayList<>();
         this.e4Difficulties.forEach(dif -> names.add(dif.getName()));
         return names;
     }
@@ -301,5 +297,277 @@ public class Settings implements Configuration {
 
     public Storage getPlayerStorage(String modid) {
         return this.useDatabase ? this.databaseSettings.storage(modid) : new Flatfile();
+    }
+
+    public boolean isShouldPrintSaveMessage() {
+        return this.shouldPrintSaveMessage;
+    }
+
+    public void setShouldPrintSaveMessage(boolean shouldPrintSaveMessage) {
+        this.shouldPrintSaveMessage = shouldPrintSaveMessage;
+    }
+
+    public List<Difficulty> difficulties() {
+        return this.difficulties;
+    }
+
+    public List<Difficulty> e4Difficulties() {
+        return this.e4Difficulties;
+    }
+
+    public List<Category> categories() {
+        return this.categories;
+    }
+
+    public short categoryScreenRows() {
+        return this.categoryScreenRows;
+    }
+
+    public short gymScreenRows() {
+        return this.gymScreenRows;
+    }
+
+    public short e4ScreenRows() {
+        return this.e4ScreenRows;
+    }
+
+    public short badgeScreenRows() {
+        return this.badgeScreenRows;
+    }
+
+    public short leadersScreenRows() {
+        return this.leadersScreenRows;
+    }
+
+    public short manageGymsScreenRows() {
+        return this.manageGymsScreenRows;
+    }
+
+    public boolean isTakeE4BadgesOnLose() {
+        return this.takeE4BadgesOnLose;
+    }
+
+    public void setTakeE4BadgesOnLose(boolean takeE4BadgesOnLose) {
+        this.takeE4BadgesOnLose = takeE4BadgesOnLose;
+    }
+
+    public boolean isTakeE4BadgesOnLoseToChampionOverride() {
+        return this.takeE4BadgesOnLoseToChampionOverride;
+    }
+
+    public void setTakeE4BadgesOnLoseToChampionOverride(boolean takeE4BadgesOnLoseToChampionOverride) {
+        this.takeE4BadgesOnLoseToChampionOverride = takeE4BadgesOnLoseToChampionOverride;
+    }
+
+    public boolean isForceSameTeam() {
+        return this.forceSameTeam;
+    }
+
+    public boolean isChangeOnCheckpoint() {
+        return this.changeOnCheckpoint;
+    }
+
+    public boolean isChangeBeforeChampion() {
+        return this.changeBeforeChampion;
+    }
+
+    public boolean isChampionsMustUseTeamFromE4() {
+        return this.championsMustUseTeamFromE4;
+    }
+
+    public boolean isAnnounceGymOpenClose() {
+        return this.announceGymOpenClose;
+    }
+
+    public int gymOpenCloseSpamKick() {
+        return this.gymOpenCloseSpamKick;
+    }
+
+    public ConfigurableItemStack leftButtonItem() {
+        return this.leftButtonItem;
+    }
+
+    public ConfigurableItemStack rightButtonItem() {
+        return this.rightButtonItem;
+    }
+
+    public String leftRightButtonColour() {
+        return this.leftRightButtonColour;
+    }
+
+    public ConfigurableItemStack categoryButtonItem() {
+        return this.categoryButtonItem;
+    }
+
+    public String categoryButtonColour() {
+        return this.categoryButtonColour;
+    }
+
+    public int categoryPageGoBackIndex() {
+        return this.categoryPageGoBackIndex;
+    }
+
+    public ConfigurableItemStack rulesButtonItem() {
+        return this.rulesButtonItem;
+    }
+
+    public ConfigurableItemStack warpButtonItem() {
+        return this.warpButtonItem;
+    }
+
+    public ConfigurableItemStack cantWarpButtonItem() {
+        return this.cantWarpButtonItem;
+    }
+
+    public ConfigurableItemStack joinQueueButtonItem() {
+        return this.joinQueueButtonItem;
+    }
+
+    public ConfigurableItemStack noQueueButtonItem() {
+        return this.noQueueButtonItem;
+    }
+
+    public ConfigurableItemStack leaveQueueButtonItem() {
+        return this.leaveQueueButtonItem;
+    }
+
+    public ConfigurableItemStack alreadyDefeatedButtonItem() {
+        return this.alreadyDefeatedButtonItem;
+    }
+
+    public ConfigurableItemStack gymsButtonItem() {
+        return this.gymsButtonItem;
+    }
+
+    public String gymsButtonColour() {
+        return this.gymsButtonColour;
+    }
+
+    public ConfigurableItemStack e4ButtonItem() {
+        return this.e4ButtonItem;
+    }
+
+    public String e4ButtonColour() {
+        return this.e4ButtonColour;
+    }
+
+    public ConfigurableItemStack e4CheckpointButtonItem() {
+        return this.e4CheckpointButtonItem;
+    }
+
+    public String e4CheckpointButtonColour() {
+        return this.e4CheckpointButtonColour;
+    }
+
+    public ConfigurableItemStack gymsOpenButtonItem() {
+        return this.gymsOpenButtonItem;
+    }
+
+    public String gymsOpenButtonColour() {
+        return this.gymsOpenButtonColour;
+    }
+
+    public ConfigurableItemStack gymsClosedButtonItem() {
+        return this.gymsClosedButtonItem;
+    }
+
+    public String gymsClosedButtonColour() {
+        return this.gymsClosedButtonColour;
+    }
+
+    public int queueCheckInterval() {
+        return this.queueCheckInterval;
+    }
+
+    public int championValidationInterval() {
+        return this.championValidationInterval;
+    }
+
+    public int challengeExpiryTime() {
+        return this.challengeExpiryTime;
+    }
+
+    public int teamSelectTime() {
+        return this.teamSelectTime;
+    }
+
+    public int turnTime() {
+        return this.turnTime;
+    }
+
+    public int championNoLoginDemoteHours() {
+        return this.championNoLoginDemoteHours;
+    }
+
+    public int rewardIntervalHours() {
+        return this.rewardIntervalHours;
+    }
+
+    public int weightedRewardsCount() {
+        return this.weightedRewardsCount;
+    }
+
+    public List<RewardCommand> highestWinPercentageRewards() {
+        return this.highestWinPercentageRewards;
+    }
+
+    public int winPercentageMatchMinimum() {
+        return this.winPercentageMatchMinimum;
+    }
+
+    public List<RewardCommand> highestBattleCountRewards() {
+        return this.highestBattleCountRewards;
+    }
+
+    public List<RewardCommand> winThresholdRewards() {
+        return this.winThresholdRewards;
+    }
+
+    public boolean isShowJoinMessages() {
+        return this.showJoinMessages;
+    }
+
+    public boolean isSkipToGyms() {
+        return this.skipToGyms;
+    }
+
+    public boolean isSkipToEliteFours() {
+        return this.skipToEliteFours;
+    }
+
+    public boolean isShowLeaderStats() {
+        return this.showLeaderStats;
+    }
+
+    public boolean isChallengerLoseOnEndbattle() {
+        return this.challengerLoseOnEndbattle;
+    }
+
+    public boolean isStalemateOnEndbattle() {
+        return this.stalemateOnEndbattle;
+    }
+
+    public boolean isChallengerLoseOnDisqualify() {
+        return this.challengerLoseOnDisqualify;
+    }
+
+    public boolean isStalemateOnDisqualify() {
+        return this.stalemateOnDisqualify;
+    }
+
+    public boolean isRemoveCooldownLeaders() {
+        return this.removeCooldownLeaders;
+    }
+
+    public boolean isBadgesLeaders() {
+        return this.badgesLeaders;
+    }
+
+    public ConfigurableItemStack goBackButton() {
+        return this.goBackButton;
+    }
+
+    public Map<String, String> formRemappings() {
+        return this.formRemappings;
     }
 }

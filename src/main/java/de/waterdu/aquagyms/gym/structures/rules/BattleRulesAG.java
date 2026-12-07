@@ -1,6 +1,5 @@
 package de.waterdu.aquagyms.gym.structures.rules;
 
-import com.google.common.collect.Lists;
 import de.waterdu.aquagyms.gym.structures.data.GymData;
 import de.waterdu.aquagyms.helper.Config;
 import de.waterdu.atlantis.mod.Mods;
@@ -10,25 +9,22 @@ import de.waterdu.atlantis.util.entity.PlayerReference;
 import de.waterdu.atlantis.util.item.ConfigurableItemStack;
 import de.waterdu.atlantis.util.item.ItemUtils;
 import de.waterdu.atlantis.util.item.PokemonItems;
-import lombok.Getter;
-import lombok.Setter;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 
-@Setter
-@Getter
 public class BattleRulesAG implements Cloneable {
 
-    public List<String> clauses = Lists.newArrayList();
-    public List<Allowance> bannedPokemon = Lists.newArrayList();
-    public List<String> bannedItems = Lists.newArrayList();
-    public List<String> bannedMoves = Lists.newArrayList();
-    public List<String> bannedAbilities = Lists.newArrayList();
-    public List<PotionRestriction> potionRestrictions = Lists.newArrayList();
+    public List<String> clauses = new ArrayList<>();
+    public List<Allowance> bannedPokemon = new ArrayList<>();
+    public List<String> bannedItems = new ArrayList<>();
+    public List<String> bannedMoves = new ArrayList<>();
+    public List<String> bannedAbilities = new ArrayList<>();
+    public List<PotionRestriction> potionRestrictions = new ArrayList<>();
     public int enforcedCap = 100;
 
     public BattleRulesAG() {
@@ -46,14 +42,14 @@ public class BattleRulesAG implements Cloneable {
         try {
             rules = new BattleRulesAG(true);
             rules.clauses.addAll(this.clauses);
-            List<Allowance> allowances = Lists.newCopyOnWriteArrayList(this.bannedPokemon);
+            List<Allowance> allowances = new CopyOnWriteArrayList<>(this.bannedPokemon);
             for (var allowance : allowances) {
                 rules.bannedPokemon.add(allowance.clone());
             }
             rules.bannedItems.addAll(this.bannedItems);
             rules.bannedMoves.addAll(this.bannedMoves);
             rules.bannedAbilities.addAll(this.bannedAbilities);
-            List<PotionRestriction> potionRestrictions = Lists.newCopyOnWriteArrayList(this.potionRestrictions);
+            List<PotionRestriction> potionRestrictions = new CopyOnWriteArrayList<>(this.potionRestrictions);
             for (var potionRestriction : potionRestrictions) {
                 rules.potionRestrictions.add(potionRestriction.clone());
             }
@@ -185,7 +181,7 @@ public class BattleRulesAG implements Cloneable {
             }
         }
         for (var pr : this.potionRestrictions) {
-            var count = pr.getAllowed();
+            var count = pr.allowed();
             for (var stack : items) {
                 if (pr.matches(stack)) {
                     count -= stack.getCount();
@@ -226,15 +222,15 @@ public class BattleRulesAG implements Cloneable {
         var settings = Config.settings();
         return BattleSettings.builder()
                 .raiseToCap(data.isRaiseToLevelCap())
-                .levelCap(data.isRaiseToLevelCap() ? data.getLevelCap() : BattleSettings.NONE)
-                .teamSelectTime(settings.getTeamSelectTime())
-                .turnTime(settings.getTurnTime())
+                .levelCap(data.isRaiseToLevelCap() ? data.levelCap() : BattleSettings.NONE)
+                .teamSelectTime(settings.teamSelectTime())
+                .turnTime(settings.turnTime())
                 .fullHeal(true)
                 .teamPreview(data.isPreviewTeams())
-                .format(data.getFormat())
-                .teamSize(data.getTeamSize())
+                .format(data.format())
+                .teamSize(data.teamSize())
                 .clauses(this.clauses)
-                .gimmick(data.getBattleGimmick())
+                .gimmick(data.battleGimmick())
                 .cloneTeams(cloneTeams)
                 .experience(false)
                 .build();
@@ -256,22 +252,22 @@ public class BattleRulesAG implements Cloneable {
         var w = "<white>";
         var allowances = new StringBuilder();
         for (var allowance : this.bannedPokemon) {
-            allowances.append("\n").append(w).append(allowance.getCount()).append(" allowed out of ");
+            allowances.append("\n").append(w).append(allowance.count()).append(" allowed out of ");
             var first = true;
-            for (var species : allowance.getSpecies()) {
+            for (var species : allowance.species()) {
                 if (species != null) {
                     if (!first) {
                         allowances.append(", ");
                     }
-                    if (!species.getAbility().isEmpty()) {
-                        allowances.append(species.getAbility()).append(" ");
+                    if (!species.ability().isEmpty()) {
+                        allowances.append(species.ability()).append(" ");
                     }
-                    allowances.append(species.getSpecies());
-                    if (!species.getForm().isEmpty()) {
-                        allowances.append("-").append(species.getForm());
+                    allowances.append(species.species());
+                    if (!species.form().isEmpty()) {
+                        allowances.append("-").append(species.form());
                     }
-                    if (!species.getHeldItem().isEmpty()) {
-                        var item = ConfigurableItemStack.of(PokemonItems.namespace() + ":" + species.getHeldItem()).stack();
+                    if (!species.heldItem().isEmpty()) {
+                        var item = ConfigurableItemStack.of(PokemonItems.namespace() + ":" + species.heldItem()).stack();
                         if (!item.isEmpty()) {
                             allowances.append(" w/ ").append(item.getHoverName().getString());
                         }
@@ -285,7 +281,7 @@ public class BattleRulesAG implements Cloneable {
             if (potions.length() != 0) {
                 potions.append(", ");
             }
-            potions.append(pr.getAllowed()).append("x ").append(pr.getItem());
+            potions.append(pr.allowed()).append("x ").append(pr.item());
         }
         return r + "Clauses: " + w + this.stringListToString(this.clauses) + "\n" +
                 r + "Allowances: " + w + allowances.toString() + "\n" +
@@ -302,5 +298,29 @@ public class BattleRulesAG implements Cloneable {
 
     public boolean isDynamax() {
         return this.clauses.contains("mustdynamax");
+    }
+
+    public List<String> clauses() {
+        return this.clauses;
+    }
+
+    public List<Allowance> bannedPokemon() {
+        return this.bannedPokemon;
+    }
+
+    public List<String> bannedItems() {
+        return this.bannedItems;
+    }
+
+    public List<String> bannedMoves() {
+        return this.bannedMoves;
+    }
+
+    public List<String> bannedAbilities() {
+        return this.bannedAbilities;
+    }
+
+    public List<PotionRestriction> potionRestrictions() {
+        return this.potionRestrictions;
     }
 }

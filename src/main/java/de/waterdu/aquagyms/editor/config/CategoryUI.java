@@ -52,11 +52,11 @@ public class CategoryUI implements Page {
 
         if (this.selection == null) {
             var i = 0;
-            for (var category : config.getCategories()) {
+            for (var category : config.categories()) {
                 var slot = i;
                 buttons.collect(Button.builder()
                         .name(category.getName())
-                        .loreLines("<white>Display Index: <gray>" + category.getDisplayIndex())
+                        .loreLines("<white>Display Index: <gray>" + category.displayIndex())
                         .loreLines("<white>Gyms: <gray>" + (category.isGym() ? "Yes" : "No"))
                         .loreLines("<white>Elite Fours: <gray>" + (category.isE4() ? "Yes" : "No"))
                         .item(category.getItemField(0))
@@ -85,10 +85,10 @@ public class CategoryUI implements Page {
                     .onClick(click -> AquaGyms.TEXT_LISTENER.put(player, this.selection, ReflectionUtils.declaredField(this.selection.getClass(), "name"), this))
                     .build()
             );
-            buttons.collect(Buttons.colourCycle(this.selection.getColor(), 11).sync().onClick(click -> this.cycleColour(player)));
-            buttons.collect(Buttons.item("Display Item", this.selection.getDisplayItem(), 12).sync().onClick(click -> AtlantisUI.open(player, new ItemFieldUI("Display Item", this, this.selection, ReflectionUtils.declaredField(this.selection.getClass(), "displayItem")))));
+            buttons.collect(Buttons.colourCycle(this.selection.color(), 11).sync().onClick(click -> this.cycleColour(player)));
+            buttons.collect(Buttons.item("Display Item", this.selection.displayItem(), 12).sync().onClick(click -> AtlantisUI.open(player, new ItemFieldUI("Display Item", this, this.selection, ReflectionUtils.declaredField(this.selection.getClass(), "displayItem")))));
             buttons.collect(Button.builder()
-                    .name("<yellow>Display Index: <gray>" + this.selection.getDisplayIndex())
+                    .name("<yellow>Display Index: <gray>" + this.selection.displayIndex())
                     .loreLines("<dark_gray>Left click +1")
                     .loreLines("<dark_gray>Shift click -1")
                     .item(Blocks.YELLOW_STAINED_GLASS_PANE)
@@ -117,28 +117,28 @@ public class CategoryUI implements Page {
     }
 
     private void openCategory(PlayerReference player, int index) {
-        var categories = Config.settings().getCategories();
+        var categories = Config.settings().categories();
         if (index >= 0 && index < categories.size()) {
             AtlantisUI.open(player, new CategoryUI(this.page, categories.get(index)));
         }
     }
 
     private void createCategory(PlayerReference player) {
-        Config.settings().getCategories().add(new Category("New Category", "<white>", -1));
+        Config.settings().categories().add(new Category("New Category", "<white>", -1));
         AquaGyms.CONFIG.save(Settings.class);
         AtlantisUI.open(player, new CategoryUI(this));
     }
 
     private void cycleColour(PlayerReference player) {
-        this.selection.setColor(Colors.next(this.selection.getColor()));
+        this.selection.setColor(Colors.next(this.selection.color()));
         AtlantisUI.open(player, new CategoryUI(this));
     }
 
     private void changeDisplayIndex(PlayerReference player, Click click) {
         if (click.style().isNormal()) {
-            this.selection.setDisplayIndex(this.selection.getDisplayIndex() + 1);
+            this.selection.setDisplayIndex(this.selection.displayIndex() + 1);
         } else if (click.style().isShift()) {
-            this.selection.setDisplayIndex(this.selection.getDisplayIndex() - 1);
+            this.selection.setDisplayIndex(this.selection.displayIndex() - 1);
         }
 
         AtlantisUI.open(player, new CategoryUI(this));
@@ -157,7 +157,7 @@ public class CategoryUI implements Page {
     private void delete(PlayerReference player, Click click) {
         var config = Config.settings();
         if (config.categories.size() > 1 && click.style().isShift()) {
-            config.getCategories().remove(this.selection);
+            config.categories().remove(this.selection);
             AquaGyms.CONFIG.save(Settings.class);
             AtlantisUI.open(player, new CategoryUI(this.page, null));
         }

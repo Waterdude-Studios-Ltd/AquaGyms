@@ -6,17 +6,11 @@ import de.waterdu.atlantis.util.item.ConfigurableItemStack;
 import de.waterdu.atlantis.util.item.ItemUtils;
 import de.waterdu.atlantis.util.text.Text.Immutable;
 import de.waterdu.atlantis.util.text.Text;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.UUID;
 
-@Setter
-@Getter
-@NoArgsConstructor
 public class Category implements ItemFields {
 
     public UUID uuid;
@@ -26,6 +20,8 @@ public class Category implements ItemFields {
     public int displayIndex = 0;
     public boolean gym;
     public boolean e4;
+
+    public Category() {}
 
     public Category(String name, String color, int displayIndex) {
         this.uuid = UUID.randomUUID();
@@ -68,5 +64,49 @@ public class Category implements ItemFields {
     @Override
     public void setItemField(int ordinal, Item item) {
         this.displayItem = ConfigurableItemStack.of(item);
+    }
+
+    public UUID uuid() {
+        return this.uuid;
+    }
+
+    public void setUuid(UUID uuid) {
+        this.uuid = uuid;
+    }
+
+    public String color() {
+        return this.color;
+    }
+
+    public void setColor(String color) {
+        this.color = color;
+    }
+
+    public ConfigurableItemStack displayItem() {
+        return this.displayItem;
+    }
+
+    public int displayIndex() {
+        return this.displayIndex;
+    }
+
+    public void setDisplayIndex(int displayIndex) {
+        this.displayIndex = displayIndex;
+    }
+
+    public boolean isGym() {
+        return this.gym;
+    }
+
+    public void setGym(boolean gym) {
+        this.gym = gym;
+    }
+
+    public boolean isE4() {
+        return this.e4;
+    }
+
+    public void setE4(boolean e4) {
+        this.e4 = e4;
     }
 }

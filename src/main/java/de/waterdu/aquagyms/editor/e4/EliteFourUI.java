@@ -53,24 +53,24 @@ public class EliteFourUI implements GatedPage {
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
         var fields = Buttons.gated(player, this);
 
-        buttons.collect(fields.text("Elite Four Name", this.e4.getName(), 0)
+        buttons.collect(fields.text("Elite Four Name", this.e4.name(), 0)
                 .sync()
                 .onClick(click -> AquaGyms.TEXT_LISTENER.put(player, this.e4, this.field("name"), this))
         );
-        buttons.collect(fields.colour("Elite Four Colour", this.e4.getColour(), 1)
+        buttons.collect(fields.colour("Elite Four Colour", this.e4.colour(), 1)
                 .sync()
                 .onClick(click -> AtlantisUI.open(player, new ColorFieldUI("Elite Four Colour", this, this.e4, this.field("colour"))))
         );
         buttons.collect(fields.category("Elite Four Category", this.e4.getCategoryObject(), 2).sync().onClick(click -> this.cycleCategory(player)));
-        buttons.collect(fields.number("Elite Four Weight", this.e4.getWeight(), 3)
+        buttons.collect(fields.number("Elite Four Weight", this.e4.weight(), 3)
                 .sync()
                 .onClick(click -> AtlantisUI.open(player, new NumericalFieldUI("Elite Four Weight", this, this.e4, this.field("weight"), 1, 2, 3)))
         );
-        buttons.collect(fields.submenu("Dimension", this.e4.getDimension().key().location().toString(), 4)
+        buttons.collect(fields.submenu("Dimension", this.e4.dimension().key().location().toString(), 4)
                 .sync()
                 .onClick(click -> AquaGyms.TEXT_LISTENER.put(player, this.e4, this.field("dimension"), this))
         );
-        buttons.collect(fields.item("Display Item", this.e4.getDisplayItem(), 5)
+        buttons.collect(fields.item("Display Item", this.e4.displayItem(), 5)
                 .sync()
                 .onClick(click -> AtlantisUI.open(player, new ItemFieldUI("Display Item", this, this.e4, this.field("displayItem"))))
         );
@@ -97,7 +97,7 @@ public class EliteFourUI implements GatedPage {
         var categories = config.categories;
         var currentIndex = categories.indexOf(this.e4.getCategoryObject());
         var nextIndex = currentIndex == -1 || currentIndex == categories.size() - 1 ? 0 : currentIndex + 1;
-        this.e4.setCategoryID(categories.get(nextIndex).getUuid());
+        this.e4.setCategoryID(categories.get(nextIndex).uuid());
         AtlantisUI.open(player, new EliteFourUI(this));
     }
 
@@ -132,12 +132,12 @@ public class EliteFourUI implements GatedPage {
     }
 
     private String getAllowedDifficulties() {
-        if (this.e4.getAllowedDifficultyIDs().isEmpty()) {
+        if (this.e4.allowedDifficultyIDs().isEmpty()) {
             return "All";
         }
         var config = Config.settings();
         var builder = new StringBuilder();
-        for (var uuid : this.e4.getAllowedDifficultyIDs()) {
+        for (var uuid : this.e4.allowedDifficultyIDs()) {
             var difficulty = config.getE4Difficulty(uuid);
             if (builder.length() != 0) {
                 builder.append("<gray>").append(", ");

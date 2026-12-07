@@ -1,6 +1,5 @@
 package de.waterdu.aquagyms.gym;
 
-import com.google.common.collect.Lists;
 import de.waterdu.aquagyms.AquaGyms;
 import de.waterdu.aquagyms.exceptions.PokemonImportException;
 import de.waterdu.aquagyms.file.Player;
@@ -21,20 +20,15 @@ import de.waterdu.atlantis.util.java.RandomUtils;
 import de.waterdu.atlantis.util.level.ConfigurableLevel;
 import de.waterdu.atlantis.util.text.MessageUtils;
 import de.waterdu.atlantis.util.text.Text;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 
+import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.UUID;
 
-@Setter
-@Getter
-@NoArgsConstructor
 @FileBackedObject(mod = AquaGyms.ID, path = "gyms")
 public class Gym implements NPCGym, Data {
 
@@ -44,7 +38,7 @@ public class Gym implements NPCGym, Data {
     public Text name;
     public Text scoreboardName = Text.empty();
     public String colour = "<aqua>";
-    public List<TypeHelper> types = Lists.newArrayList();
+    public List<TypeHelper> types = new ArrayList<>();
     public int category;
     public UUID categoryID;
     public int weight = 0;
@@ -52,20 +46,22 @@ public class Gym implements NPCGym, Data {
     public LocalPosition challengerPosition;
     public ConfigurableLevel dimension;
     public LocalPosition warpPosition = null;
-    public List<LocalPosition> spectatorPositions = Lists.newArrayList();
-    public List<Integer> allowedDifficulties = Lists.newArrayList();
-    public List<UUID> allowedDifficultyIDs = Lists.newArrayList();
+    public List<LocalPosition> spectatorPositions = new ArrayList<>();
+    public List<Integer> allowedDifficulties = new ArrayList<>();
+    public List<UUID> allowedDifficultyIDs = new ArrayList<>();
     public boolean permanentNPCs = false;
     public boolean useLeaderNPCs = true;
     public boolean virtualPokemon = true;
 
-    public List<GymData> gymData = Lists.newArrayList();
+    public List<GymData> gymData = new ArrayList<>();
+
+    public Gym() {}
 
     public Gym(String name, TypeHelper mainType) {
         this();
         this.name = Text.of(name);
         this.types.add(mainType);
-        this.categoryID = Config.settings().getFirstCategory().getUuid();
+        this.categoryID = Config.settings().getFirstCategory().uuid();
     }
 
     public Gym(String name, TypeHelper mainType, ServerPlayer player) {
@@ -73,7 +69,7 @@ public class Gym implements NPCGym, Data {
         this.leaderPosition = new LocalPosition(player.blockPosition(), player.getXRot(), player.getYRot());
         this.challengerPosition = new LocalPosition(player.blockPosition().offset(5, 0, 5), player.getXRot(), player.getYRot());
         this.dimension = ConfigurableLevel.of(player.serverLevel());
-        for (var difficulty : Config.settings().getDifficulties()) {
+        for (var difficulty : Config.settings().difficulties()) {
             this.allowedDifficultyIDs.add(difficulty.getUuid());
             var gymData = new GymData(difficulty, this);
             this.gymData.add(gymData);
@@ -82,8 +78,8 @@ public class Gym implements NPCGym, Data {
 
     public Gym(String name) {
         this.name = Text.of(name);
-        this.categoryID = Config.settings().getFirstCategory().getUuid();
-        for (var difficulty : Config.settings().getDifficulties()) {
+        this.categoryID = Config.settings().getFirstCategory().uuid();
+        for (var difficulty : Config.settings().difficulties()) {
             this.allowedDifficultyIDs.add(difficulty.getUuid());
             var gymData = new GymData(difficulty, this);
             this.gymData.add(gymData);
@@ -96,7 +92,7 @@ public class Gym implements NPCGym, Data {
         this.name = gym.name.copy().prepend("Copy of ");
         this.scoreboardName = gym.scoreboardName.copy();
         this.colour = gym.colour;
-        this.types = Lists.newArrayList(gym.types);
+        this.types = new ArrayList<>(gym.types);
         this.category = gym.category;
         this.categoryID = gym.categoryID;
         this.weight = gym.weight;
@@ -104,13 +100,13 @@ public class Gym implements NPCGym, Data {
         this.challengerPosition = gym.challengerPosition;
         this.dimension = ConfigurableLevel.of(gym.dimension.key());
         this.warpPosition = gym.warpPosition;
-        this.spectatorPositions = Lists.newArrayList(gym.spectatorPositions);
-        this.allowedDifficulties = Lists.newArrayList(gym.allowedDifficulties);
-        this.allowedDifficultyIDs = Lists.newArrayList(gym.allowedDifficultyIDs);
+        this.spectatorPositions = new ArrayList<>(gym.spectatorPositions);
+        this.allowedDifficulties = new ArrayList<>(gym.allowedDifficulties);
+        this.allowedDifficultyIDs = new ArrayList<>(gym.allowedDifficultyIDs);
         this.permanentNPCs = gym.permanentNPCs;
         this.useLeaderNPCs = gym.useLeaderNPCs;
         this.virtualPokemon = gym.virtualPokemon;
-        this.gymData = Lists.newArrayList();
+        this.gymData = new ArrayList<>();
         for (var data : gym.gymData) {
             this.gymData.add(new GymData(data));
         }
@@ -119,7 +115,7 @@ public class Gym implements NPCGym, Data {
     public void cleanGymData() {
         var config = Config.settings();
         if (this.allowedDifficultyIDs.isEmpty()) {
-            for (var difficulty : config.getDifficulties()) {
+            for (var difficulty : config.difficulties()) {
                 if (!this.allowedDifficultyIDs.contains(difficulty.getUuid())) {
                     this.allowedDifficultyIDs.add(difficulty.getUuid());
                 }
@@ -185,8 +181,8 @@ public class Gym implements NPCGym, Data {
                 data.setupNPC(null, npc, false);
                 EntityUtils.persistentData(npc.entity()).putUUID(Gym.PERMANENT_NPC_ID, this.getUUID());
             }
-            this.getGymData().clear();
-            this.getGymData().add(data);
+            this.gymData().clear();
+            this.gymData().add(data);
         }
     }
 
@@ -196,8 +192,8 @@ public class Gym implements NPCGym, Data {
             if (data.isNPCInBattle()) {
                 return true;
             } else if (!this.hasPermanentNPCs()) {
-                for (var leader : data.getLeaders()) {
-                    var context = GymBattles.of(leader.getUuid());
+                for (var leader : data.leaders()) {
+                    var context = GymBattles.of(leader.uuid());
                     if (context.isPresent() && context.get().data().getID().equalsIgnoreCase(data.getID())) {
                         return true;
                     }
@@ -214,7 +210,7 @@ public class Gym implements NPCGym, Data {
 
     @Override
     public Text getQualifiedName() {
-        return Config.format("facility", this.getName().replace("_", " "), this.getFacilityName()).prepend(this.getColour());
+        return Config.format("facility", this.name().replace("_", " "), this.getFacilityName()).prepend(this.colour());
     }
 
     @Override
@@ -245,7 +241,7 @@ public class Gym implements NPCGym, Data {
     public Category getCategoryObject() {
         var config = Config.settings();
         if (this.categoryID == null) {
-            this.categoryID = config.getCategories().get(this.category).getUuid();
+            this.categoryID = config.categories().get(this.category).uuid();
         }
         return Config.settings().getCategory(this.categoryID);
     }
@@ -291,7 +287,7 @@ public class Gym implements NPCGym, Data {
     }
 
     public GymData getData(UUID difficulty) {
-        for (var data : this.getGymData()) {
+        for (var data : this.gymData()) {
             if (data.getDifficulty() == null) {
                 var config = Config.settings();
                 data.setDifficultyID(config.difficulties.get(0).getUuid());
@@ -380,5 +376,90 @@ public class Gym implements NPCGym, Data {
     @Override
     public String toString() {
         return this.defaultToString();
+    }
+
+    @Override
+    public Text name() {
+        return this.name;
+    }
+
+    public String colour() {
+        return this.colour;
+    }
+
+    public List<TypeHelper> types() {
+        return this.types;
+    }
+
+    public void setCategoryID(UUID categoryID) {
+        this.categoryID = categoryID;
+    }
+
+    public int weight() {
+        return this.weight;
+    }
+
+    @Override
+    public LocalPosition leaderPosition() {
+        return this.leaderPosition;
+    }
+
+    @Override
+    public LocalPosition challengerPosition() {
+        return this.challengerPosition;
+    }
+
+    @Override
+    public ConfigurableLevel dimension() {
+        return this.dimension;
+    }
+
+    public LocalPosition warpPosition() {
+        return this.warpPosition;
+    }
+
+    @Override
+    public List<LocalPosition> spectatorPositions() {
+        return this.spectatorPositions;
+    }
+
+    public List<Integer> allowedDifficulties() {
+        return this.allowedDifficulties;
+    }
+
+    public void setAllowedDifficulties(List<Integer> allowedDifficulties) {
+        this.allowedDifficulties = allowedDifficulties;
+    }
+
+    public List<UUID> allowedDifficultyIDs() {
+        return this.allowedDifficultyIDs;
+    }
+
+    public boolean isPermanentNPCs() {
+        return this.permanentNPCs;
+    }
+
+    public void setPermanentNPCs(boolean permanentNPCs) {
+        this.permanentNPCs = permanentNPCs;
+    }
+
+    public boolean isUseLeaderNPCs() {
+        return this.useLeaderNPCs;
+    }
+
+    public void setUseLeaderNPCs(boolean useLeaderNPCs) {
+        this.useLeaderNPCs = useLeaderNPCs;
+    }
+
+    public boolean isVirtualPokemon() {
+        return this.virtualPokemon;
+    }
+
+    public void setVirtualPokemon(boolean virtualPokemon) {
+        this.virtualPokemon = virtualPokemon;
+    }
+
+    public List<GymData> gymData() {
+        return this.gymData;
     }
 }

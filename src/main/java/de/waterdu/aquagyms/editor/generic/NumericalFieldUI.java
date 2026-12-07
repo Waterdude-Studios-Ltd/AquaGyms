@@ -9,7 +9,7 @@ import de.waterdu.atlantis.ui.api.ButtonCollector;
 import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
-import lombok.SneakyThrows;
+import de.waterdu.atlantis.util.java.ReflectionUtils;
 import net.minecraft.world.level.block.Blocks;
 
 import java.lang.reflect.Field;
@@ -60,14 +60,13 @@ public class NumericalFieldUI implements Page {
                 .build();
     }
 
-    @SneakyThrows
     @Override
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
         var o = this.instance != null ? this.instance : AquaGyms.CONFIG.get(this.clazz);
         
         buttons.collect(Button.builder()
                 .name("<yellow>" + this.name)
-                .loreLines("<gray>" + this.field.get(o))
+                .loreLines("<gray>" + ReflectionUtils.read(this.field, o))
                 .item(Blocks.YELLOW_STAINED_GLASS_PANE)
                 .index(13)
                 .build()
@@ -130,7 +129,6 @@ public class NumericalFieldUI implements Page {
         }
     }
 
-    @SneakyThrows
     private void modify(PlayerReference player, int slot) {
         var sign = slot > 12 ? 1 : -1;
         int modifier;
@@ -145,14 +143,14 @@ public class NumericalFieldUI implements Page {
         var o = this.instance != null ? this.instance : AquaGyms.CONFIG.get(this.clazz);
         var v = 0;
         if (this.field.getType().getSimpleName().equalsIgnoreCase("integer") || this.field.getType().getSimpleName().equalsIgnoreCase("int")) {
-            v = (int)this.field.get(o) + (modifier * sign);
-            this.field.set(o, v);
+            v = (int) ReflectionUtils.read(this.field, o) + (modifier * sign);
+            ReflectionUtils.write(this.field, o, v);
         } else if (this.field.getType().getSimpleName().equalsIgnoreCase("short")) {
-            v = (short)this.field.get(o) + (modifier * sign);
-            this.field.set(o, (short)v);
+            v = (short) ReflectionUtils.read(this.field, o) + (modifier * sign);
+            ReflectionUtils.write(this.field, o, (short)v);
         } else if (this.field.getType().getSimpleName().equalsIgnoreCase("long")) {
-            v = (int)this.field.get(o) + (modifier * sign);
-            this.field.set(o, (long)v);
+            v = (int) ReflectionUtils.read(this.field, o) + (modifier * sign);
+            ReflectionUtils.write(this.field, o, (long)v);
         }
 
         AtlantisUI.open(player, new NumericalFieldUI(this));

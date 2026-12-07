@@ -3,6 +3,7 @@ package de.waterdu.aquagyms.editor.generic;
 import de.waterdu.aquagyms.AquaGyms;
 import de.waterdu.aquagyms.helper.Buttons;
 import de.waterdu.aquagyms.helper.PlayerHelper;
+import de.waterdu.atlantis.util.java.ReflectionUtils;
 import de.waterdu.atlantis.util.level.LocalPosition;
 import de.waterdu.atlantis.file.datatypes.Configuration;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
@@ -11,7 +12,6 @@ import de.waterdu.atlantis.ui.api.ButtonCollector;
 import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
-import lombok.SneakyThrows;
 import net.minecraft.world.level.block.Blocks;
 
 import java.lang.reflect.Field;
@@ -57,13 +57,12 @@ public class LocationFieldUI implements Page {
                 .build();
     }
 
-    @SneakyThrows
     @Override
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
         var o = this.instance != null ? this.instance : AquaGyms.CONFIG.get(this.clazz);
         
 
-        var pos = (LocalPosition)this.field.get(o);
+        var pos = (LocalPosition) ReflectionUtils.read(this.field, o);
 
         buttons.collect(Buttons.location(this.name, pos, 14));
 
@@ -87,10 +86,9 @@ public class LocationFieldUI implements Page {
         }
     }
 
-    @SneakyThrows
     private void setPosition(PlayerReference player, LocalPosition position) {
         var o = this.instance != null ? this.instance : AquaGyms.CONFIG.get(this.clazz);
-        this.field.set(o, position);
+        ReflectionUtils.write(this.field, o, position);
         AtlantisUI.open(player, new LocationFieldUI(this));
     }
 }

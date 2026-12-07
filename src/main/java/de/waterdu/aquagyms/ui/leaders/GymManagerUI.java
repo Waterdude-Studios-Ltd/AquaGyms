@@ -36,7 +36,7 @@ public class GymManagerUI implements Page {
     public PageOptions options(PlayerReference player) {
         return PageOptions.builder()
                 .inventoryHidden(true)
-                .rows(Config.settings().getManageGymsScreenRows())
+                .rows(Config.settings().manageGymsScreenRows())
                 .title(Config.format("management"))
                 .build();
     }
@@ -81,10 +81,10 @@ public class GymManagerUI implements Page {
         buttons.collect(Buttons.nextPage(size + 8).sync().onClick(click -> AtlantisUI.open(player, new GymManagerUI(this.page + 1, this.count))));
 
         buttons.collect(Button.builder()
-                .name(Config.format("gymsAllOpenClosed").prepend(Config.settings().getGymsOpenButtonColour()))
+                .name(Config.format("gymsAllOpenClosed").prepend(Config.settings().gymsOpenButtonColour()))
                 .loreLines(TextHelper.START + Config.format("gymsAllOpenDesc"))
                 .loreLines(TextHelper.START + Config.format("gymsAllClosedDesc"))
-                .item(Config.settings().getGymsOpenButtonItem())
+                .item(Config.settings().gymsOpenButtonItem())
                 .index(size + 4)
                 .sync()
                 .onClick(click -> this.setAllOpen(player, click))

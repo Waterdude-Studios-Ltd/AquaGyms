@@ -1,21 +1,15 @@
 package de.waterdu.aquagyms.gym.structures.data;
 
 import de.waterdu.aquagyms.file.Player;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
 
 import java.util.UUID;
 
-@Setter
-@Getter
-@NoArgsConstructor
-@AllArgsConstructor
 public class LastFought {
 
     public UUID player;
     public long time;
+
+    public LastFought() {}
 
     public LastFought(Player player) {
         this.player = player.getUUID();
@@ -23,6 +17,14 @@ public class LastFought {
     }
 
     public boolean expired(GymData data) {
-        return System.currentTimeMillis() >= this.time + data.getCooldown();
+        return System.currentTimeMillis() >= this.time + data.cooldown();
+    }
+
+    public UUID player() {
+        return this.player;
+    }
+
+    public long time() {
+        return this.time;
     }
 }

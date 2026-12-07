@@ -13,7 +13,6 @@ import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
 import de.waterdu.atlantis.util.java.ReflectionUtils;
-import lombok.SneakyThrows;
 import net.minecraft.world.level.block.Blocks;
 
 public class TeamFieldUI implements Page {
@@ -48,11 +47,10 @@ public class TeamFieldUI implements Page {
                 .build();
     }
 
-    @SneakyThrows
     @Override
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
         var i = 0;
-        for (var pokemon : this.instance.getPokemon()) {
+        for (var pokemon : this.instance.pokemon()) {
             var slot = i++;
             buttons.collect(this.getButtonForPokemon(pokemon, slot).sync().onClick(click -> this.removePokemon(player, slot, click)));
         }

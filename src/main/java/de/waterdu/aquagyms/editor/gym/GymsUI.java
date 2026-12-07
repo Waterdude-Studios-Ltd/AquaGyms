@@ -26,13 +26,13 @@ public class GymsUI implements GatedPage {
 
     public GymsUI() {
         this.gyms = new ArrayList<>(AquaGyms.CONFIG.all(Gym.class));
-        this.gyms.sort(Comparator.comparing(Gym::getWeight));
+        this.gyms.sort(Comparator.comparing(Gym::weight));
         this.page = 0;
     }
 
     public GymsUI(int page) {
         this.gyms = new ArrayList<>(AquaGyms.CONFIG.all(Gym.class));
-        this.gyms.sort(Comparator.comparing(Gym::getWeight));
+        this.gyms.sort(Comparator.comparing(Gym::weight));
         this.page = page;
     }
 

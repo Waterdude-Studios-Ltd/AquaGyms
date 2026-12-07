@@ -4,11 +4,9 @@ import de.waterdu.aquagyms.gym.GymResult;
 import de.waterdu.aquagyms.gym.structures.data.GymData;
 import de.waterdu.atlantis.mod.impl.common.event.EventPayload;
 import de.waterdu.atlantis.util.config.Key;
-import lombok.Getter;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 
-@Getter
 public class EndBattleEvent implements EventPayload {
 
     /** The {@link ServerPlayer} who is the challenger. */

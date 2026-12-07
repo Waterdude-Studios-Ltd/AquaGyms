@@ -4,24 +4,25 @@ import de.waterdu.atlantis.mod.Mods;
 import de.waterdu.atlantis.mod.wrapper.pokemon.pokemon.UPokemon;
 import de.waterdu.atlantis.mod.wrapper.pokemon.pokemon.properties.USpecies;
 import de.waterdu.atlantis.util.item.ItemUtils;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
 
 import java.util.Locale;
 import java.util.Optional;
 
-@Getter
-@Setter
-@NoArgsConstructor
-@AllArgsConstructor
 public class SpeciesAG implements Cloneable {
 
     private String species;
     private String ability = "";
     private String form = "";
     private String heldItem = "";
+
+    public SpeciesAG() {}
+
+    public SpeciesAG(String species, String ability, String form, String heldItem) {
+        this.species = species;
+        this.ability = ability;
+        this.form = form;
+        this.heldItem = heldItem;
+    }
 
     public SpeciesAG(String species) {
         this.species = species;
@@ -54,5 +55,21 @@ public class SpeciesAG implements Cloneable {
 
     public SpeciesAG clone() throws CloneNotSupportedException {
         return new SpeciesAG(this.species, this.ability, this.form, this.heldItem);
+    }
+
+    public String species() {
+        return this.species;
+    }
+
+    public String ability() {
+        return this.ability;
+    }
+
+    public String form() {
+        return this.form;
+    }
+
+    public String heldItem() {
+        return this.heldItem;
     }
 }

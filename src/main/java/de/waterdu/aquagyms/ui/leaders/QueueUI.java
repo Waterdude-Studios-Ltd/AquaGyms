@@ -107,7 +107,7 @@ public class QueueUI implements Page {
                 MessageUtils.send(Config.neutral("cancelledChallengeByLeader", player.name(), this.challenge.getGymData().getVenueName()), challenger);
             }
 
-            AquaGyms.QUEUE.cancelChallenges(this.challenge.getChallenger());
+            AquaGyms.QUEUE.cancelChallenges(this.challenge.challenger());
             AtlantisUI.open(player, new QueueUI(player));
         } else {
             var gp = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
@@ -132,7 +132,7 @@ public class QueueUI implements Page {
         if (click.style().isShift()) {
             var challenger = data.getPlayerEntity();
             if (challenger != null) {
-                MessageUtils.send(Config.neutral("removedFromQueue", player.name(), data.getData().getVenueName()), challenger);
+                MessageUtils.send(Config.neutral("removedFromQueue", player.name(), data.data().getVenueName()), challenger);
             }
         } else {
             if (this.challenge != null) {
@@ -141,17 +141,17 @@ public class QueueUI implements Page {
                     MessageUtils.send(Config.neutral("cancelledChallengeByLeader", player.name(), this.challenge.getGymData().getVenueName()), challenger);
                 }
 
-                AquaGyms.QUEUE.cancelChallenges(this.challenge.getChallenger());
+                AquaGyms.QUEUE.cancelChallenges(this.challenge.challenger());
             }
 
-            AquaGyms.QUEUE.addChallenge(new Challenge(player.uuid(), player.name(), data.getData().getID(),
-                    data.getPlayer(), data.getName()));
-            for (var rc : data.getData().getChallengeCommandsPlayer()) {
-                CommandExecutor.run(rc, false, AquaGyms.CONFIG.get(Player.class, data.getPlayer()).getNow(null), data.getData(), player.entityDirect());
+            AquaGyms.QUEUE.addChallenge(new Challenge(player.uuid(), player.name(), data.data().getID(),
+                    data.player(), data.name()));
+            for (var rc : data.data().challengeCommandsPlayer()) {
+                CommandExecutor.run(rc, false, AquaGyms.CONFIG.get(Player.class, data.player()).getNow(null), data.data(), player.entityDirect());
             }
         }
 
-        AquaGyms.QUEUE.removeFromQueue(data.getPlayer());
+        AquaGyms.QUEUE.removeFromQueue(data.player());
         AtlantisUI.open(player, new QueueUI(player));
     }
 }

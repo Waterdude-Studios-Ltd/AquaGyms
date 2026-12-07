@@ -59,7 +59,7 @@ public class EliteFourUI implements Page {
                             .name(Config.format("joinQueue").prepend("<dark_gray>"))
                             .loreLines(TextHelper.START + Config.format("cannotQueueE41"))
                             .loreLines(TextHelper.START + Config.format("cannotQueueE42"))
-                            .item(Config.settings().getNoQueueButtonItem().newStack())
+                            .item(Config.settings().noQueueButtonItem().newStack())
                             .index(10)
                             .sync()
                             .onClick(click -> this.joinQueue(player))
@@ -70,7 +70,7 @@ public class EliteFourUI implements Page {
                         buttons.collect(Button.builder()
                                 .name(Config.format("joinQueue").prepend("<green>"))
                                 .loreLines(TextHelper.START + Config.format("playerBattle"))
-                                .item(Config.settings().getJoinQueueButtonItem().newStack())
+                                .item(Config.settings().joinQueueButtonItem().newStack())
                                 .index(10)
                                 .sync()
                                 .onClick(click -> this.joinQueue(player))
@@ -81,7 +81,7 @@ public class EliteFourUI implements Page {
                             buttons.collect(Button.builder()
                                     .name(Config.format("joinQueue").prepend("<green>"))
                                     .loreLines(TextHelper.START + Config.format("npcBattle"))
-                                    .item(Config.settings().getJoinQueueButtonItem().newStack())
+                                    .item(Config.settings().joinQueueButtonItem().newStack())
                                     .index(10)
                                     .sync()
                                     .onClick(click -> this.joinQueue(player))
@@ -91,7 +91,7 @@ public class EliteFourUI implements Page {
                             buttons.collect(Button.builder()
                                     .name(Config.format("joinQueue").prepend("<dark_gray>"))
                                     .loreLines(TextHelper.START + (this.ordinal == 4 ? Config.format("noChampOnline") : Config.format("noE4Online")))
-                                    .item(Config.settings().getNoQueueButtonItem().newStack())
+                                    .item(Config.settings().noQueueButtonItem().newStack())
                                     .index(10)
                                     .sync()
                                     .onClick(click -> this.joinQueue(player))
@@ -105,7 +105,7 @@ public class EliteFourUI implements Page {
                         .name(Config.format("joinQueue").prepend("<dark_gray>"))
                         .loreLines(TextHelper.START + Config.format("cooldown"))
                         .loreLines(TextHelper.START + TimeHelper.millisecondsToHoursAndMinutes(cooldown))
-                        .item(Config.settings().getNoQueueButtonItem().newStack())
+                        .item(Config.settings().noQueueButtonItem().newStack())
                         .index(10)
                         .sync()
                         .onClick(click -> this.joinQueue(player))
@@ -116,7 +116,7 @@ public class EliteFourUI implements Page {
             buttons.collect(Button.builder()
                     .name(Config.format("joinQueue").prepend("<dark_gray>"))
                     .loreLines(this.data.getRequirementsLore(true))
-                    .item(Config.settings().getNoQueueButtonItem().newStack())
+                    .item(Config.settings().noQueueButtonItem().newStack())
                     .index(10)
                     .sync()
                     .onClick(click -> this.joinQueue(player))
@@ -146,7 +146,7 @@ public class EliteFourUI implements Page {
         );
 
         var checkpointStr = new StringBuilder();
-        for (var checkpoint : this.eliteFour.getCheckpoints()) {
+        for (var checkpoint : this.eliteFour.checkpoints()) {
             if (checkpointStr.length() != 0) {
                 checkpointStr.append(TextHelper.NEWLINE);
             }
@@ -154,9 +154,9 @@ public class EliteFourUI implements Page {
         }
 
         buttons.collect(Button.builder()
-                .name(Config.format("checkpoints").prepend(Config.settings().getE4CheckpointButtonColour()))
+                .name(Config.format("checkpoints").prepend(Config.settings().e4CheckpointButtonColour()))
                 .loreLines(TextHelper.START + (checkpointStr.length() == 0 ? Config.format("noCheckpoints").prepend("<red>") : checkpointStr))
-                .item(Config.settings().getE4CheckpointButtonItem().newStack())
+                .item(Config.settings().e4CheckpointButtonItem().newStack())
                 .index(13)
                 .build()
         );

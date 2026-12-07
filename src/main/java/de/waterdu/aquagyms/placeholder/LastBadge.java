@@ -1,11 +1,11 @@
 package de.waterdu.aquagyms.placeholder;
 
-import com.google.common.collect.Lists;
 import de.waterdu.aquagyms.file.Player;
 import de.waterdu.aquagyms.gym.rewards.Badge;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.server.level.ServerPlayer;
 
-import java.util.List;
 
 public class LastBadge extends AquaGymsExtension {
 
@@ -21,7 +21,7 @@ public class LastBadge extends AquaGymsExtension {
             return "-";
         }
         var badge = badges.get(badges.size() - 1);
-        return badge.getGymData().getBadgeNameFormatted().get();
+        return badge.gymData().getBadgeNameFormatted().get();
     }
 
     @Override
@@ -36,11 +36,11 @@ public class LastBadge extends AquaGymsExtension {
 
     @Override
     public List<String> description() {
-        return Lists.newArrayList("Gets the most recent badge obtained");
+        return new ArrayList<>(List.of("Gets the most recent badge obtained"));
     }
 
     @Override
     public List<String> examples() {
-        return Lists.newArrayList("%aquagyms_lastbadge%");
+        return new ArrayList<>(List.of("%aquagyms_lastbadge%"));
     }
 }

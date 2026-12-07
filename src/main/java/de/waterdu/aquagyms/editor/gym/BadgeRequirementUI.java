@@ -85,7 +85,7 @@ public class BadgeRequirementUI implements Page {
                     .loreLines(data.getItemLore())
                     .item(data.generateBadge())
                     .index(i)
-                    .effect(this.data.getRequirements().contains(data.getID()))
+                    .effect(this.data.requirements().contains(data.getID()))
                     .sync()
                     .onClick(click -> this.toggleRequirement(player, size, slot))
                     .build()
@@ -101,7 +101,7 @@ public class BadgeRequirementUI implements Page {
         }
 
         var data = this.allGyms.get(i);
-        if (this.data.getRequirements().contains(data.getID())) {
+        if (this.data.requirements().contains(data.getID())) {
             this.data.removeRequirement(data);
         } else {
             this.data.addRequirement(data);

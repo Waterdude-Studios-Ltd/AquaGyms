@@ -53,7 +53,7 @@ public class GymUI implements GatedPage {
     @Override
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
         var fields = Buttons.gated(player, this);
-        buttons.collect(fields.text("Gym Name", this.gym.getName(), 0)
+        buttons.collect(fields.text("Gym Name", this.gym.name(), 0)
                 .sync()
                 .onClick(click -> AquaGyms.TEXT_LISTENER.put(player, this.gym, this.field("name"), this))
         );
@@ -61,7 +61,7 @@ public class GymUI implements GatedPage {
                 .sync()
                 .onClick(click -> AquaGyms.TEXT_LISTENER.put(player, this.gym, this.field("scoreboardName"), this))
         );
-        buttons.collect(fields.colour("Gym Colour", this.gym.getColour(), 2)
+        buttons.collect(fields.colour("Gym Colour", this.gym.colour(), 2)
                 .sync()
                 .onClick(click -> AtlantisUI.open(player, new ColorFieldUI("Gym Colour", this, this.gym, this.field("colour"))))
         );
@@ -70,27 +70,27 @@ public class GymUI implements GatedPage {
                 .onClick(click -> AtlantisUI.open(player, new TypingsUI("Gym Typings", this, this.gym)))
         );
         buttons.collect(fields.category("Gym Category", this.gym.getCategoryObject(), 4).sync().onClick(click -> this.cycleCategory(player)));
-        buttons.collect(fields.number("Gym Weight", this.gym.getWeight(), 5)
+        buttons.collect(fields.number("Gym Weight", this.gym.weight(), 5)
                 .sync()
                 .onClick(click -> AtlantisUI.open(player, new NumericalFieldUI("Gym Weight", this, this.gym, this.field("weight"), 1, 2, 3)))
         );
-        buttons.collect(fields.location("Leader Position", this.gym.getLeaderPosition(), 6)
+        buttons.collect(fields.location("Leader Position", this.gym.leaderPosition(), 6)
                 .sync()
                 .onClick(click -> AtlantisUI.open(player, new LocationFieldUI("Leader Position", this, this.gym, this.field("leaderPosition"))))
         );
-        buttons.collect(fields.location("Challenger Position", this.gym.getChallengerPosition(), 7)
+        buttons.collect(fields.location("Challenger Position", this.gym.challengerPosition(), 7)
                 .sync()
                 .onClick(click -> AtlantisUI.open(player, new LocationFieldUI("Challenger Position", this, this.gym, this.field("challengerPosition"))))
         );
-        buttons.collect(fields.submenu("Dimension", this.gym.getDimension().key().location().toString(), 8)
+        buttons.collect(fields.submenu("Dimension", this.gym.dimension().key().location().toString(), 8)
                 .sync()
                 .onClick(click -> AquaGyms.TEXT_LISTENER.put(player, this.gym, this.field("dimension"), this))
         );
-        buttons.collect(fields.location("Warp Position", this.gym.getWarpPosition(), 9)
+        buttons.collect(fields.location("Warp Position", this.gym.warpPosition(), 9)
                 .sync()
                 .onClick(click -> AtlantisUI.open(player, new LocationFieldUI("Warp Position", this, this.gym, this.field("warpPosition"))))
         );
-        buttons.collect(fields.submenu("Spectator Positions", "Count: " + this.gym.getSpectatorPositions().size(), 10)
+        buttons.collect(fields.submenu("Spectator Positions", "Count: " + this.gym.spectatorPositions().size(), 10)
                 .sync()
                 .onClick(click -> AtlantisUI.open(player, new SpectatorsUI("Spectator Positions", this, this.gym, this.field("spectatorPositions"))))
         );
@@ -124,7 +124,7 @@ public class GymUI implements GatedPage {
         var categories = config.categories;
         var currentIndex = categories.indexOf(this.gym.getCategoryObject());
         var nextIndex = currentIndex == -1 || currentIndex == categories.size() - 1 ? 0 : currentIndex + 1;
-        this.gym.setCategoryID(categories.get(nextIndex).getUuid());
+        this.gym.setCategoryID(categories.get(nextIndex).uuid());
         AtlantisUI.open(player, new GymUI(this));
     }
 
@@ -165,13 +165,13 @@ public class GymUI implements GatedPage {
     }
 
     private String getAllowedDifficulties() {
-        if (this.gym.getAllowedDifficultyIDs().isEmpty()) {
+        if (this.gym.allowedDifficultyIDs().isEmpty()) {
             return "All";
         }
         var broken = false;
         var config = Config.settings();
         var builder = new StringBuilder();
-        for (var uuid : this.gym.getAllowedDifficultyIDs()) {
+        for (var uuid : this.gym.allowedDifficultyIDs()) {
             var difficulty = config.getGymDifficulty(uuid);
             if (difficulty == null) {
                 broken = true;
@@ -183,7 +183,7 @@ public class GymUI implements GatedPage {
             builder.append(difficulty.getFormattedName());
         }
         if (broken) {
-            this.gym.getAllowedDifficultyIDs().clear();
+            this.gym.allowedDifficultyIDs().clear();
             return "All";
         }
         return builder.toString();

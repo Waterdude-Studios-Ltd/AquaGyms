@@ -38,7 +38,7 @@ public class GymsUI implements Page {
         this.category = category;
         this.gyms = gyms;
         this.page = page;
-        this.gyms.sort(Comparator.comparing(Gym::getWeight));
+        this.gyms.sort(Comparator.comparing(Gym::weight));
     }
 
     @Override
@@ -46,7 +46,7 @@ public class GymsUI implements Page {
         return PageOptions.builder()
                 .title(Config.format("gymsUI", this.category.getNameNoFormatting(), this.page + 1))
                 .inventoryHidden(true)
-                .rows(Config.settings().getGymScreenRows())
+                .rows(Config.settings().gymScreenRows())
                 .build();
     }
 
@@ -89,16 +89,16 @@ public class GymsUI implements Page {
         }
 
         buttons.collect(Button.builder()
-                .name(Config.format("prevPage").prepend(Config.settings().getLeftRightButtonColour()))
-                .item(Config.settings().getLeftButtonItem().newStack())
+                .name(Config.format("prevPage").prepend(Config.settings().leftRightButtonColour()))
+                .item(Config.settings().leftButtonItem().newStack())
                 .index(settings.prevPageGymsIndex)
                 .sync()
                 .onClick(click -> AtlantisUI.open(player, new GymsUI(this.category, this.gyms, this.page - 1, player)))
                 .build()
         );
         buttons.collect(Button.builder()
-                .name(Config.format("nextPage").prepend(Config.settings().getLeftRightButtonColour()))
-                .item(Config.settings().getRightButtonItem().newStack())
+                .name(Config.format("nextPage").prepend(Config.settings().leftRightButtonColour()))
+                .item(Config.settings().rightButtonItem().newStack())
                 .index(settings.nextPageGymsIndex)
                 .sync()
                 .onClick(click -> AtlantisUI.open(player, new GymsUI(this.category, this.gyms, this.page + 1, player)))

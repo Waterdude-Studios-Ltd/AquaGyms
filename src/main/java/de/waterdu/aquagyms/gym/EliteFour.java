@@ -1,6 +1,5 @@
 package de.waterdu.aquagyms.gym;
 
-import com.google.common.collect.Lists;
 import de.waterdu.aquagyms.AquaGyms;
 import de.waterdu.aquagyms.file.Player;
 import de.waterdu.aquagyms.file.Settings;
@@ -24,24 +23,19 @@ import de.waterdu.atlantis.util.item.PokemonItems;
 import de.waterdu.atlantis.util.level.ConfigurableLevel;
 import de.waterdu.atlantis.util.text.MessageUtils;
 import de.waterdu.atlantis.util.text.Text;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
-@Setter
-@Getter
-@NoArgsConstructor
 @FileBackedObject(mod = AquaGyms.ID, path = "e4s")
 public class EliteFour implements Data {
 
@@ -50,30 +44,32 @@ public class EliteFour implements Data {
 
     public UUID id = UUID.randomUUID();
     public Text name;
-    public List<List<TypeHelper>> types = Lists.newArrayList();
+    public List<List<TypeHelper>> types = new ArrayList<>();
     public int category;
     public UUID categoryID;
     public int weight = 0;
     public ConfigurableItemStack displayItem = PokemonItems.shared("thunder_stone", "minecraft:lightning_rod");
     public String colour = "<aqua>";
     public Set<Integer> checkpoints = new HashSet<>();
-    public List<Integer> allowedDifficulties = Lists.newArrayList();
-    public List<UUID> allowedDifficultyIDs = Lists.newArrayList();
+    public List<Integer> allowedDifficulties = new ArrayList<>();
+    public List<UUID> allowedDifficultyIDs = new ArrayList<>();
     public boolean permanentNPCs = false;
     public boolean useLeaderNPCs = true;
     public boolean virtualPokemon = true;
     public ConfigurableLevel dimension;
     public LocalPosition warpPosition = null;
 
-    public List<GymDataE4> eliteFourData = Lists.newArrayList();
-    public List<GymDataChampion> championData = Lists.newArrayList();
+    public List<GymDataE4> eliteFourData = new ArrayList<>();
+    public List<GymDataChampion> championData = new ArrayList<>();
+
+    public EliteFour() {}
 
     public EliteFour(String name, ServerPlayer player) {
         this();
         this.name = Text.of(name);
-        this.categoryID = Config.settings().getFirstCategory().getUuid();
+        this.categoryID = Config.settings().getFirstCategory().uuid();
         this.checkpoints.add(1);
-        for (var difficulty : Config.settings().getE4Difficulties()) {
+        for (var difficulty : Config.settings().e4Difficulties()) {
             this.allowedDifficultyIDs.add(difficulty.getUuid());
             for (var i = 0; i < 4; i++) {
                 var gymData = new GymDataE4(this, difficulty, i, player);
@@ -83,13 +79,13 @@ public class EliteFour implements Data {
             this.championData.add(gymData2);
         }
         this.dimension = player == null ? ConfigurableLevel.of(Level.OVERWORLD) : ConfigurableLevel.of(player.serverLevel());
-        this.types.add(Lists.newArrayList());
+        this.types.add(new ArrayList<>());
         this.types.get(0).add(TypeHelper.Fire);
-        this.types.add(Lists.newArrayList());
+        this.types.add(new ArrayList<>());
         this.types.get(1).add(TypeHelper.Water);
-        this.types.add(Lists.newArrayList());
+        this.types.add(new ArrayList<>());
         this.types.get(2).add(TypeHelper.Grass);
-        this.types.add(Lists.newArrayList());
+        this.types.add(new ArrayList<>());
         this.types.get(3).add(TypeHelper.Electric);
     }
 
@@ -101,11 +97,11 @@ public class EliteFour implements Data {
             pd.send(Config.negative("inE4Challenge"));
             return false;
         }
-        if (pd.getActiveE4Position() > ordinal) {
+        if (pd.activeE4Position() > ordinal) {
             pd.send(Config.negative("wrongE4MemberPast"));
             return false;
         }
-        if (pd.getActiveE4Position() < ordinal || (!pd.hasActiveE4Challenge() && ordinal > 0)) {
+        if (pd.activeE4Position() < ordinal || (!pd.hasActiveE4Challenge() && ordinal > 0)) {
             pd.send(Config.negative("wrongE4MemberFuture"));
             return false;
         }
@@ -127,11 +123,11 @@ public class EliteFour implements Data {
     public boolean isInUse(int ordinal) {
         if (ordinal < 4) {
             for (var data : this.eliteFourData) {
-                if (data.getOrdinal() == ordinal) {
-                    if (data.getData().isNPCInBattle()) {
+                if (data.ordinal() == ordinal) {
+                    if (data.data().isNPCInBattle()) {
                         return true;
                     } else if (!this.hasPermanentNPCs()) {
-                        for (var leader : data.getData().getLeaders()) {
+                        for (var leader : data.data().leaders()) {
                             var leaderPlayer = leader.getPlayer();
                             if (leaderPlayer != null && Mods.pokemon().isInBattle(leaderPlayer)) {
                                 return true;
@@ -142,10 +138,10 @@ public class EliteFour implements Data {
             }
         } else {
             for (var data : this.championData) {
-                if (data.getData().isNPCInBattle()) {
+                if (data.data().isNPCInBattle()) {
                     return true;
                 } else if (!this.hasPermanentNPCs()) {
-                    for (var leader : data.getData().getLeaders()) {
+                    for (var leader : data.data().leaders()) {
                         var leaderPlayer = leader.getPlayer();
                         if (leaderPlayer != null && Mods.pokemon().isInBattle(leaderPlayer)) {
                             return true;
@@ -160,7 +156,7 @@ public class EliteFour implements Data {
     public Category getCategoryObject() {
         var config = Config.settings();
         if (this.categoryID == null) {
-            this.categoryID = config.getCategories().get(this.category).getUuid();
+            this.categoryID = config.categories().get(this.category).uuid();
         }
         return Config.settings().getCategory(this.categoryID);
     }
@@ -263,8 +259,8 @@ public class EliteFour implements Data {
     }
 
     public GymDataE4 getDataEliteFour(UUID difficulty, int ordinal) {
-        for (var data : this.getEliteFourData()) {
-            if (data.getData().getDifficulty().getUuid().equals(difficulty) && data.getOrdinal() == ordinal) {
+        for (var data : this.eliteFourData()) {
+            if (data.data().getDifficulty().getUuid().equals(difficulty) && data.ordinal() == ordinal) {
                 return data;
             }
         }
@@ -288,9 +284,9 @@ public class EliteFour implements Data {
 
     public GymData getInternalData(UUID difficulty, int ordinal) {
         if (ordinal == 4) {
-            return this.getDataChampion(difficulty).getData();
+            return this.getDataChampion(difficulty).data();
         }
-        return this.getDataEliteFour(difficulty, ordinal).getData();
+        return this.getDataEliteFour(difficulty, ordinal).data();
     }
 
     public GymData getInternalData(Difficulty difficulty, int ordinal) {
@@ -298,8 +294,8 @@ public class EliteFour implements Data {
     }
 
     public GymDataChampion getDataChampion(UUID difficulty) {
-        for (var data : this.getChampionData()) {
-            if (data.getData().getDifficulty().getUuid().equals(difficulty)) {
+        for (var data : this.championData()) {
+            if (data.data().getDifficulty().getUuid().equals(difficulty)) {
                 return data;
             }
         }
@@ -317,7 +313,7 @@ public class EliteFour implements Data {
             case 2:
             case 3:
                 for (var gymDataE4 : this.eliteFourData) {
-                    if (gymDataE4.getOrdinal() == ordinal) {
+                    if (gymDataE4.ordinal() == ordinal) {
                         gymDataE4.setLeaderPosition(position);
                     }
                 }
@@ -337,7 +333,7 @@ public class EliteFour implements Data {
             case 2:
             case 3:
                 for (var gymDataE4 : this.eliteFourData) {
-                    if (gymDataE4.getOrdinal() == ordinal) {
+                    if (gymDataE4.ordinal() == ordinal) {
                         gymDataE4.setChallengerPosition(position);
                     }
                 }
@@ -357,14 +353,14 @@ public class EliteFour implements Data {
             case 2:
             case 3:
                 for (var gymDataE4 : this.eliteFourData) {
-                    if (gymDataE4.getOrdinal() == ordinal) {
-                        gymDataE4.getSpectatorPositions().add(position);
+                    if (gymDataE4.ordinal() == ordinal) {
+                        gymDataE4.spectatorPositions().add(position);
                     }
                 }
                 break;
             case 4:
                 for (var gymDataChampion : this.championData) {
-                    gymDataChampion.getSpectatorPositions().add(position);
+                    gymDataChampion.spectatorPositions().add(position);
                 }
                 break;
         }
@@ -377,14 +373,14 @@ public class EliteFour implements Data {
             case 2:
             case 3:
                 for (var gymDataE4 : this.eliteFourData) {
-                    if (gymDataE4.getOrdinal() == ordinal) {
-                        gymDataE4.getSpectatorPositions().clear();
+                    if (gymDataE4.ordinal() == ordinal) {
+                        gymDataE4.spectatorPositions().clear();
                     }
                 }
                 break;
             case 4:
                 for (var gymDataChampion : this.championData) {
-                    gymDataChampion.getSpectatorPositions().clear();
+                    gymDataChampion.spectatorPositions().clear();
                 }
                 break;
         }
@@ -445,5 +441,85 @@ public class EliteFour implements Data {
     @Override
     public String toString() {
         return this.defaultToString();
+    }
+
+    public UUID id() {
+        return this.id;
+    }
+
+    public Text name() {
+        return this.name;
+    }
+
+    public List<List<TypeHelper>> types() {
+        return this.types;
+    }
+
+    public void setCategoryID(UUID categoryID) {
+        this.categoryID = categoryID;
+    }
+
+    public int weight() {
+        return this.weight;
+    }
+
+    public ConfigurableItemStack displayItem() {
+        return this.displayItem;
+    }
+
+    public String colour() {
+        return this.colour;
+    }
+
+    public Set<Integer> checkpoints() {
+        return this.checkpoints;
+    }
+
+    public List<Integer> allowedDifficulties() {
+        return this.allowedDifficulties;
+    }
+
+    public void setAllowedDifficulties(List<Integer> allowedDifficulties) {
+        this.allowedDifficulties = allowedDifficulties;
+    }
+
+    public List<UUID> allowedDifficultyIDs() {
+        return this.allowedDifficultyIDs;
+    }
+
+    public boolean isPermanentNPCs() {
+        return this.permanentNPCs;
+    }
+
+    public void setPermanentNPCs(boolean permanentNPCs) {
+        this.permanentNPCs = permanentNPCs;
+    }
+
+    public boolean isUseLeaderNPCs() {
+        return this.useLeaderNPCs;
+    }
+
+    public void setUseLeaderNPCs(boolean useLeaderNPCs) {
+        this.useLeaderNPCs = useLeaderNPCs;
+    }
+
+    public boolean isVirtualPokemon() {
+        return this.virtualPokemon;
+    }
+
+    public void setVirtualPokemon(boolean virtualPokemon) {
+        this.virtualPokemon = virtualPokemon;
+    }
+
+    public ConfigurableLevel dimension() {
+        return this.dimension;
+    }
+
+    public List<GymDataE4> eliteFourData() {
+        return this.eliteFourData;
+    }
+
+    public List<GymDataChampion> championData() {
+        return this.championData;
     }
 }

@@ -108,7 +108,7 @@ public class TeamManagerUI implements Page {
             index++;
         }
 
-        for (var k = 0; k < this.data.getTeamSize(); k++) {
+        for (var k = 0; k < this.data.teamSize(); k++) {
             var index3 = 39 + k + (k > 2 ? 6 : 0);
             var teamIndex = k;
             var pokemon = this.team[k];
@@ -196,9 +196,9 @@ public class TeamManagerUI implements Page {
 
         if (playerData.isOpen(this.data)) {
             buttons.collect(Button.builder()
-                    .name(Config.format("gymsOpen").prepend(Config.settings().getGymsOpenButtonColour()))
+                    .name(Config.format("gymsOpen").prepend(Config.settings().gymsOpenButtonColour()))
                     .loreLines(TextHelper.START + Config.format("gymsOpenDesc"))
-                    .item(Config.settings().getGymsOpenButtonItem())
+                    .item(Config.settings().gymsOpenButtonItem())
                     .index(size + 3)
                     .sync()
                     .onClick(click -> this.toggleOpen(player))
@@ -206,9 +206,9 @@ public class TeamManagerUI implements Page {
             );
         } else {
             buttons.collect(Button.builder()
-                    .name(Config.format("gymsClosed").prepend(Config.settings().getGymsClosedButtonColour()))
+                    .name(Config.format("gymsClosed").prepend(Config.settings().gymsClosedButtonColour()))
                     .loreLines(TextHelper.START + Config.format("gymsClosedDesc"))
-                    .item(Config.settings().getGymsClosedButtonItem())
+                    .item(Config.settings().gymsClosedButtonItem())
                     .index(size + 3)
                     .sync()
                     .onClick(click -> this.toggleOpen(player))
@@ -227,10 +227,10 @@ public class TeamManagerUI implements Page {
     }
 
     private List<UPokemon<?>> validPokemon(PlayerReference player) {
-        var rules = this.data.getBattleRulesPlayer();
+        var rules = this.data.battleRulesPlayer();
         var candidates = new ArrayList<UPokemon<?>>();
         if (this.virtual) {
-            for (var data : this.data.getTeam().getPokemon()) {
+            for (var data : this.data.team().pokemon()) {
                 try {
                     candidates.add(data.create(this.data));
                 } catch (PokemonImportException e) {
@@ -255,11 +255,11 @@ public class TeamManagerUI implements Page {
         for (var elementalType : pokemon.types()) {
             var type = TypeHelper.getElementForType(elementalType);
             if (parent instanceof Gym gym) {
-                if (gym.getTypes().contains(type) || gym.getTypes().isEmpty() || !this.data.isEnforceTyping()) {
+                if (gym.types().contains(type) || gym.types().isEmpty() || !this.data.isEnforceTyping()) {
                     return true;
                 }
             } else if (parent instanceof GymDataE4 gde4) {
-                var e4Types = gde4.getParent().getTypes().get(gde4.getOrdinal());
+                var e4Types = gde4.getParent().types().get(gde4.ordinal());
                 if (e4Types.contains(type) || e4Types.isEmpty() || !this.data.isEnforceTyping()) {
                     return true;
                 }
@@ -272,7 +272,7 @@ public class TeamManagerUI implements Page {
 
     private boolean isLocked(Player leader) {
         if (this.virtual) {
-            return this.data.getTeam().isLocked() || this.data.isCopyBaseTeam();
+            return this.data.team().isLocked() || this.data.isCopyBaseTeam();
         }
         return this.data.getLeaderPlayerObject(leader).getTeam().isLocked();
     }
@@ -315,7 +315,7 @@ public class TeamManagerUI implements Page {
             return;
         }
 
-        if (index < this.data.getTeamSize()) {
+        if (index < this.data.teamSize()) {
             this.team[index] = null;
             AtlantisUI.open(player, this);
         }
@@ -341,7 +341,7 @@ public class TeamManagerUI implements Page {
 
     private void setPokemonOnTeam(UPokemon<?> pokemon) {
         var set = false;
-        for (var t = 0; t < this.data.getTeamSize(); t++) {
+        for (var t = 0; t < this.data.teamSize(); t++) {
             if (this.team[t] != null && this.key(this.team[t]).equals(this.key(pokemon))) {
                 this.team[t] = null;
                 set = true;
@@ -349,7 +349,7 @@ public class TeamManagerUI implements Page {
             }
         }
         if (!set) {
-            for (var t = 0; t < this.data.getTeamSize(); t++) {
+            for (var t = 0; t < this.data.teamSize(); t++) {
                 if (this.team[t] == null) {
                     this.team[t] = pokemon;
                     set = true;

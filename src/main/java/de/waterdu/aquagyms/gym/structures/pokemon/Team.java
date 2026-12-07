@@ -1,6 +1,5 @@
 package de.waterdu.aquagyms.gym.structures.pokemon;
 
-import com.google.common.collect.Lists;
 import de.waterdu.aquagyms.exceptions.PokemonImportException;
 import de.waterdu.aquagyms.gym.structures.data.GymData;
 import de.waterdu.atlantis.mod.Mods;
@@ -8,10 +7,6 @@ import de.waterdu.atlantis.mod.wrapper.pokemon.entity.UTrainer;
 import de.waterdu.atlantis.mod.wrapper.pokemon.pokemon.UPokemon;
 import de.waterdu.atlantis.trident.TridentLogger;
 import de.waterdu.atlantis.util.entity.PlayerReference;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
 
 import java.io.InputStream;
 import java.net.URI;
@@ -19,15 +14,13 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
-@Setter
-@Getter
-@NoArgsConstructor
-@AllArgsConstructor
 public class Team {
 
-    public List<PokemonData> pokemon = Lists.newArrayList();
+    public List<PokemonData> pokemon = new ArrayList<>();
     public String pokepaste = "";
     public boolean locked = false;
+
+    public Team() {}
 
     public Team(List<PokemonData> pokemon, boolean locked) {
         this.pokemon = pokemon;
@@ -48,7 +41,7 @@ public class Team {
     }
 
     public Team(Team copyTeam, Team copySettings) {
-        this.pokemon = Lists.newArrayList();
+        this.pokemon = new ArrayList<>();
         for (var data : copyTeam.pokemon) {
             this.pokemon.add(new PokemonData(data));
         }
@@ -91,7 +84,7 @@ public class Team {
     public List<UPokemon<?>> get(GymData data) throws PokemonImportException {
         var pokemon = new ArrayList<UPokemon<?>>();
         for (var pd : this.pokemon) {
-            if (pokemon.size() >= data.getTeamSize()) {
+            if (pokemon.size() >= data.teamSize()) {
                 break;
             }
             pokemon.add(pd.create(data));
@@ -114,5 +107,21 @@ public class Team {
 
     public boolean valid() {
         return !this.pokemon.isEmpty();
+    }
+
+    public List<PokemonData> pokemon() {
+        return this.pokemon;
+    }
+
+    public void setPokepaste(String pokepaste) {
+        this.pokepaste = pokepaste;
+    }
+
+    public boolean isLocked() {
+        return this.locked;
+    }
+
+    public void setLocked(boolean locked) {
+        this.locked = locked;
     }
 }

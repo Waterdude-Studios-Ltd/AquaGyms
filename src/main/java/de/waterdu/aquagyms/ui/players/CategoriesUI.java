@@ -26,7 +26,7 @@ public class CategoriesUI implements Page {
     public PageOptions options(PlayerReference player) {
         return PageOptions.builder()
                 .inventoryHidden(true)
-                .rows(Config.settings().getCategoryScreenRows())
+                .rows(Config.settings().categoryScreenRows())
                 .title(this.mode == Mode.GYM ? Config.format("gyms") : Config.format("eliteFours"))
                 .build();
     }
@@ -37,14 +37,14 @@ public class CategoriesUI implements Page {
 
         var settings = Config.settings();
 
-        for (var category : settings.getCategories()) {
-            if (category.getDisplayIndex() > -1) {
+        for (var category : settings.categories()) {
+            if (category.displayIndex() > -1) {
                 if ((this.mode == Mode.GYM && category.isGym()) || (this.mode == Mode.E4 && category.isE4())) {
-                    var slot = category.getDisplayIndex();
+                    var slot = category.displayIndex();
                     buttons.collect(Button.builder()
                             .name(category.getName())
                             .item(category.generateDisplayItem())
-                            .index(category.getDisplayIndex())
+                            .index(category.displayIndex())
                             .sync()
                             .onClick(click -> this.openCategory(player, slot))
                             .build()
@@ -53,7 +53,7 @@ public class CategoriesUI implements Page {
             }
         }
 
-        var i = settings.getCategoryPageGoBackIndex();
+        var i = settings.categoryPageGoBackIndex();
         if (i > -1) {
             buttons.collect(Button.builder()
                     .name(Config.format("back").prepend("<red>"))
@@ -67,8 +67,8 @@ public class CategoriesUI implements Page {
     }
 
     private void openCategory(PlayerReference player, int index) {
-        for (var category : Config.settings().getCategories()) {
-            if (category.getDisplayIndex() == index && ((this.mode == Mode.GYM && category.isGym()) || (this.mode == Mode.E4 && category.isE4()))) {
+        for (var category : Config.settings().categories()) {
+            if (category.displayIndex() == index && ((this.mode == Mode.GYM && category.isGym()) || (this.mode == Mode.E4 && category.isE4()))) {
                 AtlantisUI.open(player, this.mode == Mode.GYM ? new GymsUI(category, player) : new EliteFoursUI(category, player));
             }
         }

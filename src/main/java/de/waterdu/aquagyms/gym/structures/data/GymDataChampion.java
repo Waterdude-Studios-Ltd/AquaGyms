@@ -1,6 +1,5 @@
 package de.waterdu.aquagyms.gym.structures.data;
 
-import com.google.common.collect.Lists;
 import de.waterdu.aquagyms.AquaGyms;
 import de.waterdu.aquagyms.file.Player;
 import de.waterdu.aquagyms.gym.EliteFour;
@@ -11,19 +10,12 @@ import de.waterdu.atlantis.util.level.LocalPosition;
 import de.waterdu.atlantis.util.java.RandomUtils;
 import de.waterdu.atlantis.util.level.ConfigurableLevel;
 import de.waterdu.atlantis.util.text.Text;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 
-import java.util.List;
 
-@Setter
-@Getter
-@NoArgsConstructor
-@AllArgsConstructor
 public class GymDataChampion implements NPCGym {
 
     public GymData data;
@@ -31,8 +23,10 @@ public class GymDataChampion implements NPCGym {
     public LocalPosition leaderPosition;
     public LocalPosition challengerPosition;
     public ConfigurableLevel dimension;
-    public List<LocalPosition> spectatorPositions = Lists.newArrayList();
+    public List<LocalPosition> spectatorPositions = new ArrayList<>();
     public transient EliteFour eliteFour = null;
+
+    public GymDataChampion() {}
 
     public GymDataChampion(EliteFour eliteFour, Difficulty difficulty, ServerPlayer player) {
         this.eliteFour = eliteFour;
@@ -72,7 +66,7 @@ public class GymDataChampion implements NPCGym {
     public EliteFour getParent() {
         if (this.eliteFour == null) {
             for (var eliteFour : AquaGyms.CONFIG.all(EliteFour.class)) {
-                for (var championData : eliteFour.getChampionData()) {
+                for (var championData : eliteFour.championData()) {
                     if (this.equals(championData)) {
                         this.eliteFour = eliteFour;
                         return this.eliteFour;
@@ -85,12 +79,12 @@ public class GymDataChampion implements NPCGym {
 
     @Override
     public String getID() {
-        return this.getParent().getId().toString() + "-" + this.data.getDifficulty().getOrdinal(true) + "#C";
+        return this.getParent().id().toString() + "-" + this.data.getDifficulty().getOrdinal(true) + "#C";
     }
 
     @Override
-    public Text getName() {
-        return this.getParent().getName();
+    public Text name() {
+        return this.getParent().name();
     }
 
     @Override
@@ -100,7 +94,7 @@ public class GymDataChampion implements NPCGym {
 
     @Override
     public Text getQualifiedName() {
-        return Config.format("facility", this.getName().replace("_", " "), this.getFacilityName()).prepend(this.getParent().getColour());
+        return Config.format("facility", this.name().replace("_", " "), this.getFacilityName()).prepend(this.getParent().colour());
     }
 
     @Override
@@ -144,5 +138,41 @@ public class GymDataChampion implements NPCGym {
     @Override
     public void save() {
         AquaGyms.CONFIG.save(this.getParent());
+    }
+
+    public GymData data() {
+        return this.data;
+    }
+
+    public void setLeaderPosition(LocalPosition leaderPosition) {
+        this.leaderPosition = leaderPosition;
+    }
+
+    public void setChallengerPosition(LocalPosition challengerPosition) {
+        this.challengerPosition = challengerPosition;
+    }
+
+    @Override
+    public LocalPosition leaderPosition() {
+        return this.leaderPosition;
+    }
+
+    @Override
+    public LocalPosition challengerPosition() {
+        return this.challengerPosition;
+    }
+
+    @Override
+    public ConfigurableLevel dimension() {
+        return this.dimension;
+    }
+
+    @Override
+    public List<LocalPosition> spectatorPositions() {
+        return this.spectatorPositions;
+    }
+
+    public EliteFour eliteFour() {
+        return this.eliteFour;
     }
 }

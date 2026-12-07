@@ -38,14 +38,14 @@ public class EliteFoursUI implements Page {
         this.category = category;
         this.eliteFours = eliteFours;
         this.page = page;
-        this.eliteFours.sort(Comparator.comparing(EliteFour::getWeight));
+        this.eliteFours.sort(Comparator.comparing(EliteFour::weight));
     }
 
     @Override
     public PageOptions options(PlayerReference player) {
         return PageOptions.builder()
                 .inventoryHidden(true)
-                .rows(Config.settings().getE4ScreenRows())
+                .rows(Config.settings().e4ScreenRows())
                 .title(Config.format("e4sUI", this.category.getNameNoFormatting(), this.page + 1))
                 .build();
     }

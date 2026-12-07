@@ -53,14 +53,14 @@ public class DifficultyUI implements Page {
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
         var config = Config.settings();
         
-        var item = config.getRulesButtonItem().stack().getItem();
+        var item = config.rulesButtonItem().stack().getItem();
         if (item == null) {
             item = Items.BOOK;
         }
 
         if (this.selection == null) {
             var i = 0;
-            for (var difficulty : this.e4 ? config.getE4Difficulties() : config.getDifficulties()) {
+            for (var difficulty : this.e4 ? config.e4Difficulties() : config.difficulties()) {
                 var slot = i;
                 buttons.collect(Buttons.difficulty(difficulty, item, i++).sync().onClick(click -> this.openDifficulty(player, slot)));
             }
@@ -83,9 +83,9 @@ public class DifficultyUI implements Page {
                     .onClick(click -> AquaGyms.TEXT_LISTENER.put(player, this.selection, ReflectionUtils.declaredField(this.selection.getClass(), "name"), this))
                     .build()
             );
-            buttons.collect(Buttons.colourCycle(this.selection.getColor(), 11).sync().onClick(click -> this.cycleColour(player)));
+            buttons.collect(Buttons.colourCycle(this.selection.color(), 11).sync().onClick(click -> this.cycleColour(player)));
             buttons.collect(Button.builder()
-                    .name("<yellow>Wins for Reward: <gray>" + this.selection.getWinsForReward())
+                    .name("<yellow>Wins for Reward: <gray>" + this.selection.winsForReward())
                     .loreLines("<dark_gray>Left click +1")
                     .loreLines("<dark_gray>Shift click -1")
                     .item(Blocks.YELLOW_STAINED_GLASS_PANE)
@@ -97,7 +97,7 @@ public class DifficultyUI implements Page {
 
 
 
-            if (this.e4 ? config.getE4Difficulties().size() > 1 : config.getDifficulties().size() > 1) {
+            if (this.e4 ? config.e4Difficulties().size() > 1 : config.difficulties().size() > 1) {
                 buttons.collect(Buttons.deleteAndGoBack(15).sync().onClick(click -> this.delete(player, click)));
             } else {
                 buttons.collect(Button.builder()
@@ -116,7 +116,7 @@ public class DifficultyUI implements Page {
 
     private void openDifficulty(PlayerReference player, int index) {
         var config = Config.settings();
-        var difficulties = this.e4 ? config.getE4Difficulties() : config.getDifficulties();
+        var difficulties = this.e4 ? config.e4Difficulties() : config.difficulties();
         if (index >= 0 && index < difficulties.size()) {
             AtlantisUI.open(player, new DifficultyUI(this.page, this.e4, difficulties.get(index)));
         }
@@ -125,9 +125,9 @@ public class DifficultyUI implements Page {
     private void createDifficulty(PlayerReference player) {
         var config = Config.settings();
         if (this.e4) {
-            config.getE4Difficulties().add(new Difficulty("New Difficulty", "<white>"));
+            config.e4Difficulties().add(new Difficulty("New Difficulty", "<white>"));
         } else {
-            config.getDifficulties().add(new Difficulty("New Difficulty", "<white>"));
+            config.difficulties().add(new Difficulty("New Difficulty", "<white>"));
         }
 
         AquaGyms.CONFIG.save(Settings.class);
@@ -135,15 +135,15 @@ public class DifficultyUI implements Page {
     }
 
     private void cycleColour(PlayerReference player) {
-        this.selection.setColor(Colors.next(this.selection.getColor()));
+        this.selection.setColor(Colors.next(this.selection.color()));
         AtlantisUI.open(player, new DifficultyUI(this));
     }
 
     private void changeWinsForReward(PlayerReference player, Click click) {
         if (click.style().isNormal()) {
-            this.selection.setWinsForReward(this.selection.getWinsForReward() + 1);
+            this.selection.setWinsForReward(this.selection.winsForReward() + 1);
         } else if (click.style().isShift()) {
-            this.selection.setWinsForReward(this.selection.getWinsForReward() - 1);
+            this.selection.setWinsForReward(this.selection.winsForReward() - 1);
         }
 
         AtlantisUI.open(player, new DifficultyUI(this));
@@ -156,17 +156,17 @@ public class DifficultyUI implements Page {
 
         var config = Config.settings();
         if (this.e4) {
-            if (config.getE4Difficulties().size() <= 1) {
+            if (config.e4Difficulties().size() <= 1) {
                 return;
             }
 
-            config.getE4Difficulties().remove(this.selection);
+            config.e4Difficulties().remove(this.selection);
         } else {
-            if (config.getDifficulties().size() <= 1) {
+            if (config.difficulties().size() <= 1) {
                 return;
             }
 
-            config.getDifficulties().remove(this.selection);
+            config.difficulties().remove(this.selection);
         }
 
         AquaGyms.CONFIG.save(Settings.class);

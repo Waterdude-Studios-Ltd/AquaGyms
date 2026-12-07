@@ -78,27 +78,27 @@ public class ConfigUI implements GatedPage {
                     .sync()
                     .onClick(click -> AtlantisUI.open(player, new CategoryUI(this.page, null)))
             );
-            buttons.collect(fields.number("Category UI Rows", config.getCategoryScreenRows(), i++)
+            buttons.collect(fields.number("Category UI Rows", config.categoryScreenRows(), i++)
                     .sync()
                     .onClick(click -> AtlantisUI.open(player, new NumericalFieldUI("Category UI Rows", this,
                             Settings.class, ReflectionUtils.declaredField(Settings.class, "categoryScreenRows"), 1, 2, 3)))
             );
-            buttons.collect(fields.number("Gym UI Rows", config.getGymScreenRows(), i++)
+            buttons.collect(fields.number("Gym UI Rows", config.gymScreenRows(), i++)
                     .sync()
                     .onClick(click -> AtlantisUI.open(player, new NumericalFieldUI("Gym UI Rows", this,
                             Settings.class, ReflectionUtils.declaredField(Settings.class, "gymScreenRows"), 1, 2, 3)))
             );
-            buttons.collect(fields.number("Badge UI Rows", config.getBadgeScreenRows(), i++)
+            buttons.collect(fields.number("Badge UI Rows", config.badgeScreenRows(), i++)
                     .sync()
                     .onClick(click -> AtlantisUI.open(player, new NumericalFieldUI("Badge UI Rows", this,
                             Settings.class, ReflectionUtils.declaredField(Settings.class, "badgeScreenRows"), 1, 2, 3)))
             );
-            buttons.collect(fields.number("Leader UI Rows", config.getLeadersScreenRows(), i++)
+            buttons.collect(fields.number("Leader UI Rows", config.leadersScreenRows(), i++)
                     .sync()
                     .onClick(click -> AtlantisUI.open(player, new NumericalFieldUI("Leader UI Rows", this,
                             Settings.class, ReflectionUtils.declaredField(Settings.class, "leadersScreenRows"), 1, 2, 3)))
             );
-            buttons.collect(fields.number("Manage Gym UI Rows", config.getManageGymsScreenRows(), i++)
+            buttons.collect(fields.number("Manage Gym UI Rows", config.manageGymsScreenRows(), i++)
                     .sync()
                     .onClick(click -> AtlantisUI.open(player, new NumericalFieldUI("Manage Gym UI Rows", this,
                             Settings.class, ReflectionUtils.declaredField(Settings.class, "manageGymsScreenRows"), 1, 2, 3)))
@@ -131,127 +131,127 @@ public class ConfigUI implements GatedPage {
                     .sync()
                     .onClick(click -> this.toggle(player, settings -> settings.announceGymOpenClose = !settings.announceGymOpenClose))
             );
-            buttons.collect(fields.number("Gym Open/Close Spam Until Kick", config.getGymOpenCloseSpamKick(), i++)
+            buttons.collect(fields.number("Gym Open/Close Spam Until Kick", config.gymOpenCloseSpamKick(), i++)
                     .sync()
                     .onClick(click -> AtlantisUI.open(player, new NumericalFieldUI("Gym Open/Close Spam Until Kick", this,
                             Settings.class, ReflectionUtils.declaredField(Settings.class, "gymOpenCloseSpamKick"), 1, 2, 3)))
             );
-            buttons.collect(this.getItemButton(player, "Previous Page Button", config.getLeftButtonItem(), i++)
+            buttons.collect(this.getItemButton(player, "Previous Page Button", config.leftButtonItem(), i++)
                     .sync()
                     .onClick(click -> AtlantisUI.open(player, new ItemFieldUI("Previous Page Button", this,
                             Settings.class, ReflectionUtils.declaredField(Settings.class, "leftButtonItem"))))
             );
-            buttons.collect(this.getItemButton(player, "Next Page Button", config.getRightButtonItem(), i++)
+            buttons.collect(this.getItemButton(player, "Next Page Button", config.rightButtonItem(), i++)
                     .sync()
                     .onClick(click -> AtlantisUI.open(player, new ItemFieldUI("Next Page Button", this,
                             Settings.class, ReflectionUtils.declaredField(Settings.class, "rightButtonItem"))))
             );
-            buttons.collect(fields.colour("Page Button Colour", config.getLeftRightButtonColour(), i++)
+            buttons.collect(fields.colour("Page Button Colour", config.leftRightButtonColour(), i++)
                     .sync()
                     .onClick(click -> AtlantisUI.open(player, new ColorFieldUI("Page Button Colour", this,
                             Settings.class, ReflectionUtils.declaredField(Settings.class, "leftRightButtonColour"))))
             );
-            buttons.collect(this.getItemButton(player, "Category Button", config.getCategoryButtonItem(), i++)
+            buttons.collect(this.getItemButton(player, "Category Button", config.categoryButtonItem(), i++)
                     .sync()
                     .onClick(click -> AtlantisUI.open(player, new ItemFieldUI("Category Button", this,
                             Settings.class, ReflectionUtils.declaredField(Settings.class, "categoryButtonItem"))))
             );
-            buttons.collect(fields.colour("Category Button Colour", config.getCategoryButtonColour(), i++)
+            buttons.collect(fields.colour("Category Button Colour", config.categoryButtonColour(), i++)
                     .sync()
                     .onClick(click -> AtlantisUI.open(player, new ColorFieldUI("Category Button Colour", this,
                             Settings.class, ReflectionUtils.declaredField(Settings.class, "categoryButtonColour"))))
             );
-            buttons.collect(fields.number("Category UI Back Button Index", config.getCategoryPageGoBackIndex(), i++)
+            buttons.collect(fields.number("Category UI Back Button Index", config.categoryPageGoBackIndex(), i++)
                     .sync()
                     .onClick(click -> AtlantisUI.open(player, new SlotFieldUI("Category UI Back Button Index", this,
                             Settings.class, ReflectionUtils.declaredField(Settings.class, "categoryPageGoBackIndex"))))
             );
-            buttons.collect(this.getItemButton(player, "Rules Button", config.getRulesButtonItem(), i++)
+            buttons.collect(this.getItemButton(player, "Rules Button", config.rulesButtonItem(), i++)
                     .sync()
                     .onClick(click -> AtlantisUI.open(player, new ItemFieldUI("Rules Button", this,
                             Settings.class, ReflectionUtils.declaredField(Settings.class, "rulesButtonItem"))))
             );
-            buttons.collect(this.getItemButton(player, "Warp Button", config.getWarpButtonItem(), i++)
+            buttons.collect(this.getItemButton(player, "Warp Button", config.warpButtonItem(), i++)
                     .sync()
                     .onClick(click -> AtlantisUI.open(player, new ItemFieldUI("Warp Button", this,
                             Settings.class, ReflectionUtils.declaredField(Settings.class, "warpButtonItem"))))
             );
-            buttons.collect(this.getItemButton(player, "Can't Warp Button", config.getCantWarpButtonItem(), i++)
+            buttons.collect(this.getItemButton(player, "Can't Warp Button", config.cantWarpButtonItem(), i++)
                     .sync()
                     .onClick(click -> AtlantisUI.open(player, new ItemFieldUI("Can't Warp Button", this,
                             Settings.class, ReflectionUtils.declaredField(Settings.class, "cantWarpButtonItem"))))
             );
-            buttons.collect(this.getItemButton(player, "Join Queue Button", config.getJoinQueueButtonItem(), i++)
+            buttons.collect(this.getItemButton(player, "Join Queue Button", config.joinQueueButtonItem(), i++)
                     .sync()
                     .onClick(click -> AtlantisUI.open(player, new ItemFieldUI("Join Queue Button", this,
                             Settings.class, ReflectionUtils.declaredField(Settings.class, "joinQueueButtonItem"))))
             );
-            buttons.collect(this.getItemButton(player, "Can't Queue Button", config.getNoQueueButtonItem(), i++)
+            buttons.collect(this.getItemButton(player, "Can't Queue Button", config.noQueueButtonItem(), i++)
                     .sync()
                     .onClick(click -> AtlantisUI.open(player, new ItemFieldUI("Can't Queue Button", this,
                             Settings.class, ReflectionUtils.declaredField(Settings.class, "noQueueButtonItem"))))
             );
-            buttons.collect(this.getItemButton(player, "Leave Queue Button", config.getLeaveQueueButtonItem(), i++)
+            buttons.collect(this.getItemButton(player, "Leave Queue Button", config.leaveQueueButtonItem(), i++)
                     .sync()
                     .onClick(click -> AtlantisUI.open(player, new ItemFieldUI("Leave Queue Button", this,
                             Settings.class, ReflectionUtils.declaredField(Settings.class, "leaveQueueButtonItem"))))
             );
-            buttons.collect(this.getItemButton(player, "Already Defeated Button", config.getAlreadyDefeatedButtonItem(), i++)
+            buttons.collect(this.getItemButton(player, "Already Defeated Button", config.alreadyDefeatedButtonItem(), i++)
                     .sync()
                     .onClick(click -> AtlantisUI.open(player, new ItemFieldUI("Already Defeated Button", this,
                             Settings.class, ReflectionUtils.declaredField(Settings.class, "alreadyDefeatedButtonItem"))))
             );
-            buttons.collect(this.getItemButton(player, "Gyms Button", config.getGymsButtonItem(), i++)
+            buttons.collect(this.getItemButton(player, "Gyms Button", config.gymsButtonItem(), i++)
                     .sync()
                     .onClick(click -> AtlantisUI.open(player, new ItemFieldUI("Gyms Button", this,
                             Settings.class, ReflectionUtils.declaredField(Settings.class, "gymsButtonItem"))))
             );
-            buttons.collect(fields.colour("Gyms Button Colour", config.getGymsButtonColour(), i++)
+            buttons.collect(fields.colour("Gyms Button Colour", config.gymsButtonColour(), i++)
                     .sync()
                     .onClick(click -> AtlantisUI.open(player, new ColorFieldUI("Gyms Button Colour", this,
                             Settings.class, ReflectionUtils.declaredField(Settings.class, "gymsButtonColour"))))
             );
-            buttons.collect(this.getItemButton(player, "Elite Fours Button", config.getE4ButtonItem(), i++)
+            buttons.collect(this.getItemButton(player, "Elite Fours Button", config.e4ButtonItem(), i++)
                     .sync()
                     .onClick(click -> AtlantisUI.open(player, new ItemFieldUI("Elite Fours Button", this,
                             Settings.class, ReflectionUtils.declaredField(Settings.class, "e4ButtonItem"))))
             );
-            buttons.collect(fields.colour("Elite Fours Button Colour", config.getE4ButtonColour(), i++)
+            buttons.collect(fields.colour("Elite Fours Button Colour", config.e4ButtonColour(), i++)
                     .sync()
                     .onClick(click -> AtlantisUI.open(player, new ColorFieldUI("Elite Fours Button Colour", this,
                             Settings.class, ReflectionUtils.declaredField(Settings.class, "e4ButtonColour"))))
             );
-            buttons.collect(this.getItemButton(player, "Elite Four Checkpoint Button", config.getE4CheckpointButtonItem(), i++)
+            buttons.collect(this.getItemButton(player, "Elite Four Checkpoint Button", config.e4CheckpointButtonItem(), i++)
                     .sync()
                     .onClick(click -> AtlantisUI.open(player, new ItemFieldUI("Elite Four Checkpoint Button", this,
                             Settings.class, ReflectionUtils.declaredField(Settings.class, "e4CheckpointButtonItem"))))
             );
-            buttons.collect(fields.colour("Elite Four Checkpoint Button Colour", config.getE4CheckpointButtonColour(), i++)
+            buttons.collect(fields.colour("Elite Four Checkpoint Button Colour", config.e4CheckpointButtonColour(), i++)
                     .sync()
                     .onClick(click -> AtlantisUI.open(player, new ColorFieldUI("Elite Four Checkpoint Button Colour", this,
                             Settings.class, ReflectionUtils.declaredField(Settings.class, "e4CheckpointButtonColour"))))
             );
-            buttons.collect(this.getItemButton(player, "Open Gyms Button", config.getGymsOpenButtonItem(), i++)
+            buttons.collect(this.getItemButton(player, "Open Gyms Button", config.gymsOpenButtonItem(), i++)
                     .sync()
                     .onClick(click -> AtlantisUI.open(player, new ItemFieldUI("Open Gyms Button", this,
                             Settings.class, ReflectionUtils.declaredField(Settings.class, "gymsOpenButtonItem"))))
             );
-            buttons.collect(fields.colour("Open Gyms Button Colour", config.getGymsOpenButtonColour(), i++)
+            buttons.collect(fields.colour("Open Gyms Button Colour", config.gymsOpenButtonColour(), i++)
                     .sync()
                     .onClick(click -> AtlantisUI.open(player, new ColorFieldUI("Open Gyms Button Colour", this,
                             Settings.class, ReflectionUtils.declaredField(Settings.class, "gymsOpenButtonColour"))))
             );
-            buttons.collect(this.getItemButton(player, "Close Gyms Button", config.getGymsClosedButtonItem(), i++)
+            buttons.collect(this.getItemButton(player, "Close Gyms Button", config.gymsClosedButtonItem(), i++)
                     .sync()
                     .onClick(click -> AtlantisUI.open(player, new ItemFieldUI("Close Gyms Button", this,
                             Settings.class, ReflectionUtils.declaredField(Settings.class, "gymsClosedButtonItem"))))
             );
-            buttons.collect(fields.colour("Close Gyms Button Colour", config.getGymsClosedButtonColour(), i++)
+            buttons.collect(fields.colour("Close Gyms Button Colour", config.gymsClosedButtonColour(), i++)
                     .sync()
                     .onClick(click -> AtlantisUI.open(player, new ColorFieldUI("Close Gyms Button Colour", this,
                             Settings.class, ReflectionUtils.declaredField(Settings.class, "gymsClosedButtonColour"))))
             );
-            buttons.collect(fields.number("Queue Check Interval (ticks)", config.getQueueCheckInterval(), i++)
+            buttons.collect(fields.number("Queue Check Interval (ticks)", config.queueCheckInterval(), i++)
                     .sync()
                     .onClick(click -> AtlantisUI.open(player, new NumericalFieldUI("Queue Check Interval (ticks)", this,
                             Settings.class, ReflectionUtils.declaredField(Settings.class, "queueCheckInterval"), 20, 40, 60)))
@@ -261,12 +261,12 @@ public class ConfigUI implements GatedPage {
                     .onClick(click -> AtlantisUI.open(player, new NumericalFieldUI("Queue Teleport Delay (milliseconds)", this,
                             Settings.class, ReflectionUtils.declaredField(Settings.class, "queueTeleportDelay"), 500, 1000, 2000)))
             );
-            buttons.collect(fields.number("Champion Validation Interval (ticks)", config.getChampionValidationInterval(), i++)
+            buttons.collect(fields.number("Champion Validation Interval (ticks)", config.championValidationInterval(), i++)
                     .sync()
                     .onClick(click -> AtlantisUI.open(player, new NumericalFieldUI("Champion Validation Interval (ticks)", this,
                             Settings.class, ReflectionUtils.declaredField(Settings.class, "championValidationInterval"), 200, 600, 1200)))
             );
-            buttons.collect(fields.number("Team Select Time (seconds)", config.getTeamSelectTime(), i++)
+            buttons.collect(fields.number("Team Select Time (seconds)", config.teamSelectTime(), i++)
                     .sync()
                     .onClick(click -> AtlantisUI.open(player, new NumericalFieldUI("Team Select Time (seconds)", this,
                             Settings.class, ReflectionUtils.declaredField(Settings.class, "teamSelectTime"), 5, 10, 20)))
@@ -274,22 +274,22 @@ public class ConfigUI implements GatedPage {
             
             buttons.collect(Buttons.editorNextPage(53).sync().onClick(click -> AtlantisUI.open(player, new ConfigUI(1))));
         } else if (this.page == 1) {
-            buttons.collect(fields.number("Turn Time (seconds)", config.getTurnTime(), i++)
+            buttons.collect(fields.number("Turn Time (seconds)", config.turnTime(), i++)
                     .sync()
                     .onClick(click -> AtlantisUI.open(player, new NumericalFieldUI("Turn Time (seconds)", this,
                             Settings.class, ReflectionUtils.declaredField(Settings.class, "turnTime"), 5, 10, 20)))
             );
-            buttons.collect(fields.number("Champion Inactivity Demote Time (hours)", config.getChampionNoLoginDemoteHours(), i++)
+            buttons.collect(fields.number("Champion Inactivity Demote Time (hours)", config.championNoLoginDemoteHours(), i++)
                     .sync()
                     .onClick(click -> AtlantisUI.open(player, new NumericalFieldUI("Champion Inactivity Demote Time (hours)", this,
                             Settings.class, ReflectionUtils.declaredField(Settings.class, "championNoLoginDemoteHours"), 1, 4, 12)))
             );
-            buttons.collect(fields.number("Gym Leader Reward Interval (hours)", config.getRewardIntervalHours(), i++)
+            buttons.collect(fields.number("Gym Leader Reward Interval (hours)", config.rewardIntervalHours(), i++)
                     .sync()
                     .onClick(click -> AtlantisUI.open(player, new NumericalFieldUI("Gym Leader Reward Interval (hours)", this,
                             Settings.class, ReflectionUtils.declaredField(Settings.class, "rewardIntervalHours"), 1, 4, 12)))
             );
-            buttons.collect(fields.number("Gym Leader Reward Count", config.getWeightedRewardsCount(), i++)
+            buttons.collect(fields.number("Gym Leader Reward Count", config.weightedRewardsCount(), i++)
                     .sync()
                     .onClick(click -> AtlantisUI.open(player, new NumericalFieldUI("Gym Leader Reward Count", this,
                             Settings.class, ReflectionUtils.declaredField(Settings.class, "weightedRewardsCount"), 1, 2, 3)))
@@ -298,7 +298,7 @@ public class ConfigUI implements GatedPage {
                     .sync()
                     .onClick(click -> AtlantisUI.open(player, new RewardsUI(this, Config.settings().highestWinPercentageRewards)))
             );
-            buttons.collect(fields.number("Gym Leader Reward Win Minimum", config.getWinPercentageMatchMinimum(), i++)
+            buttons.collect(fields.number("Gym Leader Reward Win Minimum", config.winPercentageMatchMinimum(), i++)
                     .sync()
                     .onClick(click -> AtlantisUI.open(player, new NumericalFieldUI("Gym Leader Reward Win Minimum", this,
                             Settings.class, ReflectionUtils.declaredField(Settings.class, "winPercentageMatchMinimum"), 1, 2, 3)))
@@ -359,7 +359,7 @@ public class ConfigUI implements GatedPage {
                     .sync()
                     .onClick(click -> this.toggle(player, settings -> settings.giveLeaderRewards = !settings.giveLeaderRewards))
             );
-            buttons.collect(fields.number("Challenge Expiry Time (seconds)", config.getChallengeExpiryTime(), i++)
+            buttons.collect(fields.number("Challenge Expiry Time (seconds)", config.challengeExpiryTime(), i++)
                     .sync()
                     .onClick(click -> AtlantisUI.open(player, new NumericalFieldUI("Challenge Expiry Time (seconds)", this,
                             Settings.class, ReflectionUtils.declaredField(Settings.class, "challengeExpiryTime"), 1, 5, 10)))
@@ -372,7 +372,7 @@ public class ConfigUI implements GatedPage {
                     .sync()
                     .onClick(click -> this.toggle(player, settings -> settings.allowIllegalStats = !settings.allowIllegalStats))
             );
-            buttons.collect(this.getItemButton(player, "Go Back Button", config.getGoBackButton(), i++)
+            buttons.collect(this.getItemButton(player, "Go Back Button", config.goBackButton(), i++)
                     .sync()
                     .onClick(click -> AtlantisUI.open(player, new ItemFieldUI("Go Back Button", this,
                             Settings.class, ReflectionUtils.declaredField(Settings.class, "goBackButton"))))
@@ -445,7 +445,7 @@ public class ConfigUI implements GatedPage {
                     .sync()
                     .onClick(click -> this.toggle(player, settings -> settings.allowEndBattle = !settings.allowEndBattle))
             );
-            buttons.collect(fields.number("E4 UI Rows", config.getE4ScreenRows(), i++)
+            buttons.collect(fields.number("E4 UI Rows", config.e4ScreenRows(), i++)
                     .sync()
                     .onClick(click -> AtlantisUI.open(player, new NumericalFieldUI("E4 UI Rows", this,
                             Settings.class, ReflectionUtils.declaredField(Settings.class, "e4ScreenRows"), 1, 2, 3)))

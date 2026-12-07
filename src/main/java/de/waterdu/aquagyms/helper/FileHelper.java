@@ -26,62 +26,62 @@ public class FileHelper {
         AquaGyms.CONFIG.enqueue(() -> {
             try {
                 var config = Config.settings();
-                for (var difficulty : config.getDifficulties()) {
+                for (var difficulty : config.difficulties()) {
                     if (difficulty.getUuid() == null) {
                         difficulty.setUuid(UUID.randomUUID());
                     }
                 }
 
-                for (var difficulty : config.getE4Difficulties()) {
+                for (var difficulty : config.e4Difficulties()) {
                     if (difficulty.getUuid() == null) {
                         difficulty.setUuid(UUID.randomUUID());
                     }
                 }
 
-                for (var category : config.getCategories()) {
-                    if (category.getUuid() == null) {
+                for (var category : config.categories()) {
+                    if (category.uuid() == null) {
                         category.setUuid(UUID.randomUUID());
                     }
                 }
 
                 for (var gym : AquaGyms.CONFIG.all(Gym.class)) {
                     gym.getCategoryObject();
-                    for (var difficulty : config.getDifficulties()) {
+                    for (var difficulty : config.difficulties()) {
                         var data = gym.getData(difficulty);
                         if (data != null) {
                             data.getDifficulty();
                         }
-                        if (gym.getAllowedDifficultyIDs().isEmpty() || gym.getAllowedDifficultyIDs().contains(difficulty.getUuid())) {
+                        if (gym.allowedDifficultyIDs().isEmpty() || gym.allowedDifficultyIDs().contains(difficulty.getUuid())) {
                             if (data == null) {
-                                gym.getGymData().add(new GymData(difficulty, gym));
+                                gym.gymData().add(new GymData(difficulty, gym));
                             }
                         }
                     }
 
-                    if (gym.getAllowedDifficulties() != null && !gym.getAllowedDifficulties().isEmpty()) {
-                        for (int difficulty : gym.getAllowedDifficulties()) {
-                            gym.allowedDifficultyIDs.add(config.getDifficulties().get(difficulty).getUuid());
+                    if (gym.allowedDifficulties() != null && !gym.allowedDifficulties().isEmpty()) {
+                        for (int difficulty : gym.allowedDifficulties()) {
+                            gym.allowedDifficultyIDs.add(config.difficulties().get(difficulty).getUuid());
                         }
                         gym.setAllowedDifficulties(null);
                     }
 
-                    if (!gym.getAllowedDifficultyIDs().isEmpty()) {
-                        gym.getGymData().removeIf(data -> !gym.getAllowedDifficultyIDs().contains(data.getDifficulty().getUuid()));
+                    if (!gym.allowedDifficultyIDs().isEmpty()) {
+                        gym.gymData().removeIf(data -> !gym.allowedDifficultyIDs().contains(data.getDifficulty().getUuid()));
                     }
                 }
 
                 for (var e4 : AquaGyms.CONFIG.all(EliteFour.class)) {
                     e4.getCategoryObject();
-                    for (var gde4 : e4.getEliteFourData()) {
-                        gde4.getData().getDifficulty();
+                    for (var gde4 : e4.eliteFourData()) {
+                        gde4.data().getDifficulty();
                     }
-                    for (var gdc : e4.getChampionData()) {
-                        gdc.getData().getDifficulty();
+                    for (var gdc : e4.championData()) {
+                        gdc.data().getDifficulty();
                     }
 
-                    if (e4.getAllowedDifficulties() != null && !e4.getAllowedDifficulties().isEmpty()) {
-                        for (int difficulty : e4.getAllowedDifficulties()) {
-                            e4.allowedDifficultyIDs.add(config.getE4Difficulties().get(difficulty).getUuid());
+                    if (e4.allowedDifficulties() != null && !e4.allowedDifficulties().isEmpty()) {
+                        for (int difficulty : e4.allowedDifficulties()) {
+                            e4.allowedDifficultyIDs.add(config.e4Difficulties().get(difficulty).getUuid());
                         }
                         e4.setAllowedDifficulties(null);
                     }

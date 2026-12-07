@@ -1,7 +1,5 @@
 package de.waterdu.aquagyms.gym.structures.data;
 
-import com.google.common.collect.Lists;
-import com.google.common.collect.Sets;
 import de.waterdu.aquagyms.AquaGyms;
 import de.waterdu.aquagyms.exceptions.PokemonImportException;
 import de.waterdu.aquagyms.file.Player;
@@ -31,24 +29,19 @@ import de.waterdu.atlantis.util.item.PokemonItems;
 import de.waterdu.atlantis.util.java.RandomUtils;
 import de.waterdu.atlantis.util.level.ConfigurableLevel;
 import de.waterdu.atlantis.util.text.Text;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
-@Setter
-@Getter
-@NoArgsConstructor
 public class GymData {
 
     public static final String GYM_ID = "GymID";
@@ -76,19 +69,19 @@ public class GymData {
     public ConfigurableItemStack badge = PokemonItems.pick("pixelmon:thunder_badge", null, "minecraft:gold_nugget");
     public Text badgeName = Text.of("&eThunder Badge");
     public int displayIndex = 0;
-    public List<String> requirements = Lists.newArrayList();
+    public List<String> requirements = new ArrayList<>();
     public int fee = 0;
     public int rebattleFee = 0;
     public boolean giveFeeToLeader = false;
-    public List<RewardCommand> challengeCommandsPlayer = Lists.newArrayList();
-    public List<RewardCommand> challengeCommandsNPC = Lists.newArrayList();
-    public List<RewardCommand> startCommandsPlayer = Lists.newArrayList();
-    public List<RewardCommand> startCommandsNPC = Lists.newArrayList();
-    public List<RewardCommand> playerWinCommandsPlayer = Lists.newArrayList();
-    public List<RewardCommand> playerWinCommandsNPC = Lists.newArrayList();
-    public List<RewardCommand> playerLoseCommandsPlayer = Lists.newArrayList();
-    public List<RewardCommand> playerLoseCommandsNPC = Lists.newArrayList();
-    public List<de.waterdu.aquagyms.gym.structures.data.Player> leaders = Lists.newArrayList();
+    public List<RewardCommand> challengeCommandsPlayer = new ArrayList<>();
+    public List<RewardCommand> challengeCommandsNPC = new ArrayList<>();
+    public List<RewardCommand> startCommandsPlayer = new ArrayList<>();
+    public List<RewardCommand> startCommandsNPC = new ArrayList<>();
+    public List<RewardCommand> playerWinCommandsPlayer = new ArrayList<>();
+    public List<RewardCommand> playerWinCommandsNPC = new ArrayList<>();
+    public List<RewardCommand> playerLoseCommandsPlayer = new ArrayList<>();
+    public List<RewardCommand> playerLoseCommandsNPC = new ArrayList<>();
+    public List<de.waterdu.aquagyms.gym.structures.data.Player> leaders = new ArrayList<>();
     public Set<LastFought> lastFought = new HashSet<>();
     public boolean teleportBack = true;
     public boolean meetRequirementsToWarp = false;
@@ -110,6 +103,8 @@ public class GymData {
     public transient Gym gym = null;
     public transient GymDataE4 e4 = null;
     public transient GymDataChampion champion = null;
+
+    public GymData() {}
 
     public GymData(Difficulty difficultyID, NPCGym parent) {
         this.difficultyID = difficultyID.getUuid();
@@ -151,11 +146,11 @@ public class GymData {
         this.badge = ConfigurableItemStack.of(data.badge.originalString());
         this.badgeName = data.badgeName.copy();
         this.displayIndex = data.displayIndex;
-        this.requirements = Lists.newArrayList(data.requirements);
+        this.requirements = new ArrayList<>(data.requirements);
         this.fee = data.fee;
         this.rebattleFee = data.rebattleFee;
         this.giveFeeToLeader = data.giveFeeToLeader;
-        this.challengeCommandsPlayer = Lists.newArrayList();
+        this.challengeCommandsPlayer = new ArrayList<>();
         for (var rc : data.challengeCommandsPlayer) {
             this.challengeCommandsPlayer.add(new RewardCommand(rc));
         }
@@ -180,8 +175,8 @@ public class GymData {
         for (var rc : data.playerLoseCommandsNPC) {
             this.playerLoseCommandsNPC.add(new RewardCommand(rc));
         }
-        this.leaders = Lists.newArrayList();
-        this.lastFought = Sets.newHashSet();
+        this.leaders = new ArrayList<>();
+        this.lastFought = new HashSet<>();
         this.teleportBack = data.teleportBack;
         this.meetRequirementsToWarp = data.meetRequirementsToWarp;
         this.npc = data.npc;
@@ -231,7 +226,7 @@ public class GymData {
         }
 
         for (var gym : AquaGyms.CONFIG.all(Gym.class)) {
-            for (var gymData : gym.getGymData()) {
+            for (var gymData : gym.gymData()) {
                 if (this.getUUID().equals(gymData.getUUID())) {
                     this.gym = gym;
                     return this.gym;
@@ -239,14 +234,14 @@ public class GymData {
             }
         }
         for (var eliteFour : AquaGyms.CONFIG.all(EliteFour.class)) {
-            for (var e4Data : eliteFour.getEliteFourData()) {
-                if (this.getUUID().equals(e4Data.getData().getUUID())) {
+            for (var e4Data : eliteFour.eliteFourData()) {
+                if (this.getUUID().equals(e4Data.data().getUUID())) {
                     this.e4 = e4Data;
                     return this.e4;
                 }
             }
-            for (var championData : eliteFour.getChampionData()) {
-                if (this.getUUID().equals(championData.getData().getUUID())) {
+            for (var championData : eliteFour.championData()) {
+                if (this.getUUID().equals(championData.data().getUUID())) {
                     this.champion = championData;
                     return this.champion;
                 }
@@ -263,16 +258,16 @@ public class GymData {
     public EliteFour getEliteFourIfPresent() {
         var parent = this.getParent();
         if (parent instanceof GymDataE4) {
-            return ((GymDataE4) parent).getEliteFour();
+            return ((GymDataE4) parent).eliteFour();
         } else if (parent instanceof GymDataChampion) {
-            return ((GymDataChampion) parent).getEliteFour();
+            return ((GymDataChampion) parent).eliteFour();
         } else {
             return null;
         }
     }
 
     public ConfigurableLevel getDimension() {
-        return this.getParent().getDimension();
+        return this.getParent().dimension();
     }
 
     public void addRequirement(GymData data) {
@@ -309,9 +304,9 @@ public class GymData {
         for (var iterator = this.lastFought.iterator(); iterator.hasNext();) {
             var lf = iterator.next();
             if (!lf.expired(this)) {
-                if (lf.getPlayer().equals(uuid)) {
+                if (lf.player().equals(uuid)) {
                     this.getParent().save();
-                    return (lf.getTime() + this.cooldown) - System.currentTimeMillis();
+                    return (lf.time() + this.cooldown) - System.currentTimeMillis();
                 }
             } else {
                 iterator.remove();
@@ -322,7 +317,7 @@ public class GymData {
     }
 
     public void clearCooldown(UUID uuid) {
-        this.lastFought.removeIf(lf -> lf.getPlayer().equals(uuid));
+        this.lastFought.removeIf(lf -> lf.player().equals(uuid));
     }
 
     public String getRequirementsLore(boolean start) {
@@ -369,18 +364,18 @@ public class GymData {
         var config = Config.settings();
         var parent = this.getParent();
         if (parent instanceof Gym) {
-            for (var difficulty : config.getDifficulties()) {
+            for (var difficulty : config.difficulties()) {
                 if (this.difficultyID == null) {
-                    this.difficultyID = config.getDifficulties().get(this.difficulty).getUuid();
+                    this.difficultyID = config.difficulties().get(this.difficulty).getUuid();
                 }
                 if (difficulty.getUuid().equals(this.difficultyID)) {
                     return difficulty;
                 }
             }
         } else {
-            for (var difficulty : config.getE4Difficulties()) {
+            for (var difficulty : config.e4Difficulties()) {
                 if (this.difficultyID == null) {
-                    this.difficultyID = config.getE4Difficulties().get(this.difficulty).getUuid();
+                    this.difficultyID = config.e4Difficulties().get(this.difficulty).getUuid();
                 }
                 if (difficulty.getUuid().equals(this.difficultyID)) {
                     return difficulty;
@@ -437,11 +432,11 @@ public class GymData {
                 .append(TextHelper.NEWLINE)
                 .append(Config.format("difficulty")).append(this.getDifficulty().getFormattedName())
                 .append(TextHelper.NEWLINE)
-                .append(Config.format("givenBy")).append("<white>").append(badge.getLeaderName())
+                .append(Config.format("givenBy")).append("<white>").append(badge.leaderName())
                 .append(TextHelper.NEWLINE)
-                .append(Config.format("obtained")).append("<white>").append(badge.getObtainedAtStr())
+                .append(Config.format("obtained")).append("<white>").append(badge.obtainedAtStr())
                 .append(TextHelper.NEWLINE)
-                .append(Config.format("teamUsed")).append("<white>").append(badge.getTeamUsed());
+                .append(Config.format("teamUsed")).append("<white>").append(badge.teamUsed());
     }
 
     public String getID() {
@@ -489,8 +484,8 @@ public class GymData {
     }
 
     public UTrainer<?> spawnNPC() {
-        var world = this.getParent().getDimension().getOrOverworld();
-        return this.spawnNPC(world, this.getParent().getLeaderPosition(), this.getNPCName());
+        var world = this.getParent().dimension().getOrOverworld();
+        return this.spawnNPC(world, this.getParent().leaderPosition(), this.getNPCName());
     }
 
     public UTrainer<?> spawnNPC(ServerLevel level, LocalPosition pos, Text name) {
@@ -509,7 +504,7 @@ public class GymData {
 
     public void updateNPC(UTrainer<?> trainer, Player challenger, boolean async) throws PokemonImportException {
         if (trainer == null) {
-            trainer = this.spawnNPC(this.getParent().getDimension().getOrOverworld(), this.getParent().getLeaderPosition(), this.getNPCName());
+            trainer = this.spawnNPC(this.getParent().dimension().getOrOverworld(), this.getParent().leaderPosition(), this.getNPCName());
             this.npc = trainer.entity().getUUID();
         }
         if (!this.leaders.isEmpty() && this.usePlayerTeams) {
@@ -570,7 +565,7 @@ public class GymData {
             player.addEliteFour(this);
         } else {
             for (var champion : this.leaders) {
-                var data = AquaGyms.CONFIG.get(Player.class, champion.getUuid()).getNow(null);
+                var data = AquaGyms.CONFIG.get(Player.class, champion.uuid()).getNow(null);
                 if (data != null) {
                     data.setChampion(null);
                 }
@@ -617,7 +612,7 @@ public class GymData {
 
     public boolean isLeader(Player player) {
         for (var p : this.leaders) {
-            if (p.getUuid().equals(player.getUUID())) {
+            if (p.uuid().equals(player.getUUID())) {
                 return true;
             }
         }
@@ -626,7 +621,7 @@ public class GymData {
 
     public boolean isLeader(UUID uuid) {
         for (var p : this.leaders) {
-            if (p.getUuid().equals(uuid)) {
+            if (p.uuid().equals(uuid)) {
                 return true;
             }
         }
@@ -639,7 +634,7 @@ public class GymData {
 
     public de.waterdu.aquagyms.gym.structures.data.Player getLeaderPlayerObject(UUID uuid) {
         for (var player : this.leaders) {
-            if (player.getUuid().equals(uuid)) {
+            if (player.uuid().equals(uuid)) {
                 return player;
             }
         }
@@ -648,7 +643,7 @@ public class GymData {
 
     public de.waterdu.aquagyms.gym.structures.data.Player getLeaderPlayerObject(String name) {
         for (var player : this.leaders) {
-            if (player.getName().equalsIgnoreCase(name)) {
+            if (player.name().equalsIgnoreCase(name)) {
                 return player;
             }
         }
@@ -656,9 +651,9 @@ public class GymData {
     }
 
     public List<String> getStringListOfLeaderNames() {
-        List<String> names = Lists.newArrayList();
+        List<String> names = new ArrayList<>();
         for (var p : this.leaders) {
-            names.add(p.getName());
+            names.add(p.name());
         }
         return names;
     }
@@ -685,5 +680,197 @@ public class GymData {
 
     public UUID getUUID() {
         return this.uniqueID;
+    }
+
+    public UUID difficultyID() {
+        return this.difficultyID;
+    }
+
+    public void setDifficultyID(UUID difficultyID) {
+        this.difficultyID = difficultyID;
+    }
+
+    public int minLevel() {
+        return this.minLevel;
+    }
+
+    public int levelCap() {
+        return this.levelCap;
+    }
+
+    public int teamSize() {
+        return this.teamSize;
+    }
+
+    public UBattleFormat format() {
+        return this.format;
+    }
+
+    public boolean isRaiseToLevelCap() {
+        return this.raiseToLevelCap;
+    }
+
+    public boolean isRaiseToLevelCapLeadersOnly() {
+        return this.raiseToLevelCapLeadersOnly;
+    }
+
+    public boolean isPreviewTeams() {
+        return this.previewTeams;
+    }
+
+    public String ai() {
+        return this.ai;
+    }
+
+    public Team team() {
+        return this.team;
+    }
+
+    public void setTeam(Team team) {
+        this.team = team;
+    }
+
+    public boolean isCopyBaseTeam() {
+        return this.copyBaseTeam;
+    }
+
+    public boolean isUsePlayerTeams() {
+        return this.usePlayerTeams;
+    }
+
+    public String bossMode() {
+        return this.bossMode;
+    }
+
+    public BattleRulesAG battleRulesPlayer() {
+        return this.battleRulesPlayer;
+    }
+
+    public void setBattleRulesPlayer(BattleRulesAG battleRulesPlayer) {
+        this.battleRulesPlayer = battleRulesPlayer;
+    }
+
+    public BattleRulesAG battleRulesNPC() {
+        return this.battleRulesNPC;
+    }
+
+    public void setBattleRulesNPC(BattleRulesAG battleRulesNPC) {
+        this.battleRulesNPC = battleRulesNPC;
+    }
+
+    public boolean isEnforceTyping() {
+        return this.enforceTyping;
+    }
+
+    public int cooldown() {
+        return this.cooldown;
+    }
+
+    public ConfigurableItemStack badge() {
+        return this.badge;
+    }
+
+    public int displayIndex() {
+        return this.displayIndex;
+    }
+
+    public List<String> requirements() {
+        return this.requirements;
+    }
+
+    public int fee() {
+        return this.fee;
+    }
+
+    public int rebattleFee() {
+        return this.rebattleFee;
+    }
+
+    public List<RewardCommand> challengeCommandsPlayer() {
+        return this.challengeCommandsPlayer;
+    }
+
+    public List<RewardCommand> challengeCommandsNPC() {
+        return this.challengeCommandsNPC;
+    }
+
+    public List<RewardCommand> startCommandsPlayer() {
+        return this.startCommandsPlayer;
+    }
+
+    public List<RewardCommand> startCommandsNPC() {
+        return this.startCommandsNPC;
+    }
+
+    public List<RewardCommand> playerWinCommandsPlayer() {
+        return this.playerWinCommandsPlayer;
+    }
+
+    public List<RewardCommand> playerWinCommandsNPC() {
+        return this.playerWinCommandsNPC;
+    }
+
+    public List<RewardCommand> playerLoseCommandsPlayer() {
+        return this.playerLoseCommandsPlayer;
+    }
+
+    public List<RewardCommand> playerLoseCommandsNPC() {
+        return this.playerLoseCommandsNPC;
+    }
+
+    public List<de.waterdu.aquagyms.gym.structures.data.Player> leaders() {
+        return this.leaders;
+    }
+
+    public Set<LastFought> lastFought() {
+        return this.lastFought;
+    }
+
+    public boolean isTeleportBack() {
+        return this.teleportBack;
+    }
+
+    public boolean isMeetRequirementsToWarp() {
+        return this.meetRequirementsToWarp;
+    }
+
+    public UUID npc() {
+        return this.npc;
+    }
+
+    public void setNpc(UUID npc) {
+        this.npc = npc;
+    }
+
+    public Text greeting() {
+        return this.greeting;
+    }
+
+    public Text winMessage() {
+        return this.winMessage;
+    }
+
+    public Text loseMessage() {
+        return this.loseMessage;
+    }
+
+    public String skin() {
+        return this.skin;
+    }
+
+    public String battleGimmick() {
+        return this.battleGimmick;
+    }
+
+    public boolean isMaxPP() {
+        return this.maxPP;
+    }
+
+    public GymStats stats() {
+        return this.stats;
+    }
+
+    public Gym gym() {
+        return this.gym;
     }
 }

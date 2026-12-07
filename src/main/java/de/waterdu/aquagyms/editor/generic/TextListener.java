@@ -18,10 +18,10 @@ import de.waterdu.atlantis.mod.wrapper.modloader.event.UEvent;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.util.entity.PlayerReference;
+import de.waterdu.atlantis.util.java.ReflectionUtils;
 import de.waterdu.atlantis.util.level.ConfigurableLevel;
 import de.waterdu.atlantis.util.text.MessageUtils;
 import de.waterdu.atlantis.util.text.Text;
-import lombok.SneakyThrows;
 import net.minecraft.world.InteractionResult;
 import org.apache.commons.lang3.StringUtils;
 
@@ -56,7 +56,7 @@ public class TextListener {
     public void put(PlayerReference player, Object instance, Page page, RewardCommand rc) {
         this.map.put(player.uuid(), new TextField(instance, page, rc));
         AtlantisUI.open(player, null);
-        if (rc.getCommand() == null) {
+        if (rc.command() == null) {
             MessageUtils.send(Config.format("prefixNeutral").append("First, type the command. Do not use /. @p is the player placeholder:"), player);
         }
     }
@@ -134,7 +134,6 @@ public class TextListener {
             this.leader = true;
         }
 
-        @SneakyThrows
         public void apply(PlayerReference player, String text) {
             if (this.leader) {
                 var data = (GymData) this.instance;
@@ -149,15 +148,15 @@ public class TextListener {
                 text = text.substring(0, text.length() - 1) + " ";
             }
             if (this.rc != null) {
-                if (this.rc.getCommand() == null) {
+                if (this.rc.command() == null) {
                     this.rc.setCommand(text);
                     AquaGyms.TEXT_LISTENER.put(player, this.instance, this.page, this.rc);
                     MessageUtils.send(Config.format("prefixNeutral").append("Next, type the message:"), player);
-                } else if (this.rc.getMessage() == null) {
+                } else if (this.rc.message() == null) {
                     this.rc.setMessage(Text.of(text));
                     AquaGyms.TEXT_LISTENER.put(player, this.instance, this.page, this.rc);
                     MessageUtils.send(Config.format("prefixNeutral").append("Next, type the description:"), player);
-                } else if (this.rc.getDescriptor() == null) {
+                } else if (this.rc.descriptor() == null) {
                     this.rc.setDescriptor(Text.of(text));
                     AquaGyms.TEXT_LISTENER.put(player, this.instance, this.page, this.rc);
                     MessageUtils.send(Config.format("prefixNeutral").append("Next, type whether this reward is repeatable (true/false only):"), player);
@@ -176,13 +175,13 @@ public class TextListener {
                     var o = this.instance != null ? this.instance : AquaGyms.CONFIG.get(this.clazz);
                     if (o instanceof BattleRulesAG) {
                         if (this.field.getName().equalsIgnoreCase("potionRestrictions")) {
-                            var list = (List<PotionRestriction>) this.field.get(o);
+                            var list = (List<PotionRestriction>) ReflectionUtils.read(this.field, o);
                             try {
                                 var pr = new PotionRestriction(text);
                                 list.add(pr);
                             } catch (Exception ignored) {}
                         } else if (this.field.getName().equalsIgnoreCase("bannedPokemon")) {
-                            var list = (List<Allowance>) this.field.get(o);
+                            var list = (List<Allowance>) ReflectionUtils.read(this.field, o);
                             var split = text.split(" ");
                             if (StringUtils.isNumeric(split[0])) {
                                 var count = Integer.parseInt(split[0]);
@@ -217,8 +216,8 @@ public class TextListener {
                                         var s = new SpeciesAG(Mods.pokemon().species(species).name(), ability, form, heldItem);
                                         var added = false;
                                         for (var allowance : list) {
-                                            if (allowance.getCount() == count) {
-                                                allowance.getSpecies().add(s);
+                                            if (allowance.count() == count) {
+                                                allowance.species().add(s);
                                                 added = true;
                                                 break;
                                             }
@@ -231,16 +230,16 @@ public class TextListener {
                                 }
                             }
                         } else {
-                            var list = (List<String>) this.field.get(o);
+                            var list = (List<String>) ReflectionUtils.read(this.field, o);
                             list.add(text);
                         }
                     } else {
                         if (this.field.getType().equals(String.class)) {
-                            this.field.set(o, text);
+                            ReflectionUtils.write(this.field, o, text);
                         } else if (this.field.getType().equals(ConfigurableLevel.class)) {
-                            this.field.set(o, ConfigurableLevel.of(text));
+                            ReflectionUtils.write(this.field, o, ConfigurableLevel.of(text));
                         } else {
-                            this.field.set(o, Text.of(text));
+                            ReflectionUtils.write(this.field, o, Text.of(text));
                         }
                         if (this.clazz != null) {
                             AquaGyms.CONFIG.save(this.clazz);

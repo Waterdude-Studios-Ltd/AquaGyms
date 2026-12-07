@@ -20,15 +20,18 @@ import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
 import de.waterdu.atlantis.util.text.MessageUtils;
 import de.waterdu.atlantis.util.text.Text;
-import lombok.AllArgsConstructor;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.Blocks;
 
-@AllArgsConstructor
 public class InQueueUI implements Page {
 
     private final GymData queuingFor;
     private final Challenge challenge;
+
+    public InQueueUI(GymData queuingFor, Challenge challenge) {
+        this.queuingFor = queuingFor;
+        this.challenge = challenge;
+    }
 
     public InQueueUI(ServerPlayer player) {
         this.queuingFor = AquaGyms.QUEUE.getActiveQueue(player);
@@ -79,7 +82,7 @@ public class InQueueUI implements Page {
         } else if (this.challenge != null) {
             var p = this.challenge.getLeaderPlayerObject();
             buttons.collect(Button.builder()
-                    .name(Text.of("<aqua>" + p.getName()))
+                    .name(Text.of("<aqua>" + p.name()))
                     .item(p.getSkull())
                     .index(11)
                     .build()

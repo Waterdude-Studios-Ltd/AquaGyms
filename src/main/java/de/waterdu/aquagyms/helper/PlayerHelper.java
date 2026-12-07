@@ -66,7 +66,7 @@ public class PlayerHelper {
     }
 
     public static List<UPokemon<?>> getMarkedTeam(Player player, EliteFour e4) {
-        return PlayerHelper.marked(player.getUUID(), e4.getId().toString());
+        return PlayerHelper.marked(player.getUUID(), e4.id().toString());
     }
 
     private static List<UPokemon<?>> marked(UUID player, String key) {
@@ -89,7 +89,7 @@ public class PlayerHelper {
     }
 
     public static void markTeam(List<? extends UPokemon<?>> team, Player player, EliteFour e4) {
-        PlayerHelper.mark(player.getUUID(), team, e4.getId().toString());
+        PlayerHelper.mark(player.getUUID(), team, e4.id().toString());
     }
 
     private static void mark(UUID player, List<? extends UPokemon<?>> team, String key) {
@@ -151,18 +151,18 @@ public class PlayerHelper {
             return;
         }
 
-        for (var i = 0; i < Config.settings().getWeightedRewardsCount(); i++) {
+        for (var i = 0; i < Config.settings().weightedRewardsCount(); i++) {
             var weights = 0;
             for (var reward : rewards) {
-                weights += reward.getWeight();
+                weights += reward.weight();
             }
 
             var value = RandomUtils.getRandom().nextInt(weights) + 1;
             var runningWeights = 0;
             for (var reward : rewards) {
-                runningWeights += reward.getWeight();
+                runningWeights += reward.weight();
                 if (runningWeights >= value) {
-                    player.getPrizesToGive().add(reward);
+                    player.prizesToGive().add(reward);
                     break;
                 }
             }
@@ -173,5 +173,4 @@ public class PlayerHelper {
             player.onLogin(p);
         }
     }
-
 }

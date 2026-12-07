@@ -11,7 +11,7 @@ import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
 import de.waterdu.atlantis.util.item.ConfigurableItemStack;
-import lombok.SneakyThrows;
+import de.waterdu.atlantis.util.java.ReflectionUtils;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.Item;
 
@@ -64,12 +64,11 @@ public class ItemFieldUI implements Page {
                 .build();
     }
 
-    @SneakyThrows
     @Override
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
         var o = this.instance != null ? this.instance : AquaGyms.CONFIG.get(this.clazz);
 
-        var item = (ConfigurableItemStack)this.field.get(o);
+        var item = (ConfigurableItemStack) ReflectionUtils.read(this.field, o);
         var selected = item.stack().getItem();
         
         buttons.collect(Button.builder()
@@ -122,7 +121,6 @@ public class ItemFieldUI implements Page {
         }
     }
 
-    @SneakyThrows
     private void selectItem(PlayerReference player, int slot) {
         var rows = this.options(player).rows();
         var size = 9 * (rows - 1);
@@ -131,7 +129,7 @@ public class ItemFieldUI implements Page {
         if (i >= 0 && i < allItems.size() - 1) {
             var item = allItems.get(i + 1);
             var o = this.instance != null ? this.instance : AquaGyms.CONFIG.get(this.clazz);
-            this.field.set(o, ConfigurableItemStack.of(item));
+            ReflectionUtils.write(this.field, o, ConfigurableItemStack.of(item));
             AtlantisUI.open(player, new ItemFieldUI(this, this.page));
         }
     }

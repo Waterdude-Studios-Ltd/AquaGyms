@@ -4,10 +4,8 @@ import de.waterdu.aquagyms.gym.structures.data.GymData;
 import de.waterdu.atlantis.mod.impl.common.event.Cancellable;
 import de.waterdu.atlantis.mod.impl.common.event.EventPayload;
 import de.waterdu.atlantis.util.config.Key;
-import lombok.Getter;
 import net.minecraft.server.level.ServerPlayer;
 
-@Getter
 public class AddChallengeEvent implements EventPayload, Cancellable {
 
     private boolean cancelled = false;

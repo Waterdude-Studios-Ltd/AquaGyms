@@ -19,9 +19,6 @@ repositories {
 }
 
 dependencies {
-    compileOnly("org.projectlombok:lombok:${property("lombok.version")}")
-    annotationProcessor("org.projectlombok:lombok:${property("lombok.version")}")
-
     // Transitive, because dev runs don't load the libraries Cobblemon bundles; its POM lists the same ones.
     modLocalRuntime("com.cobblemon:fabric:${property("dev.cobblemon.version")}")
 }

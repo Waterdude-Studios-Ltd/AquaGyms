@@ -14,7 +14,6 @@ import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.EntityUtils;
 import de.waterdu.atlantis.util.entity.PlayerReference;
-import lombok.SneakyThrows;
 import net.minecraft.world.level.block.Blocks;
 
 public class GymDatasUI implements GatedPage {
@@ -83,7 +82,6 @@ public class GymDatasUI implements GatedPage {
         AtlantisUI.open(player, new GymDataUI(this, this.gym.gymData.get(index)));
     }
 
-    @SneakyThrows
     private void respawnNPC() {
         var data = this.gym.getFirstData();
         data.killNPC();

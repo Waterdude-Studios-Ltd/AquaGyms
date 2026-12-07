@@ -3,13 +3,7 @@ package de.waterdu.aquagyms.file;
 import de.waterdu.aquagyms.AquaGyms;
 import de.waterdu.atlantis.file.auto.FileBackedObject;
 import de.waterdu.atlantis.file.datatypes.Configuration;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
 
-@Setter
-@Getter
-@NoArgsConstructor
 @FileBackedObject(mod = AquaGyms.ID, path = "lang.json", i18n = true)
 public class Messages implements Configuration {
 

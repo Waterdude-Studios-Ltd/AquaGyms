@@ -5,9 +5,7 @@ import de.waterdu.aquagyms.helper.Gyms;
 import de.waterdu.aquagyms.helper.TimeHelper;
 import de.waterdu.atlantis.ui.api.Button;
 import de.waterdu.atlantis.util.text.Text;
-import lombok.Getter;
 
-@Getter
 public class Badge {
 
     private String serializedBadge = null;
@@ -73,9 +71,9 @@ public class Badge {
 
     public Button getBadgeButton(int index) {
         return Button.builder()
-                .name(this.getGymData().getBadgeName())
-                .loreLines(this.getGymData().getItemLore(this))
-                .item(this.getGymData().generateBadge())
+                .name(this.gymData().getBadgeName())
+                .loreLines(this.gymData().getItemLore(this))
+                .item(this.gymData().generateBadge())
                 .index(index)
                 .build();
     }
@@ -94,5 +92,21 @@ public class Badge {
             return this.gymID.equals(data.getID());
         }
         return false;
+    }
+
+    public GymData gymData() {
+        return this.gymData;
+    }
+
+    public Text leaderName() {
+        return this.leaderName;
+    }
+
+    public Text obtainedAtStr() {
+        return this.obtainedAtStr;
+    }
+
+    public Text teamUsed() {
+        return this.teamUsed;
     }
 }

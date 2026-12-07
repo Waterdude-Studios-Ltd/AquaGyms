@@ -3,18 +3,10 @@ package de.waterdu.aquagyms.gym.structures.rules;
 import de.waterdu.atlantis.mod.Mods;
 import de.waterdu.atlantis.util.item.ItemUtils;
 import de.waterdu.atlantis.util.item.PokemonItems;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.Set;
 
-@Setter
-@Getter
-@NoArgsConstructor
-@AllArgsConstructor
 public class PotionRestriction implements Cloneable {
 
     private static final Set<String> MEDICINE = Set.of(
@@ -26,6 +18,13 @@ public class PotionRestriction implements Cloneable {
 
     private String item = PokemonItems.namespace() + ":potion";
     private int allowed = 3;
+
+    public PotionRestriction() {}
+
+    public PotionRestriction(String item, int allowed) {
+        this.item = item;
+        this.allowed = allowed;
+    }
 
     public PotionRestriction(String toParse) {
         var split = toParse.split("x ");
@@ -58,5 +57,13 @@ public class PotionRestriction implements Cloneable {
 
     public boolean isBanned(ItemStack stack) {
         return this.matches(stack) && stack.getCount() > this.allowed;
+    }
+
+    public String item() {
+        return this.item;
+    }
+
+    public int allowed() {
+        return this.allowed;
     }
 }

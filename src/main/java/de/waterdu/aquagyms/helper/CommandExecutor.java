@@ -16,18 +16,18 @@ public class CommandExecutor {
     public static void run(RewardCommand rc, boolean repeat, Player player, GymData data, ServerPlayer leader) {
         var server = ServerUtils.server();
         if (rc != null && (!repeat || rc.getRepeat())) {
-            if (rc.getCommand() != null && !rc.getCommand().isEmpty()) {
-                var command = rc.getCommand().replace("@p", player.getName());
+            if (rc.command() != null && !rc.command().isEmpty()) {
+                var command = rc.command().replace("@p", player.getName());
                 if (data != null) {
-                    command = command.replace("@g", data.getParent().getName());
+                    command = command.replace("@g", data.getParent().name());
                 }
                 if (leader != null) {
                     command = command.replace("@l", leader.getName().getString());
                 }
                 server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), command);
             }
-            if (rc.getMessage() != null && !rc.getMessage().isEmpty()) {
-                player.send(Config.format("prefixNeutral").append(rc.getMessage()));
+            if (rc.message() != null && !rc.message().isEmpty()) {
+                player.send(Config.format("prefixNeutral").append(rc.message()));
             }
         }
     }

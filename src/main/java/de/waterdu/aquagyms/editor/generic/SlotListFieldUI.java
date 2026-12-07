@@ -9,7 +9,7 @@ import de.waterdu.atlantis.ui.api.Click;
 import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
-import lombok.SneakyThrows;
+import de.waterdu.atlantis.util.java.ReflectionUtils;
 import net.minecraft.world.level.block.Blocks;
 
 import java.lang.reflect.Field;
@@ -58,11 +58,10 @@ public class SlotListFieldUI implements Page {
                 .build();
     }
 
-    @SneakyThrows
     @Override
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
         var o = this.instance != null ? this.instance : AquaGyms.CONFIG.get(this.clazz);
-        var al = (ArrayList<Integer>)this.field.get(o);
+        var al = (ArrayList<Integer>)ReflectionUtils.read(this.field, o);
 
         for (var i = 0; i < 54; i++) {
             var selected = al.contains(i);
@@ -81,7 +80,6 @@ public class SlotListFieldUI implements Page {
         }
     }
 
-    @SneakyThrows
     private void clickSlot(PlayerReference player, Click click, int index) {
         if (click.button().isMiddle()) {
             this.goBack(player);
@@ -89,7 +87,7 @@ public class SlotListFieldUI implements Page {
         }
 
         var o = this.instance != null ? this.instance : AquaGyms.CONFIG.get(this.clazz);
-        var al = (ArrayList<Integer>)this.field.get(o);
+        var al = (ArrayList<Integer>)ReflectionUtils.read(this.field, o);
         if (al.contains(index)) {
             al.removeIf(i -> i == index);
         } else {

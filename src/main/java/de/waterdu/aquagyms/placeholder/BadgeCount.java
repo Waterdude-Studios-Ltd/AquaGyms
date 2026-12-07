@@ -1,10 +1,10 @@
 package de.waterdu.aquagyms.placeholder;
 
-import com.google.common.collect.Lists;
 import de.waterdu.aquagyms.file.Player;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.server.level.ServerPlayer;
 
-import java.util.List;
 
 public class BadgeCount extends AquaGymsExtension {
 
@@ -30,11 +30,11 @@ public class BadgeCount extends AquaGymsExtension {
 
     @Override
     public List<String> description() {
-        return Lists.newArrayList("Gets the number of badges obtained");
+        return new ArrayList<>(List.of("Gets the number of badges obtained"));
     }
 
     @Override
     public List<String> examples() {
-        return Lists.newArrayList("%aquagyms_badgecount%");
+        return new ArrayList<>(List.of("%aquagyms_badgecount%"));
     }
 }

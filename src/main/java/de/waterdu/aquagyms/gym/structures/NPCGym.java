@@ -10,12 +10,12 @@ import java.util.List;
 
 public interface NPCGym {
 
-    LocalPosition getLeaderPosition();
-    LocalPosition getChallengerPosition();
-    ConfigurableLevel getDimension();
-    List<LocalPosition> getSpectatorPositions();
+    LocalPosition leaderPosition();
+    LocalPosition challengerPosition();
+    ConfigurableLevel dimension();
+    List<LocalPosition> spectatorPositions();
     String getID();
-    Text getName();
+    Text name();
     Text getFacilityName();
     Text getQualifiedName();
     boolean isInUse();

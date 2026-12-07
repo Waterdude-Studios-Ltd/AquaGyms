@@ -26,19 +26,19 @@ public class EliteFourPreviewUI implements Page {
     private final GymData first;
 
     public EliteFourPreviewUI(EliteFoursUI parent, EliteFour eliteFour) {
-        this(parent, eliteFour, Config.settings().getE4Difficulties().get(0));
+        this(parent, eliteFour, Config.settings().e4Difficulties().get(0));
     }
 
     public EliteFourPreviewUI(EliteFoursUI parent, EliteFour eliteFour, Difficulty difficulty) {
         this.parent = parent;
         this.eliteFour = eliteFour;
         this.difficulty = difficulty;
-        if (!this.eliteFour.getAllowedDifficultyIDs().isEmpty()) {
-            while (!this.eliteFour.getAllowedDifficultyIDs().contains(this.difficulty.getUuid())) {
+        if (!this.eliteFour.allowedDifficultyIDs().isEmpty()) {
+            while (!this.eliteFour.allowedDifficultyIDs().contains(this.difficulty.getUuid())) {
                 this.difficulty = Config.settings().getNextE4Difficulty(this.difficulty);
             }
         }
-        this.first = ((GymDataE4)this.eliteFour.getData(this.difficulty, 0)).getData();;
+        this.first = ((GymDataE4)this.eliteFour.getData(this.difficulty, 0)).data();;
     }
 
     @Override
@@ -54,11 +54,11 @@ public class EliteFourPreviewUI implements Page {
         AquaGyms.CONFIG.get(Decorations.class).createDecorations(buttons, 9);
         var gp = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
 
-        if (gp.hasBadge(this.eliteFour.getDataChampion(this.difficulty).getData(), false)) {
+        if (gp.hasBadge(this.eliteFour.getDataChampion(this.difficulty).data(), false)) {
             buttons.collect(Button.builder()
                     .name(Config.format("alreadyDefeated").prepend("<gold>"))
                     .loreLines(Config.format("alreadyDefeatedE4").prepend("<gray>"))
-                    .item(Config.settings().getAlreadyDefeatedButtonItem())
+                    .item(Config.settings().alreadyDefeatedButtonItem())
                     .index(10)
                     .sync()
                     .onClick(click -> this.challenge(player))
@@ -70,7 +70,7 @@ public class EliteFourPreviewUI implements Page {
                 if (cooldown <= 0) {
                     buttons.collect(Button.builder()
                             .name(Config.format("challengeWord").prepend("<green>"))
-                            .item(Config.settings().getJoinQueueButtonItem())
+                            .item(Config.settings().joinQueueButtonItem())
                             .index(10)
                             .sync()
                             .onClick(click -> this.challenge(player))
@@ -81,7 +81,7 @@ public class EliteFourPreviewUI implements Page {
                             .name(Config.format("joinQueue").prepend("<dark_gray>"))
                             .loreLines(TextHelper.START + Config.format("cooldown"))
                             .loreLines(TextHelper.START + TimeHelper.millisecondsToHoursAndMinutes(cooldown))
-                            .item(Config.settings().getNoQueueButtonItem())
+                            .item(Config.settings().noQueueButtonItem())
                             .index(10)
                             .sync()
                             .onClick(click -> this.challenge(player))
@@ -92,7 +92,7 @@ public class EliteFourPreviewUI implements Page {
                 buttons.collect(Button.builder()
                         .name(Config.format("joinQueue").prepend("<dark_gray>"))
                         .loreLines(this.first.getRequirementsLore(true))
-                        .item(Config.settings().getNoQueueButtonItem())
+                        .item(Config.settings().noQueueButtonItem())
                         .index(10)
                         .sync()
                         .onClick(click -> this.challenge(player))
@@ -110,14 +110,14 @@ public class EliteFourPreviewUI implements Page {
         );
 
         var rules = Button.builder()
-                .name(this.difficulty.getName().prepend(this.difficulty.getColor()))
+                .name(this.difficulty.getName().prepend(this.difficulty.color()))
                 .blankLoreLine()
                 .loreLines(TextHelper.START + this.first.getRuleString())
-                .item(Config.settings().getRulesButtonItem().newStack())
+                .item(Config.settings().rulesButtonItem().newStack())
                 .index(13)
                 .sync()
                 .onClick(click -> AtlantisUI.open(player, new EliteFourPreviewUI(this.parent, this.eliteFour, Config.settings().getNextE4Difficulty(this.difficulty))));
-        if (this.eliteFour.getAllowedDifficultyIDs().size() != 1 && Config.settings().getE4Difficulties().size() != 1) {
+        if (this.eliteFour.allowedDifficultyIDs().size() != 1 && Config.settings().e4Difficulties().size() != 1) {
             rules.blankLoreLine().loreLines(TextHelper.START + Config.format("difficultyCycle"));
         }
 
@@ -126,8 +126,8 @@ public class EliteFourPreviewUI implements Page {
         buttons.collect(Buttons.warpE4(this.first, gp, 14).sync().onClick(click -> this.warp(player)));
 
         buttons.collect(Button.builder()
-                .name(Config.format("showE4s").prepend(Config.settings().getE4ButtonColour()))
-                .item(Config.settings().getE4ButtonItem().newStack())
+                .name(Config.format("showE4s").prepend(Config.settings().e4ButtonColour()))
+                .item(Config.settings().e4ButtonItem().newStack())
                 .index(16)
                 .sync()
                 .onClick(click -> AtlantisUI.open(player, this.parent))
@@ -147,7 +147,7 @@ public class EliteFourPreviewUI implements Page {
 
     private void challenge(PlayerReference player) {
         var gp = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
-        if (!gp.hasBadge(this.eliteFour.getDataChampion(this.difficulty).getData(), false)) {
+        if (!gp.hasBadge(this.eliteFour.getDataChampion(this.difficulty).data(), false)) {
             if (this.first.isOnCooldown(player.uuid()) <= 0 && this.first.hasRequirements(gp)) {
                 gp.setActiveE4Challenge(this.eliteFour, this.difficulty);
                 AtlantisUI.open(player, null);

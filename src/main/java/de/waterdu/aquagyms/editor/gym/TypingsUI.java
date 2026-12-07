@@ -79,7 +79,7 @@ public class TypingsUI implements Page {
                     .index(30)
                     .build()
             );
-            typeList = this.e4.getTypes().get(this.e4Ordinal);
+            typeList = this.e4.types().get(this.e4Ordinal);
         }
 
         var values = TypeHelper.values();
@@ -122,7 +122,7 @@ public class TypingsUI implements Page {
         if (this.gym != null) {
             typeList = this.gym.types;
         } else {
-            typeList = this.e4.getTypes().get(this.e4Ordinal);
+            typeList = this.e4.types().get(this.e4Ordinal);
         }
 
         if (typeList.contains(type)) {

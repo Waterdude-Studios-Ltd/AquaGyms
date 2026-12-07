@@ -25,13 +25,13 @@ public class EliteFoursUI implements Page {
 
     public EliteFoursUI() {
         this.e4s = new ArrayList<>(AquaGyms.CONFIG.all(EliteFour.class));
-        this.e4s.sort(Comparator.comparing(EliteFour::getWeight));
+        this.e4s.sort(Comparator.comparing(EliteFour::weight));
         this.page = 0;
     }
 
     public EliteFoursUI(int page) {
         this.e4s = new ArrayList<>(AquaGyms.CONFIG.all(EliteFour.class));
-        this.e4s.sort(Comparator.comparing(EliteFour::getWeight));
+        this.e4s.sort(Comparator.comparing(EliteFour::weight));
         this.page = page;
     }
 

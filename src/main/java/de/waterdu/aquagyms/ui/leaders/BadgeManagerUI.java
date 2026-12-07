@@ -40,7 +40,7 @@ public class BadgeManagerUI implements Page {
     public PageOptions options(PlayerReference player) {
         return PageOptions.builder()
                 .inventoryHidden(true)
-                .rows(Config.settings().getBadgeScreenRows())
+                .rows(Config.settings().badgeScreenRows())
                 .title(Config.format(this.mode == Mode.GIVE ? "giveBadgesUI" : "takeBadgesUI", this.target.getName()))
                 .outsideScreenClick(click -> Concurrency.sync(() -> this.closeIfOffline(player)))
                 .build();

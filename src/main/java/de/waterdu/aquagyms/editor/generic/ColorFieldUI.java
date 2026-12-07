@@ -9,8 +9,8 @@ import de.waterdu.atlantis.ui.api.ButtonCollector;
 import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
+import de.waterdu.atlantis.util.java.ReflectionUtils;
 import de.waterdu.atlantis.util.text.Colors;
-import lombok.SneakyThrows;
 
 import java.lang.reflect.Field;
 import java.util.List;
@@ -57,12 +57,11 @@ public class ColorFieldUI implements Page {
                 .build();
     }
 
-    @SneakyThrows
     @Override
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
         var o = this.instance != null ? this.instance : AquaGyms.CONFIG.get(this.clazz);
 
-        var tf = (String)this.field.get(o);
+        var tf = (String) ReflectionUtils.read(this.field, o);
 
         buttons.collect(Button.builder()
                 .name(tf + this.name)
@@ -96,10 +95,9 @@ public class ColorFieldUI implements Page {
         }
     }
 
-    @SneakyThrows
     private void selectColour(PlayerReference player, String colour) {
         var o = this.instance != null ? this.instance : AquaGyms.CONFIG.get(this.clazz);
-        this.field.set(o, colour);
+        ReflectionUtils.write(this.field, o, colour);
         AtlantisUI.open(player, new ColorFieldUI(this));
     }
 }

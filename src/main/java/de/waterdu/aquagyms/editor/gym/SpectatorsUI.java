@@ -4,6 +4,7 @@ import de.waterdu.aquagyms.AquaGyms;
 import de.waterdu.aquagyms.editor.generic.LastEditorUI;
 import de.waterdu.aquagyms.helper.Buttons;
 import de.waterdu.aquagyms.helper.PlayerHelper;
+import de.waterdu.atlantis.util.java.ReflectionUtils;
 import de.waterdu.atlantis.util.level.LocalPosition;
 import de.waterdu.atlantis.file.datatypes.Configuration;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
@@ -13,7 +14,6 @@ import de.waterdu.atlantis.ui.api.Click;
 import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
-import lombok.SneakyThrows;
 import net.minecraft.world.level.block.Blocks;
 
 import java.lang.reflect.Field;
@@ -61,12 +61,11 @@ public class SpectatorsUI implements Page {
                 .build();
     }
 
-    @SneakyThrows
     @Override
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
         var o = this.instance != null ? this.instance : AquaGyms.CONFIG.get(this.clazz);
 
-        var pos = (ArrayList<LocalPosition>)this.field.get(o);
+        var pos = (ArrayList<LocalPosition>)ReflectionUtils.read(this.field, o);
 
         buttons.collect(this.getLocationButton(this.name, pos, 14));
 
@@ -99,18 +98,16 @@ public class SpectatorsUI implements Page {
         }
     }
 
-    @SneakyThrows
     private void addPosition(PlayerReference player, Click click) {
         var o = this.instance != null ? this.instance : AquaGyms.CONFIG.get(this.clazz);
-        List<LocalPosition> pos = (ArrayList<LocalPosition>) this.field.get(o);
+        List<LocalPosition> pos = (ArrayList<LocalPosition>) ReflectionUtils.read(this.field, o);
         pos.add(PlayerHelper.position(player.entityDirect(), click.style().isShift()));
         AtlantisUI.open(player, new SpectatorsUI(this));
     }
 
-    @SneakyThrows
     private void clearPositions(PlayerReference player) {
         var o = this.instance != null ? this.instance : AquaGyms.CONFIG.get(this.clazz);
-        this.field.set(o, new ArrayList<LocalPosition>());
+        ReflectionUtils.write(this.field, o, new ArrayList<LocalPosition>());
         AtlantisUI.open(player, new SpectatorsUI(this));
     }
 }

@@ -43,11 +43,11 @@ public class LeadersUI implements Page {
     @Override
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
         var i = 0;
-        for (var p : this.data.getLeaders()) {
+        for (var p : this.data.leaders()) {
             var slot = i++;
             buttons.collect(Button.builder()
-                    .name("<aqua>" + p.getName())
-                    .loreLines("<gray>Team Size: <white>" + p.getTeam().getPokemon().size())
+                    .name("<aqua>" + p.name())
+                    .loreLines("<gray>Team Size: <white>" + p.getTeam().pokemon().size())
                     .loreLines("<gray>Locked: <white>" + (p.getTeam().isLocked() ? "Yes" : "No"))
                     .blankLoreLine()
                     .loreLines("<dark_gray>Left click to edit team")
@@ -72,13 +72,13 @@ public class LeadersUI implements Page {
     }
 
     private void clickLeader(PlayerReference player, Click click, int index) {
-        if (index >= this.data.getLeaders().size()) {
+        if (index >= this.data.leaders().size()) {
             return;
         }
 
-        var p = this.data.getLeaders().get(index);
+        var p = this.data.leaders().get(index);
         if (!click.style().isShift()) {
-            AtlantisUI.open(player, new TeamFieldUI(p.getName() + "'s Team", this, p.getTeam(), false));
+            AtlantisUI.open(player, new TeamFieldUI(p.name() + "'s Team", this, p.getTeam(), false));
         } else {
             this.data.removeLeader(index);
             AtlantisUI.open(player, new LeadersUI(this));

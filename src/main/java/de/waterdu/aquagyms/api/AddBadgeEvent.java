@@ -5,10 +5,8 @@ import de.waterdu.aquagyms.gym.structures.data.GymData;
 import de.waterdu.atlantis.mod.impl.common.event.Cancellable;
 import de.waterdu.atlantis.mod.impl.common.event.EventPayload;
 import de.waterdu.atlantis.util.config.Key;
-import lombok.Getter;
 import net.minecraft.server.level.ServerPlayer;
 
-@Getter
 public class AddBadgeEvent implements EventPayload, Cancellable {
 
     private boolean cancelled = false;
@@ -49,5 +47,9 @@ public class AddBadgeEvent implements EventPayload, Cancellable {
     @Override
     public boolean cancelled() {
         return this.cancelled;
+    }
+
+    public String grantor() {
+        return this.grantor;
     }
 }

@@ -245,7 +245,7 @@ public final class Buttons {
     public static Button.Builder difficulty(Difficulty difficulty, Item item, int index) {
         return Button.builder()
                 .name(difficulty.getFormattedName())
-                .loreLines("<white>Wins for Reward: <gray>" + difficulty.getWinsForReward())
+                .loreLines("<white>Wins for Reward: <gray>" + difficulty.winsForReward())
                 .item(item)
                 .index(index);
     }
@@ -255,8 +255,8 @@ public final class Buttons {
      */
     public static Button.Builder nextPage(int index) {
         return Button.builder()
-                .name(Config.format("nextPage").prepend(Config.settings().getLeftRightButtonColour()))
-                .item(Config.settings().getRightButtonItem())
+                .name(Config.format("nextPage").prepend(Config.settings().leftRightButtonColour()))
+                .item(Config.settings().rightButtonItem())
                 .index(index);
     }
 
@@ -265,8 +265,8 @@ public final class Buttons {
      */
     public static Button.Builder previousPage(int index) {
         return Button.builder()
-                .name(Config.format("prevPage").prepend(Config.settings().getLeftRightButtonColour()))
-                .item(Config.settings().getLeftButtonItem())
+                .name(Config.format("prevPage").prepend(Config.settings().leftRightButtonColour()))
+                .item(Config.settings().leftButtonItem())
                 .index(index);
     }
 
@@ -275,8 +275,8 @@ public final class Buttons {
      */
     public static Button.Builder categories(int index) {
         return Button.builder()
-                .name(Config.format("categories").prepend(Config.settings().getCategoryButtonColour()))
-                .item(Config.settings().getCategoryButtonItem().newStack())
+                .name(Config.format("categories").prepend(Config.settings().categoryButtonColour()))
+                .item(Config.settings().categoryButtonItem().newStack())
                 .index(index);
     }
 
@@ -286,7 +286,7 @@ public final class Buttons {
     public static Button.Builder spectateGym(int index) {
         return Button.builder()
                 .name(Config.format("spectateGym").prepend("<light_purple>"))
-                .item(Config.settings().getWarpButtonItem().newStack())
+                .item(Config.settings().warpButtonItem().newStack())
                 .index(index);
     }
 
@@ -304,7 +304,7 @@ public final class Buttons {
             return Button.builder()
                     .name(Config.format("warpE4").prepend("<red>"))
                     .loreLines(TextHelper.START + Config.format("warpE4Cant"))
-                    .item(Config.settings().getCantWarpButtonItem().newStack())
+                    .item(Config.settings().cantWarpButtonItem().newStack())
                     .index(index);
         }
 
@@ -312,13 +312,13 @@ public final class Buttons {
             return Button.builder()
                     .name(Config.format("warpE4").prepend("<red>"))
                     .loreLines(TextHelper.START + Config.format("warpE4Badges"))
-                    .item(Config.settings().getCantWarpButtonItem().newStack())
+                    .item(Config.settings().cantWarpButtonItem().newStack())
                     .index(index);
         }
 
         return Button.builder()
                 .name(Config.format("warpE4").prepend("<light_purple>"))
-                .item(Config.settings().getWarpButtonItem().newStack())
+                .item(Config.settings().warpButtonItem().newStack())
                 .index(index);
     }
 

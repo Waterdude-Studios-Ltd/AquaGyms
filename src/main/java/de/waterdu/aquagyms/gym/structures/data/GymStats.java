@@ -1,14 +1,8 @@
 package de.waterdu.aquagyms.gym.structures.data;
 
 import de.waterdu.atlantis.ui.api.Button;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
 import net.minecraft.world.item.Items;
 
-@Getter
-@Setter
-@NoArgsConstructor
 public class GymStats {
 
     private int winsNPC = 0;

@@ -11,10 +11,6 @@ import de.waterdu.atlantis.file.DatabaseEncoders;
 import de.waterdu.atlantis.file.DatabaseSerializable;
 import de.waterdu.atlantis.mod.Mods;
 import de.waterdu.atlantis.util.server.ServerUtils;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 
@@ -23,10 +19,6 @@ import java.util.Iterator;
 import java.util.Set;
 import java.util.UUID;
 
-@Setter
-@Getter
-@AllArgsConstructor
-@NoArgsConstructor
 public class Player {
 
     @DatabaseSerializable(type = DatabaseEncoders.Defaults.INT, encoder = DatabaseEncoders.Defaults.INT, autoIncrement = true, primaryKey = true)
@@ -56,6 +48,8 @@ public class Player {
     private int draws = 0;
 
     private transient GymData parent = null;
+
+    public Player() {}
 
     public Player(de.waterdu.aquagyms.file.Player player, GymData data) {
         this.uuid = player.getUUID();
@@ -163,7 +157,7 @@ public class Player {
     public Team getTeam() {
         if (this.getParent().isCopyBaseTeam()) {
             if (this.team == null || this.team.pokemon.isEmpty()) {
-                return new Team(this.getParent().getTeam(), this.getParent().getTeam());
+                return new Team(this.getParent().team(), this.getParent().team());
             } else {
                 return this.team;
             }
@@ -173,5 +167,37 @@ public class Player {
 
     public void setTeam(Team team) {
         this.team = team;
+    }
+
+    public UUID uuid() {
+        return this.uuid;
+    }
+
+    public void setUuid(UUID uuid) {
+        this.uuid = uuid;
+    }
+
+    public String name() {
+        return this.name;
+    }
+
+    public long lastLogin() {
+        return this.lastLogin;
+    }
+
+    public Set<RewardCommand> prizesToGive() {
+        return this.prizesToGive;
+    }
+
+    public int wins() {
+        return this.wins;
+    }
+
+    public int losses() {
+        return this.losses;
+    }
+
+    public int draws() {
+        return this.draws;
     }
 }

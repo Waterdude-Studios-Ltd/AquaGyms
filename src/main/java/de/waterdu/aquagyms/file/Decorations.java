@@ -1,31 +1,27 @@
 package de.waterdu.aquagyms.file;
 
-import com.google.common.collect.Lists;
 import de.waterdu.aquagyms.AquaGyms;
 import de.waterdu.atlantis.file.auto.FileBackedObject;
 import de.waterdu.atlantis.file.datatypes.Configuration;
 import de.waterdu.atlantis.ui.api.ButtonCollector;
 import de.waterdu.atlantis.ui.api.Decoration;
-import lombok.Getter;
-import lombok.Setter;
 
+import java.util.ArrayList;
 import java.util.List;
 
-@Getter
-@Setter
 @FileBackedObject(mod = AquaGyms.ID, path = "decorations.json")
 public class Decorations implements Configuration {
 
-    private List<String> mainMenuDecorations = Lists.newArrayList();
-    private List<String> categoriesDecorations = Lists.newArrayList();
-    private List<String> badgesDecorations = Lists.newArrayList();
-    private List<String> inQueueDecorations = Lists.newArrayList();
-    private List<String> teamSelectionDecorations = Lists.newArrayList();
-    private List<String> leadersDecorations = Lists.newArrayList();
-    private List<String> gymsDecorations = Lists.newArrayList();
-    private List<String> eliteFourDecorations = Lists.newArrayList();
-    private List<String> eliteFoursDecorations = Lists.newArrayList();
-    private List<String> eliteFourPreviewDecorations = Lists.newArrayList();
+    private List<String> mainMenuDecorations = new ArrayList<>();
+    private List<String> categoriesDecorations = new ArrayList<>();
+    private List<String> badgesDecorations = new ArrayList<>();
+    private List<String> inQueueDecorations = new ArrayList<>();
+    private List<String> teamSelectionDecorations = new ArrayList<>();
+    private List<String> leadersDecorations = new ArrayList<>();
+    private List<String> gymsDecorations = new ArrayList<>();
+    private List<String> eliteFourDecorations = new ArrayList<>();
+    private List<String> eliteFoursDecorations = new ArrayList<>();
+    private List<String> eliteFourPreviewDecorations = new ArrayList<>();
 
     public void createDecorations(ButtonCollector buttons, int page) {
         List<String> strings;

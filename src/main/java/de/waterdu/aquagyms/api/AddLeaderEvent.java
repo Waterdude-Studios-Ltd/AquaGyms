@@ -4,9 +4,7 @@ import de.waterdu.aquagyms.file.Player;
 import de.waterdu.aquagyms.gym.structures.data.GymData;
 import de.waterdu.atlantis.mod.impl.common.event.EventPayload;
 import de.waterdu.atlantis.util.config.Key;
-import lombok.Getter;
 
-@Getter
 public class AddLeaderEvent implements EventPayload {
 
     /** The {@link Player} object representing the entity. */

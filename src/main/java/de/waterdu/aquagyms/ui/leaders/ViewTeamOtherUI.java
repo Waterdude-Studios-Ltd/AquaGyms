@@ -45,11 +45,11 @@ public class ViewTeamOtherUI implements Page {
 
     @Override
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
-        for (var k = 0; k < this.data.getTeamSize(); k++) {
+        for (var k = 0; k < this.data.teamSize(); k++) {
             var index = 30 + k + (k > 2 ? 6 : 0);
             PokemonData data = null;
-            if (this.team.getPokemon().size() > k) {
-                data = this.team.getPokemon().get(k);
+            if (this.team.pokemon().size() > k) {
+                data = this.team.pokemon().get(k);
             }
             if (data != null) {
                 try {
@@ -86,7 +86,7 @@ public class ViewTeamOtherUI implements Page {
                 .build()
         );
         buttons.collect(Button.builder()
-                .name(TextHelper.START + "<aqua>" + title + " " + (this.player == null ? Config.format("npc") : this.player.getName()))
+                .name(TextHelper.START + "<aqua>" + title + " " + (this.player == null ? Config.format("npc") : this.player.name()))
                 .item((this.player == null ? new ItemStack(Blocks.COMMAND_BLOCK) : this.player.getSkull()))
                 .index(12)
                 .build()
@@ -95,7 +95,7 @@ public class ViewTeamOtherUI implements Page {
 
     public Text getDisplayName() {
         var parent = this.data.getParent();
-        var name = this.player == null ? Config.format("npc").get() : this.player.getName();
+        var name = this.player == null ? Config.format("npc").get() : this.player.name();
         var facility = parent.getFacilityName().get();
         var ownership = "'" + (name.toCharArray()[name.length() - 1] == 's' ? "" : "s");
         return Config.format("viewTeam", name, ownership, facility);

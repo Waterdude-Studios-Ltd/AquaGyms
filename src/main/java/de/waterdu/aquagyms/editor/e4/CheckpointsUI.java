@@ -40,10 +40,10 @@ public class CheckpointsUI implements Page {
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
         
 
-        var is0 = this.e4.getCheckpoints().contains(0);
-        var is1 = this.e4.getCheckpoints().contains(1);
-        var is2 = this.e4.getCheckpoints().contains(2);
-        var is3 = this.e4.getCheckpoints().contains(3);
+        var is0 = this.e4.checkpoints().contains(0);
+        var is1 = this.e4.checkpoints().contains(1);
+        var is2 = this.e4.checkpoints().contains(2);
+        var is3 = this.e4.checkpoints().contains(3);
         
         buttons.collect(Button.builder()
                 .name((is0 ? "<green>" : "<red>") + "Elite Four 1")
@@ -91,10 +91,10 @@ public class CheckpointsUI implements Page {
     }
 
     private void toggleCheckpoint(PlayerReference player, int checkpoint) {
-        if (this.e4.getCheckpoints().contains(checkpoint)) {
-            this.e4.getCheckpoints().remove(checkpoint);
+        if (this.e4.checkpoints().contains(checkpoint)) {
+            this.e4.checkpoints().remove(checkpoint);
         } else {
-            this.e4.getCheckpoints().add(checkpoint);
+            this.e4.checkpoints().add(checkpoint);
         }
 
         AtlantisUI.open(player, new CheckpointsUI(this));

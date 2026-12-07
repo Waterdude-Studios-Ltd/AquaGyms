@@ -3,9 +3,7 @@ package de.waterdu.aquagyms.api;
 import de.waterdu.aquagyms.gym.queue.Challenge;
 import de.waterdu.atlantis.mod.impl.common.event.EventPayload;
 import de.waterdu.atlantis.util.config.Key;
-import lombok.Getter;
 
-@Getter
 public class CancelChallengeEvent implements EventPayload {
 
     /** The {@link Challenge} which got cancelled. */

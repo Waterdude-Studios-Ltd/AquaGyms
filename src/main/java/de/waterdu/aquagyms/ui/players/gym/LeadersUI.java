@@ -41,15 +41,15 @@ public class LeadersUI implements Page {
     private transient NPCGym spectate = null;
 
     public LeadersUI(GymsUI parent, Gym gym) {
-        this(parent, gym, Config.settings().getDifficulties().get(0));
+        this(parent, gym, Config.settings().difficulties().get(0));
     }
 
     public LeadersUI(GymsUI parent, Gym gym, Difficulty difficulty) {
         this.parent = parent;
         this.gym = gym;
         this.difficulty = difficulty;
-        if (!this.gym.getAllowedDifficultyIDs().isEmpty()) {
-            while (!this.gym.getAllowedDifficultyIDs().contains(this.difficulty.getUuid())) {
+        if (!this.gym.allowedDifficultyIDs().isEmpty()) {
+            while (!this.gym.allowedDifficultyIDs().contains(this.difficulty.getUuid())) {
                 this.difficulty = Config.settings().getNextGymDifficulty(this.difficulty);
             }
         }
@@ -59,7 +59,7 @@ public class LeadersUI implements Page {
     public PageOptions options(PlayerReference player) {
         return PageOptions.builder()
                 .inventoryHidden(true)
-                .rows(Config.settings().getLeadersScreenRows())
+                .rows(Config.settings().leadersScreenRows())
                 .title(TextUtils.plain(Config.format("gymLeaders", this.gym.getQualifiedName()).get()))
                 .build();
     }
@@ -72,17 +72,17 @@ public class LeadersUI implements Page {
         var minLevelReq = this.meetsMinLevel(player, data);
         var gymOpen = false;
         var index = 0;
-        for (var gd : this.gym.getGymData()) {
+        for (var gd : this.gym.gymData()) {
             var difficulty = gd.getDifficulty();
             if (difficulty.getUuid().equals(this.difficulty.getUuid())) {
-                for (var leader : gd.getLeaders()) {
+                for (var leader : gd.leaders()) {
                     var leaderPlayer = leader.getPlayer();
                     var builder = Button.builder()
                             .item(leader.getSkull())
                             .index(index++);
-                    var name = Config.format("leaderName", leader.getName());
+                    var name = Config.format("leaderName", leader.name());
                     if (leader.showStats()) {
-                        builder.loreLine("<green>W " + leader.getWins() + "<gray> - <red>L " + leader.getLosses() + "<gray> - <yellow>D " + leader.getDraws());
+                        builder.loreLine("<green>W " + leader.wins() + "<gray> - <red>L " + leader.losses() + "<gray> - <yellow>D " + leader.draws());
                     }
                     if (leaderPlayer != null) {
                         var lgp = AquaGyms.CONFIG.get(Player.class, leaderPlayer.getUUID()).getNow(null);
@@ -131,7 +131,7 @@ public class LeadersUI implements Page {
                                             .name(Config.format("joinQueue").prepend("<dark_gray>"))
                                             .loreLine(Config.format("cannotQueueGym1"))
                                             .loreLine(Config.format("cannotQueueGym2"))
-                                            .item(Config.settings().getNoQueueButtonItem())
+                                            .item(Config.settings().noQueueButtonItem())
                                             .index((this.options(player).rows() * 9) - 8)
                                             .sync()
                                             .onClick(click -> this.joinQueue(player))
@@ -142,7 +142,7 @@ public class LeadersUI implements Page {
                                         buttons.collect(Button.builder()
                                                 .name(Config.format("joinQueue").prepend("<green>"))
                                                 .loreLine(Config.format("playerBattle"))
-                                                .item(Config.settings().getJoinQueueButtonItem())
+                                                .item(Config.settings().joinQueueButtonItem())
                                                 .index((this.options(player).rows() * 9) - 8)
                                                 .sync()
                                                 .onClick(click -> this.joinQueue(player))
@@ -153,7 +153,7 @@ public class LeadersUI implements Page {
                                             buttons.collect(Button.builder()
                                                     .name(Config.format("joinQueue").prepend("<green>"))
                                                     .loreLine(Config.format("npcBattle"))
-                                                    .item(Config.settings().getJoinQueueButtonItem())
+                                                    .item(Config.settings().joinQueueButtonItem())
                                                     .index((this.options(player).rows() * 9) - 8)
                                                     .sync()
                                                     .onClick(click -> this.joinQueue(player))
@@ -163,7 +163,7 @@ public class LeadersUI implements Page {
                                             buttons.collect(Button.builder()
                                                     .name(Config.format("joinQueue").prepend("<dark_gray>"))
                                                     .loreLine(Config.format("noLeaders"))
-                                                    .item(Config.settings().getNoQueueButtonItem())
+                                                    .item(Config.settings().noQueueButtonItem())
                                                     .index((this.options(player).rows() * 9) - 8)
                                                     .sync()
                                                     .onClick(click -> this.joinQueue(player))
@@ -175,8 +175,8 @@ public class LeadersUI implements Page {
                             } else {
                                 buttons.collect(Button.builder()
                                         .name(Config.format("joinQueue").prepend("<dark_gray>"))
-                                        .loreLine(Config.format("minLevelViolation", data.getMinLevel()))
-                                        .item(Config.settings().getNoQueueButtonItem())
+                                        .loreLine(Config.format("minLevelViolation", data.minLevel()))
+                                        .item(Config.settings().noQueueButtonItem())
                                         .index((this.options(player).rows() * 9) - 8)
                                         .sync()
                                         .onClick(click -> this.joinQueue(player))
@@ -188,7 +188,7 @@ public class LeadersUI implements Page {
                                     .name(Config.format("joinQueue").prepend("<dark_gray>"))
                                     .loreLine(Config.format("cooldown"))
                                     .loreLine(TimeHelper.millisecondsToHoursAndMinutes(cooldown).prepend("<gray>"))
-                                    .item(Config.settings().getNoQueueButtonItem())
+                                    .item(Config.settings().noQueueButtonItem())
                                     .index((this.options(player).rows() * 9) - 8)
                                     .sync()
                                     .onClick(click -> this.joinQueue(player))
@@ -200,7 +200,7 @@ public class LeadersUI implements Page {
                     buttons.collect(Button.builder()
                             .name(Config.format("joinQueue").prepend("<dark_gray>"))
                             .loreLines(data.getRequirementsLore(true))
-                            .item(Config.settings().getNoQueueButtonItem())
+                            .item(Config.settings().noQueueButtonItem())
                             .index((this.options(player).rows() * 9) - 8)
                             .sync()
                             .onClick(click -> this.joinQueue(player))
@@ -211,7 +211,7 @@ public class LeadersUI implements Page {
                 buttons.collect(Button.builder()
                         .name(Config.format("joinQueue").prepend("<dark_gray>"))
                         .loreLine(Config.format("battleFeeCantAfford", data.getFee(gp)))
-                        .item(Config.settings().getNoQueueButtonItem())
+                        .item(Config.settings().noQueueButtonItem())
                         .index((this.options(player).rows() * 9) - 8)
                         .sync()
                         .onClick(click -> this.joinQueue(player))
@@ -221,14 +221,14 @@ public class LeadersUI implements Page {
         }
 
         var rules = Button.builder()
-                .name(this.difficulty.getName().prepend(this.difficulty.getColor()))
+                .name(this.difficulty.getName().prepend(this.difficulty.color()))
                 .blankLoreLine()
                 .loreLines(TextHelper.START + data.getRuleString())
-                .item(Config.settings().getRulesButtonItem().newStack())
+                .item(Config.settings().rulesButtonItem().newStack())
                 .index((this.options(player).rows() * 9) - 6)
                 .sync()
                 .onClick(click -> AtlantisUI.open(player, new LeadersUI(this.parent, this.gym, Config.settings().getNextGymDifficulty(this.difficulty))));
-        if (this.gym.getAllowedDifficultyIDs().size() != 1 && Config.settings().getDifficulties().size() != 1) {
+        if (this.gym.allowedDifficultyIDs().size() != 1 && Config.settings().difficulties().size() != 1) {
             rules.blankLoreLine().loreLines(TextHelper.START + Config.format("difficultyCycle"));
         }
 
@@ -238,18 +238,18 @@ public class LeadersUI implements Page {
             if (!data.isMeetRequirementsToWarp() || data.hasRequirements(gp)) {
                 buttons.collect(Button.builder()
                         .name(Config.format("warpGym").prepend("<light_purple>"))
-                        .item(Config.settings().getWarpButtonItem().newStack())
+                        .item(Config.settings().warpButtonItem().newStack())
                         .index((this.options(player).rows() * 9) - 4)
                         .sync()
                         .onClick(click -> this.warp(player))
                         .build()
                 );
             } else {
-                if (data.getParent().getSpectatorPositions().isEmpty()) {
+                if (data.getParent().spectatorPositions().isEmpty()) {
                     buttons.collect(Button.builder()
                             .name(Config.format("warpGym").prepend("<red>"))
                             .loreLines(TextHelper.START + Config.format("warpGymBadges"))
-                            .item(Config.settings().getCantWarpButtonItem().newStack())
+                            .item(Config.settings().cantWarpButtonItem().newStack())
                             .index((this.options(player).rows() * 9) - 4)
                             .sync()
                             .onClick(click -> this.warp(player))
@@ -260,11 +260,11 @@ public class LeadersUI implements Page {
                 }
             }
         } else {
-            if (data.getParent().getSpectatorPositions().isEmpty()) {
+            if (data.getParent().spectatorPositions().isEmpty()) {
                 buttons.collect(Button.builder()
                         .name(Config.format("warpGym").prepend("<red>"))
                         .loreLines(TextHelper.START + Config.format("warpGymCant"))
-                        .item(Config.settings().getCantWarpButtonItem().newStack())
+                        .item(Config.settings().cantWarpButtonItem().newStack())
                         .index((this.options(player).rows() * 9) - 4)
                         .sync()
                         .onClick(click -> this.warp(player))
@@ -276,8 +276,8 @@ public class LeadersUI implements Page {
         }
 
         buttons.collect(Button.builder()
-                .name(Config.format("showGyms").prepend(Config.settings().getGymsButtonColour()))
-                .item(Config.settings().getGymsButtonItem().newStack())
+                .name(Config.format("showGyms").prepend(Config.settings().gymsButtonColour()))
+                .item(Config.settings().gymsButtonItem().newStack())
                 .index((this.options(player).rows() * 9) - 2)
                 .sync()
                 .onClick(click -> AtlantisUI.open(player, this.parent))
@@ -287,7 +287,7 @@ public class LeadersUI implements Page {
 
     private boolean meetsMinLevel(PlayerReference player, GymData data) {
         for (var pokemon : Mods.pokemon().party(player).all()) {
-            if (pokemon.level() < data.getMinLevel()) {
+            if (pokemon.level() < data.minLevel()) {
                 return false;
             }
         }
@@ -320,11 +320,11 @@ public class LeadersUI implements Page {
             if (!data.isMeetRequirementsToWarp() || data.hasRequirements(gp)) {
                 this.warpTo = data.getParent();
                 AtlantisUI.open(player, null);
-            } else if (!data.getParent().getSpectatorPositions().isEmpty()) {
+            } else if (!data.getParent().spectatorPositions().isEmpty()) {
                 this.spectate = data.getParent();
                 AtlantisUI.open(player, null);
             }
-        } else if (!data.getParent().getSpectatorPositions().isEmpty()) {
+        } else if (!data.getParent().spectatorPositions().isEmpty()) {
             this.spectate = data.getParent();
             AtlantisUI.open(player, null);
         }
@@ -336,10 +336,10 @@ public class LeadersUI implements Page {
             if (this.warpTo != null) {
                 this.warpTo.teleportToWarp(entity);
             } else if (this.spectate != null) {
-                var position = RandomUtils.element(this.spectate.getSpectatorPositions());
+                var position = RandomUtils.element(this.spectate.spectatorPositions());
                 entity.level().playSound(null, entity.blockPosition(), SoundEvents.PORTAL_TRAVEL, SoundSource.MASTER, 1F, 1F);
                 MessageUtils.send(Config.neutral("onSpectate", this.spectate.getQualifiedName()), player);
-                PlayerHelper.teleport(entity, this.spectate.getDimension().getOrOverworld(), position);
+                PlayerHelper.teleport(entity, this.spectate.dimension().getOrOverworld(), position);
                 entity.level().playSound(null, entity.blockPosition(), SoundEvents.PORTAL_TRAVEL, SoundSource.MASTER, 1F, 1F);
             }
         }), 1, TimeUnit.SECONDS));

@@ -29,7 +29,7 @@ public class BadgesUI implements Page {
     public PageOptions options(PlayerReference player) {
         return PageOptions.builder()
                 .inventoryHidden(true)
-                .rows(Config.settings().getBadgeScreenRows())
+                .rows(Config.settings().badgeScreenRows())
                 .title(Config.format("badgesUI",
                         (player.is(this.player) ? "" : this.player.name() + " - ") + "Page " + (this.page + 1)))
                 .build();

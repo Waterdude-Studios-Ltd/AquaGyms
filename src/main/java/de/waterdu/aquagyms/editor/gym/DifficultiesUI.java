@@ -65,7 +65,7 @@ public class DifficultiesUI implements Page {
 
         List<Difficulty> difficulties;
 
-        var item = config.getRulesButtonItem().stack().getItem();
+        var item = config.rulesButtonItem().stack().getItem();
         if (item == null) {
             item = Items.BOOK;
         }
@@ -78,7 +78,7 @@ public class DifficultiesUI implements Page {
                     .index(30)
                     .build()
             );
-            difficulties = config.getDifficulties();
+            difficulties = config.difficulties();
         } else {
             buttons.collect(Button.builder()
                     .name("<light_purple>" + this.name)
@@ -87,7 +87,7 @@ public class DifficultiesUI implements Page {
                     .index(30)
                     .build()
             );
-            difficulties = config.getE4Difficulties();
+            difficulties = config.e4Difficulties();
         }
 
         for (var i = 0; i < difficulties.size(); i++) {
@@ -111,7 +111,7 @@ public class DifficultiesUI implements Page {
 
     private void toggleDifficulty(PlayerReference player, int index) {
         var config = Config.settings();
-        var difficulties = this.gym != null ? config.getDifficulties() : config.getE4Difficulties();
+        var difficulties = this.gym != null ? config.difficulties() : config.e4Difficulties();
         if (index >= difficulties.size()) {
             return;
         }
