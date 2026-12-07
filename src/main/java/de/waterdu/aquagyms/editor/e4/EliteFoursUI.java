@@ -52,10 +52,10 @@ public class EliteFoursUI implements Page {
 
     @Override
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
-        int rows = this.options(player).rows();
-        int size = 9 * (rows - 1);
-        int count = this.e4s.size();
-        int maxPage = (count - 1) / size;
+        var rows = this.options(player).rows();
+        var size = 9 * (rows - 1);
+        var count = this.e4s.size();
+        var maxPage = (count - 1) / size;
         if (this.page > maxPage) {
             this.page = maxPage;
         }
@@ -69,13 +69,13 @@ public class EliteFoursUI implements Page {
             buttons.collect(Buttons.editorNextPage(53).sync().onClick(click -> AtlantisUI.open(player, new EliteFoursUI(this, this.page + 1))));
         }
 
-        int index = this.page * size;
-        for (int i = 0; i < size; i++) {
+        var index = this.page * size;
+        for (var i = 0; i < size; i++) {
             if (index >= count) {
                 break;
             }
-            EliteFour e4 = this.e4s.get(index);
-            int slot = i;
+            var e4 = this.e4s.get(index);
+            var slot = i;
             buttons.collect(e4.getButton(slot).sync().onClick(click -> this.openEliteFour(player, slot)));
             index++;
         }
@@ -110,9 +110,9 @@ public class EliteFoursUI implements Page {
     }
 
     private void openEliteFour(PlayerReference player, int slot) {
-        int rows = this.options(player).rows();
-        int size = 9 * (rows - 1);
-        int i = (this.page * size) + slot;
+        var rows = this.options(player).rows();
+        var size = 9 * (rows - 1);
+        var i = (this.page * size) + slot;
         if (i >= 0 && i < this.e4s.size()) {
             AtlantisUI.open(player, new EliteFourUI(this, this.e4s.get(i)));
         }

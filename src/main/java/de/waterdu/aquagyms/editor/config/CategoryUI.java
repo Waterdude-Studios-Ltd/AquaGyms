@@ -48,12 +48,12 @@ public class CategoryUI implements Page {
 
     @Override
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
-        Settings config = Config.settings();
+        var config = Config.settings();
 
         if (this.selection == null) {
-            int i = 0;
-            for (Category category : config.getCategories()) {
-                int slot = i;
+            var i = 0;
+            for (var category : config.getCategories()) {
+                var slot = i;
                 buttons.collect(Button.builder()
                         .name(category.getName())
                         .loreLines("<white>Display Index: <gray>" + category.getDisplayIndex())
@@ -117,7 +117,7 @@ public class CategoryUI implements Page {
     }
 
     private void openCategory(PlayerReference player, int index) {
-        List<Category> categories = Config.settings().getCategories();
+        var categories = Config.settings().getCategories();
         if (index >= 0 && index < categories.size()) {
             AtlantisUI.open(player, new CategoryUI(this.page, categories.get(index)));
         }
@@ -155,7 +155,7 @@ public class CategoryUI implements Page {
     }
 
     private void delete(PlayerReference player, Click click) {
-        Settings config = Config.settings();
+        var config = Config.settings();
         if (config.categories.size() > 1 && click.style().isShift()) {
             config.getCategories().remove(this.selection);
             AquaGyms.CONFIG.save(Settings.class);

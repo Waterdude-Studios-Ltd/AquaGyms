@@ -54,12 +54,12 @@ public class GymsUI implements Page {
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
         AquaGyms.CONFIG.get(Decorations.class).createDecorations(buttons, 6);
 
-        Settings settings = Config.settings();
+        var settings = Config.settings();
 
-        List<Integer> slots = settings.gymSlots;
-        int size = slots.size();
-        int count = this.gyms.size();
-        int maxPage = (count - 1) / size;
+        var slots = settings.gymSlots;
+        var size = slots.size();
+        var count = this.gyms.size();
+        var maxPage = (count - 1) / size;
         if (this.page > maxPage) {
             this.page = 0;
         }
@@ -67,12 +67,12 @@ public class GymsUI implements Page {
             this.page = maxPage;
         }
 
-        int index = this.page * size;
+        var index = this.page * size;
         for (int slot : slots) {
             if (index >= count) {
                 break;
             }
-            Gym gym = this.gyms.get(index);
+            var gym = this.gyms.get(index);
             buttons.collect(Button.builder()
                     .name(gym.getQualifiedName())
                     .loreLines(TextHelper.START + Config.format("typing") + gym.getTypeString())
@@ -116,18 +116,18 @@ public class GymsUI implements Page {
     }
 
     private void openGym(PlayerReference player, int index) {
-        List<Integer> slots = Config.settings().gymSlots;
-        int slotIndex = slots.indexOf(index);
+        var slots = Config.settings().gymSlots;
+        var slotIndex = slots.indexOf(index);
         if (slotIndex < 0) {
             return;
         }
 
-        int i = (this.page * slots.size()) + slotIndex;
+        var i = (this.page * slots.size()) + slotIndex;
         if (i < 0 || i >= this.gyms.size()) {
             return;
         }
 
-        Gym gym = this.gyms.get(i);
+        var gym = this.gyms.get(i);
         AtlantisUI.open(player, new LeadersUI(this, gym));
     }
 }

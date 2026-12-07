@@ -61,11 +61,11 @@ public class DifficultiesUI implements Page {
 
     @Override
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
-        Settings config = Config.settings();
+        var config = Config.settings();
 
         List<Difficulty> difficulties;
 
-        Item item = config.getRulesButtonItem().stack().getItem();
+        var item = config.getRulesButtonItem().stack().getItem();
         if (item == null) {
             item = Items.BOOK;
         }
@@ -90,9 +90,9 @@ public class DifficultiesUI implements Page {
             difficulties = config.getE4Difficulties();
         }
 
-        for (int i = 0; i < difficulties.size(); i++) {
-            Difficulty difficulty = difficulties.get(i);
-            int slot = i;
+        for (var i = 0; i < difficulties.size(); i++) {
+            var difficulty = difficulties.get(i);
+            var slot = i;
             buttons.collect(Buttons.difficulty(difficulty, item, i).sync().onClick(click -> this.toggleDifficulty(player, slot)));
         }
 
@@ -110,14 +110,14 @@ public class DifficultiesUI implements Page {
     }
 
     private void toggleDifficulty(PlayerReference player, int index) {
-        Settings config = Config.settings();
-        List<Difficulty> difficulties = this.gym != null ? config.getDifficulties() : config.getE4Difficulties();
+        var config = Config.settings();
+        var difficulties = this.gym != null ? config.getDifficulties() : config.getE4Difficulties();
         if (index >= difficulties.size()) {
             return;
         }
 
-        Difficulty difficulty = difficulties.get(index);
-        List<UUID> allowedDifficulties = this.gym != null ? this.gym.allowedDifficultyIDs : this.e4.allowedDifficultyIDs;
+        var difficulty = difficulties.get(index);
+        var allowedDifficulties = this.gym != null ? this.gym.allowedDifficultyIDs : this.e4.allowedDifficultyIDs;
         if (allowedDifficulties.contains(difficulty.getUuid())) {
             allowedDifficulties.remove(difficulty.getUuid());
         } else {

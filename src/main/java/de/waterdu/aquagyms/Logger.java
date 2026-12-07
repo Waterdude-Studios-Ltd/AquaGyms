@@ -17,8 +17,8 @@ public class Logger {
     }
 
     public static void log(Component leaderName, UUID leader, boolean npc, ServerPlayer challenger, GymResult challengerResults) {
-        try (PrintWriter pw = new PrintWriter(new FileWriter(FileHelper.LOG_FILE, true))) {
-            Timestamp timestamp = new Timestamp(System.currentTimeMillis());
+        try (var pw = new PrintWriter(new FileWriter(FileHelper.LOG_FILE, true))) {
+            var timestamp = new Timestamp(System.currentTimeMillis());
             pw.println(timestamp + "," + (npc ? "NPC" : leaderName.getString()) + "," +
                     (npc ? "n/a" : leader) + "," + challenger.getName().getString() + "," + challenger.getUUID() + "," +
                     (challengerResults == GymResult.VICTORY ? "DEFEAT" : (challengerResults == GymResult.DEFEAT || challengerResults == GymResult.FLEE ? "VICTORY" : "DRAW")));

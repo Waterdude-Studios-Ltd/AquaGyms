@@ -82,11 +82,11 @@ public class TypingsUI implements Page {
             typeList = this.e4.getTypes().get(this.e4Ordinal);
         }
 
-        TypeHelper[] values = TypeHelper.values();
-        for (int i = 0; i < values.length; i++) {
-            TypeHelper type = values[i];
-            boolean contains = typeList.contains(type);
-            int slot = i;
+        var values = TypeHelper.values();
+        for (var i = 0; i < values.length; i++) {
+            var type = values[i];
+            var contains = typeList.contains(type);
+            var slot = i;
             buttons.collect(Button.builder()
                     .name((contains ? "<green>" : "<red>") + type.getName().get())
                     .item(this.gemToStack(type))
@@ -116,7 +116,7 @@ public class TypingsUI implements Page {
     }
 
     private void toggleType(PlayerReference player, int slot) {
-        TypeHelper type = TypeHelper.values()[slot];
+        var type = TypeHelper.values()[slot];
 
         List<TypeHelper> typeList;
         if (this.gym != null) {

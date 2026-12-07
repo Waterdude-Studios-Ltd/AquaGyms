@@ -37,8 +37,8 @@ public class Badge {
         this.leaderName = Text.of(leaderName);
         this.obtainedAt = obtainedAt;
         this.obtainedAtStr = TimeHelper.epochTimeToString(this.obtainedAt);
-        StringBuilder builder = new StringBuilder();
-        for (String pokemon : teamUsed) {
+        var builder = new StringBuilder();
+        for (var pokemon : teamUsed) {
             if (builder.length() != 0) {
                 builder.append("&7 - ");
             }
@@ -57,7 +57,7 @@ public class Badge {
     public boolean deserialize() {
         try {
             if (this.serializedBadge != null && this.gymData == null) {
-                String[] strs = this.serializedBadge.split("\n");
+                var strs = this.serializedBadge.split("\n");
                 this.gymID = strs[0];
                 this.gymData = Gyms.getData(this.gymID);
                 this.leaderName = Text.of(strs.length > 1 ? strs[1] : "?");
@@ -84,13 +84,13 @@ public class Badge {
     public boolean equals(Object obj) {
         this.deserialize();
         if (obj instanceof Badge) {
-            Badge badge = (Badge) obj;
+            var badge = (Badge) obj;
             return this.gymID.equals(badge.gymID);
         } else if (obj instanceof String) {
-            String string = (String) obj;
+            var string = (String) obj;
             return this.gymID.equals(string);
         } else if (obj instanceof GymData) {
-            GymData data = (GymData) obj;
+            var data = (GymData) obj;
             return this.gymID.equals(data.getID());
         }
         return false;

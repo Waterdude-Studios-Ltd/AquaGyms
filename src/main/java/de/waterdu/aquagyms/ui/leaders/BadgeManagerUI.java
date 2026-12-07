@@ -48,8 +48,8 @@ public class BadgeManagerUI implements Page {
 
     @Override
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
-        Player leader = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
-        Player target = AquaGyms.CONFIG.get(Player.class, this.target.getUUID()).getNow(null);
+        var leader = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
+        var target = AquaGyms.CONFIG.get(Player.class, this.target.getUUID()).getNow(null);
 
         List<GymData> badges;
         if (Permissions.check(player, "aquagyms.admin", PermissionDefault.GAMEMASTER)) {
@@ -58,10 +58,10 @@ public class BadgeManagerUI implements Page {
             badges = leader.getLeaderOfAll();
         }
 
-        int rows = this.options(player).rows();
-        int size = 9 * (rows - 1);
-        int count = badges.size();
-        int maxPage = (count - 1) / size;
+        var rows = this.options(player).rows();
+        var size = 9 * (rows - 1);
+        var count = badges.size();
+        var maxPage = (count - 1) / size;
         if (this.page > maxPage) {
             this.page = 0;
         }
@@ -69,13 +69,13 @@ public class BadgeManagerUI implements Page {
             this.page = maxPage;
         }
 
-        int index = this.page * size;
-        for (int i = 0; i < size; i++) {
+        var index = this.page * size;
+        for (var i = 0; i < size; i++) {
             if (index >= count) {
                 break;
             }
-            GymData gd = badges.get(index);
-            int slot = i;
+            var gd = badges.get(index);
+            var slot = i;
             if (this.mode == Mode.GIVE) {
                 buttons.collect(Button.builder()
                         .name(gd.getBadgeName() + " " + (target.hasBadge(gd, true) ? Config.format("owned").prepend("<red>") : Config.format("notOwned").prepend("<green>")))
@@ -114,8 +114,8 @@ public class BadgeManagerUI implements Page {
             return true;
         }
 
-        Player leader = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
-        Player target = AquaGyms.CONFIG.get(Player.class, this.target.getUUID()).getNow(null);
+        var leader = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
+        var target = AquaGyms.CONFIG.get(Player.class, this.target.getUUID()).getNow(null);
         if (leader == null || target == null) {
             MessageUtils.send(Config.negative("goneOffline"), player);
             AtlantisUI.open(player, null);
@@ -138,8 +138,8 @@ public class BadgeManagerUI implements Page {
             return;
         }
 
-        Player leader = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
-        Player target = AquaGyms.CONFIG.get(Player.class, this.target.getUUID()).getNow(null);
+        var leader = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
+        var target = AquaGyms.CONFIG.get(Player.class, this.target.getUUID()).getNow(null);
         List<GymData> badges;
         if (Permissions.check(player, "aquagyms.admin", PermissionDefault.GAMEMASTER)) {
             badges = Gyms.getEverything();
@@ -147,14 +147,14 @@ public class BadgeManagerUI implements Page {
             badges = leader.getLeaderOfAll();
         }
 
-        int rows = this.options(player).rows();
-        int size = 9 * (rows - 1);
-        int i = (this.page * size) + slot;
+        var rows = this.options(player).rows();
+        var size = 9 * (rows - 1);
+        var i = (this.page * size) + slot;
         if (i >= badges.size()) {
             return;
         }
 
-        GymData badge = badges.get(i);
+        var badge = badges.get(i);
         if (this.mode == Mode.GIVE) {
             if (target.addBadge(badge, player.name())) {
                 MessageUtils.send(Config.positive("giveGymBadge", badge.getBadgeName(), this.target.getName()), player);

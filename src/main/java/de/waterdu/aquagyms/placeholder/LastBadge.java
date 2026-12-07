@@ -16,11 +16,11 @@ public class LastBadge extends AquaGymsExtension {
 
     @Override
     public String parse(ServerPlayer player, String placeholder, Player p) {
-        List<Badge> badges = p.getBadges();
+        var badges = p.getBadges();
         if (badges.isEmpty()) {
             return "-";
         }
-        Badge badge = badges.get(badges.size() - 1);
+        var badge = badges.get(badges.size() - 1);
         return badge.getGymData().getBadgeNameFormatted().get();
     }
 

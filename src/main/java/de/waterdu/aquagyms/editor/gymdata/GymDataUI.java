@@ -66,8 +66,8 @@ public class GymDataUI implements GatedPage {
 
     @Override
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
-        Buttons.Gated fields = Buttons.gated(player, this);
-        int i = 0;
+        var fields = Buttons.gated(player, this);
+        var i = 0;
         buttons.collect(fields.number("Level Cap", this.data.getLevelCap(), i++).sync().onClick(click -> AtlantisUI.open(player, new NumericalFieldUI("Level Cap", this, this.data, this.field("levelCap"), 1, 5, 10))));
         buttons.collect(fields.number("Team Size", this.data.getTeamSize(), i++).sync().onClick(click -> AtlantisUI.open(player, new NumericalFieldUI("Team Size", this, this.data, this.field("teamSize"), 1, 2, 3))));
         buttons.collect(fields.toggle("Raise to Level Cap", this.data.isRaiseToLevelCap(), i++).sync().onClick(click -> this.changeAndReopen(player, () -> this.data.raiseToLevelCap = !this.data.raiseToLevelCap)));
@@ -196,7 +196,7 @@ public class GymDataUI implements GatedPage {
         if (!PermGates.hasPermission(player, this, index)) {
             return Buttons.noPermission(index);
         }
-        Item item = Config.settings().getRulesButtonItem().stack().getItem();
+        var item = Config.settings().getRulesButtonItem().stack().getItem();
         if (item == null) {
             item = Items.BOOK;
         }

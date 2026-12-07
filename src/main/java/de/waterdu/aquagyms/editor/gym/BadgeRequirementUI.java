@@ -62,10 +62,10 @@ public class BadgeRequirementUI implements Page {
         buttons.collect(Buttons.editorNextPage(35).sync().onClick(click -> AtlantisUI.open(player, new BadgeRequirementUI(this, this.page + 1))));
         buttons.collect(Buttons.editorPreviousPage(27).sync().onClick(click -> AtlantisUI.open(player, new BadgeRequirementUI(this, this.page - 1))));
 
-        int rows = this.options(player).rows();
-        int size = 9 * (rows - 1);
-        int count = this.allGyms.size();
-        int maxPage = (count - 1) / size;
+        var rows = this.options(player).rows();
+        var size = 9 * (rows - 1);
+        var count = this.allGyms.size();
+        var maxPage = (count - 1) / size;
         if (this.page > maxPage) {
             this.page = 0;
         }
@@ -73,13 +73,13 @@ public class BadgeRequirementUI implements Page {
             this.page = maxPage;
         }
 
-        int index = this.page * size;
-        for (int i = 0; i < size; i++) {
+        var index = this.page * size;
+        for (var i = 0; i < size; i++) {
             if (index >= count) {
                 break;
             }
-            GymData data = this.allGyms.get(index);
-            int slot = i;
+            var data = this.allGyms.get(index);
+            var slot = i;
             buttons.collect(Button.builder()
                     .name(data.getBadgeName())
                     .loreLines(data.getItemLore())
@@ -95,12 +95,12 @@ public class BadgeRequirementUI implements Page {
     }
 
     private void toggleRequirement(PlayerReference player, int size, int index) {
-        int i = (this.page * size) + index;
+        var i = (this.page * size) + index;
         if (i < 0 || i >= this.allGyms.size()) {
             return;
         }
 
-        GymData data = this.allGyms.get(i);
+        var data = this.allGyms.get(i);
         if (this.data.getRequirements().contains(data.getID())) {
             this.data.removeRequirement(data);
         } else {

@@ -37,13 +37,13 @@ public class BadgesUI implements Page {
 
     @Override
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
-        Player gp = AquaGyms.CONFIG.get(Player.class, this.player.uuid()).getNow(null);
+        var gp = AquaGyms.CONFIG.get(Player.class, this.player.uuid()).getNow(null);
         AquaGyms.CONFIG.get(Decorations.class).createDecorations(buttons, 2);
 
-        int rows = this.options(player).rows();
-        int size = 9 * (rows - 1);
-        int count = gp.getBadges().size();
-        int maxPage = (count - 1) / size;
+        var rows = this.options(player).rows();
+        var size = 9 * (rows - 1);
+        var count = gp.getBadges().size();
+        var maxPage = (count - 1) / size;
         if (this.page > maxPage) {
             this.page = 0;
         }
@@ -51,8 +51,8 @@ public class BadgesUI implements Page {
             this.page = maxPage;
         }
 
-        int index = this.page * size;
-        for (int i = 0; i < size; i++) {
+        var index = this.page * size;
+        for (var i = 0; i < size; i++) {
             if (index >= count) {
                 break;
             }

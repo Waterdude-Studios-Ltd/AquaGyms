@@ -42,9 +42,9 @@ public class LeadersUI implements Page {
 
     @Override
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
-        int i = 0;
-        for (Player p : this.data.getLeaders()) {
-            int slot = i++;
+        var i = 0;
+        for (var p : this.data.getLeaders()) {
+            var slot = i++;
             buttons.collect(Button.builder()
                     .name("<aqua>" + p.getName())
                     .loreLines("<gray>Team Size: <white>" + p.getTeam().getPokemon().size())
@@ -76,7 +76,7 @@ public class LeadersUI implements Page {
             return;
         }
 
-        Player p = this.data.getLeaders().get(index);
+        var p = this.data.getLeaders().get(index);
         if (!click.style().isShift()) {
             AtlantisUI.open(player, new TeamFieldUI(p.getName() + "'s Team", this, p.getTeam(), false));
         } else {

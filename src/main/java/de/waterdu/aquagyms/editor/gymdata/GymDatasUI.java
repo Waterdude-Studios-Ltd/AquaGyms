@@ -45,9 +45,9 @@ public class GymDatasUI implements GatedPage {
 
     @Override
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
-        int i = 0;
-        for (GymData data : this.gym.gymData) {
-            int slot = i++;
+        var i = 0;
+        for (var data : this.gym.gymData) {
+            var slot = i++;
             buttons.collect(data.getButton(slot).sync().onClick(click -> this.openData(player, slot)));
         }
 
@@ -85,7 +85,7 @@ public class GymDatasUI implements GatedPage {
 
     @SneakyThrows
     private void respawnNPC() {
-        GymData data = this.gym.getFirstData();
+        var data = this.gym.getFirstData();
         data.killNPC();
         var npc = data.spawnNPC();
         data.setupNPC(null, npc, false);

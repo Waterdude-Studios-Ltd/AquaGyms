@@ -29,21 +29,21 @@ public class Allowance implements Cloneable {
     }
 
     public Allowance clone() throws CloneNotSupportedException {
-        Allowance allowance = new Allowance();
+        var allowance = new Allowance();
         allowance.count = this.count;
         List<SpeciesAG> species = Lists.newCopyOnWriteArrayList(this.species);
-        for (SpeciesAG speciesAG : species) {
+        for (var speciesAG : species) {
             allowance.species.add(speciesAG.clone());
         }
         return allowance;
     }
 
     public String checkValidity(List<? extends UPokemon<?>> team) {
-        int seen = 0;
+        var seen = 0;
         outer:
         for (var pokemon : team) {
             if (!pokemon.isEgg()) {
-                for (SpeciesAG species : this.species) {
+                for (var species : this.species) {
                     if (species.matches(pokemon)) {
                         seen++;
                         if (seen > this.count) {
@@ -57,8 +57,8 @@ public class Allowance implements Cloneable {
     }
 
     public String getList() {
-        StringBuilder builder = new StringBuilder();
-        for (SpeciesAG species : this.species) {
+        var builder = new StringBuilder();
+        for (var species : this.species) {
             if (species.getPokemonSpecies().isPresent()) {
                 if (builder.length() != 0) {
                     builder.append(", ");

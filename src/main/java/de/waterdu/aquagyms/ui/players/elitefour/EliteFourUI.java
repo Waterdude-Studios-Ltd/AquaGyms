@@ -32,7 +32,7 @@ public class EliteFourUI implements Page {
     private transient NPCGym warpTo = null;
 
     public EliteFourUI(ServerPlayer player) {
-        Player gp = AquaGyms.CONFIG.get(Player.class, player.getUUID()).getNow(null);
+        var gp = AquaGyms.CONFIG.get(Player.class, player.getUUID()).getNow(null);
         this.eliteFour = gp.getActiveE4Challenge();
         this.data = gp.getCurrentE4Stage();
         this.ordinal = gp.getCurrentE4StageValue();
@@ -49,10 +49,10 @@ public class EliteFourUI implements Page {
     @Override
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
         AquaGyms.CONFIG.get(Decorations.class).createDecorations(buttons, 7);
-        Player gp = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
-        boolean gymOpen = this.data.isALeaderOnline(gp);
+        var gp = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
+        var gymOpen = this.data.isALeaderOnline(gp);
         if (this.data.hasRequirements(gp)) {
-            long cooldown = this.data.isOnCooldown(player.uuid());
+            var cooldown = this.data.isOnCooldown(player.uuid());
             if (cooldown <= 0) {
                 if (this.eliteFour.hasPermanentNPCs()) {
                     buttons.collect(Button.builder()
@@ -145,8 +145,8 @@ public class EliteFourUI implements Page {
                 .build()
         );
 
-        StringBuilder checkpointStr = new StringBuilder();
-        for (Integer checkpoint : this.eliteFour.getCheckpoints()) {
+        var checkpointStr = new StringBuilder();
+        for (var checkpoint : this.eliteFour.getCheckpoints()) {
             if (checkpointStr.length() != 0) {
                 checkpointStr.append(TextHelper.NEWLINE);
             }
@@ -165,12 +165,12 @@ public class EliteFourUI implements Page {
     }
 
     private void joinQueue(PlayerReference player) {
-        Player gp = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
-        boolean gymOpen = this.data.isALeaderOnline(gp);
-        boolean canUseNPCs = this.eliteFour.hasNPCLeaders();
+        var gp = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
+        var gymOpen = this.data.isALeaderOnline(gp);
+        var canUseNPCs = this.eliteFour.hasNPCLeaders();
         if ((gymOpen || canUseNPCs) && !this.eliteFour.hasPermanentNPCs()) {
             if (this.data.isOnCooldown(player.uuid()) <= 0 && this.data.hasRequirements(gp)) {
-                String response = AquaGyms.QUEUE.addToQueue(player, this.data);
+                var response = AquaGyms.QUEUE.addToQueue(player, this.data);
                 if (response.isEmpty()) {
                     MessageUtils.send(Config.neutral("joinedQueue", this.eliteFour.getLeaderTitle(this.ordinal),
                                     this.eliteFour.getQualifiedName(),
@@ -186,13 +186,13 @@ public class EliteFourUI implements Page {
     }
 
     private void forfeit(PlayerReference player) {
-        Player gp = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
+        var gp = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
         gp.onForfeitE4Battle();
         AtlantisUI.open(player, null);
     }
 
     private void warp(PlayerReference player) {
-        Player gp = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
+        var gp = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
         if (this.eliteFour.hasWarp()) {
             if (!this.data.isMeetRequirementsToWarp() || this.data.hasRequirements(gp)) {
                 this.warpTo = this.data.getParent();

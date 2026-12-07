@@ -105,8 +105,8 @@ public class BattleWatcher {
         if (e4 == null || challengerGP == null) {
             return;
         }
-        Difficulty difficulty = Config.settings().getE4Difficulty(e4.getAllowedDifficultyIDs().getFirst());
-        GymDataE4 gde4 = e4.getDataEliteFour(difficulty, ordinal);
+        var difficulty = Config.settings().getE4Difficulty(e4.getAllowedDifficultyIDs().getFirst());
+        var gde4 = e4.getDataEliteFour(difficulty, ordinal);
         if (gde4 == null) {
             return;
         }
@@ -169,7 +169,7 @@ public class BattleWatcher {
         }
         var context = GymBattles.of(player.getUUID());
         if (context.isPresent()) {
-            Settings settings = Config.settings();
+            var settings = Config.settings();
             var leader = context.get().leader().equals(player.getUUID());
             if (leader ? !settings.leadersLevelInBattle : !settings.playersLevelInBattle) {
                 payload.setExperience(0);
@@ -189,7 +189,7 @@ public class BattleWatcher {
 
         data.setOnCooldown(gp);
         if (context.npc()) {
-            for (RewardCommand rc : data.getStartCommandsNPC()) {
+            for (var rc : data.getStartCommandsNPC()) {
                 CommandExecutor.run(rc, false, gp, data, null);
             }
             if (!data.getGreeting().isEmpty()) {
@@ -197,14 +197,14 @@ public class BattleWatcher {
             }
         } else {
             var leader = ServerUtils.player(context.leader()).orElse(null);
-            for (RewardCommand rc : data.getStartCommandsPlayer()) {
+            for (var rc : data.getStartCommandsPlayer()) {
                 CommandExecutor.run(rc, false, gp, data, leader);
             }
         }
 
-        Text e4Message = Config.format("fightingE4Message");
-        Text championMessage = Config.format("fightingChampionMessage");
-        Text message = Text.empty();
+        var e4Message = Config.format("fightingE4Message");
+        var championMessage = Config.format("fightingChampionMessage");
+        var message = Text.empty();
         var leaderName = context.npc() ? "NPC" : context.leaderName().getString();
         if (!e4Message.isEmpty() && data.getParent() instanceof GymDataE4) {
             message = e4Message
@@ -266,7 +266,7 @@ public class BattleWatcher {
 
         var abnormal = challengerResults == GymResult.DRAW && leaderResults == GymResult.DRAW;
         if (challengerResults == GymResult.FLEE) {
-            Settings settings = Config.settings();
+            var settings = Config.settings();
             if (settings.isChallengerLoseOnDisqualify()) {
                 challengerResults = GymResult.DEFEAT;
             } else if (settings.isStalemateOnDisqualify()) {
@@ -309,9 +309,9 @@ public class BattleWatcher {
                 this.send(challengerPlayer, Text.of(data.getNPCName()).append(": ").append(data.getLoseMessage()));
             }
 
-            boolean addedBadge = e4 != null ? gp.onWinE4Battle(leaderName.getString()) : gp.addBadge(data, leaderName.getString());
+            var addedBadge = e4 != null ? gp.onWinE4Battle(leaderName.getString()) : gp.addBadge(data, leaderName.getString());
             var leaderPlayer = npc ? null : ServerUtils.player(context.leader()).orElse(null);
-            for (RewardCommand rc : npc ? data.getPlayerWinCommandsNPC() : data.getPlayerWinCommandsPlayer()) {
+            for (var rc : npc ? data.getPlayerWinCommandsNPC() : data.getPlayerWinCommandsPlayer()) {
                 CommandExecutor.run(rc, !addedBadge, gp, data, leaderPlayer);
             }
             gp.setLastFought(data);
@@ -325,7 +325,7 @@ public class BattleWatcher {
                 this.send(challengerPlayer, Text.of(data.getNPCName()).append(": ").append(data.getWinMessage()));
             }
             var leaderPlayer = npc ? null : ServerUtils.player(context.leader()).orElse(null);
-            for (RewardCommand rc : npc ? data.getPlayerLoseCommandsNPC() : data.getPlayerLoseCommandsPlayer()) {
+            for (var rc : npc ? data.getPlayerLoseCommandsNPC() : data.getPlayerLoseCommandsPlayer()) {
                 CommandExecutor.run(rc, false, gp, data, leaderPlayer);
             }
             if (parent instanceof GymDataChampion || parent instanceof GymDataE4) {

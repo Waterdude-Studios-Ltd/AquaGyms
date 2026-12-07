@@ -19,14 +19,14 @@ public class FeedTextCommand extends ArgumentCommand {
 
     @Override
     public void execute(CommandContext<CommandSourceStack> context, String... args) {
-        CommandSourceStack sender = context.getSource();
+        var sender = context.getSource();
 
-        boolean isAdmin = Permissions.check(sender, "aquagyms.admin", PermissionDefault.GAMEMASTER);
+        var isAdmin = Permissions.check(sender, "aquagyms.admin", PermissionDefault.GAMEMASTER);
         if (isAdmin) {
             if (sender.getEntity() instanceof ServerPlayer) {
-                ServerPlayer player = (ServerPlayer) sender.getEntity();
-                StringBuilder builder = new StringBuilder();
-                for (String arg : args) {
+                var player = (ServerPlayer) sender.getEntity();
+                var builder = new StringBuilder();
+                for (var arg : args) {
                     if (builder.length() > 0) {
                         builder.append(" ");
                     }

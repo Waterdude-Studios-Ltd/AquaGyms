@@ -49,7 +49,7 @@ public class Team {
 
     public Team(Team copyTeam, Team copySettings) {
         this.pokemon = Lists.newArrayList();
-        for (PokemonData data : copyTeam.pokemon) {
+        for (var data : copyTeam.pokemon) {
             this.pokemon.add(new PokemonData(data));
         }
         this.pokepaste = "";
@@ -62,7 +62,7 @@ public class Team {
                 this.pokepaste = this.pokepaste + "/raw";
             }
             if (this.pokepaste.endsWith("/raw")) {
-                try (InputStream stream = URI.create(this.pokepaste).toURL().openStream()) {
+                try (var stream = URI.create(this.pokepaste).toURL().openStream()) {
                     var text = new String(stream.readAllBytes(), StandardCharsets.UTF_8);
                     if (clear) {
                         this.pokemon.clear();
@@ -90,7 +90,7 @@ public class Team {
 
     public List<UPokemon<?>> get(GymData data) throws PokemonImportException {
         var pokemon = new ArrayList<UPokemon<?>>();
-        for (PokemonData pd : this.pokemon) {
+        for (var pd : this.pokemon) {
             if (pokemon.size() >= data.getTeamSize()) {
                 break;
             }

@@ -29,7 +29,7 @@ public class QueueData {
     }
 
     public Button.Builder getButton(int ordinal, int index) {
-        String r = "<reset><gray>";
+        var r = "<reset><gray>";
         return Button.builder()
                 .name("<aqua>" + this.name)
                 .loreLines(r + Config.format("inQueue", TextHelper.getCounter(ordinal + 1)))

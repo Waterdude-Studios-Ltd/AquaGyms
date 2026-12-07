@@ -63,7 +63,7 @@ public class NumericalFieldUI implements Page {
     @SneakyThrows
     @Override
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
-        Object o = this.instance != null ? this.instance : AquaGyms.CONFIG.get(this.clazz);
+        var o = this.instance != null ? this.instance : AquaGyms.CONFIG.get(this.clazz);
         
         buttons.collect(Button.builder()
                 .name("<yellow>" + this.name)
@@ -132,7 +132,7 @@ public class NumericalFieldUI implements Page {
 
     @SneakyThrows
     private void modify(PlayerReference player, int slot) {
-        int sign = slot > 12 ? 1 : -1;
+        var sign = slot > 12 ? 1 : -1;
         int modifier;
         if (slot == 10 || slot == 16) {
             modifier = this.modifiers[2];
@@ -142,8 +142,8 @@ public class NumericalFieldUI implements Page {
             modifier = this.modifiers[0];
         }
 
-        Object o = this.instance != null ? this.instance : AquaGyms.CONFIG.get(this.clazz);
-        int v = 0;
+        var o = this.instance != null ? this.instance : AquaGyms.CONFIG.get(this.clazz);
+        var v = 0;
         if (this.field.getType().getSimpleName().equalsIgnoreCase("integer") || this.field.getType().getSimpleName().equalsIgnoreCase("int")) {
             v = (int)this.field.get(o) + (modifier * sign);
             this.field.set(o, v);

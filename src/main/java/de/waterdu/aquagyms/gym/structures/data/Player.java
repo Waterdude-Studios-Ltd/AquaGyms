@@ -104,8 +104,8 @@ public class Player {
     public void onLogin(de.waterdu.aquagyms.file.Player player) {
         this.name = player.getName();
         this.lastLogin = System.currentTimeMillis();
-        for (Iterator<RewardCommand> iterator = this.prizesToGive.iterator(); iterator.hasNext();) {
-            RewardCommand rcw = iterator.next();
+        for (var iterator = this.prizesToGive.iterator(); iterator.hasNext();) {
+            var rcw = iterator.next();
             CommandExecutor.run(rcw, false, player, null, null);
             iterator.remove();
         }
@@ -120,7 +120,7 @@ public class Player {
     }
 
     public ServerPlayer getPlayer() {
-        ServerPlayer player = ServerUtils.player(this.uuid).orElse(null);
+        var player = ServerUtils.player(this.uuid).orElse(null);
         if (player != null) {
             this.name = player.getName().getString();
         }
@@ -132,29 +132,29 @@ public class Player {
     }
 
     public boolean isInBattle() {
-        ServerPlayer player = this.getPlayer();
+        var player = this.getPlayer();
         return player != null && Mods.pokemon().isInBattle(player);
     }
 
     @SuppressWarnings("cast")
     public boolean equals(Object o) {
         if (o instanceof Player) {
-            Player compare = (Player)o;
+            var compare = (Player)o;
             return this.uuid.equals(compare.uuid);
         } else if (o instanceof ServerPlayer) {
-            ServerPlayer compare = (ServerPlayer)o;
+            var compare = (ServerPlayer)o;
             if (this.uuid.equals(compare.getUUID())) {
                 this.name = compare.getName().getString();
                 return true;
             }
         } else if (o instanceof UUID) {
-            UUID compare = (UUID)o;
+            var compare = (UUID)o;
             return this.uuid.equals(compare);
         } else if (o instanceof String) {
-            String compare = (String)o;
+            var compare = (String)o;
             return this.name.equalsIgnoreCase(compare);
         } else if (o instanceof de.waterdu.aquagyms.file.Player) {
-            de.waterdu.aquagyms.file.Player compare = (de.waterdu.aquagyms.file.Player)o;
+            var compare = (de.waterdu.aquagyms.file.Player)o;
             return this.uuid.equals(compare.getUUID());
         }
         return false;

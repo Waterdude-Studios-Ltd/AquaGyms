@@ -45,8 +45,8 @@ public class ViewTeamOtherUI implements Page {
 
     @Override
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
-        for (int k = 0; k < this.data.getTeamSize(); k++) {
-            int index = 30 + k + (k > 2 ? 6 : 0);
+        for (var k = 0; k < this.data.getTeamSize(); k++) {
+            var index = 30 + k + (k > 2 ? 6 : 0);
             PokemonData data = null;
             if (this.team.getPokemon().size() > k) {
                 data = this.team.getPokemon().get(k);
@@ -68,9 +68,9 @@ public class ViewTeamOtherUI implements Page {
             }
         }
 
-        NPCGym parent = this.data.getParent();
+        var parent = this.data.getParent();
         EliteFour e4 = null;
-        Text title = Config.format("leader");
+        var title = Config.format("leader");
         if (parent instanceof GymDataE4) {
             e4 = ((GymDataE4) parent).getParent();
             title = Config.format("eliteFour");
@@ -94,10 +94,10 @@ public class ViewTeamOtherUI implements Page {
     }
 
     public Text getDisplayName() {
-        NPCGym parent = this.data.getParent();
-        String name = this.player == null ? Config.format("npc").get() : this.player.getName();
-        String facility = parent.getFacilityName().get();
-        String ownership = "'" + (name.toCharArray()[name.length() - 1] == 's' ? "" : "s");
+        var parent = this.data.getParent();
+        var name = this.player == null ? Config.format("npc").get() : this.player.getName();
+        var facility = parent.getFacilityName().get();
+        var ownership = "'" + (name.toCharArray()[name.length() - 1] == 's' ? "" : "s");
         return Config.format("viewTeam", name, ownership, facility);
     }
 }

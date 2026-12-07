@@ -51,7 +51,7 @@ public class EliteFourUI implements GatedPage {
 
     @Override
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
-        Buttons.Gated fields = Buttons.gated(player, this);
+        var fields = Buttons.gated(player, this);
 
         buttons.collect(fields.text("Elite Four Name", this.e4.getName(), 0)
                 .sync()
@@ -93,10 +93,10 @@ public class EliteFourUI implements GatedPage {
     }
 
     private void cycleCategory(PlayerReference player) {
-        Settings config = Config.settings();
-        List<Category> categories = config.categories;
-        int currentIndex = categories.indexOf(this.e4.getCategoryObject());
-        int nextIndex = currentIndex == -1 || currentIndex == categories.size() - 1 ? 0 : currentIndex + 1;
+        var config = Config.settings();
+        var categories = config.categories;
+        var currentIndex = categories.indexOf(this.e4.getCategoryObject());
+        var nextIndex = currentIndex == -1 || currentIndex == categories.size() - 1 ? 0 : currentIndex + 1;
         this.e4.setCategoryID(categories.get(nextIndex).getUuid());
         AtlantisUI.open(player, new EliteFourUI(this));
     }
@@ -135,10 +135,10 @@ public class EliteFourUI implements GatedPage {
         if (this.e4.getAllowedDifficultyIDs().isEmpty()) {
             return "All";
         }
-        Settings config = Config.settings();
-        StringBuilder builder = new StringBuilder();
-        for (UUID uuid : this.e4.getAllowedDifficultyIDs()) {
-            Difficulty difficulty = config.getE4Difficulty(uuid);
+        var config = Config.settings();
+        var builder = new StringBuilder();
+        for (var uuid : this.e4.getAllowedDifficultyIDs()) {
+            var difficulty = config.getE4Difficulty(uuid);
             if (builder.length() != 0) {
                 builder.append("<gray>").append(", ");
             }

@@ -60,9 +60,9 @@ public class ColorFieldUI implements Page {
     @SneakyThrows
     @Override
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
-        Object o = this.instance != null ? this.instance : AquaGyms.CONFIG.get(this.clazz);
+        var o = this.instance != null ? this.instance : AquaGyms.CONFIG.get(this.clazz);
 
-        String tf = (String)this.field.get(o);
+        var tf = (String)this.field.get(o);
 
         buttons.collect(Button.builder()
                 .name(tf + this.name)
@@ -72,10 +72,10 @@ public class ColorFieldUI implements Page {
                 .build()
         );
 
-        List<String> colors = Colors.named();
-        for (int i = 0; i < colors.size(); i++) {
-            int index = i + (i > 8 ? 1 : 0);
-            String color = colors.get(i);
+        var colors = Colors.named();
+        for (var i = 0; i < colors.size(); i++) {
+            var index = i + (i > 8 ? 1 : 0);
+            var color = colors.get(i);
             buttons.collect(Button.builder()
                     .name(color + Colors.friendlyName(color))
                     .item(Colors.wool(color))
@@ -98,7 +98,7 @@ public class ColorFieldUI implements Page {
 
     @SneakyThrows
     private void selectColour(PlayerReference player, String colour) {
-        Object o = this.instance != null ? this.instance : AquaGyms.CONFIG.get(this.clazz);
+        var o = this.instance != null ? this.instance : AquaGyms.CONFIG.get(this.clazz);
         this.field.set(o, colour);
         AtlantisUI.open(player, new ColorFieldUI(this));
     }

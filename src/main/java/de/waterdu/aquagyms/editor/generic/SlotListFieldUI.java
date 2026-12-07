@@ -61,12 +61,12 @@ public class SlotListFieldUI implements Page {
     @SneakyThrows
     @Override
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
-        Object o = this.instance != null ? this.instance : AquaGyms.CONFIG.get(this.clazz);
-        ArrayList<Integer> al = (ArrayList<Integer>)this.field.get(o);
+        var o = this.instance != null ? this.instance : AquaGyms.CONFIG.get(this.clazz);
+        var al = (ArrayList<Integer>)this.field.get(o);
 
-        for (int i = 0; i < 54; i++) {
-            boolean selected = al.contains(i);
-            int slot = i;
+        for (var i = 0; i < 54; i++) {
+            var selected = al.contains(i);
+            var slot = i;
             buttons.collect(new Button.Builder()
                     .name((selected ? "<green>" : "<red>") + "Slot " + i)
                     .index(i)
@@ -88,8 +88,8 @@ public class SlotListFieldUI implements Page {
             return;
         }
 
-        Object o = this.instance != null ? this.instance : AquaGyms.CONFIG.get(this.clazz);
-        ArrayList<Integer> al = (ArrayList<Integer>)this.field.get(o);
+        var o = this.instance != null ? this.instance : AquaGyms.CONFIG.get(this.clazz);
+        var al = (ArrayList<Integer>)this.field.get(o);
         if (al.contains(index)) {
             al.removeIf(i -> i == index);
         } else {

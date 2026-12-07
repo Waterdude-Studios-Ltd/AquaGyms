@@ -196,7 +196,7 @@ public class RulesFieldUI implements Page {
     }
 
     private Button.Builder getRulesButton(String name, BattleRulesAG value, int index) {
-        Item item = Config.settings().getRulesButtonItem().stack().getItem();
+        var item = Config.settings().getRulesButtonItem().stack().getItem();
         if (item == null) {
             item = Items.BOOK;
         }
@@ -227,12 +227,12 @@ public class RulesFieldUI implements Page {
     }
 
     private void cloneRules(Click click) {
-        NPCGym parent = this.parent.getData().getParent();
-        boolean isGym = parent instanceof Gym;
-        boolean isE4 = parent instanceof GymDataE4;
-        Gym gym = isGym ? (Gym) parent : null;
-        GymDataE4 e4 = isE4 ? (GymDataE4) parent : null;
-        GymDataChampion champ = !isGym && !isE4 ? (GymDataChampion) parent : null;
+        var parent = this.parent.getData().getParent();
+        var isGym = parent instanceof Gym;
+        var isE4 = parent instanceof GymDataE4;
+        var gym = isGym ? (Gym) parent : null;
+        var e4 = isE4 ? (GymDataE4) parent : null;
+        var champ = !isGym && !isE4 ? (GymDataChampion) parent : null;
         EliteFour trueE4 = null;
         if (!isGym) {
             if (isE4) {
@@ -243,8 +243,8 @@ public class RulesFieldUI implements Page {
         }
 
         if (click.button().isMiddle()) {
-            Difficulty difficulty = this.parent.getData().getDifficulty();
-            for (GymData gd : Gyms.getEverything()) {
+            var difficulty = this.parent.getData().getDifficulty();
+            for (var gd : Gyms.getEverything()) {
                 if (gd.getDifficulty() == difficulty) {
                     if (this.npc) {
                         gd.setBattleRulesNPC(this.instance.clone());
@@ -255,7 +255,7 @@ public class RulesFieldUI implements Page {
             }
         } else if (click.style().isNormal()) {
             if (isGym) {
-                for (GymData data : gym.getGymData()) {
+                for (var data : gym.getGymData()) {
                     if (this.npc) {
                         data.setBattleRulesNPC(this.instance.clone());
                     } else {
@@ -263,14 +263,14 @@ public class RulesFieldUI implements Page {
                     }
                 }
             } else {
-                for (GymDataE4 dataE4 : trueE4.getEliteFourData()) {
+                for (var dataE4 : trueE4.getEliteFourData()) {
                     if (this.npc) {
                         dataE4.getData().setBattleRulesNPC(this.instance.clone());
                     } else {
                         dataE4.getData().setBattleRulesPlayer(this.instance.clone());
                     }
                 }
-                for (GymDataChampion dataE4 : trueE4.getChampionData()) {
+                for (var dataE4 : trueE4.getChampionData()) {
                     if (this.npc) {
                         dataE4.getData().setBattleRulesNPC(this.instance.clone());
                     } else {
@@ -279,9 +279,9 @@ public class RulesFieldUI implements Page {
                 }
             }
         } else if (click.style().isShift()) {
-            Category category = parent.getCategoryObject();
-            for (Gym g : Gyms.getGymsForCategory(category)) {
-                for (GymData data : g.getGymData()) {
+            var category = parent.getCategoryObject();
+            for (var g : Gyms.getGymsForCategory(category)) {
+                for (var data : g.getGymData()) {
                     if (this.npc) {
                         data.setBattleRulesNPC(this.instance.clone());
                     } else {
@@ -289,15 +289,15 @@ public class RulesFieldUI implements Page {
                     }
                 }
             }
-            for (EliteFour e : Gyms.getEliteFoursForCategory(category)) {
-                for (GymDataE4 dataE4 : e.getEliteFourData()) {
+            for (var e : Gyms.getEliteFoursForCategory(category)) {
+                for (var dataE4 : e.getEliteFourData()) {
                     if (this.npc) {
                         dataE4.getData().setBattleRulesNPC(this.instance.clone());
                     } else {
                         dataE4.getData().setBattleRulesPlayer(this.instance.clone());
                     }
                 }
-                for (GymDataChampion dataE4 : e.getChampionData()) {
+                for (var dataE4 : e.getChampionData()) {
                     if (this.npc) {
                         dataE4.getData().setBattleRulesNPC(this.instance.clone());
                     } else {

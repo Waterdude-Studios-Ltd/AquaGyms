@@ -41,9 +41,9 @@ public class RewardsUI implements Page {
 
     @Override
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
-        int i = 0;
-        for (RewardCommand rc : this.list) {
-            int slot = i++;
+        var i = 0;
+        for (var rc : this.list) {
+            var slot = i++;
             buttons.collect(rc.getButton(slot).sync().onClick(click -> this.removeCommand(player, slot)));
         }
 

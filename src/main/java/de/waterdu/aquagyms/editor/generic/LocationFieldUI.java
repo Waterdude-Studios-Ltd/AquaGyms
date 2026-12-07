@@ -2,7 +2,8 @@ package de.waterdu.aquagyms.editor.generic;
 
 import de.waterdu.aquagyms.AquaGyms;
 import de.waterdu.aquagyms.helper.Buttons;
-import de.waterdu.aquagyms.helper.Position;
+import de.waterdu.aquagyms.helper.PlayerHelper;
+import de.waterdu.atlantis.util.level.LocalPosition;
 import de.waterdu.atlantis.file.datatypes.Configuration;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
@@ -59,10 +60,10 @@ public class LocationFieldUI implements Page {
     @SneakyThrows
     @Override
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
-        Object o = this.instance != null ? this.instance : AquaGyms.CONFIG.get(this.clazz);
+        var o = this.instance != null ? this.instance : AquaGyms.CONFIG.get(this.clazz);
         
 
-        Position pos = (Position)this.field.get(o);
+        var pos = (LocalPosition)this.field.get(o);
 
         buttons.collect(Buttons.location(this.name, pos, 14));
 
@@ -72,7 +73,7 @@ public class LocationFieldUI implements Page {
                 .item(Blocks.LIME_STAINED_GLASS_PANE)
                 .index(10)
                 .sync()
-                .onClick(click -> this.setPosition(player, new Position(player.entityDirect(), click.style().isShift())))
+                .onClick(click -> this.setPosition(player, PlayerHelper.position(player.entityDirect(), click.style().isShift())))
                 .build()
         );
         buttons.collect(Buttons.clear(12).sync().onClick(click -> this.setPosition(player, null)));
@@ -87,8 +88,8 @@ public class LocationFieldUI implements Page {
     }
 
     @SneakyThrows
-    private void setPosition(PlayerReference player, Position position) {
-        Object o = this.instance != null ? this.instance : AquaGyms.CONFIG.get(this.clazz);
+    private void setPosition(PlayerReference player, LocalPosition position) {
+        var o = this.instance != null ? this.instance : AquaGyms.CONFIG.get(this.clazz);
         this.field.set(o, position);
         AtlantisUI.open(player, new LocationFieldUI(this));
     }

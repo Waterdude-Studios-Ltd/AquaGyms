@@ -52,7 +52,7 @@ public class EliteFourPreviewUI implements Page {
     @Override
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
         AquaGyms.CONFIG.get(Decorations.class).createDecorations(buttons, 9);
-        Player gp = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
+        var gp = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
 
         if (gp.hasBadge(this.eliteFour.getDataChampion(this.difficulty).getData(), false)) {
             buttons.collect(Button.builder()
@@ -66,7 +66,7 @@ public class EliteFourPreviewUI implements Page {
             );
         } else {
             if (this.first.hasRequirements(gp)) {
-                long cooldown = this.first.isOnCooldown(player.uuid());
+                var cooldown = this.first.isOnCooldown(player.uuid());
                 if (cooldown <= 0) {
                     buttons.collect(Button.builder()
                             .name(Config.format("challengeWord").prepend("<green>"))
@@ -109,7 +109,7 @@ public class EliteFourPreviewUI implements Page {
                 .build()
         );
 
-        Button.Builder rules = Button.builder()
+        var rules = Button.builder()
                 .name(this.difficulty.getName().prepend(this.difficulty.getColor()))
                 .blankLoreLine()
                 .loreLines(TextHelper.START + this.first.getRuleString())
@@ -136,7 +136,7 @@ public class EliteFourPreviewUI implements Page {
     }
 
     private void warp(PlayerReference player) {
-        Player gp = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
+        var gp = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
         if (this.eliteFour.hasWarp()) {
             if (!this.first.isMeetRequirementsToWarp() || this.first.hasRequirements(gp)) {
                 this.first.getParent().teleportToWarp(player.entityDirect());
@@ -146,7 +146,7 @@ public class EliteFourPreviewUI implements Page {
     }
 
     private void challenge(PlayerReference player) {
-        Player gp = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
+        var gp = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
         if (!gp.hasBadge(this.eliteFour.getDataChampion(this.difficulty).getData(), false)) {
             if (this.first.isOnCooldown(player.uuid()) <= 0 && this.first.hasRequirements(gp)) {
                 gp.setActiveE4Challenge(this.eliteFour, this.difficulty);

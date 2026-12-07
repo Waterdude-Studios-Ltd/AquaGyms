@@ -54,12 +54,12 @@ public class EliteFoursUI implements Page {
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
         AquaGyms.CONFIG.get(Decorations.class).createDecorations(buttons, 8);
 
-        Settings settings = Config.settings();
+        var settings = Config.settings();
 
-        List<Integer> slots = settings.e4Slots;
-        int size = slots.size();
-        int count = this.eliteFours.size();
-        int maxPage = (count - 1) / size;
+        var slots = settings.e4Slots;
+        var size = slots.size();
+        var count = this.eliteFours.size();
+        var maxPage = (count - 1) / size;
         if (this.page > maxPage) {
             this.page = 0;
         }
@@ -67,12 +67,12 @@ public class EliteFoursUI implements Page {
             this.page = maxPage;
         }
 
-        int index = this.page * size;
+        var index = this.page * size;
         for (int slot : slots) {
             if (index >= count) {
                 break;
             }
-            EliteFour e4 = this.eliteFours.get(index);
+            var e4 = this.eliteFours.get(index);
             buttons.collect(Button.builder()
                     .name(e4.getQualifiedName())
                     .loreLines(TextHelper.START + Config.format("typing") + e4.getTypeString())
@@ -99,18 +99,18 @@ public class EliteFoursUI implements Page {
     }
 
     private void openEliteFour(PlayerReference player, int index) {
-        List<Integer> slots = Config.settings().e4Slots;
-        int slotIndex = slots.indexOf(index);
+        var slots = Config.settings().e4Slots;
+        var slotIndex = slots.indexOf(index);
         if (slotIndex < 0) {
             return;
         }
 
-        int i = (this.page * slots.size()) + slotIndex;
+        var i = (this.page * slots.size()) + slotIndex;
         if (i >= this.eliteFours.size()) {
             return;
         }
 
-        EliteFour e4 = this.eliteFours.get(i);
+        var e4 = this.eliteFours.get(i);
         AtlantisUI.open(player, new EliteFourPreviewUI(this, e4));
     }
 }

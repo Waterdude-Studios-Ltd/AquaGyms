@@ -12,7 +12,7 @@ import de.waterdu.aquagyms.gym.structures.data.GymDataChampion;
 import de.waterdu.aquagyms.gym.structures.data.GymDataE4;
 import de.waterdu.aquagyms.helper.Config;
 import de.waterdu.aquagyms.helper.PlayerHelper;
-import de.waterdu.aquagyms.helper.Position;
+import de.waterdu.atlantis.util.level.LocalPosition;
 import de.waterdu.aquagyms.helper.TextHelper;
 import de.waterdu.aquagyms.helper.TypeHelper;
 import de.waterdu.atlantis.file.auto.FileBackedObject;
@@ -63,7 +63,7 @@ public class EliteFour implements Data {
     public boolean useLeaderNPCs = true;
     public boolean virtualPokemon = true;
     public ConfigurableLevel dimension;
-    public Position warpPosition = null;
+    public LocalPosition warpPosition = null;
 
     public List<GymDataE4> eliteFourData = Lists.newArrayList();
     public List<GymDataChampion> championData = Lists.newArrayList();
@@ -73,13 +73,13 @@ public class EliteFour implements Data {
         this.name = Text.of(name);
         this.categoryID = Config.settings().getFirstCategory().getUuid();
         this.checkpoints.add(1);
-        for (Difficulty difficulty : Config.settings().getE4Difficulties()) {
+        for (var difficulty : Config.settings().getE4Difficulties()) {
             this.allowedDifficultyIDs.add(difficulty.getUuid());
-            for (int i = 0; i < 4; i++) {
-                GymDataE4 gymData = new GymDataE4(this, difficulty, i, player);
+            for (var i = 0; i < 4; i++) {
+                var gymData = new GymDataE4(this, difficulty, i, player);
                 this.eliteFourData.add(gymData);
             }
-            GymDataChampion gymData2 = new GymDataChampion(this, difficulty, player);
+            var gymData2 = new GymDataChampion(this, difficulty, player);
             this.championData.add(gymData2);
         }
         this.dimension = player == null ? ConfigurableLevel.of(Level.OVERWORLD) : ConfigurableLevel.of(player.serverLevel());
@@ -126,13 +126,13 @@ public class EliteFour implements Data {
 
     public boolean isInUse(int ordinal) {
         if (ordinal < 4) {
-            for (GymDataE4 data : this.eliteFourData) {
+            for (var data : this.eliteFourData) {
                 if (data.getOrdinal() == ordinal) {
                     if (data.getData().isNPCInBattle()) {
                         return true;
                     } else if (!this.hasPermanentNPCs()) {
-                        for (de.waterdu.aquagyms.gym.structures.data.Player leader : data.getData().getLeaders()) {
-                            ServerPlayer leaderPlayer = leader.getPlayer();
+                        for (var leader : data.getData().getLeaders()) {
+                            var leaderPlayer = leader.getPlayer();
                             if (leaderPlayer != null && Mods.pokemon().isInBattle(leaderPlayer)) {
                                 return true;
                             }
@@ -141,12 +141,12 @@ public class EliteFour implements Data {
                 }
             }
         } else {
-            for (GymDataChampion data : this.championData) {
+            for (var data : this.championData) {
                 if (data.getData().isNPCInBattle()) {
                     return true;
                 } else if (!this.hasPermanentNPCs()) {
-                    for (de.waterdu.aquagyms.gym.structures.data.Player leader : data.getData().getLeaders()) {
-                        ServerPlayer leaderPlayer = leader.getPlayer();
+                    for (var leader : data.getData().getLeaders()) {
+                        var leaderPlayer = leader.getPlayer();
                         if (leaderPlayer != null && Mods.pokemon().isInBattle(leaderPlayer)) {
                             return true;
                         }
@@ -158,7 +158,7 @@ public class EliteFour implements Data {
     }
 
     public Category getCategoryObject() {
-        Settings config = Config.settings();
+        var config = Config.settings();
         if (this.categoryID == null) {
             this.categoryID = config.getCategories().get(this.category).getUuid();
         }
@@ -166,18 +166,18 @@ public class EliteFour implements Data {
     }
 
     public String getTypeString() {
-        StringBuilder builder = new StringBuilder();
-        for (List<TypeHelper> typeList : this.types) {
+        var builder = new StringBuilder();
+        for (var typeList : this.types) {
             if (!builder.toString().isEmpty()) {
                 builder.append("<gray>");
                 builder.append(", ");
             }
-            boolean first = true;
+            var first = true;
             if (typeList.isEmpty()) {
                 builder.append("<white>");
                 builder.append(Config.format("any"));
             } else {
-                for (TypeHelper type : typeList) {
+                for (var type : typeList) {
                     if (!first) {
                         builder.append("<gray>");
                         builder.append(" + ");
@@ -191,8 +191,8 @@ public class EliteFour implements Data {
     }
 
     public Button.Builder getButton(int index) {
-        Category category = this.getCategoryObject();
-        String r = "<reset><gray>";
+        var category = this.getCategoryObject();
+        var r = "<reset><gray>";
         return Button.builder()
                 .name(this.getQualifiedName())
                 .loreLines(r + Config.format("typesWord") + ": " + this.getTypeString())
@@ -214,13 +214,13 @@ public class EliteFour implements Data {
         if (ordinal == 4) {
             return Config.format("any").prepend("<white>").get();
         }
-        StringBuilder builder = new StringBuilder();
-        List<TypeHelper> typeList = this.types.get(ordinal);
+        var builder = new StringBuilder();
+        var typeList = this.types.get(ordinal);
         if (typeList.isEmpty()) {
             builder.append("<white>");
             builder.append(Config.format("any"));
         } else {
-            for (TypeHelper type : typeList) {
+            for (var type : typeList) {
                 if (!builder.toString().isEmpty()) {
                     builder.append("<gray>");
                     builder.append(" + ");
@@ -232,14 +232,14 @@ public class EliteFour implements Data {
     }
 
     public String getDifficultyString() {
-        StringBuilder builder = new StringBuilder();
+        var builder = new StringBuilder();
         if (this.allowedDifficultyIDs.isEmpty()) {
             builder.append("<gray>").append(Config.format("any"));
         } else {
-            Settings config = Config.settings();
-            for (Iterator<UUID> iterator = this.allowedDifficultyIDs.iterator(); iterator.hasNext();) {
-                UUID uuid = iterator.next();
-                Difficulty difficulty = config.getE4Difficulty(uuid);
+            var config = Config.settings();
+            for (var iterator = this.allowedDifficultyIDs.iterator(); iterator.hasNext();) {
+                var uuid = iterator.next();
+                var difficulty = config.getE4Difficulty(uuid);
                 if (difficulty != null) {
                     if (!builder.toString().isEmpty()) {
                         builder.append("<gray>");
@@ -263,7 +263,7 @@ public class EliteFour implements Data {
     }
 
     public GymDataE4 getDataEliteFour(UUID difficulty, int ordinal) {
-        for (GymDataE4 data : this.getEliteFourData()) {
+        for (var data : this.getEliteFourData()) {
             if (data.getData().getDifficulty().getUuid().equals(difficulty) && data.getOrdinal() == ordinal) {
                 return data;
             }
@@ -298,7 +298,7 @@ public class EliteFour implements Data {
     }
 
     public GymDataChampion getDataChampion(UUID difficulty) {
-        for (GymDataChampion data : this.getChampionData()) {
+        for (var data : this.getChampionData()) {
             if (data.getData().getDifficulty().getUuid().equals(difficulty)) {
                 return data;
             }
@@ -310,60 +310,60 @@ public class EliteFour implements Data {
         return this.getDataChampion(difficulty.getUuid());
     }
 
-    public void updateLeaderPos(Position position, int ordinal) {
+    public void updateLeaderPos(LocalPosition position, int ordinal) {
         switch (ordinal) {
             case 0:
             case 1:
             case 2:
             case 3:
-                for (GymDataE4 gymDataE4 : this.eliteFourData) {
+                for (var gymDataE4 : this.eliteFourData) {
                     if (gymDataE4.getOrdinal() == ordinal) {
                         gymDataE4.setLeaderPosition(position);
                     }
                 }
                 break;
             case 4:
-                for (GymDataChampion gymDataChampion : this.championData) {
+                for (var gymDataChampion : this.championData) {
                     gymDataChampion.setLeaderPosition(position);
                 }
                 break;
         }
     }
 
-    public void updateChallengerPos(Position position, int ordinal) {
+    public void updateChallengerPos(LocalPosition position, int ordinal) {
         switch (ordinal) {
             case 0:
             case 1:
             case 2:
             case 3:
-                for (GymDataE4 gymDataE4 : this.eliteFourData) {
+                for (var gymDataE4 : this.eliteFourData) {
                     if (gymDataE4.getOrdinal() == ordinal) {
                         gymDataE4.setChallengerPosition(position);
                     }
                 }
                 break;
             case 4:
-                for (GymDataChampion gymDataChampion : this.championData) {
+                for (var gymDataChampion : this.championData) {
                     gymDataChampion.setChallengerPosition(position);
                 }
                 break;
         }
     }
 
-    public void addSpectatorPos(Position position, int ordinal) {
+    public void addSpectatorPos(LocalPosition position, int ordinal) {
         switch (ordinal) {
             case 0:
             case 1:
             case 2:
             case 3:
-                for (GymDataE4 gymDataE4 : this.eliteFourData) {
+                for (var gymDataE4 : this.eliteFourData) {
                     if (gymDataE4.getOrdinal() == ordinal) {
                         gymDataE4.getSpectatorPositions().add(position);
                     }
                 }
                 break;
             case 4:
-                for (GymDataChampion gymDataChampion : this.championData) {
+                for (var gymDataChampion : this.championData) {
                     gymDataChampion.getSpectatorPositions().add(position);
                 }
                 break;
@@ -376,14 +376,14 @@ public class EliteFour implements Data {
             case 1:
             case 2:
             case 3:
-                for (GymDataE4 gymDataE4 : this.eliteFourData) {
+                for (var gymDataE4 : this.eliteFourData) {
                     if (gymDataE4.getOrdinal() == ordinal) {
                         gymDataE4.getSpectatorPositions().clear();
                     }
                 }
                 break;
             case 4:
-                for (GymDataChampion gymDataChampion : this.championData) {
+                for (var gymDataChampion : this.championData) {
                     gymDataChampion.getSpectatorPositions().clear();
                 }
                 break;
@@ -410,7 +410,7 @@ public class EliteFour implements Data {
     }
 
     public void setWarp(ServerPlayer player) {
-        this.warpPosition = new Position(player.blockPosition(), player.getYRot(), player.getXRot());
+        this.warpPosition = new LocalPosition(player.blockPosition(), player.getXRot(), player.getYRot());
     }
 
     @Override

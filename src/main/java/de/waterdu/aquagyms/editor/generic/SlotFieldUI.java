@@ -59,12 +59,12 @@ public class SlotFieldUI implements Page {
     @SneakyThrows
     @Override
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
-        Object o = this.instance != null ? this.instance : AquaGyms.CONFIG.get(this.clazz);
-        int slot = (int)this.field.get(o);
+        var o = this.instance != null ? this.instance : AquaGyms.CONFIG.get(this.clazz);
+        var slot = (int)this.field.get(o);
 
-        for (int i = 0; i < 54; i++) {
-            int index = i;
-            boolean selected = i == slot;
+        for (var i = 0; i < 54; i++) {
+            var index = i;
+            var selected = i == slot;
             buttons.collect(new Button.Builder()
                     .name((selected ? "<green>" : "<red>") + "Slot " + i)
                     .index(i)
@@ -89,7 +89,7 @@ public class SlotFieldUI implements Page {
             return;
         }
 
-        Object o = this.instance != null ? this.instance : AquaGyms.CONFIG.get(this.clazz);
+        var o = this.instance != null ? this.instance : AquaGyms.CONFIG.get(this.clazz);
         this.field.set(o, index);
         AtlantisUI.open(player, new SlotFieldUI(this));
     }

@@ -46,17 +46,17 @@ public class InQueueUI implements Page {
     @Override
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
         AquaGyms.CONFIG.get(Decorations.class).createDecorations(buttons, 3);
-        GymData data = this.queuingFor != null ? this.queuingFor : this.challenge.getGymData();
-        NPCGym gym = data.getParent();
+        var data = this.queuingFor != null ? this.queuingFor : this.challenge.getGymData();
+        var gym = data.getParent();
         String typeString;
         if (gym instanceof Gym) {
-            Gym g = (Gym) gym;
+            var g = (Gym) gym;
             typeString = g.getTypeString();
         } else if (gym instanceof GymDataE4) {
-            EliteFour e4 = ((GymDataE4)gym).getParent();
+            var e4 = ((GymDataE4)gym).getParent();
             typeString = e4.getTypeString();
         } else {
-            EliteFour e4 = ((GymDataChampion)gym).getParent();
+            var e4 = ((GymDataChampion)gym).getParent();
             typeString = e4.getTypeString();
         }
         buttons.collect(Button.builder()
@@ -77,7 +77,7 @@ public class InQueueUI implements Page {
                     .build()
             );
         } else if (this.challenge != null) {
-            Player p = this.challenge.getLeaderPlayerObject();
+            var p = this.challenge.getLeaderPlayerObject();
             buttons.collect(Button.builder()
                     .name(Text.of("<aqua>" + p.getName()))
                     .item(p.getSkull())
@@ -107,7 +107,7 @@ public class InQueueUI implements Page {
     private void withdrawChallenge(PlayerReference player) {
         AquaGyms.QUEUE.cancelChallenges(player.uuid());
         MessageUtils.send(Config.neutral("withdrawnChallenge"), player);
-        ServerPlayer leader = this.challenge.getLeaderPlayer();
+        var leader = this.challenge.getLeaderPlayer();
         if (leader != null) {
             MessageUtils.send(Config.neutral("withdrawnChallengeL"), player);
         }

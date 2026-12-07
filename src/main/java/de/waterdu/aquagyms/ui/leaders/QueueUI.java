@@ -59,10 +59,10 @@ public class QueueUI implements Page {
 
     @Override
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
-        int rows = this.options(player).rows();
-        int size = 9 * (rows - 1);
-        int count = this.queue.size();
-        int maxPage = (count - 1) / size;
+        var rows = this.options(player).rows();
+        var size = 9 * (rows - 1);
+        var count = this.queue.size();
+        var maxPage = (count - 1) / size;
         if (this.page > maxPage) {
             this.page = 0;
         }
@@ -77,13 +77,13 @@ public class QueueUI implements Page {
             buttons.collect(Buttons.nextPage(size + 8).sync().onClick(click -> AtlantisUI.open(player, new QueueUI(this, this.page + 1))));
         }
 
-        int index = this.page * size;
-        for (int i = 0; i < size; i++) {
+        var index = this.page * size;
+        for (var i = 0; i < size; i++) {
             if (index >= count) {
                 break;
             }
-            QueueData queueData = this.queue.get(index);
-            int slot = i;
+            var queueData = this.queue.get(index);
+            var slot = i;
             buttons.collect(queueData.getButton(index, i).sync().onClick(click -> this.respondToQueueEntry(player, click, slot)));
             index++;
         }
@@ -102,7 +102,7 @@ public class QueueUI implements Page {
 
     private void respondToChallenge(PlayerReference player, Click click) {
         if (click.style().isShift()) {
-            ServerPlayer challenger = this.challenge.getChallengerPlayer();
+            var challenger = this.challenge.getChallengerPlayer();
             if (challenger != null) {
                 MessageUtils.send(Config.neutral("cancelledChallengeByLeader", player.name(), this.challenge.getGymData().getVenueName()), challenger);
             }
@@ -110,7 +110,7 @@ public class QueueUI implements Page {
             AquaGyms.QUEUE.cancelChallenges(this.challenge.getChallenger());
             AtlantisUI.open(player, new QueueUI(player));
         } else {
-            Player gp = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
+            var gp = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
             AtlantisUI.open(player, null);
             try {
                 Gyms.acceptChallenge(player.entityDirect(), gp);
@@ -121,22 +121,22 @@ public class QueueUI implements Page {
     }
 
     private void respondToQueueEntry(PlayerReference player, Click click, int slot) {
-        int rows = this.options(player).rows();
-        int size = 9 * (rows - 1);
-        int i = (this.page * size) + slot;
+        var rows = this.options(player).rows();
+        var size = 9 * (rows - 1);
+        var i = (this.page * size) + slot;
         if (i < 0 || i >= this.queue.size()) {
             return;
         }
 
-        QueueData data = this.queue.get(i);
+        var data = this.queue.get(i);
         if (click.style().isShift()) {
-            ServerPlayer challenger = data.getPlayerEntity();
+            var challenger = data.getPlayerEntity();
             if (challenger != null) {
                 MessageUtils.send(Config.neutral("removedFromQueue", player.name(), data.getData().getVenueName()), challenger);
             }
         } else {
             if (this.challenge != null) {
-                ServerPlayer challenger = this.challenge.getChallengerPlayer();
+                var challenger = this.challenge.getChallengerPlayer();
                 if (challenger != null) {
                     MessageUtils.send(Config.neutral("cancelledChallengeByLeader", player.name(), this.challenge.getGymData().getVenueName()), challenger);
                 }
@@ -146,7 +146,7 @@ public class QueueUI implements Page {
 
             AquaGyms.QUEUE.addChallenge(new Challenge(player.uuid(), player.name(), data.getData().getID(),
                     data.getPlayer(), data.getName()));
-            for (RewardCommand rc : data.getData().getChallengeCommandsPlayer()) {
+            for (var rc : data.getData().getChallengeCommandsPlayer()) {
                 CommandExecutor.run(rc, false, AquaGyms.CONFIG.get(Player.class, data.getPlayer()).getNow(null), data.getData(), player.entityDirect());
             }
         }

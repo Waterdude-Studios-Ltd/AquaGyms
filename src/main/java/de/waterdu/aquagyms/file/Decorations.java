@@ -63,7 +63,7 @@ public class Decorations implements Configuration {
             default:
                 return;
         }
-        for (String str : strings) {
+        for (var str : strings) {
             buttons.collect(Decoration.from(str));
         }
     }

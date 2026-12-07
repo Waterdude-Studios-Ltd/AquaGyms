@@ -41,16 +41,16 @@ public class LangUI implements Page {
     @SneakyThrows
     @Override
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
-        Messages messages = AquaGyms.CONFIG.get(Messages.class);
+        var messages = AquaGyms.CONFIG.get(Messages.class);
 
         buttons.collect(Buttons.goBack(49).sync().onClick(click -> AtlantisUI.open(player, new StartUI())));
 
-        Field[] fields = messages.getClass().getDeclaredFields();
+        var fields = messages.getClass().getDeclaredFields();
 
-        int rows = this.options(player).rows();
-        int size = 9 * (rows - 1);
-        int count = fields.length - 1;
-        int maxPage = (count - 1) / size;
+        var rows = this.options(player).rows();
+        var size = 9 * (rows - 1);
+        var count = fields.length - 1;
+        var maxPage = (count - 1) / size;
         if (this.page > maxPage) {
             this.page = maxPage;
         }
@@ -64,13 +64,13 @@ public class LangUI implements Page {
             buttons.collect(Buttons.editorNextPage(53).sync().onClick(click -> AtlantisUI.open(player, new LangUI(this.page + 1))));
         }
 
-        int index = this.page * size;
-        for (int i = 0; i < size; i++) {
+        var index = this.page * size;
+        for (var i = 0; i < size; i++) {
             if (index >= count) {
                 break;
             }
-            Field field = fields[index];
-            int slot = i;
+            var field = fields[index];
+            var slot = i;
             buttons.collect(this.getStringButton(field.getName(), (String)field.get(messages), i).sync().onClick(click -> this.editField(player, size, slot)));
             index++;
         }
@@ -86,14 +86,14 @@ public class LangUI implements Page {
     }
 
     private void editField(PlayerReference player, int size, int index) {
-        Messages messages = AquaGyms.CONFIG.get(Messages.class);
-        Field[] fields = messages.getClass().getDeclaredFields();
-        int i = (this.page * size) + index;
+        var messages = AquaGyms.CONFIG.get(Messages.class);
+        var fields = messages.getClass().getDeclaredFields();
+        var i = (this.page * size) + index;
         if (i < 0 || i >= fields.length - 1) {
             return;
         }
 
-        Field field = fields[i];
+        var field = fields[i];
         AquaGyms.TEXT_LISTENER.put(player, Messages.class, field, this);
     }
 }

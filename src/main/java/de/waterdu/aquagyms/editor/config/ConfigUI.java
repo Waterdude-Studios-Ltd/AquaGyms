@@ -53,13 +53,13 @@ public class ConfigUI implements GatedPage {
 
     @Override
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
-        Buttons.Gated fields = Buttons.gated(player, this);
+        var fields = Buttons.gated(player, this);
         
-        Settings config = Config.settings();
+        var config = Config.settings();
 
         buttons.collect(Buttons.goBack(49).sync().onClick(click -> AtlantisUI.open(player, new StartUI())));
 
-        int i = 0;
+        var i = 0;
         if (this.page == 0) {
             buttons.collect(fields.submenu("---", i++));
             buttons.collect(fields.toggle("Log File Saves to Console", config.isShouldPrintSaveMessage(), i++)

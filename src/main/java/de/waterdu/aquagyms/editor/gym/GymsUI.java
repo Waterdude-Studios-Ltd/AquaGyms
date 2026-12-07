@@ -53,10 +53,10 @@ public class GymsUI implements GatedPage {
 
     @Override
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
-        int rows = this.options(player).rows();
-        int size = 9 * (rows - 1);
-        int count = this.gyms.size();
-        int maxPage = (count - 1) / size;
+        var rows = this.options(player).rows();
+        var size = 9 * (rows - 1);
+        var count = this.gyms.size();
+        var maxPage = (count - 1) / size;
         if (this.page > maxPage) {
             this.page = maxPage;
         }
@@ -70,13 +70,13 @@ public class GymsUI implements GatedPage {
             buttons.collect(Buttons.editorNextPage(53).sync().onClick(click -> AtlantisUI.open(player, new GymsUI(this, this.page + 1))));
         }
 
-        int index = this.page * size;
-        for (int i = 0; i < size; i++) {
+        var index = this.page * size;
+        for (var i = 0; i < size; i++) {
             if (index >= count) {
                 break;
             }
-            Gym gym = this.gyms.get(index);
-            int slot = i;
+            var gym = this.gyms.get(index);
+            var slot = i;
             buttons.collect(gym.getButton(slot).sync().onClick(click -> this.openGym(player, slot)));
             index++;
         }
@@ -107,9 +107,9 @@ public class GymsUI implements GatedPage {
     }
 
     private void openGym(PlayerReference player, int slot) {
-        int rows = this.options(player).rows();
-        int size = 9 * (rows - 1);
-        int i = (this.page * size) + slot;
+        var rows = this.options(player).rows();
+        var size = 9 * (rows - 1);
+        var i = (this.page * size) + slot;
         if (i >= 0 && i < this.gyms.size()) {
             AtlantisUI.open(player, new GymUI(this, this.gyms.get(i)));
         }

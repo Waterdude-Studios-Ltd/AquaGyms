@@ -40,10 +40,10 @@ public class CheckpointsUI implements Page {
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
         
 
-        boolean is0 = this.e4.getCheckpoints().contains(0);
-        boolean is1 = this.e4.getCheckpoints().contains(1);
-        boolean is2 = this.e4.getCheckpoints().contains(2);
-        boolean is3 = this.e4.getCheckpoints().contains(3);
+        var is0 = this.e4.getCheckpoints().contains(0);
+        var is1 = this.e4.getCheckpoints().contains(1);
+        var is2 = this.e4.getCheckpoints().contains(2);
+        var is3 = this.e4.getCheckpoints().contains(3);
         
         buttons.collect(Button.builder()
                 .name((is0 ? "<green>" : "<red>") + "Elite Four 1")

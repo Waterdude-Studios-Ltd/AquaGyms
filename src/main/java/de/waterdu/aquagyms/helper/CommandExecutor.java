@@ -14,10 +14,10 @@ public class CommandExecutor {
     }
 
     public static void run(RewardCommand rc, boolean repeat, Player player, GymData data, ServerPlayer leader) {
-        MinecraftServer server = ServerUtils.server();
+        var server = ServerUtils.server();
         if (rc != null && (!repeat || rc.getRepeat())) {
             if (rc.getCommand() != null && !rc.getCommand().isEmpty()) {
-                String command = rc.getCommand().replace("@p", player.getName());
+                var command = rc.getCommand().replace("@p", player.getName());
                 if (data != null) {
                     command = command.replace("@g", data.getParent().getName());
                 }

@@ -3,7 +3,8 @@ package de.waterdu.aquagyms.editor.gym;
 import de.waterdu.aquagyms.AquaGyms;
 import de.waterdu.aquagyms.editor.generic.LastEditorUI;
 import de.waterdu.aquagyms.helper.Buttons;
-import de.waterdu.aquagyms.helper.Position;
+import de.waterdu.aquagyms.helper.PlayerHelper;
+import de.waterdu.atlantis.util.level.LocalPosition;
 import de.waterdu.atlantis.file.datatypes.Configuration;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
@@ -63,9 +64,9 @@ public class SpectatorsUI implements Page {
     @SneakyThrows
     @Override
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
-        Object o = this.instance != null ? this.instance : AquaGyms.CONFIG.get(this.clazz);
+        var o = this.instance != null ? this.instance : AquaGyms.CONFIG.get(this.clazz);
 
-        ArrayList<Position> pos = (ArrayList<Position>)this.field.get(o);
+        var pos = (ArrayList<LocalPosition>)this.field.get(o);
 
         buttons.collect(this.getLocationButton(this.name, pos, 14));
 
@@ -82,7 +83,7 @@ public class SpectatorsUI implements Page {
         buttons.collect(Buttons.saveAndGoBack(16).sync().onClick(click -> this.goBackAndSave(player)));
     }
 
-    private Button getLocationButton(String name, ArrayList<Position> value, int index) {
+    private Button getLocationButton(String name, ArrayList<LocalPosition> value, int index) {
         return Button.builder()
                 .name("<dark_aqua>" + name)
                 .loreLines("<gray>" + (value == null ? "None" : value.size() + " position" + (value.size() == 1 ? "" : "s")))
@@ -100,16 +101,16 @@ public class SpectatorsUI implements Page {
 
     @SneakyThrows
     private void addPosition(PlayerReference player, Click click) {
-        Object o = this.instance != null ? this.instance : AquaGyms.CONFIG.get(this.clazz);
-        List<Position> pos = (ArrayList<Position>) this.field.get(o);
-        pos.add(new Position(player.entityDirect(), click.style().isShift()));
+        var o = this.instance != null ? this.instance : AquaGyms.CONFIG.get(this.clazz);
+        List<LocalPosition> pos = (ArrayList<LocalPosition>) this.field.get(o);
+        pos.add(PlayerHelper.position(player.entityDirect(), click.style().isShift()));
         AtlantisUI.open(player, new SpectatorsUI(this));
     }
 
     @SneakyThrows
     private void clearPositions(PlayerReference player) {
-        Object o = this.instance != null ? this.instance : AquaGyms.CONFIG.get(this.clazz);
-        this.field.set(o, new ArrayList<Position>());
+        var o = this.instance != null ? this.instance : AquaGyms.CONFIG.get(this.clazz);
+        this.field.set(o, new ArrayList<LocalPosition>());
         AtlantisUI.open(player, new SpectatorsUI(this));
     }
 }

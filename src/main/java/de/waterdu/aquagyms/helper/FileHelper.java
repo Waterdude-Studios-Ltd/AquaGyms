@@ -25,29 +25,29 @@ public class FileHelper {
     public static void tidyGyms() {
         AquaGyms.CONFIG.enqueue(() -> {
             try {
-                Settings config = Config.settings();
-                for (Difficulty difficulty : config.getDifficulties()) {
+                var config = Config.settings();
+                for (var difficulty : config.getDifficulties()) {
                     if (difficulty.getUuid() == null) {
                         difficulty.setUuid(UUID.randomUUID());
                     }
                 }
 
-                for (Difficulty difficulty : config.getE4Difficulties()) {
+                for (var difficulty : config.getE4Difficulties()) {
                     if (difficulty.getUuid() == null) {
                         difficulty.setUuid(UUID.randomUUID());
                     }
                 }
 
-                for (Category category : config.getCategories()) {
+                for (var category : config.getCategories()) {
                     if (category.getUuid() == null) {
                         category.setUuid(UUID.randomUUID());
                     }
                 }
 
-                for (Gym gym : AquaGyms.CONFIG.all(Gym.class)) {
+                for (var gym : AquaGyms.CONFIG.all(Gym.class)) {
                     gym.getCategoryObject();
-                    for (Difficulty difficulty : config.getDifficulties()) {
-                        GymData data = gym.getData(difficulty);
+                    for (var difficulty : config.getDifficulties()) {
+                        var data = gym.getData(difficulty);
                         if (data != null) {
                             data.getDifficulty();
                         }
@@ -70,12 +70,12 @@ public class FileHelper {
                     }
                 }
 
-                for (EliteFour e4 : AquaGyms.CONFIG.all(EliteFour.class)) {
+                for (var e4 : AquaGyms.CONFIG.all(EliteFour.class)) {
                     e4.getCategoryObject();
-                    for (GymDataE4 gde4 : e4.getEliteFourData()) {
+                    for (var gde4 : e4.getEliteFourData()) {
                         gde4.getData().getDifficulty();
                     }
-                    for (GymDataChampion gdc : e4.getChampionData()) {
+                    for (var gdc : e4.getChampionData()) {
                         gdc.getData().getDifficulty();
                     }
 

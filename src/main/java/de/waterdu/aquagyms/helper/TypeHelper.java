@@ -143,7 +143,7 @@ public enum TypeHelper {
 
     public static ArrayList<String> getListOfTypeNames() {
         ArrayList<String> names = Lists.newArrayList();
-        for (TypeHelper th : TypeHelper.values()) {
+        for (var th : TypeHelper.values()) {
             names.add(TextUtils.plain(th.name.get()));
         }
         return names;

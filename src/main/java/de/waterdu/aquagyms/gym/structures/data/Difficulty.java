@@ -39,7 +39,7 @@ public class Difficulty {
     }
 
     public int getOrdinal(boolean e4) {
-        Settings config = Config.settings();
+        var config = Config.settings();
         return e4 ? config.getE4Difficulties().indexOf(this) : config.getDifficulties().indexOf(this);
     }
 

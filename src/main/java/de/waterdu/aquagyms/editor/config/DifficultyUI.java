@@ -51,17 +51,17 @@ public class DifficultyUI implements Page {
 
     @Override
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
-        Settings config = Config.settings();
+        var config = Config.settings();
         
-        Item item = config.getRulesButtonItem().stack().getItem();
+        var item = config.getRulesButtonItem().stack().getItem();
         if (item == null) {
             item = Items.BOOK;
         }
 
         if (this.selection == null) {
-            int i = 0;
-            for (Difficulty difficulty : this.e4 ? config.getE4Difficulties() : config.getDifficulties()) {
-                int slot = i;
+            var i = 0;
+            for (var difficulty : this.e4 ? config.getE4Difficulties() : config.getDifficulties()) {
+                var slot = i;
                 buttons.collect(Buttons.difficulty(difficulty, item, i++).sync().onClick(click -> this.openDifficulty(player, slot)));
             }
             buttons.collect(Button.builder()
@@ -115,15 +115,15 @@ public class DifficultyUI implements Page {
     }
 
     private void openDifficulty(PlayerReference player, int index) {
-        Settings config = Config.settings();
-        List<Difficulty> difficulties = this.e4 ? config.getE4Difficulties() : config.getDifficulties();
+        var config = Config.settings();
+        var difficulties = this.e4 ? config.getE4Difficulties() : config.getDifficulties();
         if (index >= 0 && index < difficulties.size()) {
             AtlantisUI.open(player, new DifficultyUI(this.page, this.e4, difficulties.get(index)));
         }
     }
 
     private void createDifficulty(PlayerReference player) {
-        Settings config = Config.settings();
+        var config = Config.settings();
         if (this.e4) {
             config.getE4Difficulties().add(new Difficulty("New Difficulty", "<white>"));
         } else {
@@ -154,7 +154,7 @@ public class DifficultyUI implements Page {
             return;
         }
 
-        Settings config = Config.settings();
+        var config = Config.settings();
         if (this.e4) {
             if (config.getE4Difficulties().size() <= 1) {
                 return;

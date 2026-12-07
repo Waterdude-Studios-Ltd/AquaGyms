@@ -7,7 +7,7 @@ import de.waterdu.aquagyms.gym.EliteFour;
 import de.waterdu.aquagyms.gym.structures.NPCGym;
 import de.waterdu.aquagyms.helper.Config;
 import de.waterdu.aquagyms.helper.PlayerHelper;
-import de.waterdu.aquagyms.helper.Position;
+import de.waterdu.atlantis.util.level.LocalPosition;
 import de.waterdu.atlantis.util.java.RandomUtils;
 import de.waterdu.atlantis.util.level.ConfigurableLevel;
 import de.waterdu.atlantis.util.text.Text;
@@ -28,24 +28,24 @@ public class GymDataChampion implements NPCGym {
 
     public GymData data;
     public long crownedAt = -1;
-    public Position leaderPosition;
-    public Position challengerPosition;
+    public LocalPosition leaderPosition;
+    public LocalPosition challengerPosition;
     public ConfigurableLevel dimension;
-    public List<Position> spectatorPositions = Lists.newArrayList();
+    public List<LocalPosition> spectatorPositions = Lists.newArrayList();
     public transient EliteFour eliteFour = null;
 
     public GymDataChampion(EliteFour eliteFour, Difficulty difficulty, ServerPlayer player) {
         this.eliteFour = eliteFour;
         this.data = new GymData(difficulty, this);
-        this.leaderPosition = player == null ? new Position() : new Position(player.blockPosition(), player.getYRot(), player.getXRot());
-        this.challengerPosition = player == null ? new Position() : new Position(player.blockPosition().offset(5, 0, 5), player.getYRot(), player.getXRot());
+        this.leaderPosition = player == null ? LocalPosition.ZERO : new LocalPosition(player.blockPosition(), player.getXRot(), player.getYRot());
+        this.challengerPosition = player == null ? LocalPosition.ZERO : new LocalPosition(player.blockPosition().offset(5, 0, 5), player.getXRot(), player.getYRot());
         this.dimension = player == null ? ConfigurableLevel.of(Level.OVERWORLD) : ConfigurableLevel.of(player.serverLevel());
     }
 
     public GymDataChampion(Difficulty difficulty) {
         this.data = new GymData(difficulty, this);
-        this.leaderPosition = new Position(0, 0, 0, 0, 0);
-        this.challengerPosition = new Position(0, 0, 0, 0, 0);
+        this.leaderPosition = LocalPosition.ZERO;
+        this.challengerPosition = LocalPosition.ZERO;
         this.dimension = ConfigurableLevel.of(Level.OVERWORLD);
     }
 
@@ -71,8 +71,8 @@ public class GymDataChampion implements NPCGym {
 
     public EliteFour getParent() {
         if (this.eliteFour == null) {
-            for (EliteFour eliteFour : AquaGyms.CONFIG.all(EliteFour.class)) {
-                for (GymDataChampion championData : eliteFour.getChampionData()) {
+            for (var eliteFour : AquaGyms.CONFIG.all(EliteFour.class)) {
+                for (var championData : eliteFour.getChampionData()) {
                     if (this.equals(championData)) {
                         this.eliteFour = eliteFour;
                         return this.eliteFour;
@@ -105,7 +105,7 @@ public class GymDataChampion implements NPCGym {
 
     @Override
     public ServerPlayer teleportToLeaderPos(ServerPlayer player) {
-        Player gp = AquaGyms.CONFIG.get(Player.class, player.getUUID()).getNow(null);
+        var gp = AquaGyms.CONFIG.get(Player.class, player.getUUID()).getNow(null);
         gp.setLastLocation();
         PlayerHelper.teleport(player, this.dimension.get(), this.leaderPosition);
         return player;
@@ -113,7 +113,7 @@ public class GymDataChampion implements NPCGym {
 
     @Override
     public ServerPlayer teleportToChallengerPos(ServerPlayer player) {
-        Player gp = AquaGyms.CONFIG.get(Player.class, player.getUUID()).getNow(null);
+        var gp = AquaGyms.CONFIG.get(Player.class, player.getUUID()).getNow(null);
         gp.setLastLocation();
         PlayerHelper.teleport(player, this.dimension.get(), this.challengerPosition);
         return player;
@@ -121,9 +121,9 @@ public class GymDataChampion implements NPCGym {
 
     @Override
     public ServerPlayer teleportToSpectatorPos(ServerPlayer player) {
-        Player gp = AquaGyms.CONFIG.get(Player.class, player.getUUID()).getNow(null);
+        var gp = AquaGyms.CONFIG.get(Player.class, player.getUUID()).getNow(null);
         gp.setLastLocation();
-        Position position = RandomUtils.element(this.spectatorPositions);
+        var position = RandomUtils.element(this.spectatorPositions);
         PlayerHelper.teleport(player, this.dimension.get(), position);
         return player;
     }

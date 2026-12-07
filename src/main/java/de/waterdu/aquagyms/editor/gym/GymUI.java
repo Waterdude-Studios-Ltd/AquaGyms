@@ -13,7 +13,6 @@ import de.waterdu.aquagyms.gym.structures.data.Category;
 import de.waterdu.aquagyms.gym.structures.data.Difficulty;
 import de.waterdu.aquagyms.helper.Buttons;
 import de.waterdu.aquagyms.helper.Config;
-import de.waterdu.aquagyms.helper.Position;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
 import de.waterdu.atlantis.ui.api.ButtonCollector;
@@ -53,7 +52,7 @@ public class GymUI implements GatedPage {
 
     @Override
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
-        Buttons.Gated fields = Buttons.gated(player, this);
+        var fields = Buttons.gated(player, this);
         buttons.collect(fields.text("Gym Name", this.gym.getName(), 0)
                 .sync()
                 .onClick(click -> AquaGyms.TEXT_LISTENER.put(player, this.gym, this.field("name"), this))
@@ -121,10 +120,10 @@ public class GymUI implements GatedPage {
     }
 
     private void cycleCategory(PlayerReference player) {
-        Settings config = Config.settings();
-        List<Category> categories = config.categories;
-        int currentIndex = categories.indexOf(this.gym.getCategoryObject());
-        int nextIndex = currentIndex == -1 || currentIndex == categories.size() - 1 ? 0 : currentIndex + 1;
+        var config = Config.settings();
+        var categories = config.categories;
+        var currentIndex = categories.indexOf(this.gym.getCategoryObject());
+        var nextIndex = currentIndex == -1 || currentIndex == categories.size() - 1 ? 0 : currentIndex + 1;
         this.gym.setCategoryID(categories.get(nextIndex).getUuid());
         AtlantisUI.open(player, new GymUI(this));
     }
@@ -169,11 +168,11 @@ public class GymUI implements GatedPage {
         if (this.gym.getAllowedDifficultyIDs().isEmpty()) {
             return "All";
         }
-        boolean broken = false;
-        Settings config = Config.settings();
-        StringBuilder builder = new StringBuilder();
-        for (UUID uuid : this.gym.getAllowedDifficultyIDs()) {
-            Difficulty difficulty = config.getGymDifficulty(uuid);
+        var broken = false;
+        var config = Config.settings();
+        var builder = new StringBuilder();
+        for (var uuid : this.gym.getAllowedDifficultyIDs()) {
+            var difficulty = config.getGymDifficulty(uuid);
             if (difficulty == null) {
                 broken = true;
                 break;

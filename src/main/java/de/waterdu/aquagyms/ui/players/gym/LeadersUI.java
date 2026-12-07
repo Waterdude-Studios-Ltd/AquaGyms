@@ -11,7 +11,6 @@ import de.waterdu.aquagyms.helper.Buttons;
 import de.waterdu.aquagyms.helper.Config;
 import de.waterdu.aquagyms.helper.EconomyHelper;
 import de.waterdu.aquagyms.helper.PlayerHelper;
-import de.waterdu.aquagyms.helper.Position;
 import de.waterdu.aquagyms.helper.TextHelper;
 import de.waterdu.aquagyms.helper.TimeHelper;
 import de.waterdu.atlantis.mod.Mods;
@@ -68,25 +67,25 @@ public class LeadersUI implements Page {
     @Override
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
         AquaGyms.CONFIG.get(Decorations.class).createDecorations(buttons, 5);
-        Player gp = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
-        GymData data = this.gym.getData(this.difficulty);
-        boolean minLevelReq = this.meetsMinLevel(player, data);
-        boolean gymOpen = false;
-        int index = 0;
-        for (GymData gd : this.gym.getGymData()) {
-            Difficulty difficulty = gd.getDifficulty();
+        var gp = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
+        var data = this.gym.getData(this.difficulty);
+        var minLevelReq = this.meetsMinLevel(player, data);
+        var gymOpen = false;
+        var index = 0;
+        for (var gd : this.gym.getGymData()) {
+            var difficulty = gd.getDifficulty();
             if (difficulty.getUuid().equals(this.difficulty.getUuid())) {
-                for (de.waterdu.aquagyms.gym.structures.data.Player leader : gd.getLeaders()) {
-                    ServerPlayer leaderPlayer = leader.getPlayer();
-                    Button.Builder builder = Button.builder()
+                for (var leader : gd.getLeaders()) {
+                    var leaderPlayer = leader.getPlayer();
+                    var builder = Button.builder()
                             .item(leader.getSkull())
                             .index(index++);
-                    Text name = Config.format("leaderName", leader.getName());
+                    var name = Config.format("leaderName", leader.getName());
                     if (leader.showStats()) {
                         builder.loreLine("<green>W " + leader.getWins() + "<gray> - <red>L " + leader.getLosses() + "<gray> - <yellow>D " + leader.getDraws());
                     }
                     if (leaderPlayer != null) {
-                        Player lgp = AquaGyms.CONFIG.get(Player.class, leaderPlayer.getUUID()).getNow(null);
+                        var lgp = AquaGyms.CONFIG.get(Player.class, leaderPlayer.getUUID()).getNow(null);
                         if (lgp.isOpen(gd)) {
                             if (!Mods.pokemon().isInBattle(leaderPlayer)) {
                                 builder.loreLine(Config.format("available"))
@@ -124,7 +123,7 @@ public class LeadersUI implements Page {
             if (data.getFee(gp) <= 0 || EconomyHelper.canProbablyAfford(player.entityDirect(), data.getFee(gp))) {
                 if (data.hasRequirements(gp)) {
                     {
-                        long cooldown = data.isOnCooldown(player.uuid());
+                        var cooldown = data.isOnCooldown(player.uuid());
                         if (cooldown <= 0) {
                             if (minLevelReq) {
                                 if (data.getParent().hasPermanentNPCs()) {
@@ -221,7 +220,7 @@ public class LeadersUI implements Page {
             }
         }
 
-        Button.Builder rules = Button.builder()
+        var rules = Button.builder()
                 .name(this.difficulty.getName().prepend(this.difficulty.getColor()))
                 .blankLoreLine()
                 .loreLines(TextHelper.START + data.getRuleString())
@@ -296,13 +295,13 @@ public class LeadersUI implements Page {
     }
 
     private void joinQueue(PlayerReference player) {
-        Player gp = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
-        GymData data = this.gym.getData(this.difficulty);
-        boolean minLevelReq = this.meetsMinLevel(player, data);
+        var gp = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
+        var data = this.gym.getData(this.difficulty);
+        var minLevelReq = this.meetsMinLevel(player, data);
         if (minLevelReq && !gp.hasBadge(data, false) && data.isOnCooldown(player.uuid()) <= 0 && data.hasRequirements(gp) &&
                     (data.getFee(gp) <= 0 || EconomyHelper.canProbablyAfford(player.entityDirect(), data.getFee(gp)))) {
             if ((data.isALeaderOnline(gp) || data.getParent().hasNPCLeaders()) && !data.getParent().hasPermanentNPCs()) {
-                String response = AquaGyms.QUEUE.addToQueue(player, data);
+                var response = AquaGyms.QUEUE.addToQueue(player, data);
                 if (response.isEmpty()) {
                     MessageUtils.send(Config.neutral("joinedQueue2", this.gym.getQualifiedName()), player);
                 } else {
@@ -315,8 +314,8 @@ public class LeadersUI implements Page {
     }
 
     private void warp(PlayerReference player) {
-        Player gp = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
-        GymData data = this.gym.getData(this.difficulty);
+        var gp = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
+        var data = this.gym.getData(this.difficulty);
         if (data.getParent().hasWarp()) {
             if (!data.isMeetRequirementsToWarp() || data.hasRequirements(gp)) {
                 this.warpTo = data.getParent();
@@ -337,7 +336,7 @@ public class LeadersUI implements Page {
             if (this.warpTo != null) {
                 this.warpTo.teleportToWarp(entity);
             } else if (this.spectate != null) {
-                Position position = RandomUtils.element(this.spectate.getSpectatorPositions());
+                var position = RandomUtils.element(this.spectate.getSpectatorPositions());
                 entity.level().playSound(null, entity.blockPosition(), SoundEvents.PORTAL_TRAVEL, SoundSource.MASTER, 1F, 1F);
                 MessageUtils.send(Config.neutral("onSpectate", this.spectate.getQualifiedName()), player);
                 PlayerHelper.teleport(entity, this.spectate.getDimension().getOrOverworld(), position);

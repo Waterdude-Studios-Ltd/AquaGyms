@@ -14,6 +14,7 @@ import de.waterdu.atlantis.mod.Mods;
 import de.waterdu.atlantis.mod.wrapper.pokemon.pokemon.UPokemon;
 import de.waterdu.atlantis.util.entity.PlayerReference;
 import de.waterdu.atlantis.util.java.RandomUtils;
+import de.waterdu.atlantis.util.level.LocalPosition;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -55,10 +56,10 @@ public class PlayerHelper {
     }
 
     public static List<UPokemon<?>> getMarkedTeam(Player player, GymData data, boolean leader) throws PokemonImportException {
-        NPCGym parent = data.getParent();
-        boolean championTeam = parent instanceof GymDataChampion && Config.settings().isChampionsMustUseTeamFromE4();
+        var parent = data.getParent();
+        var championTeam = parent instanceof GymDataChampion && Config.settings().isChampionsMustUseTeamFromE4();
         if ((data.getParent().hasVirtualPokemon() || championTeam) && leader) {
-            de.waterdu.aquagyms.gym.structures.data.Player p = data.getLeaderPlayerObject(player);
+            var p = data.getLeaderPlayerObject(player);
             return p.getTeam().get(data);
         }
         return PlayerHelper.marked(player.getUUID(), data.getID());
@@ -79,7 +80,7 @@ public class PlayerHelper {
     }
 
     public static void markTeam(List<? extends UPokemon<?>> team, Player player, GymData data, boolean leader) {
-        de.waterdu.aquagyms.gym.structures.data.Player p = data.getLeaderPlayerObject(player);
+        var p = data.getLeaderPlayerObject(player);
         if (!(data.getParent().hasVirtualPokemon() && leader)) {
             PlayerHelper.mark(player.getUUID(), team, data.getID());
         }
@@ -109,12 +110,29 @@ public class PlayerHelper {
         PlayerHelper.teleport(entity, dimension, position.getX(), position.getY(), position.getZ(), yaw, pitch);
     }
 
-    public static void teleport(ServerPlayer entity, ServerLevel dimension, Position position) {
-        PlayerHelper.teleport(entity, dimension, position.getX(), position.getY(), position.getZ(), position.getYaw(), position.getPitch());
+    public static void teleport(ServerPlayer entity, ServerLevel dimension, LocalPosition position) {
+        PlayerHelper.teleport(entity, dimension, position.x(), position.y(), position.z(), position.yRot(), position.xRot());
     }
 
-    public static void teleport(ServerPlayer entity, Optional<ServerLevel> dimension, Position position) {
-        PlayerHelper.teleport(entity, dimension.orElse(null), position.getX(), position.getY(), position.getZ(), position.getYaw(), position.getPitch());
+    public static void teleport(ServerPlayer entity, Optional<ServerLevel> dimension, LocalPosition position) {
+        PlayerHelper.teleport(entity, dimension.orElse(null), position.x(), position.y(), position.z(), position.yRot(), position.xRot());
+    }
+
+    /**
+     * Gets the position and rotation of the player. To snap to the grid moves the position to the center of its block
+     * and rounds the rotation to the nearest 90 degrees.
+     *
+     * @param player the player
+     * @param snapToGrid {@code true} to snap the position and rotation to the grid
+     * @return the position of the player
+     */
+    public static LocalPosition position(ServerPlayer player, boolean snapToGrid) {
+        if (!snapToGrid) {
+            return new LocalPosition(player);
+        }
+
+        var center = player.blockPosition().getCenter();
+        return new LocalPosition(center.x, center.y, center.z, Math.round(player.getXRot() / 90F) * 90F, Math.round(player.getYRot() / 90F) * 90F);
     }
 
     public static void teleport(ServerPlayer entity, ServerLevel dimension, double x, double y, double z, float yaw, float pitch) {
@@ -133,15 +151,15 @@ public class PlayerHelper {
             return;
         }
 
-        for (int i = 0; i < Config.settings().getWeightedRewardsCount(); i++) {
-            int weights = 0;
-            for (RewardCommand reward : rewards) {
+        for (var i = 0; i < Config.settings().getWeightedRewardsCount(); i++) {
+            var weights = 0;
+            for (var reward : rewards) {
                 weights += reward.getWeight();
             }
 
-            int value = RandomUtils.getRandom().nextInt(weights) + 1;
-            int runningWeights = 0;
-            for (RewardCommand reward : rewards) {
+            var value = RandomUtils.getRandom().nextInt(weights) + 1;
+            var runningWeights = 0;
+            for (var reward : rewards) {
                 runningWeights += reward.getWeight();
                 if (runningWeights >= value) {
                     player.getPrizesToGive().add(reward);
@@ -150,7 +168,7 @@ public class PlayerHelper {
             }
         }
 
-        Player p = player.getPlayerData();
+        var p = player.getPlayerData();
         if (p != null) {
             player.onLogin(p);
         }

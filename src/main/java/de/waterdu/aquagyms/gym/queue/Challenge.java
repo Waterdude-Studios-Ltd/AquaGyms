@@ -66,12 +66,12 @@ public class Challenge {
                 return false;
             }
         }
-        ServerPlayer challenger = this.getChallengerPlayer();
+        var challenger = this.getChallengerPlayer();
         return challenger != null && !Mods.pokemon().isInBattle(challenger);
     }
 
     public Button.Builder getButton(int index) {
-        String r = "<reset><gray>";
+        var r = "<reset><gray>";
         return Button.builder()
                 .name("<aqua>" + this.challengerName)
                 .loreLines(r + Config.format("inChallenger"))

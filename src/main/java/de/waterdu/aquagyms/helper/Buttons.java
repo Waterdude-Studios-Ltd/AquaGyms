@@ -13,11 +13,13 @@ import de.waterdu.atlantis.mod.wrapper.pokemon.pokemon.UPokemon;
 import de.waterdu.atlantis.ui.api.Button;
 import de.waterdu.atlantis.util.entity.PlayerReference;
 import de.waterdu.atlantis.util.item.ConfigurableItemStack;
+import de.waterdu.atlantis.util.level.LocalPosition;
 import de.waterdu.atlantis.util.text.Colors;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 
+import java.text.DecimalFormat;
 import java.util.function.Supplier;
 
 /**
@@ -25,6 +27,8 @@ import java.util.function.Supplier;
  * handlers.
  */
 public final class Buttons {
+
+    private static final DecimalFormat ROTATION_FORMAT = new DecimalFormat("#.##");
 
     private Buttons() {
         throw new IllegalStateException("Cannot instantiate this class");
@@ -210,10 +214,11 @@ public final class Buttons {
     /**
      * @return an editor field that shows a position
      */
-    public static Button.Builder location(String name, Position value, int index) {
+    public static Button.Builder location(String name, LocalPosition value, int index) {
         return Button.builder()
                 .name("<dark_aqua>" + name)
-                .loreLines("<gray>" + (value == null ? "Not Set" : value.toString()))
+                .loreLines("<gray>" + (value == null ? "Not Set" : "X: " + (int) value.x + " Y: " + (int) value.y + " Z: " + (int) value.z
+                        + " Yaw: " + Buttons.ROTATION_FORMAT.format(value.yRot()) + " Pitch: " + Buttons.ROTATION_FORMAT.format(value.xRot())))
                 .item(Blocks.CYAN_STAINED_GLASS_PANE)
                 .index(index);
     }
@@ -222,7 +227,7 @@ public final class Buttons {
      * @return an editor field that shows the item type of an item stack, or a barrier when the stack has no item
      */
     public static Button.Builder item(String name, ConfigurableItemStack value, int index) {
-        Item selected = value.stack().getItem();
+        var selected = value.stack().getItem();
         if (selected == null) {
             selected = Item.BY_BLOCK.get(Blocks.BARRIER);
         }
@@ -443,9 +448,9 @@ public final class Buttons {
         }
 
         /**
-         * @return {@link Buttons#location(String, Position, int)}
+         * @return {@link Buttons#location(String, LocalPosition, int)}
          */
-        public Button.Builder location(String name, Position value, int index) {
+        public Button.Builder location(String name, LocalPosition value, int index) {
             return this.gate(index, () -> Buttons.location(name, value, index));
         }
 

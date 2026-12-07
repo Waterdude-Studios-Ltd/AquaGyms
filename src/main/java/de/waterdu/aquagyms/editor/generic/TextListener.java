@@ -77,7 +77,7 @@ public class TextListener {
     }
 
     public boolean feedText(PlayerReference player, String message) {
-        TextField textField = this.map.remove(player.uuid());
+        var textField = this.map.remove(player.uuid());
         if (textField != null) {
             textField.apply(player, message);
             return true;
@@ -137,8 +137,8 @@ public class TextListener {
         @SneakyThrows
         public void apply(PlayerReference player, String text) {
             if (this.leader) {
-                GymData data = (GymData) this.instance;
-                Player p = PlayerHelper.getPlayer(text).getNow(null);
+                var data = (GymData) this.instance;
+                var p = PlayerHelper.getPlayer(text).getNow(null);
                 if (p != null) {
                     data.addLeader(p);
                 }
@@ -167,27 +167,27 @@ public class TextListener {
                     MessageUtils.send(Config.format("prefixNeutral").append("Finally, type the weight (numbers only):"), player);
                 } else {
                     this.rc.setWeight(Integer.parseInt(text));
-                    List<RewardCommand> list = (List<RewardCommand>) this.instance;
+                    var list = (List<RewardCommand>) this.instance;
                     list.add(this.rc);
                     AtlantisUI.open(player, this.page);
                 }
             } else {
                 if (this.field != null) {
-                    Object o = this.instance != null ? this.instance : AquaGyms.CONFIG.get(this.clazz);
+                    var o = this.instance != null ? this.instance : AquaGyms.CONFIG.get(this.clazz);
                     if (o instanceof BattleRulesAG) {
                         if (this.field.getName().equalsIgnoreCase("potionRestrictions")) {
-                            List<PotionRestriction> list = (List<PotionRestriction>) this.field.get(o);
+                            var list = (List<PotionRestriction>) this.field.get(o);
                             try {
-                                PotionRestriction pr = new PotionRestriction(text);
+                                var pr = new PotionRestriction(text);
                                 list.add(pr);
                             } catch (Exception ignored) {}
                         } else if (this.field.getName().equalsIgnoreCase("bannedPokemon")) {
-                            List<Allowance> list = (List<Allowance>) this.field.get(o);
-                            String[] split = text.split(" ");
+                            var list = (List<Allowance>) this.field.get(o);
+                            var split = text.split(" ");
                             if (StringUtils.isNumeric(split[0])) {
-                                int count = Integer.parseInt(split[0]);
-                                String heldItem = "";
-                                String ability = "";
+                                var count = Integer.parseInt(split[0]);
+                                var heldItem = "";
+                                var ability = "";
                                 if (split.length == 3) {
                                     heldItem = split[2];
                                 } else if (split.length == 4) {
@@ -201,7 +201,7 @@ public class TextListener {
                                     String species;
                                     String form;
                                     if (split[1].contains("-")) {
-                                        String[] innerSplit = split[1].split("-");
+                                        var innerSplit = split[1].split("-");
                                         if (innerSplit.length == 2 && Mods.pokemon().hasSpecies(split[1])) {
                                             species = split[1];
                                             form = "";
@@ -214,9 +214,9 @@ public class TextListener {
                                         form = "";
                                     }
                                     if (Mods.pokemon().hasSpecies(species)) {
-                                        SpeciesAG s = new SpeciesAG(Mods.pokemon().species(species).name(), ability, form, heldItem);
-                                        boolean added = false;
-                                        for (Allowance allowance : list) {
+                                        var s = new SpeciesAG(Mods.pokemon().species(species).name(), ability, form, heldItem);
+                                        var added = false;
+                                        for (var allowance : list) {
                                             if (allowance.getCount() == count) {
                                                 allowance.getSpecies().add(s);
                                                 added = true;
@@ -224,14 +224,14 @@ public class TextListener {
                                             }
                                         }
                                         if (!added) {
-                                            Allowance allowance = new Allowance(count, s);
+                                            var allowance = new Allowance(count, s);
                                             list.add(allowance);
                                         }
                                     }
                                 }
                             }
                         } else {
-                            List<String> list = (List<String>) this.field.get(o);
+                            var list = (List<String>) this.field.get(o);
                             list.add(text);
                         }
                     } else {
@@ -247,8 +247,8 @@ public class TextListener {
                             AquaGyms.CONFIG.load(this.clazz);
                         }
                         if (o instanceof Team) {
-                            TeamFieldUI page = (TeamFieldUI) this.page;
-                            Team team = (Team) o;
+                            var page = (TeamFieldUI) this.page;
+                            var team = (Team) o;
                             team.parsePokepaste(!page.addMode);
                         }
                     }

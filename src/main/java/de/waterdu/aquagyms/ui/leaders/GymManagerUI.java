@@ -43,13 +43,13 @@ public class GymManagerUI implements Page {
 
     @Override
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
-        Player gp = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
-        List<GymData> gyms = gp.getLeaderOfAll();
+        var gp = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
+        var gyms = gp.getLeaderOfAll();
 
-        int rows = this.options(player).rows();
-        int size = 9 * (rows - 1);
-        int count = gyms.size();
-        int maxPage = (count - 1) / size;
+        var rows = this.options(player).rows();
+        var size = 9 * (rows - 1);
+        var count = gyms.size();
+        var maxPage = (count - 1) / size;
         if (this.page > maxPage) {
             this.page = 0;
         }
@@ -57,14 +57,14 @@ public class GymManagerUI implements Page {
             this.page = maxPage;
         }
 
-        int index = this.page * size;
-        for (int i = 0; i < size; i++) {
+        var index = this.page * size;
+        for (var i = 0; i < size; i++) {
             if (index >= count) {
                 break;
             }
-            GymData gd = gyms.get(index);
-            String[] strings = gd.getItemLore().split("\n");
-            int slot = i;
+            var gd = gyms.get(index);
+            var strings = gd.getItemLore().split("\n");
+            var slot = i;
             buttons.collect(Button.builder()
                     .name(strings[0])
                     .loreLines(strings[1])
@@ -93,10 +93,10 @@ public class GymManagerUI implements Page {
     }
 
     private void setAllOpen(PlayerReference player, Click click) {
-        Player gp = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
-        List<GymData> gyms = gp.getLeaderOfAll();
-        boolean open = click.style().isNormal();
-        for (GymData data : gyms) {
+        var gp = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
+        var gyms = gp.getLeaderOfAll();
+        var open = click.style().isNormal();
+        for (var data : gyms) {
             gp.setOpen(data, open, false);
         }
 
@@ -110,13 +110,13 @@ public class GymManagerUI implements Page {
     }
 
     private void openTeamManager(PlayerReference player, int slot) {
-        int rows = this.options(player).rows();
-        int size = 9 * (rows - 1);
-        Player gp = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
-        List<GymData> gyms = gp.getLeaderOfAll();
-        int i = (this.page * size) + slot;
+        var rows = this.options(player).rows();
+        var size = 9 * (rows - 1);
+        var gp = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
+        var gyms = gp.getLeaderOfAll();
+        var i = (this.page * size) + slot;
         if (i < gyms.size()) {
-            GymData gym = gyms.get(i);
+            var gym = gyms.get(i);
             try {
                 AtlantisUI.open(player, new TeamManagerUI(gym, gp));
             } catch (PokemonImportException e) {

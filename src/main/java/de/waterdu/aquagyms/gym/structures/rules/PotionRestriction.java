@@ -28,7 +28,7 @@ public class PotionRestriction implements Cloneable {
     private int allowed = 3;
 
     public PotionRestriction(String toParse) {
-        String[] split = toParse.split("x ");
+        var split = toParse.split("x ");
         if (split.length == 2) {
             this.item = split[1];
             this.allowed = Integer.parseInt(split[0]);
@@ -38,7 +38,7 @@ public class PotionRestriction implements Cloneable {
     }
 
     public PotionRestriction clone() throws CloneNotSupportedException {
-        PotionRestriction restriction = new PotionRestriction();
+        var restriction = new PotionRestriction();
         restriction.item = this.item;
         restriction.allowed = this.allowed;
         return restriction;

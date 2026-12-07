@@ -51,9 +51,9 @@ public class TeamFieldUI implements Page {
     @SneakyThrows
     @Override
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
-        int i = 0;
-        for (PokemonData pokemon : this.instance.getPokemon()) {
-            int slot = i++;
+        var i = 0;
+        for (var pokemon : this.instance.getPokemon()) {
+            var slot = i++;
             buttons.collect(this.getButtonForPokemon(pokemon, slot).sync().onClick(click -> this.removePokemon(player, slot, click)));
         }
         buttons.collect(Button.builder()

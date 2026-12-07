@@ -67,10 +67,10 @@ public class ItemFieldUI implements Page {
     @SneakyThrows
     @Override
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
-        Object o = this.instance != null ? this.instance : AquaGyms.CONFIG.get(this.clazz);
+        var o = this.instance != null ? this.instance : AquaGyms.CONFIG.get(this.clazz);
 
-        ConfigurableItemStack item = (ConfigurableItemStack)this.field.get(o);
-        Item selected = item.stack().getItem();
+        var item = (ConfigurableItemStack)this.field.get(o);
+        var selected = item.stack().getItem();
         
         buttons.collect(Button.builder()
                 .name("<aqua>" + this.name)
@@ -86,10 +86,10 @@ public class ItemFieldUI implements Page {
 
         List<Item> allItems = ImmutableList.copyOf(BuiltInRegistries.ITEM);
 
-        int rows = this.options(player).rows();
-        int size = 9 * (rows - 1);
-        int count = allItems.size() - 1;
-        int maxPage = (count - 1) / size;
+        var rows = this.options(player).rows();
+        var size = 9 * (rows - 1);
+        var count = allItems.size() - 1;
+        var maxPage = (count - 1) / size;
         if (this.page > maxPage) {
             this.page = 0;
         }
@@ -97,12 +97,12 @@ public class ItemFieldUI implements Page {
             this.page = maxPage;
         }
 
-        int index = this.page * size;
-        for (int i = 0; i < size; i++) {
+        var index = this.page * size;
+        for (var i = 0; i < size; i++) {
             if (index >= count) {
                 break;
             }
-            int slot = i;
+            var slot = i;
             buttons.collect(Button.builder()
                     .item(allItems.get(index + 1))
                     .stackOverride(true)
@@ -124,13 +124,13 @@ public class ItemFieldUI implements Page {
 
     @SneakyThrows
     private void selectItem(PlayerReference player, int slot) {
-        int rows = this.options(player).rows();
-        int size = 9 * (rows - 1);
+        var rows = this.options(player).rows();
+        var size = 9 * (rows - 1);
         List<Item> allItems = ImmutableList.copyOf(BuiltInRegistries.ITEM);
-        int i = (this.page * size) + slot;
+        var i = (this.page * size) + slot;
         if (i >= 0 && i < allItems.size() - 1) {
-            Item item = allItems.get(i + 1);
-            Object o = this.instance != null ? this.instance : AquaGyms.CONFIG.get(this.clazz);
+            var item = allItems.get(i + 1);
+            var o = this.instance != null ? this.instance : AquaGyms.CONFIG.get(this.clazz);
             this.field.set(o, ConfigurableItemStack.of(item));
             AtlantisUI.open(player, new ItemFieldUI(this, this.page));
         }

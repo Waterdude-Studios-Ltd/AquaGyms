@@ -14,7 +14,6 @@ import de.waterdu.aquagyms.gym.structures.data.GymDataChampion;
 import de.waterdu.aquagyms.gym.structures.data.GymDataE4;
 import de.waterdu.aquagyms.helper.Buttons;
 import de.waterdu.aquagyms.helper.Config;
-import de.waterdu.aquagyms.helper.Position;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
 import de.waterdu.atlantis.ui.api.ButtonCollector;
@@ -36,7 +35,7 @@ public class E4DatasUI implements GatedPage {
     public E4DatasUI(EliteFour e4, Page parent) {
         this.e4 = e4;
         this.parent = parent;
-        Settings config = Config.settings();
+        var config = Config.settings();
         this.difficulty = e4.getAllowedDifficultyIDs().isEmpty() ? config.getE4Difficulties().get(0) : config.getE4Difficulty(e4.getAllowedDifficultyIDs().get(0));
     }
 
@@ -58,9 +57,9 @@ public class E4DatasUI implements GatedPage {
 
     @Override
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
-        for (int i = 0; i < 4; i++) {
-            int ordinal = i;
-            GymDataE4 data = this.e4.getDataEliteFour(this.difficulty, i);
+        for (var i = 0; i < 4; i++) {
+            var ordinal = i;
+            var data = this.e4.getDataEliteFour(this.difficulty, i);
             buttons.collect(Button.builder()
                     .name("<gold>Elite Four " + (i + 1))
                     .item(Items.NETHER_STAR)
@@ -85,8 +84,8 @@ public class E4DatasUI implements GatedPage {
             );
         }
 
-        int i = 14;
-        GymDataChampion data = this.e4.getDataChampion(this.difficulty);
+        var i = 14;
+        var data = this.e4.getDataChampion(this.difficulty);
         buttons.collect(Button.builder()
                 .name("<gold>Champion")
                 .item(Items.NETHER_STAR)
@@ -138,8 +137,8 @@ public class E4DatasUI implements GatedPage {
         if (this.e4.allowedDifficultyIDs.isEmpty()) {
             this.difficulty = Config.settings().getNextE4Difficulty(this.difficulty);
         } else {
-            int currentIndex = this.e4.allowedDifficultyIDs.indexOf(this.difficulty.getUuid());
-            int nextIndex = currentIndex == -1 || currentIndex == this.e4.allowedDifficultyIDs.size() - 1 ? 0 : currentIndex + 1;
+            var currentIndex = this.e4.allowedDifficultyIDs.indexOf(this.difficulty.getUuid());
+            var nextIndex = currentIndex == -1 || currentIndex == this.e4.allowedDifficultyIDs.size() - 1 ? 0 : currentIndex + 1;
             this.difficulty = Config.settings().getE4Difficulty(this.e4.allowedDifficultyIDs.get(nextIndex));
         }
 
@@ -152,9 +151,9 @@ public class E4DatasUI implements GatedPage {
             return;
         }
 
-        for (GymDataE4 gde4 : this.e4.getEliteFourData()) {
+        for (var gde4 : this.e4.getEliteFourData()) {
             if (this.e4.getAllowedDifficultyIDs().contains(gde4.getData().getDifficultyID())) {
-                GymData data = gde4.getData();
+                var data = gde4.getData();
                 data.killNPC();
                 var npc = data.spawnNPC();
                 data.setupNPC(null, npc, false);

@@ -60,16 +60,16 @@ public class Queue {
     // empty = OK
     // else = error string
     public String addToQueue(UUID uuid, String name, GymData data) {
-        ServerPlayer player = ServerUtils.player(uuid).orElse(null);
-        JoinQueueEvent event = new JoinQueueEvent(player, data);
+        var player = ServerUtils.player(uuid).orElse(null);
+        var event = new JoinQueueEvent(player, data);
         if (!AquaGymsEvents.post(event)) {
             if (player != null) {
-                Player gp = AquaGyms.CONFIG.get(Player.class, player.getUUID()).getNow(null);
-                BattleRulesAG rules = data.getRules(gp);
+                var gp = AquaGyms.CONFIG.get(Player.class, player.getUUID()).getNow(null);
+                var rules = data.getRules(gp);
                 if (gp.hasBadge(data, false)) {
                     return Config.format("alreadyDefeatedGym").get();
                 }
-                String validationString = rules.validate(player, true);
+                var validationString = rules.validate(player, true);
                 if (!validationString.isEmpty()) {
                     return validationString;
                 }
@@ -101,7 +101,7 @@ public class Queue {
     }
 
     public GymData getActiveQueue(UUID uuid) {
-        for (QueueData data : this.queue) {
+        for (var data : this.queue) {
             if (data.getPlayer().equals(uuid)) {
                 return data.getData();
             }
@@ -114,7 +114,7 @@ public class Queue {
     }
 
     public Challenge getActiveChallenge(UUID uuid) {
-        for (Challenge challenge : this.challenges) {
+        for (var challenge : this.challenges) {
             if (challenge.getChallenger().equals(uuid)) {
                 return challenge;
             }
@@ -133,7 +133,7 @@ public class Queue {
     }
 
     public boolean removeFromQueue(ServerPlayer player) {
-        boolean result = player != null && this.removeFromQueue(player.getUUID());
+        var result = player != null && this.removeFromQueue(player.getUUID());
         if (result) {
             AquaGymsEvents.post(new LeaveQueueEvent(player));
         }
@@ -141,7 +141,7 @@ public class Queue {
     }
 
     public void cancelChallenges(UUID uuid) {
-        for (Challenge challenge : this.challenges) {
+        for (var challenge : this.challenges) {
             if (challenge.getChallenger().equals(uuid)) {
                 AquaGymsEvents.post(new CancelChallengeEvent(challenge, false));
                 this.challenges.remove(challenge);
@@ -154,7 +154,7 @@ public class Queue {
     }
 
     public Challenge getFirstChallenge(ServerPlayer leader) {
-        for (Challenge challenge : this.challenges) {
+        for (var challenge : this.challenges) {
             if (challenge.getLeader().equals(leader.getUUID())) {
                 return challenge;
             }
@@ -164,7 +164,7 @@ public class Queue {
 
     public List<Challenge> getChallenges(ServerPlayer leader) {
         List<Challenge> challenges = Lists.newArrayList();
-        for (Challenge challenge : this.challenges) {
+        for (var challenge : this.challenges) {
             if (challenge.getLeader().equals(leader.getUUID())) {
                 challenges.add(challenge);
             }
@@ -185,15 +185,15 @@ public class Queue {
             PlayerHelper.markTeam(challengerTeam, gp, eliteFour);
         }
 
-        ServerPlayer challenger = challenge.getChallengerPlayer();
+        var challenger = challenge.getChallengerPlayer();
 
-        ServerPlayer leader = challenge.getLeaderPlayer();
-        GymData data = challenge.getGymData();
-        NPCGym parent = data.getParent();
+        var leader = challenge.getLeaderPlayer();
+        var data = challenge.getGymData();
+        var parent = data.getParent();
 
         if (challenger != null) {
             if (!parent.isInUse()) {
-                int fee = data.getFee(gp);
+                var fee = data.getFee(gp);
                 if (!waited && !feePaid && fee > 0 && EconomyHelper.isAvailable()) {
                     var payer = challenger;
                     var payee = leader;
@@ -218,8 +218,8 @@ public class Queue {
                 }
 
                 if (npc && data.getParent().hasNPCLeaders()) {
-                    BattleRulesAG rules = data.getBattleRulesNPC();
-                    String validateChallenger = rules.validate(challenger, challengerTeam, false);
+                    var rules = data.getBattleRulesNPC();
+                    var validateChallenger = rules.validate(challenger, challengerTeam, false);
                     if (!validateChallenger.isEmpty()) {
                         MessageUtils.send(Config.negative("teamNotSuitable", validateChallenger), challenger);
                         this.cancelChallenges(challenger.getUUID());
@@ -259,11 +259,11 @@ public class Queue {
                         }
                     });
                 } else {
-                    Player lp = AquaGyms.CONFIG.now(Player.class, leader.getUUID());
-                    List<UPokemon<?>> leaderTeam = PlayerHelper.getMarkedTeam(lp, data, true);
+                    var lp = AquaGyms.CONFIG.now(Player.class, leader.getUUID());
+                    var leaderTeam = PlayerHelper.getMarkedTeam(lp, data, true);
 
-                    BattleRulesAG rules = data.getBattleRulesPlayer();
-                    String validateChallenger = rules.validate(challenger, challengerTeam, false);
+                    var rules = data.getBattleRulesPlayer();
+                    var validateChallenger = rules.validate(challenger, challengerTeam, false);
                     if (!validateChallenger.isEmpty()) {
                         MessageUtils.send(Config.negative("teamNotSuitable", validateChallenger), challenger);
                         MessageUtils.send(Config.neutral("teamNotSuitableC"), leader);
@@ -271,7 +271,7 @@ public class Queue {
                     }
 
                     if (!data.getParent().hasVirtualPokemon()) {
-                        String validateLeader = rules.validate(leader, leaderTeam, true);
+                        var validateLeader = rules.validate(leader, leaderTeam, true);
                         if (!validateLeader.isEmpty()) {
                             MessageUtils.send(Config.negative("teamNotSuitable", validateLeader), leader);
                             MessageUtils.send(Config.neutral("teamNotSuitableL"), challenger);
@@ -337,21 +337,21 @@ public class Queue {
             this.interval++;
             if (this.interval >= Config.settings().getQueueCheckInterval()) {
                 this.interval = 0;
-                for (QueueData queueData : this.queue) {
-                    UUID uuid = queueData.getPlayer();
-                    GymData data = queueData.getData();
-                    ServerPlayer challengerPlayer = ServerUtils.player(uuid).orElse(null);
+                for (var queueData : this.queue) {
+                    var uuid = queueData.getPlayer();
+                    var data = queueData.getData();
+                    var challengerPlayer = ServerUtils.player(uuid).orElse(null);
                     if (challengerPlayer != null) {
-                        Player cp = AquaGyms.CONFIG.get(Player.class, challengerPlayer.getUUID()).getNow(null);
+                        var cp = AquaGyms.CONFIG.get(Player.class, challengerPlayer.getUUID()).getNow(null);
                         if (!data.getParent().isInUse()) {
                             if (data.isALeaderOnline(cp)) {
-                                for (de.waterdu.aquagyms.gym.structures.data.Player leader : data.getLeaders()) {
-                                    ServerPlayer leaderPlayer = leader.getPlayer();
+                                for (var leader : data.getLeaders()) {
+                                    var leaderPlayer = leader.getPlayer();
                                     if (leaderPlayer != null && leader.getTeam().valid()) {
-                                        Player gp = AquaGyms.CONFIG.get(Player.class, leaderPlayer.getUUID()).getNow(null);
+                                        var gp = AquaGyms.CONFIG.get(Player.class, leaderPlayer.getUUID()).getNow(null);
                                         if (gp.isOpen(data)) {
-                                            boolean busy = false;
-                                            for (Challenge challenge : this.challenges) {
+                                            var busy = false;
+                                            for (var challenge : this.challenges) {
                                                 if (challenge.getLeader().equals(leaderPlayer.getUUID())) {
                                                     busy = true;
                                                     break;
@@ -362,7 +362,7 @@ public class Queue {
                                                 if (!AquaGymsEvents.post(new AddChallengeEvent(challengerPlayer, leaderPlayer, data))) {
                                                     this.challenges.add(new Challenge(leader.getUuid(), leader.getName(), data.getID(),
                                                             challengerPlayer.getUUID(), challengerPlayer.getName().getString()));
-                                                    for (RewardCommand rc : data.getChallengeCommandsPlayer()) {
+                                                    for (var rc : data.getChallengeCommandsPlayer()) {
                                                         CommandExecutor.run(rc, false, cp, data, leaderPlayer);
                                                     }
                                                     MessageUtils.send(Config.neutral("challenge", challengerPlayer.getName(), data.getVenueName()), leaderPlayer);
@@ -374,9 +374,9 @@ public class Queue {
                                 }
                             } else if (data.getParent().hasNPCLeaders()) {
                                 if (!data.isNPCInBattle()) {
-                                    NPCGym parent = data.getParent();
+                                    var parent = data.getParent();
                                     if (!parent.isInUse() && data.getTeam().valid()) {
-                                        String message = Config.format("challengeAcceptedResponse",
+                                        var message = Config.format("challengeAcceptedResponse",
                                                 data.getNPCName(), data.getParent().getQualifiedName()).get();
                                         if (parent instanceof Gym) {
                                             message = "<aqua>" + message.replace("%t",
@@ -390,9 +390,9 @@ public class Queue {
                                         }
                                         message = Config.format("prefixNeutral").get() + "<gray>" + message;
                                         MessageUtils.send(Text.of(message), challengerPlayer);
-                                        Player pd = AquaGyms.CONFIG.get(Player.class, challengerPlayer.getUUID()).getNow(null);
+                                        var pd = AquaGyms.CONFIG.get(Player.class, challengerPlayer.getUUID()).getNow(null);
 
-                                        Challenge challenge = new Challenge(null, "", data.getID(),
+                                        var challenge = new Challenge(null, "", data.getID(),
                                                 challengerPlayer.getUUID(), challengerPlayer.getName().getString());
 
                                         if (Config.settings().challengersSkipTeamSelection) {
@@ -402,7 +402,7 @@ public class Queue {
                                             AtlantisUI.open(challengerPlayer, new TeamSelectionUI(challenge, true), true);
                                         }
 
-                                        for (RewardCommand rc : data.getChallengeCommandsNPC()) {
+                                        for (var rc : data.getChallengeCommandsNPC()) {
                                             CommandExecutor.run(rc, false, cp, data, null);
                                         }
                                         this.cancelChallenges(challengerPlayer.getUUID());
@@ -417,20 +417,20 @@ public class Queue {
                 }
             }
 
-            for (DelayedChallenge delayedChallenge : this.delayedChallenges) {
+            for (var delayedChallenge : this.delayedChallenges) {
                 if (delayedChallenge.getTime() + Config.settings().getQueueTeleportDelay() < System.currentTimeMillis()) {
-                    GymData data = delayedChallenge.getChallenge().getGymData();
+                    var data = delayedChallenge.getChallenge().getGymData();
                     this.startBattle(delayedChallenge.getChallenge(), delayedChallenge.getChallengerTeam(), delayedChallenge.isNpc(), true, true,
                             AquaGyms.CONFIG.get(Player.class, delayedChallenge.getChallenge().getChallenger()).getNow(null), data.getEliteFourIfPresent());
                     this.delayedChallenges.remove(delayedChallenge);
                 }
             }
 
-            for (Challenge challenge : this.challenges) {
+            for (var challenge : this.challenges) {
                 if (challenge.getCreatedAt() + Config.settings().challengeExpiryTime * 1000L < System.currentTimeMillis()) {
                     this.challenges.remove(challenge);
-                    ServerPlayer leader = challenge.getLeaderPlayer();
-                    ServerPlayer challenger = challenge.getChallengerPlayer();
+                    var leader = challenge.getLeaderPlayer();
+                    var challenger = challenge.getChallengerPlayer();
                     if (leader != null) {
                         MessageUtils.send(Config.neutral("timeoutL"), leader);
                     }
@@ -444,7 +444,7 @@ public class Queue {
     }
 
     public Challenge getChallengeForLeader(UUID leader) {
-        for (Challenge challenge : this.challenges) {
+        for (var challenge : this.challenges) {
             if (challenge.getLeader().equals(leader)) {
                 return challenge;
             }
@@ -454,7 +454,7 @@ public class Queue {
 
     public List<QueueData> getQueueForLeader(UUID leader) {
         ArrayList<QueueData> queue = Lists.newArrayList();
-        for (QueueData queueData : this.queue) {
+        for (var queueData : this.queue) {
             if (queueData.getData().isLeader(leader)) {
                 queue.add(queueData);
             }
