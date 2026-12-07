@@ -77,7 +77,7 @@ public class ItemFieldUI implements Page {
         buttons.collect(Button.builder()
                 .name(ChatFormatting.AQUA + this.name)
                 .loreLines(ChatFormatting.RESET + "" + ChatFormatting.GRAY + item.originalString())
-                .item(new ItemStack(selected))
+                .item(selected)
                 .index(30)
                 .build()
         );

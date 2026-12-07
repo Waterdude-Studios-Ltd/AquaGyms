@@ -76,7 +76,7 @@ public class DifficultiesUI implements Page {
             buttons.collect(Button.builder()
                     .name(ChatFormatting.LIGHT_PURPLE + this.name)
                     .loreLines(ChatFormatting.RESET + "" + ChatFormatting.GRAY + this.gym.getDifficultyString())
-                    .item(new ItemStack(Blocks.MAGENTA_STAINED_GLASS_PANE))
+                    .item(Blocks.MAGENTA_STAINED_GLASS_PANE)
                     .index(30)
                     .build()
             );
@@ -85,7 +85,7 @@ public class DifficultiesUI implements Page {
             buttons.collect(Button.builder()
                     .name(ChatFormatting.LIGHT_PURPLE + this.name)
                     .loreLines(ChatFormatting.RESET + "" + ChatFormatting.GRAY + this.e4.getDifficultyString())
-                    .item(new ItemStack(Blocks.MAGENTA_STAINED_GLASS_PANE))
+                    .item(Blocks.MAGENTA_STAINED_GLASS_PANE)
                     .index(30)
                     .build()
             );

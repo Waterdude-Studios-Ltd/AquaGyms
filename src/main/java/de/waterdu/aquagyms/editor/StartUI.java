@@ -28,7 +28,7 @@ public class StartUI implements GatedPage {
         } else {
             buttons.collect(Button.builder()
                     .name(ChatFormatting.AQUA + "Configuration")
-                    .item(new ItemStack(Items.PAPER))
+                    .item(Items.PAPER)
                     .index(10)
                     .sync()
                     .onClick(click -> AtlantisUI.open(player, new ConfigUI()))
@@ -41,7 +41,7 @@ public class StartUI implements GatedPage {
         } else {
             buttons.collect(Button.builder()
                     .name(ChatFormatting.AQUA + "Language")
-                    .item(new ItemStack(Items.BOOK))
+                    .item(Items.BOOK)
                     .index(12)
                     .sync()
                     .onClick(click -> AtlantisUI.open(player, new LangUI()))
@@ -54,7 +54,7 @@ public class StartUI implements GatedPage {
         } else {
             buttons.collect(Button.builder()
                     .name(ChatFormatting.AQUA + "Gyms")
-                    .item(new ItemStack(Items.IRON_INGOT))
+                    .item(Items.IRON_INGOT)
                     .index(14)
                     .sync()
                     .onClick(click -> AtlantisUI.open(player, new GymsUI()))
@@ -67,7 +67,7 @@ public class StartUI implements GatedPage {
         } else {
             buttons.collect(Button.builder()
                     .name(ChatFormatting.AQUA + "Elite Fours")
-                    .item(new ItemStack(Items.GOLD_INGOT))
+                    .item(Items.GOLD_INGOT)
                     .index(16)
                     .sync()
                     .onClick(click -> AtlantisUI.open(player, new EliteFoursUI()))

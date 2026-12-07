@@ -147,7 +147,7 @@ public class GymDataUI implements GatedPage {
         return Button.builder()
                 .name(ChatFormatting.DARK_GRAY + name)
                 .loreLines(ChatFormatting.RESET + "" + ChatFormatting.GRAY + "Not supported by this Pokémon mod")
-                .item(new ItemStack(Blocks.GRAY_STAINED_GLASS_PANE))
+                .item(Blocks.GRAY_STAINED_GLASS_PANE)
                 .index(index);
     }
 
@@ -178,7 +178,7 @@ public class GymDataUI implements GatedPage {
         return Button.builder()
                 .name(ChatFormatting.AQUA + name)
                 .loreLines(ChatFormatting.RESET + "" + ChatFormatting.GRAY + value + " player leader" + (value == 1 ? "" : "s"))
-                .item(new ItemStack(Items.DIAMOND))
+                .item(Items.DIAMOND)
                 .index(index);
     }
 
@@ -205,7 +205,7 @@ public class GymDataUI implements GatedPage {
         return Button.builder()
                 .name(ChatFormatting.LIGHT_PURPLE + name)
                 .loreLines(ChatFormatting.RESET + "" + ChatFormatting.GRAY + value.getLore())
-                .item(new ItemStack(item))
+                .item(item)
                 .index(index);
     }
 }

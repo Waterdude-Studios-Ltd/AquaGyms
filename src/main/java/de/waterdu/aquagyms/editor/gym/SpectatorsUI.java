@@ -74,7 +74,7 @@ public class SpectatorsUI implements Page {
         buttons.collect(Button.builder()
                 .name(ChatFormatting.GREEN + "Add")
                 .loreLines(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Shift click to snap to grid")
-                .item(new ItemStack(Blocks.LIME_STAINED_GLASS_PANE))
+                .item(Blocks.LIME_STAINED_GLASS_PANE)
                 .index(10)
                 .sync()
                 .onClick(click -> this.addPosition(player, click))
@@ -88,7 +88,7 @@ public class SpectatorsUI implements Page {
         return Button.builder()
                 .name(ChatFormatting.DARK_AQUA + name)
                 .loreLines(ChatFormatting.RESET + "" + ChatFormatting.GRAY + (value == null ? "None" : value.size() + " position" + (value.size() == 1 ? "" : "s")))
-                .item(new ItemStack(Blocks.CYAN_STAINED_GLASS_PANE))
+                .item(Blocks.CYAN_STAINED_GLASS_PANE)
                 .index(index)
                 .build();
     }

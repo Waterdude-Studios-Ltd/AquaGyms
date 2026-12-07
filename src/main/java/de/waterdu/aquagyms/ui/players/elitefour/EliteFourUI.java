@@ -140,7 +140,7 @@ public class EliteFourUI implements Page {
 
         buttons.collect(Button.builder()
                 .name(Config.format("forfeit").prepend(ChatFormatting.DARK_RED))
-                .item(new ItemStack(Blocks.TNT))
+                .item(Blocks.TNT)
                 .index(16)
                 .sync()
                 .onClick(click -> this.forfeit(player))

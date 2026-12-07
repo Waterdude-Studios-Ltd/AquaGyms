@@ -110,7 +110,7 @@ public class GymUI implements GatedPage {
         buttons.collect(Buttons.saveAndGoBack(22).sync().onClick(click -> this.saveAndGoBack(player)));
         buttons.collect(Button.builder()
                 .name(ChatFormatting.YELLOW + "Clone and Go Back")
-                .item(new ItemStack(Blocks.YELLOW_STAINED_GLASS_PANE))
+                .item(Blocks.YELLOW_STAINED_GLASS_PANE)
                 .index(24)
                 .sync()
                 .onClick(click -> this.cloneAndGoBack(player))

@@ -65,7 +65,7 @@ public class RulesFieldUI implements Page {
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
         buttons.collect(Button.builder()
                 .name(ChatFormatting.GREEN + "Add Clause")
-                .item(new ItemStack(Blocks.LIME_STAINED_GLASS_PANE))
+                .item(Blocks.LIME_STAINED_GLASS_PANE)
                 .index(10)
                 .sync()
                 .onClick(click -> AquaGyms.TEXT_LISTENER.put(player, this.instance, this.field("clauses"), this))
@@ -73,7 +73,7 @@ public class RulesFieldUI implements Page {
         );
         buttons.collect(Button.builder()
                 .name(ChatFormatting.RED + "Clear Clauses")
-                .item(new ItemStack(Blocks.RED_STAINED_GLASS_PANE))
+                .item(Blocks.RED_STAINED_GLASS_PANE)
                 .index(19)
                 .sync()
                 .onClick(click -> this.changeAndReopen(player, () -> this.instance.getClauses().clear()))
@@ -85,7 +85,7 @@ public class RulesFieldUI implements Page {
                 .loreLines(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "0 Blaziken - 2")
                 .loreLines(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "1 Necrozma ultranecrozium_z")
                 .loreLines(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "0 Landorus-Therian")
-                .item(new ItemStack(Blocks.LIME_STAINED_GLASS_PANE))
+                .item(Blocks.LIME_STAINED_GLASS_PANE)
                 .index(11)
                 .sync()
                 .onClick(click -> AquaGyms.TEXT_LISTENER.put(player, this.instance, this.field("bannedPokemon"), this))
@@ -93,7 +93,7 @@ public class RulesFieldUI implements Page {
         );
         buttons.collect(Button.builder()
                 .name(ChatFormatting.RED + "Clear Allowances")
-                .item(new ItemStack(Blocks.RED_STAINED_GLASS_PANE))
+                .item(Blocks.RED_STAINED_GLASS_PANE)
                 .index(20)
                 .sync()
                 .onClick(click -> this.changeAndReopen(player, () -> this.instance.getBannedPokemon().clear()))
@@ -101,7 +101,7 @@ public class RulesFieldUI implements Page {
         );
         buttons.collect(Button.builder()
                 .name(ChatFormatting.GREEN + "Add Banned Item")
-                .item(new ItemStack(Blocks.LIME_STAINED_GLASS_PANE))
+                .item(Blocks.LIME_STAINED_GLASS_PANE)
                 .index(12)
                 .sync()
                 .onClick(click -> AquaGyms.TEXT_LISTENER.put(player, this.instance, this.field("bannedItems"), this))
@@ -109,7 +109,7 @@ public class RulesFieldUI implements Page {
         );
         buttons.collect(Button.builder()
                 .name(ChatFormatting.RED + "Clear Banned Items")
-                .item(new ItemStack(Blocks.RED_STAINED_GLASS_PANE))
+                .item(Blocks.RED_STAINED_GLASS_PANE)
                 .index(21)
                 .sync()
                 .onClick(click -> this.changeAndReopen(player, () -> this.instance.getBannedItems().clear()))
@@ -117,7 +117,7 @@ public class RulesFieldUI implements Page {
         );
         buttons.collect(Button.builder()
                 .name(ChatFormatting.GREEN + "Add Banned Move")
-                .item(new ItemStack(Blocks.LIME_STAINED_GLASS_PANE))
+                .item(Blocks.LIME_STAINED_GLASS_PANE)
                 .index(13)
                 .sync()
                 .onClick(click -> AquaGyms.TEXT_LISTENER.put(player, this.instance, this.field("bannedMoves"), this))
@@ -125,7 +125,7 @@ public class RulesFieldUI implements Page {
         );
         buttons.collect(Button.builder()
                 .name(ChatFormatting.RED + "Clear Banned Moves")
-                .item(new ItemStack(Blocks.RED_STAINED_GLASS_PANE))
+                .item(Blocks.RED_STAINED_GLASS_PANE)
                 .index(22)
                 .sync()
                 .onClick(click -> this.changeAndReopen(player, () -> this.instance.getBannedMoves().clear()))
@@ -133,7 +133,7 @@ public class RulesFieldUI implements Page {
         );
         buttons.collect(Button.builder()
                 .name(ChatFormatting.GREEN + "Add Banned Ability")
-                .item(new ItemStack(Blocks.LIME_STAINED_GLASS_PANE))
+                .item(Blocks.LIME_STAINED_GLASS_PANE)
                 .index(14)
                 .sync()
                 .onClick(click -> AquaGyms.TEXT_LISTENER.put(player, this.instance, this.field("bannedAbilities"), this))
@@ -141,7 +141,7 @@ public class RulesFieldUI implements Page {
         );
         buttons.collect(Button.builder()
                 .name(ChatFormatting.RED + "Clear Banned Abilities")
-                .item(new ItemStack(Blocks.RED_STAINED_GLASS_PANE))
+                .item(Blocks.RED_STAINED_GLASS_PANE)
                 .index(23)
                 .sync()
                 .onClick(click -> this.changeAndReopen(player, () -> this.instance.getBannedAbilities().clear()))
@@ -150,7 +150,7 @@ public class RulesFieldUI implements Page {
         buttons.collect(Button.builder()
                 .name(ChatFormatting.GREEN + "Add Potion Restriction")
                 .loreLines(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Example - 3x pixelmon:hyper_potion")
-                .item(new ItemStack(Blocks.LIME_STAINED_GLASS_PANE))
+                .item(Blocks.LIME_STAINED_GLASS_PANE)
                 .index(15)
                 .sync()
                 .onClick(click -> AquaGyms.TEXT_LISTENER.put(player, this.instance, this.field("potionRestrictions"), this))
@@ -158,7 +158,7 @@ public class RulesFieldUI implements Page {
         );
         buttons.collect(Button.builder()
                 .name(ChatFormatting.RED + "Clear Potion Restrictions")
-                .item(new ItemStack(Blocks.RED_STAINED_GLASS_PANE))
+                .item(Blocks.RED_STAINED_GLASS_PANE)
                 .index(24)
                 .sync()
                 .onClick(click -> this.changeAndReopen(player, () -> this.instance.getPotionRestrictions().clear()))
@@ -168,7 +168,7 @@ public class RulesFieldUI implements Page {
                 .name(ChatFormatting.GREEN + "Increase Enforced Level Cap")
                 .loreLines(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Left click +1")
                 .loreLines(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Shift click +5")
-                .item(new ItemStack(Blocks.LIME_STAINED_GLASS_PANE))
+                .item(Blocks.LIME_STAINED_GLASS_PANE)
                 .index(16)
                 .sync()
                 .onClick(click -> this.changeEnforcedCap(player, click, 1))
@@ -178,7 +178,7 @@ public class RulesFieldUI implements Page {
                 .name(ChatFormatting.RED + "Decrease Enforced Level Cap")
                 .loreLines(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Left click -1")
                 .loreLines(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Shift click -5")
-                .item(new ItemStack(Blocks.RED_STAINED_GLASS_PANE))
+                .item(Blocks.RED_STAINED_GLASS_PANE)
                 .index(25)
                 .sync()
                 .onClick(click -> this.changeEnforcedCap(player, click, -1))
@@ -188,7 +188,7 @@ public class RulesFieldUI implements Page {
         buttons.collect(this.getRulesButton(this.name, this.instance, 38).sync().onClick(click -> this.cloneRules(click)));
         buttons.collect(Button.builder()
                 .name(ChatFormatting.DARK_RED + "Reset")
-                .item(new ItemStack(Blocks.BARRIER))
+                .item(Blocks.BARRIER)
                 .index(40)
                 .sync()
                 .onClick(click -> this.changeAndReopen(player, () -> this.instance.reset()))
@@ -209,7 +209,7 @@ public class RulesFieldUI implements Page {
                 .loreLines(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Click to clone these rules throughout this facility")
                 .loreLines(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Shift click to clone these rules throughout this Category")
                 .loreLines(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Middle click to clone these rules throughout this Difficulty")
-                .item(new ItemStack(item))
+                .item(item)
                 .index(index);
     }
 

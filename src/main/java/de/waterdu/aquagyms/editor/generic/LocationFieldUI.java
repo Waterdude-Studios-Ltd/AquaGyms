@@ -71,7 +71,7 @@ public class LocationFieldUI implements Page {
         buttons.collect(Button.builder()
                 .name(ChatFormatting.GREEN + "Set")
                 .loreLines(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Shift click to snap to grid")
-                .item(new ItemStack(Blocks.LIME_STAINED_GLASS_PANE))
+                .item(Blocks.LIME_STAINED_GLASS_PANE)
                 .index(10)
                 .sync()
                 .onClick(click -> this.setPosition(player, new Position(player.entityDirect(), click.style().isShift())))

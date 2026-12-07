@@ -88,7 +88,7 @@ public class GymsUI implements GatedPage {
         } else {
             buttons.collect(Button.builder()
                     .name(ChatFormatting.GREEN + "Create New Gym")
-                    .item(new ItemStack(Blocks.LIME_STAINED_GLASS_PANE))
+                    .item(Blocks.LIME_STAINED_GLASS_PANE)
                     .index(48)
                     .sync()
                     .onClick(click -> this.createGym(player))

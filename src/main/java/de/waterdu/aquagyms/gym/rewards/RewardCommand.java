@@ -54,7 +54,7 @@ public class RewardCommand {
                 .loreLines(ChatFormatting.RESET + "" + ChatFormatting.GRAY + "Description: " + ChatFormatting.WHITE + this.descriptor)
                 .loreLines(ChatFormatting.RESET + "" + ChatFormatting.GRAY + "Weight: " + ChatFormatting.WHITE + this.weight)
                 .loreLines(ChatFormatting.RESET + "" + ChatFormatting.GRAY + "Repeats: " + ChatFormatting.WHITE + this.repeat)
-                .item(new ItemStack(Items.PAPER))
+                .item(Items.PAPER)
                 .index(index);
     }
 }

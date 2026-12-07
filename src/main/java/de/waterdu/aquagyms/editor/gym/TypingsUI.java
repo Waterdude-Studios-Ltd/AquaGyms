@@ -67,7 +67,7 @@ public class TypingsUI implements Page {
             buttons.collect(Button.builder()
                     .name(ChatFormatting.LIGHT_PURPLE + this.name)
                     .loreLines(ChatFormatting.RESET + "" + ChatFormatting.GRAY + this.gym.getTypeString())
-                    .item(new ItemStack(Blocks.MAGENTA_STAINED_GLASS_PANE))
+                    .item(Blocks.MAGENTA_STAINED_GLASS_PANE)
                     .index(30)
                     .build()
             );
@@ -76,7 +76,7 @@ public class TypingsUI implements Page {
             buttons.collect(Button.builder()
                     .name(ChatFormatting.LIGHT_PURPLE + this.name)
                     .loreLines(ChatFormatting.RESET + "" + ChatFormatting.GRAY + this.e4.getTypeStringForOrdinal(this.e4Ordinal))
-                    .item(new ItemStack(Blocks.MAGENTA_STAINED_GLASS_PANE))
+                    .item(Blocks.MAGENTA_STAINED_GLASS_PANE)
                     .index(30)
                     .build()
             );

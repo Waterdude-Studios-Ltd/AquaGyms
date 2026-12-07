@@ -59,7 +59,7 @@ public class GymDatasUI implements GatedPage {
             } else {
                 buttons.collect(Button.builder()
                         .name(ChatFormatting.YELLOW + "Respawn NPC")
-                        .item(new ItemStack(Blocks.YELLOW_STAINED_GLASS_PANE))
+                        .item(Blocks.YELLOW_STAINED_GLASS_PANE)
                         .index(21)
                         .sync()
                         .onClick(click -> this.respawnNPC())

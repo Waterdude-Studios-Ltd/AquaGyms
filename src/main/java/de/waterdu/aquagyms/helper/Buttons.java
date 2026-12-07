@@ -46,7 +46,7 @@ public final class Buttons {
     public static Button.Builder saveAndGoBack(int index) {
         return Button.builder()
                 .name(ChatFormatting.BLUE + "Save and Go Back")
-                .item(new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE))
+                .item(Blocks.BLUE_STAINED_GLASS_PANE)
                 .index(index);
     }
 
@@ -56,7 +56,7 @@ public final class Buttons {
     public static Button.Builder goBack(int index) {
         return Button.builder()
                 .name(ChatFormatting.BLUE + "Go Back")
-                .item(new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE))
+                .item(Blocks.BLUE_STAINED_GLASS_PANE)
                 .index(index);
     }
 
@@ -68,7 +68,7 @@ public final class Buttons {
                 .name(ChatFormatting.RED + "Delete and Go Back")
                 .blankLoreLine()
                 .loreLines(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Requires a shift click")
-                .item(new ItemStack(Blocks.BARRIER))
+                .item(Blocks.BARRIER)
                 .index(index);
     }
 
@@ -78,7 +78,7 @@ public final class Buttons {
     public static Button.Builder clear(int index) {
         return Button.builder()
                 .name(ChatFormatting.RED + "Clear")
-                .item(new ItemStack(Blocks.RED_STAINED_GLASS_PANE))
+                .item(Blocks.RED_STAINED_GLASS_PANE)
                 .index(index);
     }
 
@@ -88,7 +88,7 @@ public final class Buttons {
     public static Button.Builder editorNextPage(int index) {
         return Button.builder()
                 .name(ChatFormatting.BLUE + "Next Page")
-                .item(new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE))
+                .item(Blocks.BLUE_STAINED_GLASS_PANE)
                 .index(index);
     }
 
@@ -98,7 +98,7 @@ public final class Buttons {
     public static Button.Builder editorPreviousPage(int index) {
         return Button.builder()
                 .name(ChatFormatting.BLUE + "Prev Page")
-                .item(new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE))
+                .item(Blocks.BLUE_STAINED_GLASS_PANE)
                 .index(index);
     }
 
@@ -109,7 +109,7 @@ public final class Buttons {
         return Button.builder()
                 .name(ChatFormatting.YELLOW + name)
                 .loreLines(ChatFormatting.RESET + "" + ChatFormatting.GRAY + value)
-                .item(new ItemStack(Blocks.YELLOW_STAINED_GLASS_PANE))
+                .item(Blocks.YELLOW_STAINED_GLASS_PANE)
                 .index(index);
     }
 
@@ -120,7 +120,7 @@ public final class Buttons {
         return Button.builder()
                 .name(ChatFormatting.GOLD + name)
                 .loreLines(ChatFormatting.RESET + "" + ChatFormatting.GRAY + (value ? "Yes" : "No"))
-                .item(new ItemStack(Blocks.ORANGE_STAINED_GLASS_PANE))
+                .item(Blocks.ORANGE_STAINED_GLASS_PANE)
                 .index(index);
     }
 
@@ -131,7 +131,7 @@ public final class Buttons {
         return Button.builder()
                 .name(ChatFormatting.DARK_PURPLE + name)
                 .loreLines(ChatFormatting.RESET + "" + ChatFormatting.GRAY + value)
-                .item(new ItemStack(Blocks.PURPLE_STAINED_GLASS_PANE))
+                .item(Blocks.PURPLE_STAINED_GLASS_PANE)
                 .index(index);
     }
 
@@ -141,7 +141,7 @@ public final class Buttons {
     public static Button.Builder submenu(String name, int index) {
         return Button.builder()
                 .name(ChatFormatting.LIGHT_PURPLE + name)
-                .item(new ItemStack(Blocks.MAGENTA_STAINED_GLASS_PANE))
+                .item(Blocks.MAGENTA_STAINED_GLASS_PANE)
                 .index(index);
     }
 
@@ -152,7 +152,7 @@ public final class Buttons {
         return Button.builder()
                 .name(ChatFormatting.LIGHT_PURPLE + name)
                 .loreLines(ChatFormatting.RESET + "" + ChatFormatting.GRAY + value)
-                .item(new ItemStack(Blocks.MAGENTA_STAINED_GLASS_PANE))
+                .item(Blocks.MAGENTA_STAINED_GLASS_PANE)
                 .index(index);
     }
 
@@ -162,7 +162,7 @@ public final class Buttons {
     public static Button.Builder dataMenu(String name, int index) {
         return Button.builder()
                 .name(ChatFormatting.GOLD + name)
-                .item(new ItemStack(Items.NETHER_STAR))
+                .item(Items.NETHER_STAR)
                 .index(index);
     }
 
@@ -173,7 +173,7 @@ public final class Buttons {
         return Button.builder()
                 .name(colour + name)
                 .loreLines(ChatFormatting.RESET + "" + ChatFormatting.GRAY + colour.getFriendlyName())
-                .item(new ItemStack(GuiHelper.getWoolForMetadata(colour.getMetadata())))
+                .item(GuiHelper.getWoolForMetadata(colour.getMetadata()))
                 .index(index);
     }
 
@@ -184,7 +184,7 @@ public final class Buttons {
         return Button.builder()
                 .name(colour + colour.getFriendlyName())
                 .loreLines(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Click to cycle")
-                .item(new ItemStack(GuiHelper.getWoolForMetadata(colour.getMetadata())))
+                .item(GuiHelper.getWoolForMetadata(colour.getMetadata()))
                 .index(index);
     }
 
@@ -196,7 +196,7 @@ public final class Buttons {
             return Button.builder()
                     .name(ChatFormatting.LIGHT_PURPLE + name)
                     .loreLines(ChatFormatting.RESET + "" + ChatFormatting.DARK_RED + "No Category")
-                    .item(new ItemStack(Blocks.BARRIER))
+                    .item(Blocks.BARRIER)
                     .index(index);
         }
 
@@ -214,7 +214,7 @@ public final class Buttons {
         return Button.builder()
                 .name(ChatFormatting.DARK_AQUA + name)
                 .loreLines(ChatFormatting.RESET + "" + ChatFormatting.GRAY + (value == null ? "Not Set" : value.toString()))
-                .item(new ItemStack(Blocks.CYAN_STAINED_GLASS_PANE))
+                .item(Blocks.CYAN_STAINED_GLASS_PANE)
                 .index(index);
     }
 
@@ -230,7 +230,7 @@ public final class Buttons {
         return Button.builder()
                 .name(ChatFormatting.AQUA + name)
                 .loreLines(ChatFormatting.RESET + "" + ChatFormatting.GRAY + value.originalString())
-                .item(new ItemStack(selected))
+                .item(selected)
                 .index(index);
     }
 
@@ -241,7 +241,7 @@ public final class Buttons {
         return Button.builder()
                 .name(difficulty.getFormattedName())
                 .loreLines(ChatFormatting.RESET + "" + ChatFormatting.WHITE + "Wins for Reward: " + ChatFormatting.GRAY + difficulty.getWinsForReward())
-                .item(new ItemStack(item))
+                .item(item)
                 .index(index);
     }
 
@@ -323,7 +323,7 @@ public final class Buttons {
     public static Button.Builder noPokemon(int index) {
         return Button.builder()
                 .name(Config.format("noPokemon").prepend(ChatFormatting.YELLOW))
-                .item(new ItemStack(Blocks.BARRIER))
+                .item(Blocks.BARRIER)
                 .index(index);
     }
 

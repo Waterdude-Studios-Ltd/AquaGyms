@@ -65,7 +65,7 @@ public class E4DatasUI implements GatedPage {
             GymDataE4 data = this.e4.getDataEliteFour(this.difficulty, i);
             buttons.collect(Button.builder()
                     .name(ChatFormatting.GOLD + "Elite Four " + (i + 1))
-                    .item(new ItemStack(Items.NETHER_STAR))
+                    .item(Items.NETHER_STAR)
                     .index(i + 10)
                     .sync()
                     .onClick(click -> AtlantisUI.open(player, new GymDataUI(this, this.e4.getDataEliteFour(this.difficulty, ordinal).data)))
@@ -91,7 +91,7 @@ public class E4DatasUI implements GatedPage {
         GymDataChampion data = this.e4.getDataChampion(this.difficulty);
         buttons.collect(Button.builder()
                 .name(ChatFormatting.GOLD + "Champion")
-                .item(new ItemStack(Items.NETHER_STAR))
+                .item(Items.NETHER_STAR)
                 .index(i)
                 .sync()
                 .onClick(click -> AtlantisUI.open(player, new GymDataUI(this, this.e4.getDataChampion(this.difficulty).data)))
@@ -111,7 +111,7 @@ public class E4DatasUI implements GatedPage {
         if (this.e4.hasPermanentNPCs()) {
             buttons.collect(Button.builder()
                     .name(ChatFormatting.YELLOW + "Respawn NPCs")
-                    .item(new ItemStack(Blocks.YELLOW_STAINED_GLASS_PANE))
+                    .item(Blocks.YELLOW_STAINED_GLASS_PANE)
                     .index(41)
                     .sync()
                     .onClick(click -> this.respawnNPCs())
@@ -123,7 +123,7 @@ public class E4DatasUI implements GatedPage {
         buttons.collect(Button.builder()
                 .name(this.difficulty.getFormattedName())
                 .loreLines(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Click to cycle")
-                .item(new ItemStack(Items.BOOK))
+                .item(Items.BOOK)
                 .index(34)
                 .sync()
                 .onClick(click -> this.cycleDifficulty(player))

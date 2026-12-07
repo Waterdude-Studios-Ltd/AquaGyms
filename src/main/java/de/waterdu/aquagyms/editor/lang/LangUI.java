@@ -83,7 +83,7 @@ public class LangUI implements Page {
                 .name(ChatFormatting.GREEN + name)
                 .loreLines(ChatFormatting.RESET + "" + ChatFormatting.GRAY + "Unformatted: " + ChatFormatting.WHITE + value)
                 .loreLines(ChatFormatting.RESET + "" + ChatFormatting.GRAY + "Formatted: " + ChatFormatting.WHITE + value.replace("&", "\u00A7"))
-                .item(new ItemStack(Blocks.LIME_STAINED_GLASS_PANE))
+                .item(Blocks.LIME_STAINED_GLASS_PANE)
                 .index(index);
     }
 

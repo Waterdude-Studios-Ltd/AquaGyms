@@ -51,7 +51,7 @@ public class RewardsUI implements Page {
 
         buttons.collect(Button.builder()
                 .name(ChatFormatting.GREEN + "Add New Command")
-                .item(new ItemStack(Blocks.LIME_STAINED_GLASS_PANE))
+                .item(Blocks.LIME_STAINED_GLASS_PANE)
                 .index(48)
                 .sync()
                 .onClick(click -> AquaGyms.TEXT_LISTENER.put(player, this.list, this, new RewardCommand()))

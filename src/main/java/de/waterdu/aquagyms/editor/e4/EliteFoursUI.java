@@ -87,7 +87,7 @@ public class EliteFoursUI implements Page {
         } else {
             buttons.collect(Button.builder()
                     .name(ChatFormatting.GREEN + "Create New Elite Four")
-                    .item(new ItemStack(Blocks.LIME_STAINED_GLASS_PANE))
+                    .item(Blocks.LIME_STAINED_GLASS_PANE)
                     .index(48)
                     .sync()
                     .onClick(click -> this.createEliteFour(player))
