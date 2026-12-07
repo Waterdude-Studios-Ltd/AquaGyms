@@ -1,9 +1,13 @@
 package de.waterdu.aquagyms.helper;
 
 import com.google.common.collect.Lists;
+import de.waterdu.atlantis.mod.Mods;
 import de.waterdu.atlantis.mod.wrapper.pokemon.pokemon.properties.UElementalType;
 import de.waterdu.atlantis.util.item.ConfigurableItemStack;
+import de.waterdu.atlantis.util.item.PokemonItems;
+import de.waterdu.atlantis.util.java.RandomUtils;
 import de.waterdu.atlantis.util.text.Text;
+import de.waterdu.atlantis.util.text.TextUtils;
 import net.minecraft.world.item.Item;
 
 import java.util.ArrayList;
@@ -82,11 +86,11 @@ public enum TypeHelper {
     }
 
     public Item getItem() {
-        return ConfigurableItemStack.of(ModItems.namespace() + ":" + this.name().toLowerCase(Locale.ROOT) + "_gem").stack().getItem();
+        return ConfigurableItemStack.of(PokemonItems.namespace() + ":" + this.name().toLowerCase(Locale.ROOT) + "_gem").stack().getItem();
     }
 
     public Item getZCrystal() {
-        if (!ModItems.isPixelmon()) {
+        if (!PokemonItems.isPixelmon()) {
             return this.getItem();
         }
         var name = switch (this) {
@@ -109,7 +113,7 @@ public enum TypeHelper {
             case Dragon -> "dragonium";
             case Poison -> "poisonium";
         };
-        return ConfigurableItemStack.of(ModItems.PIXELMON + ":" + name + "_z").stack().getItem();
+        return ConfigurableItemStack.of(Mods.PIXELMON.modId() + ":" + name + "_z").stack().getItem();
     }
 
     public String getColour() {
@@ -117,7 +121,7 @@ public enum TypeHelper {
     }
 
     public static TypeHelper getRandomElement() {
-        return TypeHelper.values()[RandomHelper.nextInt(TypeHelper.values().length)];
+        return TypeHelper.values()[RandomUtils.getRandom().nextInt(TypeHelper.values().length)];
     }
 
     public static TypeHelper getElementForType(String type) {
@@ -140,7 +144,7 @@ public enum TypeHelper {
     public static ArrayList<String> getListOfTypeNames() {
         ArrayList<String> names = Lists.newArrayList();
         for (TypeHelper th : TypeHelper.values()) {
-            names.add(TextHelper.plain(th.name.get()));
+            names.add(TextUtils.plain(th.name.get()));
         }
         return names;
     }

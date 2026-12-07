@@ -8,7 +8,7 @@ import de.waterdu.aquagyms.gym.structures.NPCGym;
 import de.waterdu.aquagyms.helper.Config;
 import de.waterdu.aquagyms.helper.PlayerHelper;
 import de.waterdu.aquagyms.helper.Position;
-import de.waterdu.aquagyms.helper.RandomHelper;
+import de.waterdu.atlantis.util.java.RandomUtils;
 import de.waterdu.atlantis.util.level.ConfigurableLevel;
 import de.waterdu.atlantis.util.text.Text;
 import lombok.AllArgsConstructor;
@@ -123,7 +123,7 @@ public class GymDataChampion implements NPCGym {
     public ServerPlayer teleportToSpectatorPos(ServerPlayer player) {
         Player gp = AquaGyms.CONFIG.get(Player.class, player.getUUID()).getNow(null);
         gp.setLastLocation();
-        Position position = RandomHelper.getRandomElementFromCollection(this.spectatorPositions);
+        Position position = RandomUtils.element(this.spectatorPositions);
         PlayerHelper.teleport(player, this.dimension.get(), position);
         return player;
     }

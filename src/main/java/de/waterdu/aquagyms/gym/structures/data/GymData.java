@@ -15,11 +15,8 @@ import de.waterdu.aquagyms.gym.structures.pokemon.Team;
 import de.waterdu.aquagyms.gym.structures.rules.BattleRulesAG;
 import de.waterdu.aquagyms.helper.Config;
 import de.waterdu.aquagyms.helper.Gyms;
-import de.waterdu.aquagyms.helper.LevelHelper;
-import de.waterdu.aquagyms.helper.ModItems;
 import de.waterdu.aquagyms.helper.PlayerHelper;
 import de.waterdu.aquagyms.helper.Position;
-import de.waterdu.aquagyms.helper.RandomHelper;
 import de.waterdu.aquagyms.helper.TextHelper;
 import de.waterdu.atlantis.mod.Mods;
 import de.waterdu.atlantis.mod.wrapper.pokemon.battle.TrainerSettings;
@@ -30,6 +27,8 @@ import de.waterdu.atlantis.ui.api.Button;
 import de.waterdu.atlantis.util.entity.EntityUtils;
 import de.waterdu.atlantis.util.item.ConfigurableItemStack;
 import de.waterdu.atlantis.util.item.ItemUtils;
+import de.waterdu.atlantis.util.item.PokemonItems;
+import de.waterdu.atlantis.util.java.RandomUtils;
 import de.waterdu.atlantis.util.level.ConfigurableLevel;
 import de.waterdu.atlantis.util.text.Text;
 import lombok.Getter;
@@ -66,7 +65,7 @@ public class GymData {
     public boolean raiseToLevelCap = true;
     public boolean raiseToLevelCapLeadersOnly = false;
     public boolean previewTeams = true;
-    public String ai = ModItems.isPixelmon() ? "advanced" : "5";
+    public String ai = PokemonItems.isPixelmon() ? "advanced" : "5";
     public Team team = new Team();
     public boolean copyBaseTeam = false;
     public boolean usePlayerTeams = false;
@@ -75,7 +74,7 @@ public class GymData {
     public BattleRulesAG battleRulesNPC = new BattleRulesAG();
     public boolean enforceTyping = true;
     public int cooldown = 43200000;
-    public ConfigurableItemStack badge = ModItems.pick("pixelmon:thunder_badge", null, "minecraft:gold_nugget");
+    public ConfigurableItemStack badge = PokemonItems.pick("pixelmon:thunder_badge", null, "minecraft:gold_nugget");
     public Text badgeName = Text.of("&eThunder Badge");
     public int displayIndex = 0;
     public List<String> requirements = Lists.newArrayList();
@@ -122,12 +121,12 @@ public class GymData {
         } else if (parent instanceof GymDataChampion) {
             this.champion = (GymDataChampion) parent;
         }
-        this.playerWinCommandsPlayer.add(new RewardCommand("give @p " + ModItems.namespace() + ":rare_candy 5", "You have won 5 Rare Candy!", "5x Rare Candy"));
+        this.playerWinCommandsPlayer.add(new RewardCommand("give @p " + PokemonItems.namespace() + ":rare_candy 5", "You have won 5 Rare Candy!", "5x Rare Candy"));
     }
 
     public GymData(Difficulty difficultyID) {
         this.difficultyID = difficultyID.getUuid();
-        this.playerWinCommandsPlayer.add(new RewardCommand("give @p " + ModItems.namespace() + ":rare_candy 5", "You have won 5 Rare Candy!", "5x Rare Candy"));
+        this.playerWinCommandsPlayer.add(new RewardCommand("give @p " + PokemonItems.namespace() + ":rare_candy 5", "You have won 5 Rare Candy!", "5x Rare Candy"));
     }
 
     public GymData(GymData data) {
@@ -491,7 +490,7 @@ public class GymData {
     }
 
     public UTrainer<?> spawnNPC() {
-        ServerLevel world = LevelHelper.getWorldOrOverworld(this.getParent().getDimension());
+        ServerLevel world = this.getParent().getDimension().getOrOverworld();
         return this.spawnNPC(world, this.getParent().getLeaderPosition(), this.getNPCName());
     }
 
@@ -511,11 +510,11 @@ public class GymData {
 
     public void updateNPC(UTrainer<?> trainer, Player challenger, boolean async) throws PokemonImportException {
         if (trainer == null) {
-            trainer = this.spawnNPC(LevelHelper.getWorldOrOverworld(this.getParent().getDimension()), this.getParent().getLeaderPosition(), this.getNPCName());
+            trainer = this.spawnNPC(this.getParent().getDimension().getOrOverworld(), this.getParent().getLeaderPosition(), this.getNPCName());
             this.npc = trainer.entity().getUUID();
         }
         if (!this.leaders.isEmpty() && this.usePlayerTeams) {
-            de.waterdu.aquagyms.gym.structures.data.Player randomLeader = RandomHelper.getRandomElementFromCollection(this.leaders);
+            de.waterdu.aquagyms.gym.structures.data.Player randomLeader = RandomUtils.element(this.leaders);
             if (randomLeader.getTeam().valid()) {
                 randomLeader.getTeam().apply(trainer, this);
             } else {
@@ -669,7 +668,7 @@ public class GymData {
         if (this.npc == null) {
             return null;
         }
-        Entity e = LevelHelper.getWorldOrOverworld(this.getDimension()).getEntity(this.npc);
+        Entity e = this.getDimension().getOrOverworld().getEntity(this.npc);
         return e == null || e.isRemoved() ? null : Mods.pokemon().trainer(e);
     }
 

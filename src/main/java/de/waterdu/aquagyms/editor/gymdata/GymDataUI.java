@@ -16,7 +16,6 @@ import de.waterdu.aquagyms.gym.structures.pokemon.Team;
 import de.waterdu.aquagyms.gym.structures.rules.BattleRulesAG;
 import de.waterdu.aquagyms.helper.Buttons;
 import de.waterdu.aquagyms.helper.Config;
-import de.waterdu.aquagyms.helper.ReflectionHelper;
 import de.waterdu.atlantis.mod.Mods;
 import de.waterdu.atlantis.mod.proxy.delegate.PokemonFeature;
 import de.waterdu.atlantis.mod.wrapper.pokemon.battle.UBattleFormat;
@@ -27,6 +26,7 @@ import de.waterdu.atlantis.ui.api.Click;
 import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
+import de.waterdu.atlantis.util.java.ReflectionUtils;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
@@ -134,7 +134,7 @@ public class GymDataUI implements GatedPage {
     }
 
     private Field field(String name) {
-        return ReflectionHelper.field(this.data.getClass(), name);
+        return ReflectionUtils.declaredField(this.data.getClass(), name);
     }
 
     private boolean supported(PokemonFeature feature) {

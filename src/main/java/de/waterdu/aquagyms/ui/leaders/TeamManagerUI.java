@@ -13,7 +13,6 @@ import de.waterdu.aquagyms.gym.structures.pokemon.PokemonData;
 import de.waterdu.aquagyms.gym.structures.rules.BattleRulesAG;
 import de.waterdu.aquagyms.helper.Buttons;
 import de.waterdu.aquagyms.helper.Config;
-import de.waterdu.aquagyms.helper.ModItems;
 import de.waterdu.aquagyms.helper.PlayerHelper;
 import de.waterdu.aquagyms.helper.TextHelper;
 import de.waterdu.aquagyms.helper.TypeHelper;
@@ -26,6 +25,7 @@ import de.waterdu.atlantis.ui.api.ButtonCollector;
 import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
+import de.waterdu.atlantis.util.item.PokemonItems;
 import de.waterdu.atlantis.util.text.MessageUtils;
 import net.minecraft.world.level.block.Blocks;
 
@@ -218,7 +218,7 @@ public class TeamManagerUI implements Page {
 
         buttons.collect(Button.builder()
                 .name(Config.format("goBack").prepend("<blue>"))
-                .item(ModItems.shared("eject_button", "minecraft:red_dye").newStack())
+                .item(PokemonItems.shared("eject_button", "minecraft:red_dye").newStack())
                 .index(size + 5)
                 .sync()
                 .onClick(click -> AtlantisUI.open(player, new GymManagerUI()))

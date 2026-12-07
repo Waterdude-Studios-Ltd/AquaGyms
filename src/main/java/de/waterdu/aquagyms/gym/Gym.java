@@ -12,12 +12,12 @@ import de.waterdu.aquagyms.gym.structures.data.GymData;
 import de.waterdu.aquagyms.helper.Config;
 import de.waterdu.aquagyms.helper.PlayerHelper;
 import de.waterdu.aquagyms.helper.Position;
-import de.waterdu.aquagyms.helper.RandomHelper;
 import de.waterdu.aquagyms.helper.TypeHelper;
 import de.waterdu.atlantis.file.auto.FileBackedObject;
 import de.waterdu.atlantis.file.datatypes.Data;
 import de.waterdu.atlantis.ui.api.Button;
 import de.waterdu.atlantis.util.entity.EntityUtils;
+import de.waterdu.atlantis.util.java.RandomUtils;
 import de.waterdu.atlantis.util.level.ConfigurableLevel;
 import de.waterdu.atlantis.util.text.MessageUtils;
 import de.waterdu.atlantis.util.text.Text;
@@ -240,7 +240,7 @@ public class Gym implements NPCGym, Data {
     public ServerPlayer teleportToSpectatorPos(ServerPlayer player) {
         Player gp = AquaGyms.CONFIG.get(Player.class, player.getUUID()).getNow(null);
         gp.setLastLocation();
-        Position position = RandomHelper.getRandomElementFromCollection(this.spectatorPositions);
+        Position position = RandomUtils.element(this.spectatorPositions);
         PlayerHelper.teleport(player, this.dimension.get(), position);
         return player;
     }

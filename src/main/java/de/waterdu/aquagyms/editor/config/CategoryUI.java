@@ -6,9 +6,7 @@ import de.waterdu.aquagyms.editor.generic.LastEditorUI;
 import de.waterdu.aquagyms.file.Settings;
 import de.waterdu.aquagyms.gym.structures.data.Category;
 import de.waterdu.aquagyms.helper.Buttons;
-import de.waterdu.aquagyms.helper.Colors;
 import de.waterdu.aquagyms.helper.Config;
-import de.waterdu.aquagyms.helper.ReflectionHelper;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
 import de.waterdu.atlantis.ui.api.ButtonCollector;
@@ -16,6 +14,8 @@ import de.waterdu.atlantis.ui.api.Click;
 import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
+import de.waterdu.atlantis.util.java.ReflectionUtils;
+import de.waterdu.atlantis.util.text.Colors;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Blocks;
 
@@ -82,11 +82,11 @@ public class CategoryUI implements Page {
                     .item(this.selection.getItemField(0))
                     .index(10)
                     .sync()
-                    .onClick(click -> AquaGyms.TEXT_LISTENER.put(player, this.selection, ReflectionHelper.field(this.selection.getClass(), "name"), this))
+                    .onClick(click -> AquaGyms.TEXT_LISTENER.put(player, this.selection, ReflectionUtils.declaredField(this.selection.getClass(), "name"), this))
                     .build()
             );
             buttons.collect(Buttons.colourCycle(this.selection.getColor(), 11).sync().onClick(click -> this.cycleColour(player)));
-            buttons.collect(Buttons.item("Display Item", this.selection.getDisplayItem(), 12).sync().onClick(click -> AtlantisUI.open(player, new ItemFieldUI("Display Item", this, this.selection, ReflectionHelper.field(this.selection.getClass(), "displayItem")))));
+            buttons.collect(Buttons.item("Display Item", this.selection.getDisplayItem(), 12).sync().onClick(click -> AtlantisUI.open(player, new ItemFieldUI("Display Item", this, this.selection, ReflectionUtils.declaredField(this.selection.getClass(), "displayItem")))));
             buttons.collect(Button.builder()
                     .name("<yellow>Display Index: <gray>" + this.selection.getDisplayIndex())
                     .loreLines("<dark_gray>Left click +1")

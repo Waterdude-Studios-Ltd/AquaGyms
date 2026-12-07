@@ -3,13 +3,13 @@ package de.waterdu.aquagyms.gym.structures.rules;
 import com.google.common.collect.Lists;
 import de.waterdu.aquagyms.gym.structures.data.GymData;
 import de.waterdu.aquagyms.helper.Config;
-import de.waterdu.aquagyms.helper.ModItems;
 import de.waterdu.atlantis.mod.Mods;
 import de.waterdu.atlantis.mod.wrapper.pokemon.battle.BattleSettings;
 import de.waterdu.atlantis.mod.wrapper.pokemon.pokemon.UPokemon;
 import de.waterdu.atlantis.util.entity.PlayerReference;
 import de.waterdu.atlantis.util.item.ConfigurableItemStack;
 import de.waterdu.atlantis.util.item.ItemUtils;
+import de.waterdu.atlantis.util.item.PokemonItems;
 import lombok.Getter;
 import lombok.Setter;
 import net.minecraft.server.level.ServerPlayer;
@@ -65,8 +65,8 @@ public class BattleRulesAG implements Cloneable {
     }
 
     private void init() {
-        var pixelmon = ModItems.isPixelmon();
-        var namespace = ModItems.namespace();
+        var pixelmon = PokemonItems.isPixelmon();
+        var namespace = PokemonItems.namespace();
         this.clauses.add("ohko_clause");
         this.clauses.add(pixelmon ? "ban/baton_pass_clause" : "baton_pass_clause");
         this.bannedPokemon.add(new Allowance(0, new SpeciesAG("Rayquaza"), new SpeciesAG("Xerneas"),
@@ -271,7 +271,7 @@ public class BattleRulesAG implements Cloneable {
                         allowances.append("-").append(species.getForm());
                     }
                     if (!species.getHeldItem().isEmpty()) {
-                        var item = ConfigurableItemStack.of(ModItems.namespace() + ":" + species.getHeldItem()).stack();
+                        var item = ConfigurableItemStack.of(PokemonItems.namespace() + ":" + species.getHeldItem()).stack();
                         if (!item.isEmpty()) {
                             allowances.append(" w/ ").append(item.getHoverName().getString());
                         }

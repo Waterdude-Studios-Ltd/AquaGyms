@@ -5,7 +5,6 @@ import de.waterdu.aquagyms.exceptions.PokemonImportException;
 import de.waterdu.aquagyms.gym.structures.pokemon.PokemonData;
 import de.waterdu.aquagyms.gym.structures.pokemon.Team;
 import de.waterdu.aquagyms.helper.Buttons;
-import de.waterdu.aquagyms.helper.ReflectionHelper;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
 import de.waterdu.atlantis.ui.api.ButtonCollector;
@@ -13,6 +12,7 @@ import de.waterdu.atlantis.ui.api.Click;
 import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
+import de.waterdu.atlantis.util.java.ReflectionUtils;
 import lombok.SneakyThrows;
 import net.minecraft.world.level.block.Blocks;
 
@@ -116,7 +116,7 @@ public class TeamFieldUI implements Page {
 
     private void assignTeam(PlayerReference player, Click click) {
         if (click.button().isMiddle()) {
-            AquaGyms.TEXT_LISTENER.put(player, this.instance, ReflectionHelper.field(this.instance.getClass(), "pokepaste"), this);
+            AquaGyms.TEXT_LISTENER.put(player, this.instance, ReflectionUtils.declaredField(this.instance.getClass(), "pokepaste"), this);
         } else if (click.style().isNormal()) {
             this.instance.copy(player, !this.addMode);
             AtlantisUI.open(player, new TeamFieldUI(this));

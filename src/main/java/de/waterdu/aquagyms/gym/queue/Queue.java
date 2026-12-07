@@ -33,6 +33,7 @@ import de.waterdu.atlantis.trident.TridentLogger;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.util.concurrency.Concurrency;
 import de.waterdu.atlantis.util.entity.PlayerReference;
+import de.waterdu.atlantis.util.server.ServerUtils;
 import de.waterdu.atlantis.util.text.MessageUtils;
 import de.waterdu.atlantis.util.text.Text;
 import net.minecraft.server.level.ServerPlayer;
@@ -59,7 +60,7 @@ public class Queue {
     // empty = OK
     // else = error string
     public String addToQueue(UUID uuid, String name, GymData data) {
-        ServerPlayer player = PlayerHelper.getPlayerForUUID(uuid);
+        ServerPlayer player = ServerUtils.player(uuid).orElse(null);
         JoinQueueEvent event = new JoinQueueEvent(player, data);
         if (!AquaGymsEvents.post(event)) {
             if (player != null) {
@@ -339,7 +340,7 @@ public class Queue {
                 for (QueueData queueData : this.queue) {
                     UUID uuid = queueData.getPlayer();
                     GymData data = queueData.getData();
-                    ServerPlayer challengerPlayer = PlayerHelper.getPlayerForUUID(uuid);
+                    ServerPlayer challengerPlayer = ServerUtils.player(uuid).orElse(null);
                     if (challengerPlayer != null) {
                         Player cp = AquaGyms.CONFIG.get(Player.class, challengerPlayer.getUUID()).getNow(null);
                         if (!data.getParent().isInUse()) {

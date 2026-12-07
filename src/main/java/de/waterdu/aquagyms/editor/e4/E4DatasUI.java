@@ -15,7 +15,6 @@ import de.waterdu.aquagyms.gym.structures.data.GymDataE4;
 import de.waterdu.aquagyms.helper.Buttons;
 import de.waterdu.aquagyms.helper.Config;
 import de.waterdu.aquagyms.helper.Position;
-import de.waterdu.aquagyms.helper.ReflectionHelper;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
 import de.waterdu.atlantis.ui.api.ButtonCollector;
@@ -23,6 +22,7 @@ import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.EntityUtils;
 import de.waterdu.atlantis.util.entity.PlayerReference;
+import de.waterdu.atlantis.util.java.ReflectionUtils;
 import lombok.SneakyThrows;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
@@ -72,12 +72,12 @@ public class E4DatasUI implements GatedPage {
             buttons.collect(Buttons.location("Leader Position", data.leaderPosition, i + 19)
                     .sync()
                     .onClick(click -> AtlantisUI.open(player, new LocationFieldUI("Leader Position", this, this.e4.getDataEliteFour(this.difficulty, ordinal),
-                            ReflectionHelper.field(GymDataE4.class, "leaderPosition"))))
+                            ReflectionUtils.declaredField(GymDataE4.class, "leaderPosition"))))
             );
             buttons.collect(Buttons.location("Challenger Position", data.challengerPosition, i + 28)
                     .sync()
                     .onClick(click -> AtlantisUI.open(player, new LocationFieldUI("Challenger Position", this, this.e4.getDataEliteFour(this.difficulty, ordinal),
-                            ReflectionHelper.field(GymDataE4.class, "challengerPosition"))))
+                            ReflectionUtils.declaredField(GymDataE4.class, "challengerPosition"))))
             );
             buttons.collect(Buttons.submenu("Typings", this.e4.getTypeStringForOrdinal(i), i + 37)
                     .sync()
@@ -98,12 +98,12 @@ public class E4DatasUI implements GatedPage {
         buttons.collect(Buttons.location("Leader Position", data.leaderPosition, i + 9)
                 .sync()
                 .onClick(click -> AtlantisUI.open(player, new LocationFieldUI("Leader Position", this, this.e4.getDataChampion(this.difficulty),
-                        ReflectionHelper.field(GymDataChampion.class, "leaderPosition"))))
+                        ReflectionUtils.declaredField(GymDataChampion.class, "leaderPosition"))))
         );
         buttons.collect(Buttons.location("Challenger Position", data.challengerPosition, i + 18)
                 .sync()
                 .onClick(click -> AtlantisUI.open(player, new LocationFieldUI("Challenger Position", this, this.e4.getDataChampion(this.difficulty),
-                        ReflectionHelper.field(GymDataChampion.class, "challengerPosition"))))
+                        ReflectionUtils.declaredField(GymDataChampion.class, "challengerPosition"))))
         );
 
         if (this.e4.hasPermanentNPCs()) {

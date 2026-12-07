@@ -13,13 +13,13 @@ import de.waterdu.aquagyms.gym.structures.data.Category;
 import de.waterdu.aquagyms.gym.structures.data.Difficulty;
 import de.waterdu.aquagyms.helper.Buttons;
 import de.waterdu.aquagyms.helper.Config;
-import de.waterdu.aquagyms.helper.ReflectionHelper;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.ButtonCollector;
 import de.waterdu.atlantis.ui.api.Click;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
 
+import de.waterdu.atlantis.util.java.ReflectionUtils;
 import java.lang.reflect.Field;
 import java.util.List;
 import java.util.UUID;
@@ -89,7 +89,7 @@ public class EliteFourUI implements GatedPage {
     }
 
     private Field field(String name) {
-        return ReflectionHelper.field(this.e4.getClass(), name);
+        return ReflectionUtils.declaredField(this.e4.getClass(), name);
     }
 
     private void cycleCategory(PlayerReference player) {

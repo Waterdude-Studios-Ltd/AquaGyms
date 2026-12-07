@@ -6,7 +6,6 @@ import de.waterdu.aquagyms.AquaGyms;
 import de.waterdu.aquagyms.gym.rewards.RewardCommand;
 import de.waterdu.aquagyms.gym.structures.data.Category;
 import de.waterdu.aquagyms.gym.structures.data.Difficulty;
-import de.waterdu.aquagyms.helper.ModItems;
 import de.waterdu.atlantis.file.auto.FileBackedObject;
 import de.waterdu.atlantis.file.auto.LoadOrder;
 import de.waterdu.atlantis.file.datatypes.Configuration;
@@ -14,6 +13,7 @@ import de.waterdu.atlantis.file.storage.Flatfile;
 import de.waterdu.atlantis.file.storage.Storage;
 import de.waterdu.atlantis.util.config.DatabaseSettings;
 import de.waterdu.atlantis.util.item.ConfigurableItemStack;
+import de.waterdu.atlantis.util.item.PokemonItems;
 import de.waterdu.atlantis.util.text.Text;
 import lombok.Getter;
 import lombok.Setter;
@@ -65,11 +65,11 @@ public class Settings implements Configuration {
     public boolean announceGymOpenClose = true;
     public int gymOpenCloseSpamKick = 4;
 
-    public ConfigurableItemStack leftButtonItem = ModItems.pick("pixelmon:trade_holder_left", null, "minecraft:spectral_arrow");
-    public ConfigurableItemStack rightButtonItem = ModItems.pick("pixelmon:trade_holder_right", null, "minecraft:spectral_arrow");
+    public ConfigurableItemStack leftButtonItem = PokemonItems.pick("pixelmon:trade_holder_left", null, "minecraft:spectral_arrow");
+    public ConfigurableItemStack rightButtonItem = PokemonItems.pick("pixelmon:trade_holder_right", null, "minecraft:spectral_arrow");
     public String leftRightButtonColour = "<light_purple>";
 
-    public ConfigurableItemStack categoryButtonItem = ModItems.pick("pixelmon:lustrous_orb", null, "minecraft:compass");
+    public ConfigurableItemStack categoryButtonItem = PokemonItems.pick("pixelmon:lustrous_orb", null, "minecraft:compass");
     public String categoryButtonColour = "<yellow>";
     public int categoryPageGoBackIndex = -1;
 
@@ -78,23 +78,23 @@ public class Settings implements Configuration {
     public ConfigurableItemStack warpButtonItem = ConfigurableItemStack.of("minecraft:ender_eye");
     public ConfigurableItemStack cantWarpButtonItem = ConfigurableItemStack.of("minecraft:ender_pearl");
 
-    public ConfigurableItemStack joinQueueButtonItem = ModItems.shared("metronome", "minecraft:lime_dye");
-    public ConfigurableItemStack noQueueButtonItem = ModItems.shared("hard_stone", "minecraft:gray_dye");
-    public ConfigurableItemStack leaveQueueButtonItem = ModItems.shared("eject_button", "minecraft:red_dye");
-    public ConfigurableItemStack alreadyDefeatedButtonItem = ModItems.pick("pixelmon:nugget", null, "minecraft:gold_nugget");
+    public ConfigurableItemStack joinQueueButtonItem = PokemonItems.shared("metronome", "minecraft:lime_dye");
+    public ConfigurableItemStack noQueueButtonItem = PokemonItems.shared("hard_stone", "minecraft:gray_dye");
+    public ConfigurableItemStack leaveQueueButtonItem = PokemonItems.shared("eject_button", "minecraft:red_dye");
+    public ConfigurableItemStack alreadyDefeatedButtonItem = PokemonItems.pick("pixelmon:nugget", null, "minecraft:gold_nugget");
 
-    public ConfigurableItemStack gymsButtonItem = ModItems.shared("revive", "minecraft:totem_of_undying");
+    public ConfigurableItemStack gymsButtonItem = PokemonItems.shared("revive", "minecraft:totem_of_undying");
     public String gymsButtonColour = "<yellow>";
 
-    public ConfigurableItemStack e4ButtonItem = ModItems.shared("max_revive", "minecraft:nether_star");
+    public ConfigurableItemStack e4ButtonItem = PokemonItems.shared("max_revive", "minecraft:nether_star");
     public String e4ButtonColour = "<gold>";
 
-    public ConfigurableItemStack e4CheckpointButtonItem = ModItems.shared("sticky_barb", "minecraft:lodestone");
+    public ConfigurableItemStack e4CheckpointButtonItem = PokemonItems.shared("sticky_barb", "minecraft:lodestone");
     public String e4CheckpointButtonColour = "<dark_aqua>";
 
-    public ConfigurableItemStack gymsOpenButtonItem = ModItems.pick("pixelmon:soul_dew", "cobblemon:rare_candy", "minecraft:lime_concrete");
+    public ConfigurableItemStack gymsOpenButtonItem = PokemonItems.pick("pixelmon:soul_dew", "cobblemon:rare_candy", "minecraft:lime_concrete");
     public String gymsOpenButtonColour = "<gold>";
-    public ConfigurableItemStack gymsClosedButtonItem = ModItems.shared("iron_ball", "minecraft:red_concrete");
+    public ConfigurableItemStack gymsClosedButtonItem = PokemonItems.shared("iron_ball", "minecraft:red_concrete");
     public String gymsClosedButtonColour = "<red>";
 
     public int queueCheckInterval = 120;
@@ -139,7 +139,7 @@ public class Settings implements Configuration {
 
     public boolean allowIllegalStats = false;
 
-    public ConfigurableItemStack goBackButton = ModItems.shared("eject_button", "minecraft:red_dye");
+    public ConfigurableItemStack goBackButton = PokemonItems.shared("eject_button", "minecraft:red_dye");
 
     public boolean leadersLevelInBattle = false;
     public boolean playersLevelInBattle = true;
@@ -169,11 +169,11 @@ public class Settings implements Configuration {
         this.e4Difficulties.add(new Difficulty("Standard", "<red>"));
         this.e4Difficulties.add(new Difficulty("Rematch", "<dark_red>"));
 
-        this.highestWinPercentageRewards.add(new RewardCommand("give @p " + ModItems.namespace() + ":rare_candy 32",
+        this.highestWinPercentageRewards.add(new RewardCommand("give @p " + PokemonItems.namespace() + ":rare_candy 32",
                 Text.of("You have earned 32 Rare Candy!"), Text.of("32x Rare Candy"), 5, false));
-        this.highestBattleCountRewards.add(new RewardCommand("give @p " + ModItems.namespace() + ":rare_candy 32",
+        this.highestBattleCountRewards.add(new RewardCommand("give @p " + PokemonItems.namespace() + ":rare_candy 32",
                 Text.of("You have earned 32 Rare Candy!"), Text.of("32x Rare Candy"), 5, false));
-        this.winThresholdRewards.add(new RewardCommand("give @p " + ModItems.namespace() + ":rare_candy 32",
+        this.winThresholdRewards.add(new RewardCommand("give @p " + PokemonItems.namespace() + ":rare_candy 32",
                 Text.of("You have earned 32 Rare Candy!"), Text.of("32x Rare Candy"), 5, false));
 
         this.formRemappings.put("alola", "Alolan");

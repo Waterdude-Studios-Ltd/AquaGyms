@@ -4,9 +4,10 @@ import de.waterdu.aquagyms.gym.structures.data.GymData;
 import de.waterdu.aquagyms.gym.structures.data.Player;
 import de.waterdu.aquagyms.helper.Config;
 import de.waterdu.aquagyms.helper.Gyms;
-import de.waterdu.aquagyms.helper.PlayerHelper;
+import de.waterdu.atlantis.file.AtlantisData;
 import de.waterdu.atlantis.mod.Mods;
 import de.waterdu.atlantis.ui.api.Button;
+import de.waterdu.atlantis.util.server.ServerUtils;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -36,11 +37,11 @@ public class Challenge {
     }
 
     public ServerPlayer getLeaderPlayer() {
-        return PlayerHelper.getPlayerForUUID(this.leader);
+        return ServerUtils.player(this.leader).orElse(null);
     }
 
     public ServerPlayer getChallengerPlayer() {
-        return PlayerHelper.getPlayerForUUID(this.challenger);
+        return ServerUtils.player(this.challenger).orElse(null);
     }
 
     public String getChallengerPlayerName() {
@@ -78,7 +79,7 @@ public class Challenge {
                 .blankLoreLine()
                 .loreLines(r + Config.format("acceptChallengeButton").prepend("<dark_gray>"))
                 .loreLines(r + Config.format("declineChallengeButton").prepend("<dark_gray>"))
-                .item(PlayerHelper.getSkull(this.challenger))
+                .item(AtlantisData.headItem(this.challenger))
                 .index(index);
     }
 }

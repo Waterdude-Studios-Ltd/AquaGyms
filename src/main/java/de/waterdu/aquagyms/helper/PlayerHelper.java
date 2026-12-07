@@ -10,16 +10,13 @@ import de.waterdu.aquagyms.gym.structures.NPCGym;
 import de.waterdu.aquagyms.gym.structures.data.GymData;
 import de.waterdu.aquagyms.gym.structures.data.GymDataChampion;
 import de.waterdu.aquagyms.gym.structures.pokemon.Team;
-import de.waterdu.atlantis.file.AtlantisData;
 import de.waterdu.atlantis.mod.Mods;
 import de.waterdu.atlantis.mod.wrapper.pokemon.pokemon.UPokemon;
 import de.waterdu.atlantis.util.entity.PlayerReference;
-import de.waterdu.atlantis.util.server.ServerUtils;
+import de.waterdu.atlantis.util.java.RandomUtils;
 import net.minecraft.core.BlockPos;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -45,24 +42,6 @@ public class PlayerHelper {
         } else {
             return AquaGyms.CONFIG.get(Player.class, name);
         }
-    }
-
-    public static boolean isPlayerOnline(UUID uuid) {
-        if (uuid == null) {
-            return false;
-        }
-        MinecraftServer server = ServerUtils.server();
-        ServerPlayer player = server.getPlayerList().getPlayer(uuid);
-        return player != null && !player.hasDisconnected();
-    }
-
-    public static ServerPlayer getPlayerForUUID(UUID uuid) {
-        if (uuid == null) {
-            return null;
-        }
-        MinecraftServer server = ServerUtils.server();
-        ServerPlayer player = server.getPlayerList().getPlayer(uuid);
-        return player != null && !player.hasDisconnected() ? player : null;
     }
 
     /**
@@ -160,7 +139,7 @@ public class PlayerHelper {
                 weights += reward.getWeight();
             }
 
-            int value = RandomHelper.nextInt(weights) + 1;
+            int value = RandomUtils.getRandom().nextInt(weights) + 1;
             int runningWeights = 0;
             for (RewardCommand reward : rewards) {
                 runningWeights += reward.getWeight();
@@ -177,7 +156,4 @@ public class PlayerHelper {
         }
     }
 
-    public static ItemStack getSkull(UUID uuid) {
-        return AtlantisData.headItem(uuid);
-    }
 }

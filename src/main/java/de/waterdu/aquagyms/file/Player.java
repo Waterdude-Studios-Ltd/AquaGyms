@@ -19,7 +19,6 @@ import de.waterdu.aquagyms.gym.structures.data.GymDataE4;
 import de.waterdu.aquagyms.gym.structures.pokemon.Team;
 import de.waterdu.aquagyms.helper.Config;
 import de.waterdu.aquagyms.helper.Gyms;
-import de.waterdu.aquagyms.helper.LevelHelper;
 import de.waterdu.aquagyms.helper.PlayerHelper;
 import de.waterdu.aquagyms.helper.Position;
 import de.waterdu.aquagyms.helper.TextHelper;
@@ -32,6 +31,7 @@ import de.waterdu.atlantis.permission.PermissionDefault;
 import de.waterdu.atlantis.permission.Permissions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
 import de.waterdu.atlantis.util.level.ConfigurableLevel;
+import de.waterdu.atlantis.util.server.ServerUtils;
 import de.waterdu.atlantis.util.text.MessageUtils;
 import de.waterdu.atlantis.util.text.Text;
 import lombok.Getter;
@@ -241,7 +241,7 @@ public class Player implements PlayerData {
     }
 
     public boolean isOpen(GymData data) {
-        return !this.closed.contains(data.getUUID()) && PlayerHelper.isPlayerOnline(this.uuid);
+        return !this.closed.contains(data.getUUID()) && ServerUtils.player(this.uuid).isPresent();
     }
 
     public void setOpen(GymData data, boolean open, boolean messages) {
@@ -564,7 +564,7 @@ public class Player implements PlayerData {
 
     public void teleportToLastLocation(GymData data) {
         if (data.isTeleportBack()) {
-            PlayerHelper.teleport(this.getPlayerEntity(), LevelHelper.getWorldOrOverworld(ConfigurableLevel.of(this.lastDimension)), this.lastLocation);
+            PlayerHelper.teleport(this.getPlayerEntity(), ConfigurableLevel.of(this.lastDimension).getOrOverworld(), this.lastLocation);
         }
     }
 

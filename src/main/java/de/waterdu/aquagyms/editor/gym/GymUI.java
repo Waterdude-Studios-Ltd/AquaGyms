@@ -14,13 +14,13 @@ import de.waterdu.aquagyms.gym.structures.data.Difficulty;
 import de.waterdu.aquagyms.helper.Buttons;
 import de.waterdu.aquagyms.helper.Config;
 import de.waterdu.aquagyms.helper.Position;
-import de.waterdu.aquagyms.helper.ReflectionHelper;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
 import de.waterdu.atlantis.ui.api.ButtonCollector;
 import de.waterdu.atlantis.ui.api.Click;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
+import de.waterdu.atlantis.util.java.ReflectionUtils;
 import net.minecraft.world.level.block.Blocks;
 
 import java.lang.reflect.Field;
@@ -117,7 +117,7 @@ public class GymUI implements GatedPage {
     }
 
     private Field field(String name) {
-        return ReflectionHelper.field(this.gym.getClass(), name);
+        return ReflectionUtils.declaredField(this.gym.getClass(), name);
     }
 
     private void cycleCategory(PlayerReference player) {

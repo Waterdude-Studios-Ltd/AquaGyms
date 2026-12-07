@@ -10,10 +10,8 @@ import de.waterdu.aquagyms.gym.structures.data.GymData;
 import de.waterdu.aquagyms.helper.Buttons;
 import de.waterdu.aquagyms.helper.Config;
 import de.waterdu.aquagyms.helper.EconomyHelper;
-import de.waterdu.aquagyms.helper.LevelHelper;
 import de.waterdu.aquagyms.helper.PlayerHelper;
 import de.waterdu.aquagyms.helper.Position;
-import de.waterdu.aquagyms.helper.RandomHelper;
 import de.waterdu.aquagyms.helper.TextHelper;
 import de.waterdu.aquagyms.helper.TimeHelper;
 import de.waterdu.atlantis.mod.Mods;
@@ -24,8 +22,10 @@ import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.concurrency.Concurrency;
 import de.waterdu.atlantis.util.entity.PlayerReference;
+import de.waterdu.atlantis.util.java.RandomUtils;
 import de.waterdu.atlantis.util.text.MessageUtils;
 import de.waterdu.atlantis.util.text.Text;
+import de.waterdu.atlantis.util.text.TextUtils;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -61,7 +61,7 @@ public class LeadersUI implements Page {
         return PageOptions.builder()
                 .inventoryHidden(true)
                 .rows(Config.settings().getLeadersScreenRows())
-                .title(TextHelper.plain(Config.format("gymLeaders", this.gym.getQualifiedName()).get()))
+                .title(TextUtils.plain(Config.format("gymLeaders", this.gym.getQualifiedName()).get()))
                 .build();
     }
 
@@ -337,10 +337,10 @@ public class LeadersUI implements Page {
             if (this.warpTo != null) {
                 this.warpTo.teleportToWarp(entity);
             } else if (this.spectate != null) {
-                Position position = RandomHelper.getRandomElementFromCollection(this.spectate.getSpectatorPositions());
+                Position position = RandomUtils.element(this.spectate.getSpectatorPositions());
                 entity.level().playSound(null, entity.blockPosition(), SoundEvents.PORTAL_TRAVEL, SoundSource.MASTER, 1F, 1F);
                 MessageUtils.send(Config.neutral("onSpectate", this.spectate.getQualifiedName()), player);
-                PlayerHelper.teleport(entity, LevelHelper.getWorldOrOverworld(this.spectate.getDimension()), position);
+                PlayerHelper.teleport(entity, this.spectate.getDimension().getOrOverworld(), position);
                 entity.level().playSound(null, entity.blockPosition(), SoundEvents.PORTAL_TRAVEL, SoundSource.MASTER, 1F, 1F);
             }
         }), 1, TimeUnit.SECONDS));

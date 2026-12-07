@@ -6,10 +6,11 @@ import de.waterdu.aquagyms.gym.structures.pokemon.Team;
 import de.waterdu.aquagyms.helper.CommandExecutor;
 import de.waterdu.aquagyms.helper.Config;
 import de.waterdu.aquagyms.helper.Gyms;
-import de.waterdu.aquagyms.helper.PlayerHelper;
+import de.waterdu.atlantis.file.AtlantisData;
 import de.waterdu.atlantis.file.DatabaseEncoders;
 import de.waterdu.atlantis.file.DatabaseSerializable;
 import de.waterdu.atlantis.mod.Mods;
+import de.waterdu.atlantis.util.server.ServerUtils;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -111,15 +112,15 @@ public class Player {
     }
 
     public boolean isOnline() {
-        return PlayerHelper.isPlayerOnline(this.uuid);
+        return ServerUtils.player(this.uuid).isPresent();
     }
 
     public ItemStack getSkull() {
-       return PlayerHelper.getSkull(this.uuid);
+       return AtlantisData.headItem(this.uuid);
     }
 
     public ServerPlayer getPlayer() {
-        ServerPlayer player = PlayerHelper.getPlayerForUUID(this.uuid);
+        ServerPlayer player = ServerUtils.player(this.uuid).orElse(null);
         if (player != null) {
             this.name = player.getName().getString();
         }

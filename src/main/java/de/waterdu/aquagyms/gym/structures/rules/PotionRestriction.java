@@ -1,7 +1,8 @@
 package de.waterdu.aquagyms.gym.structures.rules;
 
-import de.waterdu.aquagyms.helper.ModItems;
+import de.waterdu.atlantis.mod.Mods;
 import de.waterdu.atlantis.util.item.ItemUtils;
+import de.waterdu.atlantis.util.item.PokemonItems;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -23,7 +24,7 @@ public class PotionRestriction implements Cloneable {
             "energy_root", "heal_powder", "revival_herb", "medicinal_leek", "berry_juice", "remedy", "fine_remedy", "superb_remedy"
     );
 
-    private String item = ModItems.namespace() + ":potion";
+    private String item = PokemonItems.namespace() + ":potion";
     private int allowed = 3;
 
     public PotionRestriction(String toParse) {
@@ -49,7 +50,7 @@ public class PotionRestriction implements Cloneable {
     public boolean matches(ItemStack stack) {
         var id = ItemUtils.id(stack.getItem());
         var namespace = id.substring(0, Math.max(id.indexOf(':'), 0));
-        if (!namespace.equals(ModItems.PIXELMON) && !namespace.equals(ModItems.COBBLEMON)) {
+        if (!namespace.equals(Mods.PIXELMON.modId()) && !namespace.equals(Mods.COBBLEMON.modId())) {
             return false;
         }
         return id.equalsIgnoreCase(this.item) || (this.item.equals("*") && PotionRestriction.MEDICINE.contains(id.substring(id.indexOf(':') + 1)));

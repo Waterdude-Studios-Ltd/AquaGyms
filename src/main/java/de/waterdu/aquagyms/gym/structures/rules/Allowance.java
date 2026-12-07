@@ -2,11 +2,11 @@ package de.waterdu.aquagyms.gym.structures.rules;
 
 import com.google.common.collect.Lists;
 import de.waterdu.aquagyms.helper.Config;
-import de.waterdu.aquagyms.helper.ModItems;
 import de.waterdu.atlantis.mod.Mods;
 import de.waterdu.atlantis.mod.wrapper.pokemon.pokemon.UPokemon;
 import de.waterdu.atlantis.trident.TridentLogger;
 import de.waterdu.atlantis.util.item.ConfigurableItemStack;
+import de.waterdu.atlantis.util.item.PokemonItems;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -72,7 +72,7 @@ public class Allowance implements Cloneable {
                     builder.append("-").append(species.getForm());
                 }
                 if (!species.getHeldItem().isEmpty()) {
-                    var item = ConfigurableItemStack.of(ModItems.namespace() + ":" + species.getHeldItem()).stack();
+                    var item = ConfigurableItemStack.of(PokemonItems.namespace() + ":" + species.getHeldItem()).stack();
                     if (!item.isEmpty()) {
                         builder.append(" w/ ").append(item.getHoverName().getString());
                     }

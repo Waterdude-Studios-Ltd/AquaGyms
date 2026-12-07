@@ -4,7 +4,6 @@ import de.waterdu.aquagyms.editor.generic.LastEditorUI;
 import de.waterdu.aquagyms.gym.structures.data.GymData;
 import de.waterdu.aquagyms.helper.Buttons;
 import de.waterdu.aquagyms.helper.Gyms;
-import de.waterdu.aquagyms.helper.ModItems;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
 import de.waterdu.atlantis.ui.api.ButtonCollector;
@@ -12,6 +11,7 @@ import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
 
+import de.waterdu.atlantis.util.item.PokemonItems;
 import java.util.List;
 
 public class BadgeRequirementUI implements Page {
@@ -53,7 +53,7 @@ public class BadgeRequirementUI implements Page {
         buttons.collect(Button.builder()
                 .name("<aqua>" + this.name)
                 .loreLines(this.data.getRequirementsLore(true, true))
-                .item(ModItems.pick("pixelmon:rainbow_badge", null, "minecraft:gold_nugget").newStack())
+                .item(PokemonItems.pick("pixelmon:rainbow_badge", null, "minecraft:gold_nugget").newStack())
                 .index(30)
                 .build()
         );
