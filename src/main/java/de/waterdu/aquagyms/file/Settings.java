@@ -178,25 +178,25 @@ public class Settings implements Configuration {
         this.formRemappings.put("paldea", "Paldean");
     }
 
-    public int getQueueTeleportDelay() {
+    public int queueTeleportDelay() {
         return Math.abs(this.queueTeleportDelay);
     }
 
-    public Category getCategory(String name) {
+    public Category category(String name) {
         name = name.replace("_", " ");
         for (var category : this.categories) {
-            if (category.getNameNoFormatting().equalsIgnoreCase(name)) {
+            if (category.nameNoFormatting().equalsIgnoreCase(name)) {
                 return category;
             }
         }
         return null;
     }
 
-    public Category getFirstCategory() {
+    public Category firstCategory() {
         return this.categories.get(0);
     }
 
-    public Category getCategory(UUID id) {
+    public Category category(UUID id) {
         for (var category : this.categories) {
             if (category.uuid().equals(id)) {
                 return category;
@@ -205,7 +205,7 @@ public class Settings implements Configuration {
         return null;
     }
 
-    public Category getOnlyCategory(boolean e4) {
+    public Category onlyCategory(boolean e4) {
         Category c = null;
         var count = 0;
         for (var category : this.categories) {
@@ -217,45 +217,45 @@ public class Settings implements Configuration {
         return count == 1 ? c : null;
     }
 
-    public Difficulty getGymDifficulty(String name) {
+    public Difficulty gymDifficulty(String name) {
         name = name.replace("_", " ");
         for (var difficulty : this.difficulties) {
-            if (difficulty.getName().equalsIgnoreCase(name)) {
+            if (difficulty.name().equalsIgnoreCase(name)) {
                 return difficulty;
             }
         }
         return null;
     }
 
-    public Difficulty getE4Difficulty(String name) {
+    public Difficulty e4Difficulty(String name) {
         name = name.replace("_", " ");
         for (var difficulty : this.e4Difficulties) {
-            if (difficulty.getName().equalsIgnoreCase(name)) {
+            if (difficulty.name().equalsIgnoreCase(name)) {
                 return difficulty;
             }
         }
         return null;
     }
 
-    public Difficulty getGymDifficulty(UUID uuid) {
+    public Difficulty gymDifficulty(UUID uuid) {
         for (var difficulty : this.difficulties) {
-            if (difficulty.getUuid().equals(uuid)) {
+            if (difficulty.uuid().equals(uuid)) {
                 return difficulty;
             }
         }
         return null;
     }
 
-    public Difficulty getE4Difficulty(UUID uuid) {
+    public Difficulty e4Difficulty(UUID uuid) {
         for (var difficulty : this.e4Difficulties) {
-            if (difficulty.getUuid().equals(uuid)) {
+            if (difficulty.uuid().equals(uuid)) {
                 return difficulty;
             }
         }
         return null;
     }
 
-    public Difficulty getNextGymDifficulty(Difficulty difficulty) {
+    public Difficulty nextGymDifficulty(Difficulty difficulty) {
         var index = this.difficulties.indexOf(difficulty);
         index++;
         if (index == this.difficulties.size()) {
@@ -264,7 +264,7 @@ public class Settings implements Configuration {
         return this.difficulties.get(index);
     }
 
-    public Difficulty getNextE4Difficulty(Difficulty difficulty) {
+    public Difficulty nextE4Difficulty(Difficulty difficulty) {
         var index = this.e4Difficulties.indexOf(difficulty);
         index++;
         if (index == this.e4Difficulties.size()) {
@@ -273,21 +273,21 @@ public class Settings implements Configuration {
         return this.e4Difficulties.get(index);
     }
 
-    public List<Text> getListOfCategoryNames() {
+    public List<Text> listOfCategoryNames() {
         List<Text> names = new ArrayList<>();
-        this.categories.forEach(cat -> names.add(cat.getNameNoFormatting()));
+        this.categories.forEach(cat -> names.add(cat.nameNoFormatting()));
         return names;
     }
 
-    public List<Text> getListOfDifficultyNames() {
+    public List<Text> listOfDifficultyNames() {
         List<Text> names = new ArrayList<>();
-        this.difficulties.forEach(dif -> names.add(dif.getName()));
+        this.difficulties.forEach(dif -> names.add(dif.name()));
         return names;
     }
 
-    public List<Text> getListOfE4DifficultyNames() {
+    public List<Text> listOfE4DifficultyNames() {
         List<Text> names = new ArrayList<>();
-        this.e4Difficulties.forEach(dif -> names.add(dif.getName()));
+        this.e4Difficulties.forEach(dif -> names.add(dif.name()));
         return names;
     }
 
@@ -295,7 +295,7 @@ public class Settings implements Configuration {
         return this.formRemappings.getOrDefault(form.toLowerCase(Locale.ROOT), form);
     }
 
-    public Storage getPlayerStorage(String modid) {
+    public Storage playerStorage(String modid) {
         return this.useDatabase ? this.databaseSettings.storage(modid) : new Flatfile();
     }
 

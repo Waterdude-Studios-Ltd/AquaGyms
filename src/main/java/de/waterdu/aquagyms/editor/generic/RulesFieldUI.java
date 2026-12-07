@@ -183,7 +183,7 @@ public class RulesFieldUI implements Page {
                 .build()
         );
 
-        buttons.collect(this.getRulesButton(this.name, this.instance, 38).sync().onClick(click -> this.cloneRules(click)));
+        buttons.collect(this.rulesButton(this.name, this.instance, 38).sync().onClick(click -> this.cloneRules(click)));
         buttons.collect(Button.builder()
                 .name("<dark_red>Reset")
                 .item(Blocks.BARRIER)
@@ -195,14 +195,14 @@ public class RulesFieldUI implements Page {
         buttons.collect(Buttons.goBack(42).sync().onClick(click -> AtlantisUI.open(player, this.parent)));
     }
 
-    private Button.Builder getRulesButton(String name, BattleRulesAG value, int index) {
+    private Button.Builder rulesButton(String name, BattleRulesAG value, int index) {
         var item = Config.settings().rulesButtonItem().stack().getItem();
         if (item == null) {
             item = Items.BOOK;
         }
         return Button.builder()
                 .name("<light_purple>" + name)
-                .loreLines("<gray>" + value.getLore())
+                .loreLines("<gray>" + value.lore())
                 .blankLoreLine()
                 .loreLines("<dark_gray>Click to clone these rules throughout this facility")
                 .loreLines("<dark_gray>Shift click to clone these rules throughout this Category")
@@ -227,7 +227,7 @@ public class RulesFieldUI implements Page {
     }
 
     private void cloneRules(Click click) {
-        var parent = this.parent.getData().getParent();
+        var parent = this.parent.data().parent();
         var isGym = parent instanceof Gym;
         var isE4 = parent instanceof GymDataE4;
         var gym = isGym ? (Gym) parent : null;
@@ -236,16 +236,16 @@ public class RulesFieldUI implements Page {
         EliteFour trueE4 = null;
         if (!isGym) {
             if (isE4) {
-                trueE4 = e4.getParent();
+                trueE4 = e4.parent();
             } else {
-                trueE4 = champ.getParent();
+                trueE4 = champ.parent();
             }
         }
 
         if (click.button().isMiddle()) {
-            var difficulty = this.parent.getData().getDifficulty();
-            for (var gd : Gyms.getEverything()) {
-                if (gd.getDifficulty() == difficulty) {
+            var difficulty = this.parent.data().difficulty();
+            for (var gd : Gyms.everything()) {
+                if (gd.difficulty() == difficulty) {
                     if (this.npc) {
                         gd.setBattleRulesNPC(this.instance.clone());
                     } else {
@@ -279,8 +279,8 @@ public class RulesFieldUI implements Page {
                 }
             }
         } else if (click.style().isShift()) {
-            var category = parent.getCategoryObject();
-            for (var g : Gyms.getGymsForCategory(category)) {
+            var category = parent.categoryObject();
+            for (var g : Gyms.gymsForCategory(category)) {
                 for (var data : g.gymData()) {
                     if (this.npc) {
                         data.setBattleRulesNPC(this.instance.clone());
@@ -289,7 +289,7 @@ public class RulesFieldUI implements Page {
                     }
                 }
             }
-            for (var e : Gyms.getEliteFoursForCategory(category)) {
+            for (var e : Gyms.eliteFoursForCategory(category)) {
                 for (var dataE4 : e.eliteFourData()) {
                     if (this.npc) {
                         dataE4.data().setBattleRulesNPC(this.instance.clone());

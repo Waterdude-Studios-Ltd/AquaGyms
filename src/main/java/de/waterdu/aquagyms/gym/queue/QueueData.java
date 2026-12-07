@@ -24,16 +24,16 @@ public class QueueData {
         this.data = data;
     }
 
-    public ServerPlayer getPlayerEntity() {
+    public ServerPlayer playerEntity() {
         return ServerUtils.player(this.player).orElse(null);
     }
 
-    public Button.Builder getButton(int ordinal, int index) {
+    public Button.Builder button(int ordinal, int index) {
         var r = "<reset><gray>";
         return Button.builder()
                 .name("<aqua>" + this.name)
-                .loreLines(r + Config.format("inQueue", TextHelper.getCounter(ordinal + 1)))
-                .loreLines(r + this.data.getVenueName())
+                .loreLines(r + Config.format("inQueue", TextHelper.counter(ordinal + 1)))
+                .loreLines(r + this.data.venueName())
                 .blankLoreLine()
                 .loreLines(r + "<dark_gray>" + Config.format("challengeChallengerButton").prepend("<dark_gray>"))
                 .loreLines(r + "<dark_gray>" + Config.format("kickFromQueueButton").prepend("<dark_gray>"))

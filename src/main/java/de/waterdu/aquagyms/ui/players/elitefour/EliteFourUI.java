@@ -33,16 +33,16 @@ public class EliteFourUI implements Page {
 
     public EliteFourUI(ServerPlayer player) {
         var gp = AquaGyms.CONFIG.get(Player.class, player.getUUID()).getNow(null);
-        this.eliteFour = gp.getActiveE4Challenge();
-        this.data = gp.getCurrentE4Stage();
-        this.ordinal = gp.getCurrentE4StageValue();
+        this.eliteFour = gp.activeE4Challenge();
+        this.data = gp.currentE4Stage();
+        this.ordinal = gp.currentE4StageValue();
     }
 
     @Override
     public PageOptions options(PlayerReference player) {
         return PageOptions.builder()
                 .inventoryHidden(true)
-                .title(this.eliteFour.getQualifiedNameNoColour())
+                .title(this.eliteFour.qualifiedNameNoColour())
                 .build();
     }
 
@@ -115,7 +115,7 @@ public class EliteFourUI implements Page {
         } else {
             buttons.collect(Button.builder()
                     .name(Config.format("joinQueue").prepend("<dark_gray>"))
-                    .loreLines(this.data.getRequirementsLore(true))
+                    .loreLines(this.data.requirementsLore(true))
                     .item(Config.settings().noQueueButtonItem().newStack())
                     .index(10)
                     .sync()
@@ -125,13 +125,13 @@ public class EliteFourUI implements Page {
         }
 
         buttons.collect(Button.builder()
-                .name(this.eliteFour.getQualifiedName())
-                .loreLines(TextHelper.START + Config.format("versus") + "<white>" + this.eliteFour.getLeaderTitle(this.ordinal))
-                .loreLines(TextHelper.START + Config.format("typing") + this.eliteFour.getTypeStringForOrdinal(this.ordinal))
-                .loreLines(TextHelper.START + Config.format("difficulty") + this.data.getDifficulty().getFormattedName())
+                .name(this.eliteFour.qualifiedName())
+                .loreLines(TextHelper.START + Config.format("versus") + "<white>" + this.eliteFour.leaderTitle(this.ordinal))
+                .loreLines(TextHelper.START + Config.format("typing") + this.eliteFour.typeStringForOrdinal(this.ordinal))
+                .loreLines(TextHelper.START + Config.format("difficulty") + this.data.difficulty().formattedName())
                 .blankLoreLine()
-                .loreLines(TextHelper.START + this.data.getRuleString())
-                .item(this.eliteFour.getDisplay())
+                .loreLines(TextHelper.START + this.data.ruleString())
+                .item(this.eliteFour.display())
                 .index(12)
                 .build()
         );
@@ -150,7 +150,7 @@ public class EliteFourUI implements Page {
             if (checkpointStr.length() != 0) {
                 checkpointStr.append(TextHelper.NEWLINE);
             }
-            checkpointStr.append(this.eliteFour.getLeaderTitle(checkpoint));
+            checkpointStr.append(this.eliteFour.leaderTitle(checkpoint));
         }
 
         buttons.collect(Button.builder()
@@ -172,9 +172,9 @@ public class EliteFourUI implements Page {
             if (this.data.isOnCooldown(player.uuid()) <= 0 && this.data.hasRequirements(gp)) {
                 var response = AquaGyms.QUEUE.addToQueue(player, this.data);
                 if (response.isEmpty()) {
-                    MessageUtils.send(Config.neutral("joinedQueue", this.eliteFour.getLeaderTitle(this.ordinal),
-                                    this.eliteFour.getQualifiedName(),
-                                    this.data.getDifficulty().getFormattedName()),
+                    MessageUtils.send(Config.neutral("joinedQueue", this.eliteFour.leaderTitle(this.ordinal),
+                                    this.eliteFour.qualifiedName(),
+                                    this.data.difficulty().formattedName()),
                             player);
                 } else {
                     MessageUtils.send(Config.negative("joinedQueueError", response), player);
@@ -195,7 +195,7 @@ public class EliteFourUI implements Page {
         var gp = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
         if (this.eliteFour.hasWarp()) {
             if (!this.data.isMeetRequirementsToWarp() || this.data.hasRequirements(gp)) {
-                this.warpTo = this.data.getParent();
+                this.warpTo = this.data.parent();
                 AtlantisUI.open(player, null);
             }
         }

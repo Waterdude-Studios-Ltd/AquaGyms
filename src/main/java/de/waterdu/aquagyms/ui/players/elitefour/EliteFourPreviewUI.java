@@ -34,18 +34,18 @@ public class EliteFourPreviewUI implements Page {
         this.eliteFour = eliteFour;
         this.difficulty = difficulty;
         if (!this.eliteFour.allowedDifficultyIDs().isEmpty()) {
-            while (!this.eliteFour.allowedDifficultyIDs().contains(this.difficulty.getUuid())) {
-                this.difficulty = Config.settings().getNextE4Difficulty(this.difficulty);
+            while (!this.eliteFour.allowedDifficultyIDs().contains(this.difficulty.uuid())) {
+                this.difficulty = Config.settings().nextE4Difficulty(this.difficulty);
             }
         }
-        this.first = ((GymDataE4)this.eliteFour.getData(this.difficulty, 0)).data();;
+        this.first = ((GymDataE4)this.eliteFour.data(this.difficulty, 0)).data();;
     }
 
     @Override
     public PageOptions options(PlayerReference player) {
         return PageOptions.builder()
                 .inventoryHidden(true)
-                .title(this.eliteFour.getQualifiedNameNoColour())
+                .title(this.eliteFour.qualifiedNameNoColour())
                 .build();
     }
 
@@ -54,7 +54,7 @@ public class EliteFourPreviewUI implements Page {
         AquaGyms.CONFIG.get(Decorations.class).createDecorations(buttons, 9);
         var gp = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
 
-        if (gp.hasBadge(this.eliteFour.getDataChampion(this.difficulty).data(), false)) {
+        if (gp.hasBadge(this.eliteFour.dataChampion(this.difficulty).data(), false)) {
             buttons.collect(Button.builder()
                     .name(Config.format("alreadyDefeated").prepend("<gold>"))
                     .loreLines(Config.format("alreadyDefeatedE4").prepend("<gray>"))
@@ -91,7 +91,7 @@ public class EliteFourPreviewUI implements Page {
             } else {
                 buttons.collect(Button.builder()
                         .name(Config.format("joinQueue").prepend("<dark_gray>"))
-                        .loreLines(this.first.getRequirementsLore(true))
+                        .loreLines(this.first.requirementsLore(true))
                         .item(Config.settings().noQueueButtonItem())
                         .index(10)
                         .sync()
@@ -102,21 +102,21 @@ public class EliteFourPreviewUI implements Page {
         }
 
         buttons.collect(Button.builder()
-                .name(this.eliteFour.getQualifiedName())
-                .loreLines(this.eliteFour.getTypeString())
-                .item(this.eliteFour.getDisplay())
+                .name(this.eliteFour.qualifiedName())
+                .loreLines(this.eliteFour.typeString())
+                .item(this.eliteFour.display())
                 .index(12)
                 .build()
         );
 
         var rules = Button.builder()
-                .name(this.difficulty.getName().prepend(this.difficulty.color()))
+                .name(this.difficulty.name().prepend(this.difficulty.color()))
                 .blankLoreLine()
-                .loreLines(TextHelper.START + this.first.getRuleString())
+                .loreLines(TextHelper.START + this.first.ruleString())
                 .item(Config.settings().rulesButtonItem().newStack())
                 .index(13)
                 .sync()
-                .onClick(click -> AtlantisUI.open(player, new EliteFourPreviewUI(this.parent, this.eliteFour, Config.settings().getNextE4Difficulty(this.difficulty))));
+                .onClick(click -> AtlantisUI.open(player, new EliteFourPreviewUI(this.parent, this.eliteFour, Config.settings().nextE4Difficulty(this.difficulty))));
         if (this.eliteFour.allowedDifficultyIDs().size() != 1 && Config.settings().e4Difficulties().size() != 1) {
             rules.blankLoreLine().loreLines(TextHelper.START + Config.format("difficultyCycle"));
         }
@@ -139,7 +139,7 @@ public class EliteFourPreviewUI implements Page {
         var gp = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
         if (this.eliteFour.hasWarp()) {
             if (!this.first.isMeetRequirementsToWarp() || this.first.hasRequirements(gp)) {
-                this.first.getParent().teleportToWarp(player.entityDirect());
+                this.first.parent().teleportToWarp(player.entityDirect());
                 AtlantisUI.open(player, null);
             }
         }
@@ -147,7 +147,7 @@ public class EliteFourPreviewUI implements Page {
 
     private void challenge(PlayerReference player) {
         var gp = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
-        if (!gp.hasBadge(this.eliteFour.getDataChampion(this.difficulty).data(), false)) {
+        if (!gp.hasBadge(this.eliteFour.dataChampion(this.difficulty).data(), false)) {
             if (this.first.isOnCooldown(player.uuid()) <= 0 && this.first.hasRequirements(gp)) {
                 gp.setActiveE4Challenge(this.eliteFour, this.difficulty);
                 AtlantisUI.open(player, null);

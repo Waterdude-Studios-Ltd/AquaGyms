@@ -44,7 +44,7 @@ public class RewardsUI implements Page {
         var i = 0;
         for (var rc : this.list) {
             var slot = i++;
-            buttons.collect(rc.getButton(slot).sync().onClick(click -> this.removeCommand(player, slot)));
+            buttons.collect(rc.button(slot).sync().onClick(click -> this.removeCommand(player, slot)));
         }
 
         buttons.collect(Button.builder()

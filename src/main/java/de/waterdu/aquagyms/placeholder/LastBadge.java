@@ -16,12 +16,12 @@ public class LastBadge extends AquaGymsExtension {
 
     @Override
     public String parse(ServerPlayer player, String placeholder, Player p) {
-        var badges = p.getBadges();
+        var badges = p.badges();
         if (badges.isEmpty()) {
             return "-";
         }
         var badge = badges.get(badges.size() - 1);
-        return badge.gymData().getBadgeNameFormatted().get();
+        return badge.gymData().badgeNameFormatted().get();
     }
 
     @Override

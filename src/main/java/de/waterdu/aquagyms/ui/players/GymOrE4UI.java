@@ -45,7 +45,7 @@ public class GymOrE4UI implements Page {
     }
 
     private void openGyms(PlayerReference player) {
-        var category = Config.settings().getOnlyCategory(false);
+        var category = Config.settings().onlyCategory(false);
         if (category != null) {
             AtlantisUI.open(player, new GymsUI(category, player));
         } else {
@@ -54,7 +54,7 @@ public class GymOrE4UI implements Page {
     }
 
     private void openEliteFours(PlayerReference player) {
-        var category = Config.settings().getOnlyCategory(true);
+        var category = Config.settings().onlyCategory(true);
         if (category != null) {
             AtlantisUI.open(player, new EliteFoursUI(category, player));
         } else {

@@ -32,7 +32,7 @@ public class QueueUI implements Page {
     private final Challenge challenge;
 
     public QueueUI(PlayerReference player) {
-        this(0, AquaGyms.QUEUE.getQueueForLeader(player.uuid()), AquaGyms.QUEUE.getChallengeForLeader(player.uuid()));
+        this(0, AquaGyms.QUEUE.queueForLeader(player.uuid()), AquaGyms.QUEUE.challengeForLeader(player.uuid()));
     }
 
     public QueueUI(int page, List<QueueData> queue, Challenge challenge) {
@@ -84,12 +84,12 @@ public class QueueUI implements Page {
             }
             var queueData = this.queue.get(index);
             var slot = i;
-            buttons.collect(queueData.getButton(index, i).sync().onClick(click -> this.respondToQueueEntry(player, click, slot)));
+            buttons.collect(queueData.button(index, i).sync().onClick(click -> this.respondToQueueEntry(player, click, slot)));
             index++;
         }
 
         if (this.challenge != null) {
-            buttons.collect(this.challenge.getButton(13).sync().onClick(click -> this.respondToChallenge(player, click)));
+            buttons.collect(this.challenge.button(13).sync().onClick(click -> this.respondToChallenge(player, click)));
         } else {
             buttons.collect(new Button.Builder()
                     .name(Config.format("noChallenger").prepend("<red>"))
@@ -102,9 +102,9 @@ public class QueueUI implements Page {
 
     private void respondToChallenge(PlayerReference player, Click click) {
         if (click.style().isShift()) {
-            var challenger = this.challenge.getChallengerPlayer();
+            var challenger = this.challenge.challengerPlayer();
             if (challenger != null) {
-                MessageUtils.send(Config.neutral("cancelledChallengeByLeader", player.name(), this.challenge.getGymData().getVenueName()), challenger);
+                MessageUtils.send(Config.neutral("cancelledChallengeByLeader", player.name(), this.challenge.gymData().venueName()), challenger);
             }
 
             AquaGyms.QUEUE.cancelChallenges(this.challenge.challenger());
@@ -130,21 +130,21 @@ public class QueueUI implements Page {
 
         var data = this.queue.get(i);
         if (click.style().isShift()) {
-            var challenger = data.getPlayerEntity();
+            var challenger = data.playerEntity();
             if (challenger != null) {
-                MessageUtils.send(Config.neutral("removedFromQueue", player.name(), data.data().getVenueName()), challenger);
+                MessageUtils.send(Config.neutral("removedFromQueue", player.name(), data.data().venueName()), challenger);
             }
         } else {
             if (this.challenge != null) {
-                var challenger = this.challenge.getChallengerPlayer();
+                var challenger = this.challenge.challengerPlayer();
                 if (challenger != null) {
-                    MessageUtils.send(Config.neutral("cancelledChallengeByLeader", player.name(), this.challenge.getGymData().getVenueName()), challenger);
+                    MessageUtils.send(Config.neutral("cancelledChallengeByLeader", player.name(), this.challenge.gymData().venueName()), challenger);
                 }
 
                 AquaGyms.QUEUE.cancelChallenges(this.challenge.challenger());
             }
 
-            AquaGyms.QUEUE.addChallenge(new Challenge(player.uuid(), player.name(), data.data().getID(),
+            AquaGyms.QUEUE.addChallenge(new Challenge(player.uuid(), player.name(), data.data().id(),
                     data.player(), data.name()));
             for (var rc : data.data().challengeCommandsPlayer()) {
                 CommandExecutor.run(rc, false, AquaGyms.CONFIG.get(Player.class, data.player()).getNow(null), data.data(), player.entityDirect());

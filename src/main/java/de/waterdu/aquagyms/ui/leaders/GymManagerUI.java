@@ -44,7 +44,7 @@ public class GymManagerUI implements Page {
     @Override
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
         var gp = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
-        var gyms = gp.getLeaderOfAll();
+        var gyms = gp.leaderOfAll();
 
         var rows = this.options(player).rows();
         var size = 9 * (rows - 1);
@@ -63,7 +63,7 @@ public class GymManagerUI implements Page {
                 break;
             }
             var gd = gyms.get(index);
-            var strings = gd.getItemLore().split("\n");
+            var strings = gd.itemLore().split("\n");
             var slot = i;
             buttons.collect(Button.builder()
                     .name(strings[0])
@@ -94,7 +94,7 @@ public class GymManagerUI implements Page {
 
     private void setAllOpen(PlayerReference player, Click click) {
         var gp = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
-        var gyms = gp.getLeaderOfAll();
+        var gyms = gp.leaderOfAll();
         var open = click.style().isNormal();
         for (var data : gyms) {
             gp.setOpen(data, open, false);
@@ -113,7 +113,7 @@ public class GymManagerUI implements Page {
         var rows = this.options(player).rows();
         var size = 9 * (rows - 1);
         var gp = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
-        var gyms = gp.getLeaderOfAll();
+        var gyms = gp.leaderOfAll();
         var i = (this.page * size) + slot;
         if (i < gyms.size()) {
             var gym = gyms.get(i);

@@ -73,7 +73,7 @@ public class DifficultiesUI implements Page {
         if (this.gym != null) {
             buttons.collect(Button.builder()
                     .name("<light_purple>" + this.name)
-                    .loreLines("<gray>" + this.gym.getDifficultyString())
+                    .loreLines("<gray>" + this.gym.difficultyString())
                     .item(Blocks.MAGENTA_STAINED_GLASS_PANE)
                     .index(30)
                     .build()
@@ -82,7 +82,7 @@ public class DifficultiesUI implements Page {
         } else {
             buttons.collect(Button.builder()
                     .name("<light_purple>" + this.name)
-                    .loreLines("<gray>" + this.e4.getDifficultyString())
+                    .loreLines("<gray>" + this.e4.difficultyString())
                     .item(Blocks.MAGENTA_STAINED_GLASS_PANE)
                     .index(30)
                     .build()
@@ -118,10 +118,10 @@ public class DifficultiesUI implements Page {
 
         var difficulty = difficulties.get(index);
         var allowedDifficulties = this.gym != null ? this.gym.allowedDifficultyIDs : this.e4.allowedDifficultyIDs;
-        if (allowedDifficulties.contains(difficulty.getUuid())) {
-            allowedDifficulties.remove(difficulty.getUuid());
+        if (allowedDifficulties.contains(difficulty.uuid())) {
+            allowedDifficulties.remove(difficulty.uuid());
         } else {
-            allowedDifficulties.add(difficulty.getUuid());
+            allowedDifficulties.add(difficulty.uuid());
         }
 
         AtlantisUI.open(player, new DifficultiesUI(this));

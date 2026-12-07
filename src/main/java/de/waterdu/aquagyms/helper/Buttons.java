@@ -206,7 +206,7 @@ public final class Buttons {
 
         return Button.builder()
                 .name("<light_purple>" + name)
-                .loreLines("<gray>" + value.getName())
+                .loreLines("<gray>" + value.name())
                 .item(value.generateDisplayItem())
                 .index(index);
     }
@@ -244,7 +244,7 @@ public final class Buttons {
      */
     public static Button.Builder difficulty(Difficulty difficulty, Item item, int index) {
         return Button.builder()
-                .name(difficulty.getFormattedName())
+                .name(difficulty.formattedName())
                 .loreLines("<white>Wins for Reward: <gray>" + difficulty.winsForReward())
                 .item(item)
                 .index(index);
@@ -300,7 +300,7 @@ public final class Buttons {
      * @return the warp button
      */
     public static Button.Builder warpE4(GymData data, Player gp, int index) {
-        if (!data.getParent().hasWarp()) {
+        if (!data.parent().hasWarp()) {
             return Button.builder()
                     .name(Config.format("warpE4").prepend("<red>"))
                     .loreLines(TextHelper.START + Config.format("warpE4Cant"))
@@ -353,7 +353,7 @@ public final class Buttons {
 
         return Button.builder()
                 .name("<aqua>" + pokemon.displayName().getString())
-                .loreLines(new PokemonData(pokemon).getLoreString())
+                .loreLines(new PokemonData(pokemon).loreString())
                 .item(pokemon.toItem())
                 .index(index);
     }
@@ -364,8 +364,8 @@ public final class Buttons {
      */
     public static Button.Builder teamMember(UPokemon<?> pokemon, PokemonData data, int index) throws PokemonImportException {
         return Button.builder()
-                .name("<gold>" + data.getLoreName())
-                .loreLines(data.getLoreString())
+                .name("<gold>" + data.loreName())
+                .loreLines(data.loreString())
                 .item(pokemon.toItem())
                 .index(index);
     }

@@ -61,7 +61,7 @@ public class EliteFourUI implements GatedPage {
                 .sync()
                 .onClick(click -> AtlantisUI.open(player, new ColorFieldUI("Elite Four Colour", this, this.e4, this.field("colour"))))
         );
-        buttons.collect(fields.category("Elite Four Category", this.e4.getCategoryObject(), 2).sync().onClick(click -> this.cycleCategory(player)));
+        buttons.collect(fields.category("Elite Four Category", this.e4.categoryObject(), 2).sync().onClick(click -> this.cycleCategory(player)));
         buttons.collect(fields.number("Elite Four Weight", this.e4.weight(), 3)
                 .sync()
                 .onClick(click -> AtlantisUI.open(player, new NumericalFieldUI("Elite Four Weight", this, this.e4, this.field("weight"), 1, 2, 3)))
@@ -75,7 +75,7 @@ public class EliteFourUI implements GatedPage {
                 .onClick(click -> AtlantisUI.open(player, new ItemFieldUI("Display Item", this, this.e4, this.field("displayItem"))))
         );
         buttons.collect(fields.submenu("Checkpoints", 6).sync().onClick(click -> AtlantisUI.open(player, new CheckpointsUI(this, this.e4))));
-        buttons.collect(fields.submenu("Allowed Difficulties", this.getAllowedDifficulties(), 7)
+        buttons.collect(fields.submenu("Allowed Difficulties", this.allowedDifficulties(), 7)
                 .sync()
                 .onClick(click -> AtlantisUI.open(player, new DifficultiesUI("Allowed Difficulties", this, this.e4)))
         );
@@ -95,7 +95,7 @@ public class EliteFourUI implements GatedPage {
     private void cycleCategory(PlayerReference player) {
         var config = Config.settings();
         var categories = config.categories;
-        var currentIndex = categories.indexOf(this.e4.getCategoryObject());
+        var currentIndex = categories.indexOf(this.e4.categoryObject());
         var nextIndex = currentIndex == -1 || currentIndex == categories.size() - 1 ? 0 : currentIndex + 1;
         this.e4.setCategoryID(categories.get(nextIndex).uuid());
         AtlantisUI.open(player, new EliteFourUI(this));
@@ -121,7 +121,7 @@ public class EliteFourUI implements GatedPage {
             return;
         }
 
-        AquaGyms.CONFIG.remove(EliteFour.class, this.e4.getUUID());
+        AquaGyms.CONFIG.remove(EliteFour.class, this.e4.uuid());
         AquaGyms.CONFIG.save(EliteFour.class);
         AtlantisUI.open(player, new EliteFoursUI(this.parent.page));
     }
@@ -131,18 +131,18 @@ public class EliteFourUI implements GatedPage {
         AtlantisUI.open(player, this.parent);
     }
 
-    private String getAllowedDifficulties() {
+    private String allowedDifficulties() {
         if (this.e4.allowedDifficultyIDs().isEmpty()) {
             return "All";
         }
         var config = Config.settings();
         var builder = new StringBuilder();
         for (var uuid : this.e4.allowedDifficultyIDs()) {
-            var difficulty = config.getE4Difficulty(uuid);
+            var difficulty = config.e4Difficulty(uuid);
             if (builder.length() != 0) {
                 builder.append("<gray>").append(", ");
             }
-            builder.append(difficulty.getFormattedName());
+            builder.append(difficulty.formattedName());
         }
         return builder.toString();
     }

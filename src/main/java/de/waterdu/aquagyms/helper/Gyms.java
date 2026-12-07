@@ -27,7 +27,7 @@ import java.util.UUID;
 
 public class Gyms {
 
-    public static List<GymData> getEverything() {
+    public static List<GymData> everything() {
         List<GymData> data = new ArrayList<>();
         for (var gym : AquaGyms.CONFIG.all(Gym.class)) {
             data.addAll(gym.gymData());
@@ -43,17 +43,17 @@ public class Gyms {
         return data;
     }
 
-    public static List<Gym> getGymsForCategory(Category category) {
+    public static List<Gym> gymsForCategory(Category category) {
         List<Gym> gymsForCat = new ArrayList<>();
         for (var gym : AquaGyms.CONFIG.all(Gym.class)) {
-            if (gym.getCategoryObject().uuid().equals(category.uuid())) {
+            if (gym.categoryObject().uuid().equals(category.uuid())) {
                 gymsForCat.add(gym);
             }
         }
         return gymsForCat;
     }
 
-    public static Gym getGym(String name) {
+    public static Gym gym(String name) {
         for (var gym : AquaGyms.CONFIG.all(Gym.class)) {
             if (gym.name().equalsIgnoreCase(name.replace("_", " "))) {
                 return gym;
@@ -62,39 +62,39 @@ public class Gyms {
         return null;
     }
 
-    public static GymData getData(String key) {
+    public static GymData data(String key) {
         if (key.isEmpty()) {
             return null;
         }
-        var data = Gyms.getGymData(key);
+        var data = Gyms.gymData(key);
         if (data == null) {
-            data = Gyms.getEliteFourData(key);
+            data = Gyms.eliteFourData(key);
             if (data == null) {
-                data = Gyms.getChampionData(key);
+                data = Gyms.championData(key);
             }
         }
         return data;
     }
 
-    public static GymData getData(UUID uuid) {
+    public static GymData data(UUID uuid) {
         if (uuid == null) {
             return null;
         }
         for (var gym : AquaGyms.CONFIG.all(Gym.class)) {
             for (var data : gym.gymData()) {
-                if (data.getUUID().equals(uuid)) {
+                if (data.uuid().equals(uuid)) {
                     return data;
                 }
             }
         }
         for (var e4 : AquaGyms.CONFIG.all(EliteFour.class)) {
             for (var data : e4.eliteFourData()) {
-                if (data.data().getUUID().equals(uuid)) {
+                if (data.data().uuid().equals(uuid)) {
                     return data.data();
                 }
             }
             for (var data : e4.championData()) {
-                if (data.data().getUUID().equals(uuid)) {
+                if (data.data().uuid().equals(uuid)) {
                     return data.data();
                 }
             }
@@ -102,10 +102,10 @@ public class Gyms {
         return null;
     }
 
-    private static GymData getGymData(String key) {
+    private static GymData gymData(String key) {
         for (var gym : AquaGyms.CONFIG.all(Gym.class)) {
             for (var gymData : gym.gymData()) {
-                if (gymData.getID().equalsIgnoreCase(key)) {
+                if (gymData.id().equalsIgnoreCase(key)) {
                     return gymData;
                 }
             }
@@ -113,7 +113,7 @@ public class Gyms {
         return null;
     }
 
-    public static GymData getLeaderFor(Player player) {
+    public static GymData leaderFor(Player player) {
         for (var gym : AquaGyms.CONFIG.all(Gym.class)) {
             for (var data : gym.gymData()) {
                 if (data.isLeader(player)) {
@@ -124,17 +124,17 @@ public class Gyms {
         return null;
     }
 
-    public static ArrayList<EliteFour> getEliteFoursForCategory(Category category) {
+    public static ArrayList<EliteFour> eliteFoursForCategory(Category category) {
         ArrayList<EliteFour> eliteFoursForCat = new ArrayList<>();
         for (var eliteFour : AquaGyms.CONFIG.all(EliteFour.class)) {
-            if (eliteFour.getCategoryObject().uuid().equals(category.uuid())) {
+            if (eliteFour.categoryObject().uuid().equals(category.uuid())) {
                 eliteFoursForCat.add(eliteFour);
             }
         }
         return eliteFoursForCat;
     }
 
-    public static EliteFour getEliteFour(String name) {
+    public static EliteFour eliteFour(String name) {
         for (var eliteFour : AquaGyms.CONFIG.all(EliteFour.class)) {
             if (eliteFour.name().equalsIgnoreCase(name.replace("_", " "))) {
                 return eliteFour;
@@ -143,7 +143,7 @@ public class Gyms {
         return null;
     }
 
-    public static EliteFour getEliteFour(String uuid, boolean unused) {
+    public static EliteFour eliteFour(String uuid, boolean unused) {
         if (uuid.isEmpty()) {
             return null;
         }
@@ -156,10 +156,10 @@ public class Gyms {
         return null;
     }
 
-    private static GymData getEliteFourData(String key) {
+    private static GymData eliteFourData(String key) {
         for (var eliteFour : AquaGyms.CONFIG.all(EliteFour.class)) {
             for (var eliteFourData : eliteFour.eliteFourData()) {
-                if (eliteFourData.getID().equalsIgnoreCase(key)) {
+                if (eliteFourData.id().equalsIgnoreCase(key)) {
                     return eliteFourData.data();
                 }
             }
@@ -167,10 +167,10 @@ public class Gyms {
         return null;
     }
 
-    private static GymData getChampionData(String key) {
+    private static GymData championData(String key) {
         for (var eliteFour : AquaGyms.CONFIG.all(EliteFour.class)) {
             for (var championData : eliteFour.championData()) {
-                if (championData.getID().equalsIgnoreCase(key)) {
+                if (championData.id().equalsIgnoreCase(key)) {
                     return championData.data();
                 }
             }
@@ -178,13 +178,13 @@ public class Gyms {
         return null;
     }
 
-    public static List<Text> getListOfGymNames() {
+    public static List<Text> listOfGymNames() {
         List<Text> names = new ArrayList<>();
         AquaGyms.CONFIG.all(Gym.class).forEach(gym -> names.add(gym.name().replace(" ", "_")));
         return names;
     }
 
-    public static List<Text> getListOfE4Names() {
+    public static List<Text> listOfE4Names() {
         List<Text> names = new ArrayList<>();
         AquaGyms.CONFIG.all(EliteFour.class).forEach(e4 -> names.add(e4.name().replace(" ", "_")));
         return names;
@@ -235,29 +235,29 @@ public class Gyms {
 
         Challenge challenge;
         do {
-            challenge = AquaGyms.QUEUE.getFirstChallenge(player);
+            challenge = AquaGyms.QUEUE.firstChallenge(player);
             if (challenge == null) {
                 continue;
             }
-            var challenger = challenge.getChallengerPlayer();
-            var data = challenge.getGymData();
+            var challenger = challenge.challengerPlayer();
+            var data = challenge.gymData();
             if (!challenge.canBeAccepted()) {
                 AquaGyms.QUEUE.cancelChallenges(challenge.challenger());
                 if (challenger != null) {
-                    Gyms.send(challenger, Config.neutral("cancelChallenge", data.getVenueName()));
+                    Gyms.send(challenger, Config.neutral("cancelChallenge", data.venueName()));
                 }
                 continue;
             }
-            if (!data.getParent().hasVirtualPokemon()) {
+            if (!data.parent().hasVirtualPokemon()) {
                 var leaderValidation = data.battleRulesPlayer().validate(player, true);
                 if (!leaderValidation.isEmpty()) {
                     Gyms.send(player, Config.negative("teamNeedsChanging", leaderValidation));
                     return;
                 }
             }
-            var parent = data.getParent();
+            var parent = data.parent();
             EliteFour eliteFour = null;
-            var message = Config.format("acceptChallenge", player.getName(), data.getParent().getQualifiedName());
+            var message = Config.format("acceptChallenge", player.getName(), data.parent().qualifiedName());
             if (parent instanceof Gym) {
                 message = Config.format("acceptChallengeG", message);
             } else if (parent instanceof GymDataE4) {
@@ -271,7 +271,7 @@ public class Gyms {
             Gyms.send(challenger, message);
             Gyms.send(player, Config.format("challengeAccepted").prepend("<green>").prepend(neutral));
             Gyms.send(player, Config.format("challenger", challenger.getName()).prepend(neutral));
-            Gyms.send(player, Config.format("venue", challenge.getGymData().getVenueName()).prepend(neutral));
+            Gyms.send(player, Config.format("venue", challenge.gymData().venueName()).prepend(neutral));
             Gyms.send(player, Config.format("waitingForTeam1").prepend(neutral));
             Gyms.send(player, Config.format("waitingForTeam2").prepend(neutral));
 
@@ -297,12 +297,12 @@ public class Gyms {
             if (pickTeam) {
                 if (Config.settings().challengersSkipTeamSelection) {
                     AquaGyms.QUEUE.startBattle(challenge, Mods.pokemon().party(PlayerReference.get(challenger)).all(),
-                            false, gp, data.getEliteFourIfPresent());
+                            false, gp, data.eliteFourIfPresent());
                 } else {
                     AtlantisUI.open(challenger, new TeamSelectionUI(challenge, false), true);
                 }
             } else {
-                var team = PlayerHelper.getMarkedTeam(gp, eliteFour);
+                var team = PlayerHelper.markedTeam(gp, eliteFour);
                 AquaGyms.QUEUE.startBattle(challenge, team, false, gp, eliteFour);
             }
             return;

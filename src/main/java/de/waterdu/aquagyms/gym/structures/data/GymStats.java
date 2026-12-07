@@ -81,7 +81,7 @@ public class GymStats {
         this.abnormalsPlayer = 0;
     }
     
-    public Button.Builder getButton(int index) {
+    public Button.Builder button(int index) {
         return Button.builder()
                 .index(index)
                 .item(Items.END_CRYSTAL)

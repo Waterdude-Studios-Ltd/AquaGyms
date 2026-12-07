@@ -47,7 +47,7 @@ public class GymDatasUI implements GatedPage {
         var i = 0;
         for (var data : this.gym.gymData) {
             var slot = i++;
-            buttons.collect(data.getButton(slot).sync().onClick(click -> this.openData(player, slot)));
+            buttons.collect(data.button(slot).sync().onClick(click -> this.openData(player, slot)));
         }
 
         if (this.gym.hasPermanentNPCs()) {
@@ -83,11 +83,11 @@ public class GymDatasUI implements GatedPage {
     }
 
     private void respawnNPC() {
-        var data = this.gym.getFirstData();
+        var data = this.gym.firstData();
         data.killNPC();
         var npc = data.spawnNPC();
         data.setupNPC(null, npc, false);
-        EntityUtils.persistentData(npc.entity()).putUUID(Gym.PERMANENT_NPC_ID, this.gym.getUUID());
+        EntityUtils.persistentData(npc.entity()).putUUID(Gym.PERMANENT_NPC_ID, this.gym.uuid());
         AquaGyms.CONFIG.save(this.gym);
     }
 }

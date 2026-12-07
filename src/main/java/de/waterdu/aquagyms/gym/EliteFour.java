@@ -67,10 +67,10 @@ public class EliteFour implements Data {
     public EliteFour(String name, ServerPlayer player) {
         this();
         this.name = Text.of(name);
-        this.categoryID = Config.settings().getFirstCategory().uuid();
+        this.categoryID = Config.settings().firstCategory().uuid();
         this.checkpoints.add(1);
         for (var difficulty : Config.settings().e4Difficulties()) {
-            this.allowedDifficultyIDs.add(difficulty.getUuid());
+            this.allowedDifficultyIDs.add(difficulty.uuid());
             for (var i = 0; i < 4; i++) {
                 var gymData = new GymDataE4(this, difficulty, i, player);
                 this.eliteFourData.add(gymData);
@@ -93,7 +93,7 @@ public class EliteFour implements Data {
         if (!pd.hasActiveE4Challenge()) {
             pd.setActiveE4Position(0);
         }
-        if (pd.hasActiveE4Challenge() && pd.getActiveE4Challenge() != this) {
+        if (pd.hasActiveE4Challenge() && pd.activeE4Challenge() != this) {
             pd.send(Config.negative("inE4Challenge"));
             return false;
         }
@@ -128,7 +128,7 @@ public class EliteFour implements Data {
                         return true;
                     } else if (!this.hasPermanentNPCs()) {
                         for (var leader : data.data().leaders()) {
-                            var leaderPlayer = leader.getPlayer();
+                            var leaderPlayer = leader.player();
                             if (leaderPlayer != null && Mods.pokemon().isInBattle(leaderPlayer)) {
                                 return true;
                             }
@@ -142,7 +142,7 @@ public class EliteFour implements Data {
                     return true;
                 } else if (!this.hasPermanentNPCs()) {
                     for (var leader : data.data().leaders()) {
-                        var leaderPlayer = leader.getPlayer();
+                        var leaderPlayer = leader.player();
                         if (leaderPlayer != null && Mods.pokemon().isInBattle(leaderPlayer)) {
                             return true;
                         }
@@ -153,15 +153,15 @@ public class EliteFour implements Data {
         return false;
     }
 
-    public Category getCategoryObject() {
+    public Category categoryObject() {
         var config = Config.settings();
         if (this.categoryID == null) {
             this.categoryID = config.categories().get(this.category).uuid();
         }
-        return Config.settings().getCategory(this.categoryID);
+        return Config.settings().category(this.categoryID);
     }
 
-    public String getTypeString() {
+    public String typeString() {
         var builder = new StringBuilder();
         for (var typeList : this.types) {
             if (!builder.toString().isEmpty()) {
@@ -178,7 +178,7 @@ public class EliteFour implements Data {
                         builder.append("<gray>");
                         builder.append(" + ");
                     }
-                    builder.append(type.getName());
+                    builder.append(type.displayName());
                     first = false;
                 }
             }
@@ -186,27 +186,27 @@ public class EliteFour implements Data {
         return builder.toString();
     }
 
-    public Button.Builder getButton(int index) {
-        var category = this.getCategoryObject();
+    public Button.Builder button(int index) {
+        var category = this.categoryObject();
         var r = "<reset><gray>";
         return Button.builder()
-                .name(this.getQualifiedName())
-                .loreLines(r + Config.format("typesWord") + ": " + this.getTypeString())
-                .loreLines(r + Config.format("categoryWord") + ": " + (category == null ? Config.format("none").prepend("<dark_red>") : category.getName()))
+                .name(this.qualifiedName())
+                .loreLines(r + Config.format("typesWord") + ": " + this.typeString())
+                .loreLines(r + Config.format("categoryWord") + ": " + (category == null ? Config.format("none").prepend("<dark_red>") : category.name()))
                 .loreLines(r + Config.format("weightWord") + ": <white>" + this.weight)
                 .loreLines(r + Config.format("dimensionWord") + ": <white>" + this.dimension)
-                .item(this.getDisplay())
+                .item(this.display())
                 .index(index);
     }
 
-    public String getLeaderTitle(int ordinal) {
+    public String leaderTitle(int ordinal) {
         if (ordinal == 4) {
             return Config.format("champion").prepend("<gold>").get();
         }
-        return TextHelper.getCounter(ordinal + 1) + " " + Config.format("eliteFour");
+        return TextHelper.counter(ordinal + 1) + " " + Config.format("eliteFour");
     }
 
-    public String getTypeStringForOrdinal(int ordinal) {
+    public String typeStringForOrdinal(int ordinal) {
         if (ordinal == 4) {
             return Config.format("any").prepend("<white>").get();
         }
@@ -221,13 +221,13 @@ public class EliteFour implements Data {
                     builder.append("<gray>");
                     builder.append(" + ");
                 }
-                builder.append(type.getName());
+                builder.append(type.displayName());
             }
         }
         return builder.toString();
     }
 
-    public String getDifficultyString() {
+    public String difficultyString() {
         var builder = new StringBuilder();
         if (this.allowedDifficultyIDs.isEmpty()) {
             builder.append("<gray>").append(Config.format("any"));
@@ -235,13 +235,13 @@ public class EliteFour implements Data {
             var config = Config.settings();
             for (var iterator = this.allowedDifficultyIDs.iterator(); iterator.hasNext();) {
                 var uuid = iterator.next();
-                var difficulty = config.getE4Difficulty(uuid);
+                var difficulty = config.e4Difficulty(uuid);
                 if (difficulty != null) {
                     if (!builder.toString().isEmpty()) {
                         builder.append("<gray>");
                         builder.append(", ");
                     }
-                    builder.append(difficulty.getFormattedName());
+                    builder.append(difficulty.formattedName());
                 } else {
                     iterator.remove();
                 }
@@ -250,60 +250,60 @@ public class EliteFour implements Data {
         return builder.toString();
     }
 
-    public Text getQualifiedName() {
+    public Text qualifiedName() {
         return Config.format("eliteFour").prepend(" ").prepend(this.name).prepend(this.colour);
     }
 
-    public String getQualifiedNameNoColour() {
+    public String qualifiedNameNoColour() {
         return this.name + " " + Config.format("eliteFour");
     }
 
-    public GymDataE4 getDataEliteFour(UUID difficulty, int ordinal) {
+    public GymDataE4 dataEliteFour(UUID difficulty, int ordinal) {
         for (var data : this.eliteFourData()) {
-            if (data.data().getDifficulty().getUuid().equals(difficulty) && data.ordinal() == ordinal) {
+            if (data.data().difficulty().uuid().equals(difficulty) && data.ordinal() == ordinal) {
                 return data;
             }
         }
         return null;
     }
 
-    public GymDataE4 getDataEliteFour(Difficulty difficulty, int ordinal) {
-        return this.getDataEliteFour(difficulty.getUuid(), ordinal);
+    public GymDataE4 dataEliteFour(Difficulty difficulty, int ordinal) {
+        return this.dataEliteFour(difficulty.uuid(), ordinal);
     }
 
-    public NPCGym getData(UUID difficulty, int ordinal) {
+    public NPCGym data(UUID difficulty, int ordinal) {
         if (ordinal == 4) {
-            return this.getDataChampion(difficulty);
+            return this.dataChampion(difficulty);
         }
-        return this.getDataEliteFour(difficulty, ordinal);
+        return this.dataEliteFour(difficulty, ordinal);
     }
 
-    public NPCGym getData(Difficulty difficulty, int ordinal) {
-        return this.getData(difficulty.getUuid(), ordinal);
+    public NPCGym data(Difficulty difficulty, int ordinal) {
+        return this.data(difficulty.uuid(), ordinal);
     }
 
-    public GymData getInternalData(UUID difficulty, int ordinal) {
+    public GymData internalData(UUID difficulty, int ordinal) {
         if (ordinal == 4) {
-            return this.getDataChampion(difficulty).data();
+            return this.dataChampion(difficulty).data();
         }
-        return this.getDataEliteFour(difficulty, ordinal).data();
+        return this.dataEliteFour(difficulty, ordinal).data();
     }
 
-    public GymData getInternalData(Difficulty difficulty, int ordinal) {
-        return this.getInternalData(difficulty.getUuid(), ordinal);
+    public GymData internalData(Difficulty difficulty, int ordinal) {
+        return this.internalData(difficulty.uuid(), ordinal);
     }
 
-    public GymDataChampion getDataChampion(UUID difficulty) {
+    public GymDataChampion dataChampion(UUID difficulty) {
         for (var data : this.championData()) {
-            if (data.data().getDifficulty().getUuid().equals(difficulty)) {
+            if (data.data().difficulty().uuid().equals(difficulty)) {
                 return data;
             }
         }
         return null;
     }
 
-    public GymDataChampion getDataChampion(Difficulty difficulty) {
-        return this.getDataChampion(difficulty.getUuid());
+    public GymDataChampion dataChampion(Difficulty difficulty) {
+        return this.dataChampion(difficulty.uuid());
     }
 
     public void updateLeaderPos(LocalPosition position, int ordinal) {
@@ -386,14 +386,14 @@ public class EliteFour implements Data {
         }
     }
 
-    public ItemStack getDisplay() {
+    public ItemStack display() {
         return this.displayItem.newStack();
     }
 
     public boolean teleportToWarp(ServerPlayer player) {
         if (this.hasWarp()) {
             player.level().playSound(null, player.blockPosition(), SoundEvents.PORTAL_TRAVEL, SoundSource.MASTER, 1F, 1F);
-            MessageUtils.send(Config.neutral("onWarp", this.getQualifiedName()), player);
+            MessageUtils.send(Config.neutral("onWarp", this.qualifiedName()), player);
             PlayerHelper.teleport(player, this.dimension.get(), this.warpPosition);
             player.level().playSound(null, player.blockPosition(), SoundEvents.PORTAL_TRAVEL, SoundSource.MASTER, 1F, 1F);
             return true;
@@ -411,10 +411,6 @@ public class EliteFour implements Data {
 
     @Override
     public UUID uuid() {
-        return this.getUUID();
-    }
-
-    public UUID getUUID() {
         return this.id;
     }
 
@@ -425,7 +421,7 @@ public class EliteFour implements Data {
 
     @Override
     public String identifier() {
-        return this.getUUID().toString();
+        return this.uuid().toString();
     }
 
     @Override

@@ -4,7 +4,7 @@ import net.minecraft.world.item.Item;
 
 public interface ItemFields {
     
-    int getItemFieldCount();
-    Item getItemField(int ordinal);
+    int itemFieldCount();
+    Item itemField(int ordinal);
     void setItemField(int ordinal, Item item);
 }

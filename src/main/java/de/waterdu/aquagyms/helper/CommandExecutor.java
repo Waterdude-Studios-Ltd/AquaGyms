@@ -15,11 +15,11 @@ public class CommandExecutor {
 
     public static void run(RewardCommand rc, boolean repeat, Player player, GymData data, ServerPlayer leader) {
         var server = ServerUtils.server();
-        if (rc != null && (!repeat || rc.getRepeat())) {
+        if (rc != null && (!repeat || rc.repeat())) {
             if (rc.command() != null && !rc.command().isEmpty()) {
-                var command = rc.command().replace("@p", player.getName());
+                var command = rc.command().replace("@p", player.name());
                 if (data != null) {
-                    command = command.replace("@g", data.getParent().name());
+                    command = command.replace("@g", data.parent().name());
                 }
                 if (leader != null) {
                     command = command.replace("@l", leader.getName().getString());

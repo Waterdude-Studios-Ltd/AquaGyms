@@ -76,7 +76,7 @@ public class EliteFoursUI implements Page {
             }
             var e4 = this.e4s.get(index);
             var slot = i;
-            buttons.collect(e4.getButton(slot).sync().onClick(click -> this.openEliteFour(player, slot)));
+            buttons.collect(e4.button(slot).sync().onClick(click -> this.openEliteFour(player, slot)));
             index++;
         }
 

@@ -52,7 +52,7 @@ public class TeamFieldUI implements Page {
         var i = 0;
         for (var pokemon : this.instance.pokemon()) {
             var slot = i++;
-            buttons.collect(this.getButtonForPokemon(pokemon, slot).sync().onClick(click -> this.removePokemon(player, slot, click)));
+            buttons.collect(this.buttonForPokemon(pokemon, slot).sync().onClick(click -> this.removePokemon(player, slot, click)));
         }
         buttons.collect(Button.builder()
                 .name("<yellow>Mode: <white>" + (this.addMode ? "Add to Team" : "Set Team"))
@@ -89,11 +89,11 @@ public class TeamFieldUI implements Page {
         buttons.collect(Buttons.goBack(88).sync().onClick(click -> AtlantisUI.open(player, this.parent)));
     }
 
-    private Button.Builder getButtonForPokemon(PokemonData pokemon, int index) throws PokemonImportException {
+    private Button.Builder buttonForPokemon(PokemonData pokemon, int index) throws PokemonImportException {
         if (pokemon != null) {
                 return Button.builder()
-                        .name("<aqua>" + pokemon.getLoreName())
-                        .loreLines(pokemon.getLoreString())
+                        .name("<aqua>" + pokemon.loreName())
+                        .loreLines(pokemon.loreString())
                         .blankLoreLine()
                         .loreLines("<dark_gray>Shift click to remove from team")
                         .item((pokemon.create()).toItem())

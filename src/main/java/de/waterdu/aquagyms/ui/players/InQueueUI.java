@@ -34,8 +34,8 @@ public class InQueueUI implements Page {
     }
 
     public InQueueUI(ServerPlayer player) {
-        this.queuingFor = AquaGyms.QUEUE.getActiveQueue(player);
-        this.challenge = AquaGyms.QUEUE.getActiveChallenge(player);
+        this.queuingFor = AquaGyms.QUEUE.activeQueue(player);
+        this.challenge = AquaGyms.QUEUE.activeChallenge(player);
     }
 
     @Override
@@ -49,23 +49,23 @@ public class InQueueUI implements Page {
     @Override
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
         AquaGyms.CONFIG.get(Decorations.class).createDecorations(buttons, 3);
-        var data = this.queuingFor != null ? this.queuingFor : this.challenge.getGymData();
-        var gym = data.getParent();
+        var data = this.queuingFor != null ? this.queuingFor : this.challenge.gymData();
+        var gym = data.parent();
         String typeString;
         if (gym instanceof Gym) {
             var g = (Gym) gym;
-            typeString = g.getTypeString();
+            typeString = g.typeString();
         } else if (gym instanceof GymDataE4) {
-            var e4 = ((GymDataE4)gym).getParent();
-            typeString = e4.getTypeString();
+            var e4 = ((GymDataE4)gym).parent();
+            typeString = e4.typeString();
         } else {
-            var e4 = ((GymDataChampion)gym).getParent();
-            typeString = e4.getTypeString();
+            var e4 = ((GymDataChampion)gym).parent();
+            typeString = e4.typeString();
         }
         buttons.collect(Button.builder()
-                .name(gym.getQualifiedName())
+                .name(gym.qualifiedName())
                 .loreLine(Config.format("typing").append(typeString))
-                .loreLine(Config.format("difficulty").append(data.getDifficulty().getFormattedName()))
+                .loreLine(Config.format("difficulty").append(data.difficulty().formattedName()))
                 .item(data.generateBadge())
                 .index(10)
                 .build()
@@ -80,10 +80,10 @@ public class InQueueUI implements Page {
                     .build()
             );
         } else if (this.challenge != null) {
-            var p = this.challenge.getLeaderPlayerObject();
+            var p = this.challenge.leaderPlayerObject();
             buttons.collect(Button.builder()
                     .name(Text.of("<aqua>" + p.name()))
-                    .item(p.getSkull())
+                    .item(p.skull())
                     .index(11)
                     .build()
             );
@@ -110,7 +110,7 @@ public class InQueueUI implements Page {
     private void withdrawChallenge(PlayerReference player) {
         AquaGyms.QUEUE.cancelChallenges(player.uuid());
         MessageUtils.send(Config.neutral("withdrawnChallenge"), player);
-        var leader = this.challenge.getLeaderPlayer();
+        var leader = this.challenge.leaderPlayer();
         if (leader != null) {
             MessageUtils.send(Config.neutral("withdrawnChallengeL"), player);
         }

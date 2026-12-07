@@ -75,7 +75,7 @@ public class DifficultyUI implements Page {
             buttons.collect(Buttons.saveAndGoBack(32).sync().onClick(click -> AtlantisUI.open(player, new ConfigUI(this.page))));
         } else {
             buttons.collect(Button.builder()
-                    .name(this.selection.getFormattedName())
+                    .name(this.selection.formattedName())
                     .loreLines("<dark_gray>Click to rename")
                     .item(item)
                     .index(10)

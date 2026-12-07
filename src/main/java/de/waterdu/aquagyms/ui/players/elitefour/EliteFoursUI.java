@@ -31,7 +31,7 @@ public class EliteFoursUI implements Page {
     }
 
     public EliteFoursUI(Category category, int page, PlayerReference player) {
-        this(category, Gyms.getEliteFoursForCategory(category), page, player);
+        this(category, Gyms.eliteFoursForCategory(category), page, player);
     }
 
     public EliteFoursUI(Category category, List<EliteFour> eliteFours, int page, PlayerReference player) {
@@ -46,7 +46,7 @@ public class EliteFoursUI implements Page {
         return PageOptions.builder()
                 .inventoryHidden(true)
                 .rows(Config.settings().e4ScreenRows())
-                .title(Config.format("e4sUI", this.category.getNameNoFormatting(), this.page + 1))
+                .title(Config.format("e4sUI", this.category.nameNoFormatting(), this.page + 1))
                 .build();
     }
 
@@ -74,9 +74,9 @@ public class EliteFoursUI implements Page {
             }
             var e4 = this.eliteFours.get(index);
             buttons.collect(Button.builder()
-                    .name(e4.getQualifiedName())
-                    .loreLines(TextHelper.START + Config.format("typing") + e4.getTypeString())
-                    .item(e4.getDisplay())
+                    .name(e4.qualifiedName())
+                    .loreLines(TextHelper.START + Config.format("typing") + e4.typeString())
+                    .item(e4.display())
                     .index(slot)
                     .sync()
                     .onClick(click -> this.openEliteFour(player, slot))
@@ -87,13 +87,13 @@ public class EliteFoursUI implements Page {
 
         buttons.collect(Buttons.previousPage(settings.prevPageE4Index).sync().onClick(click -> AtlantisUI.open(player, new EliteFoursUI(this.category, this.eliteFours, this.page - 1, player))));
         buttons.collect(Buttons.nextPage(settings.nextPageE4Index).sync().onClick(click -> AtlantisUI.open(player, new EliteFoursUI(this.category, this.eliteFours, this.page + 1, player))));
-        if (Config.settings().getOnlyCategory(true) == null) {
+        if (Config.settings().onlyCategory(true) == null) {
             buttons.collect(Buttons.categories(settings.categoriesE4Index).sync().onClick(click -> this.openCategories(player)));
         }
     }
 
     private void openCategories(PlayerReference player) {
-        if (Config.settings().getOnlyCategory(true) == null) {
+        if (Config.settings().onlyCategory(true) == null) {
             AtlantisUI.open(player, new CategoriesUI(CategoriesUI.Mode.E4));
         }
     }

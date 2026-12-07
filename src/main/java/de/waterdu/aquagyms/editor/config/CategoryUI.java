@@ -55,11 +55,11 @@ public class CategoryUI implements Page {
             for (var category : config.categories()) {
                 var slot = i;
                 buttons.collect(Button.builder()
-                        .name(category.getName())
+                        .name(category.name())
                         .loreLines("<white>Display Index: <gray>" + category.displayIndex())
                         .loreLines("<white>Gyms: <gray>" + (category.isGym() ? "Yes" : "No"))
                         .loreLines("<white>Elite Fours: <gray>" + (category.isE4() ? "Yes" : "No"))
-                        .item(category.getItemField(0))
+                        .item(category.itemField(0))
                         .index(i++)
                         .sync()
                         .onClick(click -> this.openCategory(player, slot))
@@ -77,9 +77,9 @@ public class CategoryUI implements Page {
             buttons.collect(Buttons.saveAndGoBack(32).sync().onClick(click -> AtlantisUI.open(player, new ConfigUI(this.page))));
         } else {
             buttons.collect(Button.builder()
-                    .name(this.selection.getName())
+                    .name(this.selection.name())
                     .loreLines("<dark_gray>Click to rename")
-                    .item(this.selection.getItemField(0))
+                    .item(this.selection.itemField(0))
                     .index(10)
                     .sync()
                     .onClick(click -> AquaGyms.TEXT_LISTENER.put(player, this.selection, ReflectionUtils.declaredField(this.selection.getClass(), "name"), this))

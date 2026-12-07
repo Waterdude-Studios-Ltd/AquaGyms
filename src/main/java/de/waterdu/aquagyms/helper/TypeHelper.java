@@ -42,7 +42,7 @@ public enum TypeHelper {
         this.name = Text.of(colour + name);
     }
 
-    public Text getName() {
+    public Text displayName() {
         switch (this) {
             case Ice:
                 return Config.format("ice").prepend("<aqua>");
@@ -84,13 +84,13 @@ public enum TypeHelper {
         return this.name;
     }
 
-    public Item getItem() {
+    public Item item() {
         return ConfigurableItemStack.of(PokemonItems.namespace() + ":" + this.name().toLowerCase(Locale.ROOT) + "_gem").stack().getItem();
     }
 
-    public Item getZCrystal() {
+    public Item zCrystal() {
         if (!PokemonItems.isPixelmon()) {
-            return this.getItem();
+            return this.item();
         }
         var name = switch (this) {
             case Fire -> "firium";
@@ -115,15 +115,15 @@ public enum TypeHelper {
         return ConfigurableItemStack.of(Mods.PIXELMON.modId() + ":" + name + "_z").stack().getItem();
     }
 
-    public String getColour() {
+    public String colour() {
         return this.colour;
     }
 
-    public static TypeHelper getRandomElement() {
+    public static TypeHelper randomElement() {
         return TypeHelper.values()[RandomUtils.getRandom().nextInt(TypeHelper.values().length)];
     }
 
-    public static TypeHelper getElementForType(String type) {
+    public static TypeHelper elementForType(String type) {
         for (var helper : TypeHelper.values()) {
             if (helper.name().equalsIgnoreCase(type)) {
                 return helper;
@@ -132,15 +132,15 @@ public enum TypeHelper {
         return TypeHelper.Normal;
     }
 
-    public static TypeHelper getElementForType(UElementalType<?> type) {
-        return TypeHelper.getElementForType(type.name());
+    public static TypeHelper elementForType(UElementalType<?> type) {
+        return TypeHelper.elementForType(type.name());
     }
 
-    public static Text getName(UElementalType<?> type) {
-        return TypeHelper.getElementForType(type).getName();
+    public static Text displayName(UElementalType<?> type) {
+        return TypeHelper.elementForType(type).displayName();
     }
 
-    public static ArrayList<String> getListOfTypeNames() {
+    public static ArrayList<String> listOfTypeNames() {
         ArrayList<String> names = new ArrayList<>();
         for (var th : TypeHelper.values()) {
             names.add(TextUtils.plain(th.name.get()));

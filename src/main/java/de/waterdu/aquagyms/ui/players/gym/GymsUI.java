@@ -31,7 +31,7 @@ public class GymsUI implements Page {
     }
 
     public GymsUI(Category category, int page, PlayerReference player) {
-        this(category, Gyms.getGymsForCategory(category), page, player);
+        this(category, Gyms.gymsForCategory(category), page, player);
     }
 
     public GymsUI(Category category, List<Gym> gyms, int page, PlayerReference player) {
@@ -44,7 +44,7 @@ public class GymsUI implements Page {
     @Override
     public PageOptions options(PlayerReference player) {
         return PageOptions.builder()
-                .title(Config.format("gymsUI", this.category.getNameNoFormatting(), this.page + 1))
+                .title(Config.format("gymsUI", this.category.nameNoFormatting(), this.page + 1))
                 .inventoryHidden(true)
                 .rows(Config.settings().gymScreenRows())
                 .build();
@@ -74,11 +74,11 @@ public class GymsUI implements Page {
             }
             var gym = this.gyms.get(index);
             buttons.collect(Button.builder()
-                    .name(gym.getQualifiedName())
-                    .loreLines(TextHelper.START + Config.format("typing") + gym.getTypeString())
+                    .name(gym.qualifiedName())
+                    .loreLines(TextHelper.START + Config.format("typing") + gym.typeString())
                     .blankLoreLine()
                     .loreLines(TextHelper.START + (gym.isOpen() ? Config.format("open").prepend("<green>").get() : Config.format("closed").prepend("<red>").get()))
-                    .item(gym.getFirstData().generateBadge())
+                    .item(gym.firstData().generateBadge())
                     .index(slot)
                     .sync()
                     .onClick(click -> this.openGym(player, slot))
@@ -104,13 +104,13 @@ public class GymsUI implements Page {
                 .onClick(click -> AtlantisUI.open(player, new GymsUI(this.category, this.gyms, this.page + 1, player)))
                 .build()
         );
-        if (Config.settings().getOnlyCategory(false) == null) {
+        if (Config.settings().onlyCategory(false) == null) {
             buttons.collect(Buttons.categories(settings.categoriesGymsIndex).sync().onClick(click -> this.openCategories(player)));
         }
     }
 
     private void openCategories(PlayerReference player) {
-        if (Config.settings().getOnlyCategory(false) == null) {
+        if (Config.settings().onlyCategory(false) == null) {
             AtlantisUI.open(player, new CategoriesUI(CategoriesUI.Mode.GYM));
         }
     }

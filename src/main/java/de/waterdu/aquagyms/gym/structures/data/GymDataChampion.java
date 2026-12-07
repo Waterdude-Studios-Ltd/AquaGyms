@@ -45,12 +45,12 @@ public class GymDataChampion implements NPCGym {
 
     @Override
     public boolean hasVirtualPokemon() {
-        return this.getParent().hasVirtualPokemon();
+        return this.parent().hasVirtualPokemon();
     }
 
     @Override
     public boolean hasNPCLeaders() {
-        return this.getParent().hasNPCLeaders() || this.hasPermanentNPCs();
+        return this.parent().hasNPCLeaders() || this.hasPermanentNPCs();
     }
 
     @Override
@@ -60,10 +60,10 @@ public class GymDataChampion implements NPCGym {
 
     @Override
     public boolean isInUse() {
-        return this.getParent().isInUse(4);
+        return this.parent().isInUse(4);
     }
 
-    public EliteFour getParent() {
+    public EliteFour parent() {
         if (this.eliteFour == null) {
             for (var eliteFour : AquaGyms.CONFIG.all(EliteFour.class)) {
                 for (var championData : eliteFour.championData()) {
@@ -78,23 +78,23 @@ public class GymDataChampion implements NPCGym {
     }
 
     @Override
-    public String getID() {
-        return this.getParent().id().toString() + "-" + this.data.getDifficulty().getOrdinal(true) + "#C";
+    public String id() {
+        return this.parent().id().toString() + "-" + this.data.difficulty().ordinal(true) + "#C";
     }
 
     @Override
     public Text name() {
-        return this.getParent().name();
+        return this.parent().name();
     }
 
     @Override
-    public Text getFacilityName() {
+    public Text facilityName() {
         return Config.format("eliteFour");
     }
 
     @Override
-    public Text getQualifiedName() {
-        return Config.format("facility", this.name().replace("_", " "), this.getFacilityName()).prepend(this.getParent().colour());
+    public Text qualifiedName() {
+        return Config.format("facility", this.name().replace("_", " "), this.facilityName()).prepend(this.parent().colour());
     }
 
     @Override
@@ -123,21 +123,21 @@ public class GymDataChampion implements NPCGym {
     }
 
     public boolean teleportToWarp(ServerPlayer player) {
-        return this.getParent().teleportToWarp(player);
+        return this.parent().teleportToWarp(player);
     }
 
     public boolean hasWarp() {
-        return this.getParent().hasWarp();
+        return this.parent().hasWarp();
     }
 
     @Override
-    public Category getCategoryObject() {
-        return this.getParent().getCategoryObject();
+    public Category categoryObject() {
+        return this.parent().categoryObject();
     }
 
     @Override
     public void save() {
-        AquaGyms.CONFIG.save(this.getParent());
+        AquaGyms.CONFIG.save(this.parent());
     }
 
     public GymData data() {

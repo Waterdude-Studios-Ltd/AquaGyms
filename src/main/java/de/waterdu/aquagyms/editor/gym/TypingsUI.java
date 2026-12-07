@@ -65,7 +65,7 @@ public class TypingsUI implements Page {
         if (this.gym != null) {
             buttons.collect(Button.builder()
                     .name("<light_purple>" + this.name)
-                    .loreLines("<gray>" + this.gym.getTypeString())
+                    .loreLines("<gray>" + this.gym.typeString())
                     .item(Blocks.MAGENTA_STAINED_GLASS_PANE)
                     .index(30)
                     .build()
@@ -74,7 +74,7 @@ public class TypingsUI implements Page {
         } else {
             buttons.collect(Button.builder()
                     .name("<light_purple>" + this.name)
-                    .loreLines("<gray>" + this.e4.getTypeStringForOrdinal(this.e4Ordinal))
+                    .loreLines("<gray>" + this.e4.typeStringForOrdinal(this.e4Ordinal))
                     .item(Blocks.MAGENTA_STAINED_GLASS_PANE)
                     .index(30)
                     .build()
@@ -88,7 +88,7 @@ public class TypingsUI implements Page {
             var contains = typeList.contains(type);
             var slot = i;
             buttons.collect(Button.builder()
-                    .name((contains ? "<green>" : "<red>") + type.getName().get())
+                    .name((contains ? "<green>" : "<red>") + type.displayName().get())
                     .item(this.gemToStack(type))
                     .index(slot)
                     .effect(contains)
@@ -102,7 +102,7 @@ public class TypingsUI implements Page {
     }
 
     private ItemStack gemToStack(TypeHelper gem) {
-        return new ItemStack(gem.getItem());
+        return new ItemStack(gem.item());
     }
 
     private void save(PlayerReference player) {

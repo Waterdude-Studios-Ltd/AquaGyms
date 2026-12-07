@@ -32,7 +32,7 @@ public class PlayerHelper {
         throw new IllegalStateException("Cannot instantiate this class");
     }
 
-    public static CompletableFuture<Player> getPlayer(String name) {
+    public static CompletableFuture<Player> player(String name) {
         UUID uuid = null;
         try {
             uuid = UUID.fromString(name);
@@ -55,18 +55,18 @@ public class PlayerHelper {
         return all;
     }
 
-    public static List<UPokemon<?>> getMarkedTeam(Player player, GymData data, boolean leader) throws PokemonImportException {
-        var parent = data.getParent();
+    public static List<UPokemon<?>> markedTeam(Player player, GymData data, boolean leader) throws PokemonImportException {
+        var parent = data.parent();
         var championTeam = parent instanceof GymDataChampion && Config.settings().isChampionsMustUseTeamFromE4();
-        if ((data.getParent().hasVirtualPokemon() || championTeam) && leader) {
-            var p = data.getLeaderPlayerObject(player);
-            return p.getTeam().get(data);
+        if ((data.parent().hasVirtualPokemon() || championTeam) && leader) {
+            var p = data.leaderPlayerObject(player);
+            return p.team().get(data);
         }
-        return PlayerHelper.marked(player.getUUID(), data.getID());
+        return PlayerHelper.marked(player.uuid(), data.id());
     }
 
-    public static List<UPokemon<?>> getMarkedTeam(Player player, EliteFour e4) {
-        return PlayerHelper.marked(player.getUUID(), e4.id().toString());
+    public static List<UPokemon<?>> markedTeam(Player player, EliteFour e4) {
+        return PlayerHelper.marked(player.uuid(), e4.id().toString());
     }
 
     private static List<UPokemon<?>> marked(UUID player, String key) {
@@ -80,16 +80,16 @@ public class PlayerHelper {
     }
 
     public static void markTeam(List<? extends UPokemon<?>> team, Player player, GymData data, boolean leader) {
-        var p = data.getLeaderPlayerObject(player);
-        if (!(data.getParent().hasVirtualPokemon() && leader)) {
-            PlayerHelper.mark(player.getUUID(), team, data.getID());
+        var p = data.leaderPlayerObject(player);
+        if (!(data.parent().hasVirtualPokemon() && leader)) {
+            PlayerHelper.mark(player.uuid(), team, data.id());
         }
-        p.setTeam(Team.of(team, p.getTeam().isLocked()));
+        p.setTeam(Team.of(team, p.team().isLocked()));
         AquaGyms.CONFIG.save(Gym.class);
     }
 
     public static void markTeam(List<? extends UPokemon<?>> team, Player player, EliteFour e4) {
-        PlayerHelper.mark(player.getUUID(), team, e4.id().toString());
+        PlayerHelper.mark(player.uuid(), team, e4.id().toString());
     }
 
     private static void mark(UUID player, List<? extends UPokemon<?>> team, String key) {
@@ -168,7 +168,7 @@ public class PlayerHelper {
             }
         }
 
-        var p = player.getPlayerData();
+        var p = player.playerData();
         if (p != null) {
             player.onLogin(p);
         }

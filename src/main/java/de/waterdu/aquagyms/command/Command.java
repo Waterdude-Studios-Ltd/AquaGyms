@@ -149,10 +149,10 @@ public class Command extends ArgumentCommand {
                 }
             } else if (this.match(args[0], "import")) {
                 if (isAdmin) {
-                    for (var data : Gyms.getEverything()) {
+                    for (var data : Gyms.everything()) {
                         data.team().parsePokepaste(true);
                         for (var p : data.leaders()) {
-                            p.getTeam().parsePokepaste(true);
+                            p.team().parsePokepaste(true);
                         }
                     }
                     this.send(sender, Config.positive("importPastes"));
@@ -251,7 +251,7 @@ public class Command extends ArgumentCommand {
                 if (isPlayer) {
                     var leaderAccess = false;
                     if (Config.settings().isBadgesLeaders()) {
-                        leaderAccess = Gyms.getLeaderFor(gp) != null;
+                        leaderAccess = Gyms.leaderFor(gp) != null;
                     }
                     if (isAdmin || leaderAccess) {
                         var target = server.getPlayerList().getPlayerByName(args[1]);
@@ -316,7 +316,7 @@ public class Command extends ArgumentCommand {
             } else if (this.match(args[0], "removecooldowns")) {
                 var leaderAccess = false;
                 if (isPlayer && Config.settings().isRemoveCooldownLeaders()) {
-                    leaderAccess = Gyms.getLeaderFor(gp) != null;
+                    leaderAccess = Gyms.leaderFor(gp) != null;
                 }
                 if (isAdmin || leaderAccess) {
                     var target = server.getPlayerList().getPlayerByName(args[1]);
@@ -345,7 +345,7 @@ public class Command extends ArgumentCommand {
                 if (isAdmin) {
                     Config.player(args[1]).whenComplete((target, err) -> {
                         if (target != null) {
-                            var datas = target.getLeaderOfAll();
+                            var datas = target.leaderOfAll();
                             for (var data : datas) {
                                 data.removeLeader(target);
                             }
@@ -379,13 +379,13 @@ public class Command extends ArgumentCommand {
         } else if (args.length == 3) {
             if (this.match(args[0], "takegymbadge") || this.match(args[0], "take")) {
                 if (isAdmin) {
-                    var target = PlayerHelper.getPlayer(args[1]).getNow(null);
+                    var target = PlayerHelper.player(args[1]).getNow(null);
                     if (target != null) {
-                        var badge = Gyms.getData(args[2]);
+                        var badge = Gyms.data(args[2]);
                         if (target.removeBadge(badge)) {
-                            this.send(sender, Config.positive("takeGymBadge", badge.getBadgeName(), args[1]));
+                            this.send(sender, Config.positive("takeGymBadge", badge.badgeName(), args[1]));
                         } else {
-                            this.send(sender, Config.negative("takeGymBadgeMissing", badge.getBadgeName(), args[1]));
+                            this.send(sender, Config.negative("takeGymBadgeMissing", badge.badgeName(), args[1]));
                         }
                     } else {
                         this.send(sender, Config.negative("notOnline", args[1]));
@@ -400,13 +400,13 @@ public class Command extends ArgumentCommand {
         } else if (args.length == 4) {
             if (this.match(args[0], "givegymbadge") || this.match(args[0], "give")) {
                 if (isAdmin) {
-                    var target = PlayerHelper.getPlayer(args[1]).getNow(null);
+                    var target = PlayerHelper.player(args[1]).getNow(null);
                     if (target != null) {
-                        var badge = Gyms.getData(args[2]);
+                        var badge = Gyms.data(args[2]);
                         if (target.addBadge(badge, args[3])) {
-                            this.send(sender, Config.positive("giveGymBadge", badge.getBadgeName(), args[1]));
+                            this.send(sender, Config.positive("giveGymBadge", badge.badgeName(), args[1]));
                         } else {
-                            this.send(sender, Config.negative("giveGymBadgeMissing", badge.getBadgeName(), args[1]));
+                            this.send(sender, Config.negative("giveGymBadgeMissing", badge.badgeName(), args[1]));
                         }
                     } else {
                         this.send(sender, Config.negative("notOnline", args[1]));
@@ -416,17 +416,17 @@ public class Command extends ArgumentCommand {
                 }
             } else if (this.match(args[0], "addgymleader")) {
                 if (isAdmin) {
-                    var gym = Gyms.getGym(args[1]);
-                    var difficulty = Config.settings().getGymDifficulty(args[2]);
-                    var target = PlayerHelper.getPlayer(args[3]).getNow(null);
+                    var gym = Gyms.gym(args[1]);
+                    var difficulty = Config.settings().gymDifficulty(args[2]);
+                    var target = PlayerHelper.player(args[3]).getNow(null);
                     if (gym != null) {
                         if (difficulty != null) {
                             if (target != null) {
-                                if (gym.getData(difficulty).addLeader(target)) {
-                                    this.send(sender, Config.positive("addGymLeader", target.getName(), gym.name()));
+                                if (gym.data(difficulty).addLeader(target)) {
+                                    this.send(sender, Config.positive("addGymLeader", target.name(), gym.name()));
                                     AquaGyms.CONFIG.save(gym);
                                 } else {
-                                    this.send(sender, Config.negative("alreadyGymLeader", target.getName(), gym.name()));
+                                    this.send(sender, Config.negative("alreadyGymLeader", target.name(), gym.name()));
                                 }
                             } else {
                                 this.send(sender, Config.negative("notOnline", args[3]));
@@ -442,13 +442,13 @@ public class Command extends ArgumentCommand {
                 }
             } else if (this.match(args[0], "removegymleader")) {
                 if (isAdmin) {
-                    var gym = Gyms.getGym(args[1]);
-                    var difficulty = Config.settings().getGymDifficulty(args[2]);
+                    var gym = Gyms.gym(args[1]);
+                    var difficulty = Config.settings().gymDifficulty(args[2]);
                     if (gym != null) {
                         if (difficulty != null) {
-                            var target = PlayerHelper.getPlayer(args[3]).getNow(null);
+                            var target = PlayerHelper.player(args[3]).getNow(null);
                             if (target != null) {
-                                if (gym.getData(difficulty).removeLeader(target)) {
+                                if (gym.data(difficulty).removeLeader(target)) {
                                     this.send(sender, Config.positive("removeGymLeader", args[3], gym.name()));
                                     AquaGyms.CONFIG.save(gym);
                                 } else {
@@ -467,15 +467,15 @@ public class Command extends ArgumentCommand {
             } else if (this.match(args[0], "viewteam")) {
                 if (Permissions.check(sender, "aquagyms.admin.viewteams", PermissionDefault.GAMEMASTER)) {
                     if (isPlayer) {
-                        var gym = Gyms.getGym(args[1]);
-                        var difficulty = Config.settings().getGymDifficulty(args[2]);
+                        var gym = Gyms.gym(args[1]);
+                        var difficulty = Config.settings().gymDifficulty(args[2]);
                         if (gym != null) {
                             if (difficulty != null) {
-                                var data = gym.getData(difficulty);
-                                var leader = data.getLeaderPlayerObject(args[3]);
+                                var data = gym.data(difficulty);
+                                var leader = data.leaderPlayerObject(args[3]);
                                 if (leader != null) {
-                                    AtlantisUI.open(player, new ViewTeamOtherUI(leader.getTeam(), leader, data));
-                                } else if (this.match(args[3], "npc") && data.getParent().hasNPCLeaders()) {
+                                    AtlantisUI.open(player, new ViewTeamOtherUI(leader.team(), leader, data));
+                                } else if (this.match(args[3], "npc") && data.parent().hasNPCLeaders()) {
                                     AtlantisUI.open(player, new ViewTeamOtherUI(data.team(), null, data));
                                 } else {
                                     this.send(sender, Config.negative("notGymLeader", args[1], args[3]));
@@ -493,21 +493,21 @@ public class Command extends ArgumentCommand {
                     this.send(sender, noPerms);
                 }
             } else if (this.match(args[0], "viewrewards")) {
-                var gym = Gyms.getGym(args[1]);
-                var difficulty = Config.settings().getGymDifficulty(args[2]);
+                var gym = Gyms.gym(args[1]);
+                var difficulty = Config.settings().gymDifficulty(args[2]);
                 if (gym != null) {
                     if (difficulty != null) {
-                        var data = gym.getData(difficulty);
+                        var data = gym.data(difficulty);
                         if (this.match(args[3], "npc")) {
-                            this.send(sender, Config.format("prefixNeutral").get() + gym.getQualifiedName() +
-                                    "<gray> - " + difficulty.getFormattedName() + "<gray> " + 
+                            this.send(sender, Config.format("prefixNeutral").get() + gym.qualifiedName() +
+                                    "<gray> - " + difficulty.formattedName() + "<gray> " + 
                                     Config.format("npcRewards"));
                             for (var rc : data.playerWinCommandsNPC()) {
                                 this.send(sender, rc.descriptor().prepend("<gray>"));
                             }
                         } else if (this.match(args[3], "player")) {
-                            this.send(sender, Config.format("prefixNeutral").get() + gym.getQualifiedName() +
-                                    "<gray> - " + difficulty.getFormattedName() + "<gray> " + 
+                            this.send(sender, Config.format("prefixNeutral").get() + gym.qualifiedName() +
+                                    "<gray> - " + difficulty.formattedName() + "<gray> " + 
                                     Config.format("playerRewards"));
                             for (var rc : data.playerWinCommandsPlayer()) {
                                 this.send(sender, rc.descriptor().prepend("<gray>"));
@@ -521,11 +521,11 @@ public class Command extends ArgumentCommand {
                 }
             } else if (this.match(args[0], "addtogymteam") || this.match(args[0], "setgymteam")) {
                 if (isAdmin) {
-                    var gym = Gyms.getGym(args[1]);
+                    var gym = Gyms.gym(args[1]);
                     if (gym != null) {
-                        var difficulty = Config.settings().getGymDifficulty(args[2]);
+                        var difficulty = Config.settings().gymDifficulty(args[2]);
                         if (difficulty != null) {
-                            var data = gym.getData(difficulty);
+                            var data = gym.data(difficulty);
                             if (data != null) {
                                 if (args[3].matches("https:\\/\\/.+\\/raw")) {
                                     var team = data.team();
@@ -534,7 +534,7 @@ public class Command extends ArgumentCommand {
                                     team.setLocked(data.team().isLocked());
                                     data.setTeam(team);
                                     AquaGyms.CONFIG.save(gym);
-                                    this.send(sender, Config.positive("setTeam", data.getVenueName()));
+                                    this.send(sender, Config.positive("setTeam", data.venueName()));
                                 } else {
                                     this.send(sender, Config.negative("invalidUrl", args[3]));
                                 }
@@ -557,7 +557,7 @@ public class Command extends ArgumentCommand {
         } else if (args.length == 5) {
             if (this.match(args[0], "adde4leader")) {
                 if (isAdmin) {
-                    var e4 = Gyms.getEliteFour(args[1]);
+                    var e4 = Gyms.eliteFour(args[1]);
                     var stage = -1;
                     if (this.match(args[2], "1")) {
                         stage = 0;
@@ -570,21 +570,21 @@ public class Command extends ArgumentCommand {
                     } else if (this.match(args[2], "C")) {
                         stage = 4;
                     }
-                    var difficulty = Config.settings().getE4Difficulty(args[3]);
-                    var target = PlayerHelper.getPlayer(args[4]).getNow(null);
+                    var difficulty = Config.settings().e4Difficulty(args[3]);
+                    var target = PlayerHelper.player(args[4]).getNow(null);
                     if (e4 != null) {
                         if (stage != -1) {
                             if (difficulty != null) {
                                 if (target != null) {
-                                    if (stage == 4 ? e4.getDataChampion(difficulty).data().addLeader(target) : e4.getDataEliteFour(difficulty, stage).data().addLeader(target)) {
+                                    if (stage == 4 ? e4.dataChampion(difficulty).data().addLeader(target) : e4.dataEliteFour(difficulty, stage).data().addLeader(target)) {
                                         if (stage == 4) {
-                                            this.send(sender, Config.positive("addE4LeaderChampion", target.getName(), e4.name()));
+                                            this.send(sender, Config.positive("addE4LeaderChampion", target.name(), e4.name()));
                                         } else {
-                                            this.send(sender, Config.positive("addE4Leader", target.getName(), args[2], e4.name()));
+                                            this.send(sender, Config.positive("addE4Leader", target.name(), args[2], e4.name()));
                                         }
                                         AquaGyms.CONFIG.save(e4);
                                     } else {
-                                        this.send(sender, Config.negative("alreadyE4Leader", target.getName(), e4.name()));
+                                        this.send(sender, Config.negative("alreadyE4Leader", target.name(), e4.name()));
                                     }
                                 } else {
                                     this.send(sender, Config.negative("notOnline", args[4]));
@@ -603,7 +603,7 @@ public class Command extends ArgumentCommand {
                 }
             } else if (this.match(args[0], "removee4leader")) {
                 if (isAdmin) {
-                    var e4 = Gyms.getEliteFour(args[1]);
+                    var e4 = Gyms.eliteFour(args[1]);
                     var stage = -1;
                     if (this.match(args[2], "1")) {
                         stage = 0;
@@ -616,14 +616,14 @@ public class Command extends ArgumentCommand {
                     } else if (this.match(args[2], "C")) {
                         stage = 4;
                     }
-                    var difficulty = Config.settings().getE4Difficulty(args[3]);
+                    var difficulty = Config.settings().e4Difficulty(args[3]);
                     if (e4 != null) {
                         if (stage != -1) {
                             if (difficulty != null) {
-                                var target = PlayerHelper.getPlayer(args[4]).getNow(null);
+                                var target = PlayerHelper.player(args[4]).getNow(null);
                                 if (target != null) {
-                                    if (stage == 4 ? e4.getDataChampion(difficulty).data().removeLeader(target) :
-                                            e4.getDataEliteFour(difficulty, stage).data().removeLeader(target)) {
+                                    if (stage == 4 ? e4.dataChampion(difficulty).data().removeLeader(target) :
+                                            e4.dataEliteFour(difficulty, stage).data().removeLeader(target)) {
                                         if (stage == 4) {
                                             this.send(sender, Config.positive("removeE4LeaderChampion", args[4], e4.name()));
                                         } else {
@@ -651,7 +651,7 @@ public class Command extends ArgumentCommand {
             } else if (this.match(args[0], "viewteam")) {
                 if (Permissions.check(sender, "aquagyms.admin.viewteams", PermissionDefault.GAMEMASTER)) {
                     if (isPlayer) {
-                        var e4 = Gyms.getEliteFour(args[1]);
+                        var e4 = Gyms.eliteFour(args[1]);
                         var stage = -1;
                         if (this.match(args[2], "1")) {
                             stage = 0;
@@ -664,15 +664,15 @@ public class Command extends ArgumentCommand {
                         } else if (this.match(args[2], "C")) {
                             stage = 4;
                         }
-                        var difficulty = Config.settings().getE4Difficulty(args[3]);
+                        var difficulty = Config.settings().e4Difficulty(args[3]);
                         if (e4 != null) {
                             if (stage != -1) {
                                 if (difficulty != null) {
-                                    var data = e4.getInternalData(difficulty, stage);
-                                    var leader = data.getLeaderPlayerObject(args[4]);
+                                    var data = e4.internalData(difficulty, stage);
+                                    var leader = data.leaderPlayerObject(args[4]);
                                     if (leader != null) {
-                                        AtlantisUI.open(player, new ViewTeamOtherUI(leader.getTeam(), leader, data));
-                                    } else if (this.match(args[4], "npc") && data.getParent().hasNPCLeaders()) {
+                                        AtlantisUI.open(player, new ViewTeamOtherUI(leader.team(), leader, data));
+                                    } else if (this.match(args[4], "npc") && data.parent().hasNPCLeaders()) {
                                         AtlantisUI.open(player, new ViewTeamOtherUI(data.team(), null, data));
                                     } else {
                                         this.send(sender, Config.negative("notE4Leader", args[4], args[1]));
@@ -693,7 +693,7 @@ public class Command extends ArgumentCommand {
                     this.send(sender, noPerms);
                 }
             } else if (this.match(args[0], "viewrewards")) {
-                var e4 = Gyms.getEliteFour(args[1]);
+                var e4 = Gyms.eliteFour(args[1]);
                 var stage = -1;
                 if (this.match(args[2], "1")) {
                     stage = 0;
@@ -706,21 +706,21 @@ public class Command extends ArgumentCommand {
                 } else if (this.match(args[2], "C")) {
                     stage = 4;
                 }
-                var difficulty = Config.settings().getE4Difficulty(args[3]);
+                var difficulty = Config.settings().e4Difficulty(args[3]);
                 if (e4 != null) {
                     if (stage != -1) {
                         if (difficulty != null) {
-                            var data = e4.getInternalData(difficulty, stage);
+                            var data = e4.internalData(difficulty, stage);
                             if (this.match(args[4], "npc")) {
-                                this.send(sender, Config.format("prefixNeutral").get() + e4.getQualifiedName() +
+                                this.send(sender, Config.format("prefixNeutral").get() + e4.qualifiedName() +
                                         "<gray> (" + args[2].toUpperCase() + ") - " +
-                                        difficulty.getFormattedName() + "<gray> " + Config.format("npcRewards"));
+                                        difficulty.formattedName() + "<gray> " + Config.format("npcRewards"));
                                 for (var rc : data.playerWinCommandsNPC()) {
                                     this.send(sender, rc.descriptor().prepend("<gray>"));
                                 }
                             } else if (this.match(args[4], "player")) {
-                                this.send(sender, Config.format("prefixNeutral").get() + e4.getQualifiedName() +
-                                        "<gray> - " + difficulty.getFormattedName() +
+                                this.send(sender, Config.format("prefixNeutral").get() + e4.qualifiedName() +
+                                        "<gray> - " + difficulty.formattedName() +
                                         "<gray> " + Config.format("playerRewards"));
                                 for (var rc : data.playerWinCommandsPlayer()) {
                                     this.send(sender, rc.descriptor().prepend("<gray>"));
@@ -743,13 +743,13 @@ public class Command extends ArgumentCommand {
         else if (args.length == 6) {
             if (this.match(args[0], "addtogymteam") || this.match(args[0], "setgymteam")) {
                 if (isAdmin) {
-                    var gym = Gyms.getGym(args[1]);
+                    var gym = Gyms.gym(args[1]);
                     if (gym != null) {
-                        var difficulty = Config.settings().getGymDifficulty(args[2]);
+                        var difficulty = Config.settings().gymDifficulty(args[2]);
                         if (difficulty != null) {
-                            var data = gym.getData(difficulty);
+                            var data = gym.data(difficulty);
                             if (data != null) {
-                                var p = data.getLeaderPlayerObject(args[3]);
+                                var p = data.leaderPlayerObject(args[3]);
                                 if (p != null) {
                                     var locked = args[4].equalsIgnoreCase("true");
                                     if (args[5].matches("https:\\/\\/.+\\/raw")) {
@@ -765,7 +765,7 @@ public class Command extends ArgumentCommand {
                                         this.send(sender, Config.negative("invalidUrl", args[5]));
                                     }
                                 } else {
-                                    this.send(sender, Config.negative("notGymLeader", args[4], data.getParent().name()));
+                                    this.send(sender, Config.negative("notGymLeader", args[4], data.parent().name()));
                                 }
                             } else {
                                 this.send(sender, Config.negative("invalidDifficulty2", args[2]));
@@ -785,22 +785,22 @@ public class Command extends ArgumentCommand {
         }
         else if (args.length == 0) {
             if (isPlayer) {
-                var activeQueue = AquaGyms.QUEUE.getActiveQueue(player);
-                var activeChallenge = AquaGyms.QUEUE.getActiveChallenge(player);
+                var activeQueue = AquaGyms.QUEUE.activeQueue(player);
+                var activeChallenge = AquaGyms.QUEUE.activeChallenge(player);
                 if (activeQueue != null || activeChallenge != null) {
                     AtlantisUI.open(player, new InQueueUI(activeQueue, activeChallenge));
                 } else if (gp.hasActiveE4Challenge()) {
                     AtlantisUI.open(player, new EliteFourUI(player));
                 } else {
                     if (AquaGyms.CONFIG.all(Gym.class).size() == 0 || Config.settings().isSkipToEliteFours()) {
-                        var category = Config.settings().getOnlyCategory(true);
+                        var category = Config.settings().onlyCategory(true);
                         if (category != null) {
                             AtlantisUI.open(player, new EliteFoursUI(category, PlayerReference.get(player)));
                         } else {
                             AtlantisUI.open(player, new CategoriesUI(CategoriesUI.Mode.E4));
                         }
                     } else if (AquaGyms.CONFIG.all(EliteFour.class).size() == 0 || Config.settings().isSkipToGyms()) {
-                        var category = Config.settings().getOnlyCategory(false);
+                        var category = Config.settings().onlyCategory(false);
                         if (category != null) {
                             AtlantisUI.open(player, new GymsUI(category, PlayerReference.get(player)));
                         } else {
@@ -870,9 +870,9 @@ public class Command extends ArgumentCommand {
                 if (isAdmin) {
                     if (this.match(args[0], "removegymleader") || this.match(args[0], "addgymleader") ||
                             this.match(args[0], "addtogymteam") || this.match(args[0], "setgymteam")) {
-                        Gyms.getListOfGymNames().forEach(text -> possibleArgs.add(text.get()));
+                        Gyms.listOfGymNames().forEach(text -> possibleArgs.add(text.get()));
                     } else if (this.match(args[0], "removee4leader") || this.match(args[0], "adde4leader")) {
-                        Gyms.getListOfE4Names().forEach(text -> possibleArgs.add(text.get()));
+                        Gyms.listOfE4Names().forEach(text -> possibleArgs.add(text.get()));
                     } else if (this.match(args[0], "removecooldowns") || this.match(args[0], "badges") ||
                             this.match(args[0], "removeallleaderships")) {
                         possibleArgs.addAll(Arrays.asList(server.getPlayerNames()));
@@ -889,8 +889,8 @@ public class Command extends ArgumentCommand {
                 }
                 if (isPlayer) {
                     if (this.match(args[0], "viewteam") || this.match(args[0], "viewrewards")) {
-                        Gyms.getListOfGymNames().forEach(text -> possibleArgs.add(text.get()));
-                        Gyms.getListOfE4Names().forEach(text -> possibleArgs.add(text.get()));
+                        Gyms.listOfGymNames().forEach(text -> possibleArgs.add(text.get()));
+                        Gyms.listOfE4Names().forEach(text -> possibleArgs.add(text.get()));
                     }
                     if (gp.hasRole()) {
                         if (this.match(args[0], "givegymbadge") || this.match(args[0], "takegymbadge") ||
@@ -904,7 +904,7 @@ public class Command extends ArgumentCommand {
                 if (isAdmin) {
                     if (this.match(args[0], "addgymleader") || this.match(args[0], "removegymleader") ||
                             this.match(args[0], "addtogymteam") || this.match(args[0], "setgymteam")) {
-                        Config.settings().getListOfDifficultyNames().forEach(text -> possibleArgs.add(text.get()));
+                        Config.settings().listOfDifficultyNames().forEach(text -> possibleArgs.add(text.get()));
                     } else if (this.match(args[0], "adde4leader") || this.match(args[0], "removee4leader")) {
                         possibleArgs.add("1");
                         possibleArgs.add("2");
@@ -915,11 +915,11 @@ public class Command extends ArgumentCommand {
                 }
                 if (isPlayer) {
                     if (this.match(args[0], "viewteam") || this.match(args[0], "viewrewards")) {
-                        var gym = Gyms.getGym(args[1]);
+                        var gym = Gyms.gym(args[1]);
                         if (gym != null) {
-                            Config.settings().getListOfDifficultyNames().forEach(text -> possibleArgs.add(text.get()));
+                            Config.settings().listOfDifficultyNames().forEach(text -> possibleArgs.add(text.get()));
                         } else {
-                            var e4 = Gyms.getEliteFour(args[1]);
+                            var e4 = Gyms.eliteFour(args[1]);
                             if (e4 != null) {
                                 possibleArgs.add("1");
                                 possibleArgs.add("2");
@@ -937,39 +937,39 @@ public class Command extends ArgumentCommand {
                             this.match(args[0], "addtogymteam") || this.match(args[0], "setgymteam")) {
                         possibleArgs.addAll(Arrays.asList(server.getPlayerNames()));
                     } else if (this.match(args[0], "adde4leader") || this.match(args[0], "removee4leader")) {
-                        Config.settings().getListOfE4DifficultyNames().forEach(text -> possibleArgs.add(text.get()));
+                        Config.settings().listOfE4DifficultyNames().forEach(text -> possibleArgs.add(text.get()));
                     }
                 }
                 if (isPlayer) {
                     if (this.match(args[0], "viewteam")) {
-                        var gym = Gyms.getGym(args[1]);
+                        var gym = Gyms.gym(args[1]);
                         if (gym != null) {
-                            var difficulty = Config.settings().getGymDifficulty(args[2]);
+                            var difficulty = Config.settings().gymDifficulty(args[2]);
                             if (difficulty != null) {
                                 if (gym.hasNPCLeaders()) {
                                     possibleArgs.add("npc");
                                 }
-                                possibleArgs.addAll(gym.getData(difficulty).getStringListOfLeaderNames());
+                                possibleArgs.addAll(gym.data(difficulty).stringListOfLeaderNames());
                             }
                         } else {
-                            var e4 = Gyms.getEliteFour(args[1]);
+                            var e4 = Gyms.eliteFour(args[1]);
                             if (e4 != null) {
-                                Config.settings().getListOfE4DifficultyNames().forEach(text -> possibleArgs.add(text.get()));
+                                Config.settings().listOfE4DifficultyNames().forEach(text -> possibleArgs.add(text.get()));
                             }
                         }
                     }
                     if (this.match(args[0], "viewrewards")) {
-                        var gym = Gyms.getGym(args[1]);
+                        var gym = Gyms.gym(args[1]);
                         if (gym != null) {
-                            var difficulty = Config.settings().getGymDifficulty(args[2]);
+                            var difficulty = Config.settings().gymDifficulty(args[2]);
                             if (difficulty != null) {
                                 possibleArgs.add("player");
                                 possibleArgs.add("npc");
                             }
                         } else {
-                            var e4 = Gyms.getEliteFour(args[1]);
+                            var e4 = Gyms.eliteFour(args[1]);
                             if (e4 != null) {
-                                Config.settings().getListOfE4DifficultyNames().forEach(text -> possibleArgs.add(text.get()));
+                                Config.settings().listOfE4DifficultyNames().forEach(text -> possibleArgs.add(text.get()));
                             }
                         }
                     }
@@ -986,9 +986,9 @@ public class Command extends ArgumentCommand {
                 }
                 if (isPlayer) {
                     if (this.match(args[0], "viewteam")) {
-                        var e4 = Gyms.getEliteFour(args[1]);
+                        var e4 = Gyms.eliteFour(args[1]);
                         if (e4 != null) {
-                            var difficulty = Config.settings().getE4Difficulty(args[3]);
+                            var difficulty = Config.settings().e4Difficulty(args[3]);
                             if (difficulty != null) {
                                 var ordinal = -1;
                                 if (this.match(args[2], "1")) {
@@ -1010,15 +1010,15 @@ public class Command extends ArgumentCommand {
                                     if (e4.hasNPCLeaders()) {
                                         possibleArgs.add("npc");
                                     }
-                                    possibleArgs.addAll(e4.getInternalData(difficulty, ordinal).getStringListOfLeaderNames());
+                                    possibleArgs.addAll(e4.internalData(difficulty, ordinal).stringListOfLeaderNames());
                                 }
                             }
                         }
                     }
                     if (this.match(args[0], "viewrewards")) {
-                        var e4 = Gyms.getEliteFour(args[1]);
+                        var e4 = Gyms.eliteFour(args[1]);
                         if (e4 != null) {
-                            var difficulty = Config.settings().getE4Difficulty(args[3]);
+                            var difficulty = Config.settings().e4Difficulty(args[3]);
                             if (difficulty != null) {
                                 var ordinal = -1;
                                 if (this.match(args[2], "1")) {

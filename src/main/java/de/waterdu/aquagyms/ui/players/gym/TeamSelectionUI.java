@@ -52,7 +52,7 @@ public class TeamSelectionUI implements Page {
         this.npc = npc;
         this.page = page;
         if (team == null) {
-            this.team = new UPokemon<?>[challenge.getGymData().teamSize()];
+            this.team = new UPokemon<?>[challenge.gymData().teamSize()];
             Arrays.fill(this.team, null);
         } else {
             this.team = team;
@@ -71,7 +71,7 @@ public class TeamSelectionUI implements Page {
     @Override
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
         AquaGyms.CONFIG.get(Decorations.class).createDecorations(buttons, 4);
-        var data = this.challenge.getGymData();
+        var data = this.challenge.gymData();
         var validPokemon = this.validPokemon(player);
 
         var rows = this.options(player).rows();
@@ -155,27 +155,27 @@ public class TeamSelectionUI implements Page {
                 .build()
         );
 
-        var parent = data.getParent();
+        var parent = data.parent();
         EliteFour e4 = null;
         var title = Config.format("leader");
         if (parent instanceof GymDataE4) {
-            e4 = ((GymDataE4) parent).getParent();
+            e4 = ((GymDataE4) parent).parent();
             title = Config.format("eliteFour");
         } else if (parent instanceof GymDataChampion) {
-            e4 = ((GymDataChampion) parent).getParent();
+            e4 = ((GymDataChampion) parent).parent();
             title = Config.format("champion");
         }
 
         buttons.collect(Button.builder()
-                .name(parent.getQualifiedName())
-                .loreLines(Config.format("typing").append((e4 == null ? ((Gym) parent).getTypeString() : e4.getTypeString())))
-                .item(this.challenge.getGymData().generateBadge())
+                .name(parent.qualifiedName())
+                .loreLines(Config.format("typing").append((e4 == null ? ((Gym) parent).typeString() : e4.typeString())))
+                .item(this.challenge.gymData().generateBadge())
                 .index(37)
                 .build()
         );
         buttons.collect(Button.builder()
                 .name(Text.of(this.npc ? Config.format("npc").get() : this.challenge.leaderName()).prepend(title + " ").prepend("<aqua>"))
-                .item(this.npc ? new ItemStack(Blocks.COMMAND_BLOCK) : this.challenge.getLeaderPlayerObject().getSkull())
+                .item(this.npc ? new ItemStack(Blocks.COMMAND_BLOCK) : this.challenge.leaderPlayerObject().skull())
                 .index(46)
                 .build()
         );
@@ -200,7 +200,7 @@ public class TeamSelectionUI implements Page {
     }
 
     private void forfeit(PlayerReference player) {
-        var leader = this.challenge.getLeaderPlayer();
+        var leader = this.challenge.leaderPlayer();
         if (leader != null) {
             MessageUtils.send(Config.neutral("forfeitL", player.uuid()), leader);
         }
@@ -211,7 +211,7 @@ public class TeamSelectionUI implements Page {
     }
 
     private void removeFromTeam(PlayerReference player, int index) {
-        var data = this.challenge.getGymData();
+        var data = this.challenge.gymData();
         if (index < data.teamSize()) {
             this.team[index] = null;
             this.refresh(player);
@@ -232,7 +232,7 @@ public class TeamSelectionUI implements Page {
     }
 
     private List<UPokemon<?>> validPokemon(PlayerReference player) {
-        var data = this.challenge.getGymData();
+        var data = this.challenge.gymData();
         var rules = this.npc ? data.battleRulesNPC() : data.battleRulesPlayer();
         return PlayerHelper.allPokemon(player.uuid()).stream().filter(p -> !p.isEgg() && rules.validateSingle(p).isEmpty()).toList();
     }
@@ -242,7 +242,7 @@ public class TeamSelectionUI implements Page {
     }
 
     private void setPokemonOnTeam(UPokemon<?> pokemon) {
-        var data = this.challenge.getGymData();
+        var data = this.challenge.gymData();
         var set = false;
         for (var t = 0; t < data.teamSize(); t++) {
             if (TeamSelectionUI.same(this.team[t], pokemon)) {
@@ -298,13 +298,13 @@ public class TeamSelectionUI implements Page {
     public void afterClose(PlayerReference player) {
         if (this.start) {
             this.start = false;
-            var data = this.challenge.getGymData();
-            var parent = data.getParent();
+            var data = this.challenge.gymData();
+            var parent = data.parent();
             EliteFour eliteFour = null;
             if (parent instanceof GymDataE4) {
-                eliteFour = ((GymDataE4) parent).getParent();
+                eliteFour = ((GymDataE4) parent).parent();
             } else if (parent instanceof GymDataChampion) {
-                eliteFour = ((GymDataChampion) parent).getParent();
+                eliteFour = ((GymDataChampion) parent).parent();
             }
             var finalEliteFour = eliteFour;
             AquaGyms.CONFIG.get(Player.class, player.uuid()).whenComplete((p, err) -> {

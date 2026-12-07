@@ -14,10 +14,10 @@ public interface NPCGym {
     LocalPosition challengerPosition();
     ConfigurableLevel dimension();
     List<LocalPosition> spectatorPositions();
-    String getID();
+    String id();
     Text name();
-    Text getFacilityName();
-    Text getQualifiedName();
+    Text facilityName();
+    Text qualifiedName();
     boolean isInUse();
     boolean hasPermanentNPCs();
     boolean hasNPCLeaders();
@@ -27,6 +27,6 @@ public interface NPCGym {
     ServerPlayer teleportToSpectatorPos(ServerPlayer player);
     boolean teleportToWarp(ServerPlayer player);
     boolean hasWarp();
-    Category getCategoryObject();
+    Category categoryObject();
     void save();
 }

@@ -16,7 +16,7 @@ public class LeaderOf extends AquaGymsExtension {
 
     @Override
     public String parse(ServerPlayer player, String placeholder, Player p) {
-        var leaderOf = p.getLeaderOf();
+        var leaderOf = p.leaderOf();
         if (leaderOf.isEmpty()) {
             return "-";
         } else {
@@ -25,7 +25,7 @@ public class LeaderOf extends AquaGymsExtension {
                 if (builder.length() > 0) {
                     builder.append(", ");
                 }
-                builder.append(data.getVenueName().get());
+                builder.append(data.venueName().get());
             }
             return builder.toString();
         }

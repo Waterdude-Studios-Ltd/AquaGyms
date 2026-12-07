@@ -28,12 +28,12 @@ public class SpeciesAG implements Cloneable {
         this.species = species;
     }
 
-    public Optional<USpecies<?>> getPokemonSpecies() {
+    public Optional<USpecies<?>> pokemonSpecies() {
         return this.species != null && Mods.pokemon().hasSpecies(this.species) ? Optional.of(Mods.pokemon().species(this.species)) : Optional.empty();
     }
 
     public boolean matches(UPokemon<?> pokemon) {
-        var species = this.getPokemonSpecies();
+        var species = this.pokemonSpecies();
         if (species.isEmpty() || !pokemon.species().is(species.get())) {
             return false;
         }

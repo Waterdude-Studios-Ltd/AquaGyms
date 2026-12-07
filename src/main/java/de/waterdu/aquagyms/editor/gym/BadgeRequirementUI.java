@@ -26,7 +26,7 @@ public class BadgeRequirementUI implements Page {
         this.name = name;
         this.parent = parent;
         this.data = data;
-        this.allGyms = Gyms.getEverything();
+        this.allGyms = Gyms.everything();
         this.page = 0;
     }
 
@@ -52,7 +52,7 @@ public class BadgeRequirementUI implements Page {
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
         buttons.collect(Button.builder()
                 .name("<aqua>" + this.name)
-                .loreLines(this.data.getRequirementsLore(true, true))
+                .loreLines(this.data.requirementsLore(true, true))
                 .item(PokemonItems.pick("pixelmon:rainbow_badge", null, "minecraft:gold_nugget").newStack())
                 .index(30)
                 .build()
@@ -81,11 +81,11 @@ public class BadgeRequirementUI implements Page {
             var data = this.allGyms.get(index);
             var slot = i;
             buttons.collect(Button.builder()
-                    .name(data.getBadgeName())
-                    .loreLines(data.getItemLore())
+                    .name(data.badgeName())
+                    .loreLines(data.itemLore())
                     .item(data.generateBadge())
                     .index(i)
-                    .effect(this.data.requirements().contains(data.getID()))
+                    .effect(this.data.requirements().contains(data.id()))
                     .sync()
                     .onClick(click -> this.toggleRequirement(player, size, slot))
                     .build()
@@ -101,7 +101,7 @@ public class BadgeRequirementUI implements Page {
         }
 
         var data = this.allGyms.get(i);
-        if (this.data.requirements().contains(data.getID())) {
+        if (this.data.requirements().contains(data.id())) {
             this.data.removeRequirement(data);
         } else {
             this.data.addRequirement(data);

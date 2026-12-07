@@ -32,46 +32,46 @@ public class Challenge {
         this.challengerName = challengerName;
     }
 
-    public ServerPlayer getLeaderPlayer() {
+    public ServerPlayer leaderPlayer() {
         return ServerUtils.player(this.leader).orElse(null);
     }
 
-    public ServerPlayer getChallengerPlayer() {
+    public ServerPlayer challengerPlayer() {
         return ServerUtils.player(this.challenger).orElse(null);
     }
 
-    public String getChallengerPlayerName() {
+    public String challengerPlayerName() {
         return this.challengerName;
     }
 
-    public GymData getGymData() {
-        return Gyms.getData(this.gym);
+    public GymData gymData() {
+        return Gyms.data(this.gym);
     }
 
-    public Player getLeaderPlayerObject() {
-        return this.getGymData().getLeaderPlayerObject(this.leader);
+    public Player leaderPlayerObject() {
+        return this.gymData().leaderPlayerObject(this.leader);
     }
 
     public boolean canBeAccepted() {
         if (this.leader != null) {
-            if (this.getLeaderPlayer() != null && Mods.pokemon().isInBattle(this.getLeaderPlayer())) {
+            if (this.leaderPlayer() != null && Mods.pokemon().isInBattle(this.leaderPlayer())) {
                 return false;
             }
         } else {
-            if (this.getGymData().isNPCInBattle()) {
+            if (this.gymData().isNPCInBattle()) {
                 return false;
             }
         }
-        var challenger = this.getChallengerPlayer();
+        var challenger = this.challengerPlayer();
         return challenger != null && !Mods.pokemon().isInBattle(challenger);
     }
 
-    public Button.Builder getButton(int index) {
+    public Button.Builder button(int index) {
         var r = "<reset><gray>";
         return Button.builder()
                 .name("<aqua>" + this.challengerName)
                 .loreLines(r + Config.format("inChallenger"))
-                .loreLines(r + this.getGymData().getVenueName())
+                .loreLines(r + this.gymData().venueName())
                 .blankLoreLine()
                 .loreLines(r + Config.format("acceptChallengeButton").prepend("<dark_gray>"))
                 .loreLines(r + Config.format("declineChallengeButton").prepend("<dark_gray>"))

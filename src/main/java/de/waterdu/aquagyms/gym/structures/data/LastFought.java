@@ -12,7 +12,7 @@ public class LastFought {
     public LastFought() {}
 
     public LastFought(Player player) {
-        this.player = player.getUUID();
+        this.player = player.uuid();
         this.time = System.currentTimeMillis();
     }
 

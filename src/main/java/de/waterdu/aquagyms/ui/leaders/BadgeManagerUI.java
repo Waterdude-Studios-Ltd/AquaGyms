@@ -53,9 +53,9 @@ public class BadgeManagerUI implements Page {
 
         List<GymData> badges;
         if (Permissions.check(player, "aquagyms.admin", PermissionDefault.GAMEMASTER)) {
-            badges = Gyms.getEverything();
+            badges = Gyms.everything();
         } else {
-            badges = leader.getLeaderOfAll();
+            badges = leader.leaderOfAll();
         }
 
         var rows = this.options(player).rows();
@@ -78,8 +78,8 @@ public class BadgeManagerUI implements Page {
             var slot = i;
             if (this.mode == Mode.GIVE) {
                 buttons.collect(Button.builder()
-                        .name(gd.getBadgeName() + " " + (target.hasBadge(gd, true) ? Config.format("owned").prepend("<red>") : Config.format("notOwned").prepend("<green>")))
-                        .loreLines(gd.getItemLore())
+                        .name(gd.badgeName() + " " + (target.hasBadge(gd, true) ? Config.format("owned").prepend("<red>") : Config.format("notOwned").prepend("<green>")))
+                        .loreLines(gd.itemLore())
                         .item(gd.generateBadge())
                         .index(i)
                         .sync()
@@ -88,8 +88,8 @@ public class BadgeManagerUI implements Page {
                 );
             } else {
                 buttons.collect(Button.builder()
-                        .name(gd.getBadgeName() + " " + (target.hasBadge(gd, true) ? Config.format("owned").prepend("<green>") : Config.format("notOwned").prepend("<red>")))
-                        .loreLines(gd.getItemLore())
+                        .name(gd.badgeName() + " " + (target.hasBadge(gd, true) ? Config.format("owned").prepend("<green>") : Config.format("notOwned").prepend("<red>")))
+                        .loreLines(gd.itemLore())
                         .item(gd.generateBadge())
                         .index(i)
                         .sync()
@@ -142,9 +142,9 @@ public class BadgeManagerUI implements Page {
         var target = AquaGyms.CONFIG.get(Player.class, this.target.getUUID()).getNow(null);
         List<GymData> badges;
         if (Permissions.check(player, "aquagyms.admin", PermissionDefault.GAMEMASTER)) {
-            badges = Gyms.getEverything();
+            badges = Gyms.everything();
         } else {
-            badges = leader.getLeaderOfAll();
+            badges = leader.leaderOfAll();
         }
 
         var rows = this.options(player).rows();
@@ -157,15 +157,15 @@ public class BadgeManagerUI implements Page {
         var badge = badges.get(i);
         if (this.mode == Mode.GIVE) {
             if (target.addBadge(badge, player.name())) {
-                MessageUtils.send(Config.positive("giveGymBadge", badge.getBadgeName(), this.target.getName()), player);
+                MessageUtils.send(Config.positive("giveGymBadge", badge.badgeName(), this.target.getName()), player);
             } else {
-                MessageUtils.send(Config.negative("giveGymBadgeMissing", badge.getBadgeName(), this.target.getName()), player);
+                MessageUtils.send(Config.negative("giveGymBadgeMissing", badge.badgeName(), this.target.getName()), player);
             }
         } else {
             if (target.removeBadge(badge)) {
-                MessageUtils.send(Config.positive("takeGymBadge", badge.getBadgeName(), this.target.getName()), player);
+                MessageUtils.send(Config.positive("takeGymBadge", badge.badgeName(), this.target.getName()), player);
             } else {
-                MessageUtils.send(Config.negative("takeGymBadgeMissing", badge.getBadgeName(), this.target.getName()), player);
+                MessageUtils.send(Config.negative("takeGymBadgeMissing", badge.badgeName(), this.target.getName()), player);
             }
         }
 

@@ -63,14 +63,14 @@ public class PokemonData {
         return pokemon;
     }
 
-    public String getLoreName() throws PokemonImportException {
+    public String loreName() throws PokemonImportException {
         var pokemon = this.create();
         var form = pokemon.form();
         var defaultForm = pokemon.species().defaultForm();
         return pokemon.species().displayName().getString() + (form.name().equalsIgnoreCase(defaultForm.name()) ? "" : "-" + form.name());
     }
 
-    public String getLoreString() throws PokemonImportException {
+    public String loreString() throws PokemonImportException {
         var pokemon = this.create();
         var moves = new StringBuilder();
         var moveList = pokemon.moveset().moves();
@@ -81,7 +81,7 @@ public class PokemonData {
             }
             if (i < moveList.size()) {
                 var move = moveList.get(i);
-                moves.append(TypeHelper.getElementForType(move.template().elementalType()).getColour());
+                moves.append(TypeHelper.elementForType(move.template().elementalType()).colour());
                 moves.append(move.template().displayName().getString());
             } else {
                 moves.append("<dark_gray>").append("---");
@@ -91,9 +91,9 @@ public class PokemonData {
         var item = held.isEmpty() ? Config.format("none").get() : held.getHoverName().getString();
 
         var types = pokemon.types();
-        var type = types.isEmpty() ? "" : TypeHelper.getElementForType(types.getFirst()).getName().get();
+        var type = types.isEmpty() ? "" : TypeHelper.elementForType(types.getFirst()).displayName().get();
         if (types.size() > 1) {
-            type += "<gray> + " + TypeHelper.getElementForType(types.get(1)).getName();
+            type += "<gray> + " + TypeHelper.elementForType(types.get(1)).displayName();
         }
 
         return TextHelper.START + type +

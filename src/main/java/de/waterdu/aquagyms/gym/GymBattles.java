@@ -90,7 +90,7 @@ public final class GymBattles {
             if (!this.npc) {
                 return ServerUtils.player(this.leader).orElse(null);
             }
-            var trainer = this.data.getNPCEntity();
+            var trainer = this.data.npcEntity();
             return trainer != null && trainer.entity() instanceof LivingEntity living ? living : null;
         }
     }

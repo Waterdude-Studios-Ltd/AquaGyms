@@ -39,7 +39,7 @@ public class ViewTeamOtherUI implements Page {
         return PageOptions.builder()
                 .inventoryHidden(true)
                 .rows(6)
-                .title(this.getDisplayName())
+                .title(this.displayName())
                 .build();
     }
 
@@ -54,8 +54,8 @@ public class ViewTeamOtherUI implements Page {
             if (data != null) {
                 try {
                     buttons.collect(Button.builder()
-                            .name("<gold>" + data.getLoreName())
-                            .loreLines(data.getLoreString())
+                            .name("<gold>" + data.loreName())
+                            .loreLines(data.loreString())
                             .item((data.create()).toItem())
                             .index(index)
                             .build()
@@ -68,35 +68,35 @@ public class ViewTeamOtherUI implements Page {
             }
         }
 
-        var parent = this.data.getParent();
+        var parent = this.data.parent();
         EliteFour e4 = null;
         var title = Config.format("leader");
         if (parent instanceof GymDataE4) {
-            e4 = ((GymDataE4) parent).getParent();
+            e4 = ((GymDataE4) parent).parent();
             title = Config.format("eliteFour");
         } else if (parent instanceof GymDataChampion) {
-            e4 = ((GymDataChampion) parent).getParent();
+            e4 = ((GymDataChampion) parent).parent();
             title = Config.format("champion");
         }
         buttons.collect(Button.builder()
-                .name(parent.getQualifiedName())
-                .loreLines(TextHelper.START + Config.format("typing") + (e4 == null ? ((Gym) parent).getTypeString() : e4.getTypeString()))
+                .name(parent.qualifiedName())
+                .loreLines(TextHelper.START + Config.format("typing") + (e4 == null ? ((Gym) parent).typeString() : e4.typeString()))
                 .item(this.data.generateBadge())
                 .index(14)
                 .build()
         );
         buttons.collect(Button.builder()
                 .name(TextHelper.START + "<aqua>" + title + " " + (this.player == null ? Config.format("npc") : this.player.name()))
-                .item((this.player == null ? new ItemStack(Blocks.COMMAND_BLOCK) : this.player.getSkull()))
+                .item((this.player == null ? new ItemStack(Blocks.COMMAND_BLOCK) : this.player.skull()))
                 .index(12)
                 .build()
         );
     }
 
-    public Text getDisplayName() {
-        var parent = this.data.getParent();
+    public Text displayName() {
+        var parent = this.data.parent();
         var name = this.player == null ? Config.format("npc").get() : this.player.name();
-        var facility = parent.getFacilityName().get();
+        var facility = parent.facilityName().get();
         var ownership = "'" + (name.toCharArray()[name.length() - 1] == 's' ? "" : "s");
         return Config.format("viewTeam", name, ownership, facility);
     }

@@ -52,10 +52,10 @@ public class Player {
     public Player() {}
 
     public Player(de.waterdu.aquagyms.file.Player player, GymData data) {
-        this.uuid = player.getUUID();
-        this.name = player.getName();
+        this.uuid = player.uuid();
+        this.name = player.name();
         this.team = new Team();
-        this.parentID = data.getID();
+        this.parentID = data.id();
         this.onLogin(player);
     }
 
@@ -63,9 +63,9 @@ public class Player {
         return this.showStats && Config.settings().isShowLeaderStats();
     }
 
-    public GymData getParent() {
+    public GymData parent() {
         if (this.parent == null) {
-            this.parent = Gyms.getData(this.parentID);
+            this.parent = Gyms.data(this.parentID);
         }
         return this.parent;
     }
@@ -75,12 +75,12 @@ public class Player {
         this.losses = 0;
     }
 
-    public int getMatchCount() {
+    public int matchCount() {
         return this.wins + this.losses + this.draws;
     }
 
-    public double getWinPercentage() {
-        return (double)this.wins / (double)this.getMatchCount();
+    public double winPercentage() {
+        return (double)this.wins / (double)this.matchCount();
     }
 
     public void onWin() {
@@ -96,7 +96,7 @@ public class Player {
     }
 
     public void onLogin(de.waterdu.aquagyms.file.Player player) {
-        this.name = player.getName();
+        this.name = player.name();
         this.lastLogin = System.currentTimeMillis();
         for (var iterator = this.prizesToGive.iterator(); iterator.hasNext();) {
             var rcw = iterator.next();
@@ -109,11 +109,11 @@ public class Player {
         return ServerUtils.player(this.uuid).isPresent();
     }
 
-    public ItemStack getSkull() {
+    public ItemStack skull() {
        return AtlantisData.headItem(this.uuid);
     }
 
-    public ServerPlayer getPlayer() {
+    public ServerPlayer player() {
         var player = ServerUtils.player(this.uuid).orElse(null);
         if (player != null) {
             this.name = player.getName().getString();
@@ -121,12 +121,12 @@ public class Player {
         return player;
     }
 
-    public de.waterdu.aquagyms.file.Player getPlayerData() {
+    public de.waterdu.aquagyms.file.Player playerData() {
         return AquaGyms.CONFIG.get(de.waterdu.aquagyms.file.Player.class, this.uuid).getNow(null);
     }
 
     public boolean isInBattle() {
-        var player = this.getPlayer();
+        var player = this.player();
         return player != null && Mods.pokemon().isInBattle(player);
     }
 
@@ -149,15 +149,15 @@ public class Player {
             return this.name.equalsIgnoreCase(compare);
         } else if (o instanceof de.waterdu.aquagyms.file.Player) {
             var compare = (de.waterdu.aquagyms.file.Player)o;
-            return this.uuid.equals(compare.getUUID());
+            return this.uuid.equals(compare.uuid());
         }
         return false;
     }
 
-    public Team getTeam() {
-        if (this.getParent().isCopyBaseTeam()) {
+    public Team team() {
+        if (this.parent().isCopyBaseTeam()) {
             if (this.team == null || this.team.pokemon.isEmpty()) {
-                return new Team(this.getParent().team(), this.getParent().team());
+                return new Team(this.parent().team(), this.parent().team());
             } else {
                 return this.team;
             }

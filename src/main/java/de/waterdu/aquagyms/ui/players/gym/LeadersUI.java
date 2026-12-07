@@ -49,8 +49,8 @@ public class LeadersUI implements Page {
         this.gym = gym;
         this.difficulty = difficulty;
         if (!this.gym.allowedDifficultyIDs().isEmpty()) {
-            while (!this.gym.allowedDifficultyIDs().contains(this.difficulty.getUuid())) {
-                this.difficulty = Config.settings().getNextGymDifficulty(this.difficulty);
+            while (!this.gym.allowedDifficultyIDs().contains(this.difficulty.uuid())) {
+                this.difficulty = Config.settings().nextGymDifficulty(this.difficulty);
             }
         }
     }
@@ -60,7 +60,7 @@ public class LeadersUI implements Page {
         return PageOptions.builder()
                 .inventoryHidden(true)
                 .rows(Config.settings().leadersScreenRows())
-                .title(TextUtils.plain(Config.format("gymLeaders", this.gym.getQualifiedName()).get()))
+                .title(TextUtils.plain(Config.format("gymLeaders", this.gym.qualifiedName()).get()))
                 .build();
     }
 
@@ -68,17 +68,17 @@ public class LeadersUI implements Page {
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
         AquaGyms.CONFIG.get(Decorations.class).createDecorations(buttons, 5);
         var gp = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
-        var data = this.gym.getData(this.difficulty);
+        var data = this.gym.data(this.difficulty);
         var minLevelReq = this.meetsMinLevel(player, data);
         var gymOpen = false;
         var index = 0;
         for (var gd : this.gym.gymData()) {
-            var difficulty = gd.getDifficulty();
-            if (difficulty.getUuid().equals(this.difficulty.getUuid())) {
+            var difficulty = gd.difficulty();
+            if (difficulty.uuid().equals(this.difficulty.uuid())) {
                 for (var leader : gd.leaders()) {
-                    var leaderPlayer = leader.getPlayer();
+                    var leaderPlayer = leader.player();
                     var builder = Button.builder()
-                            .item(leader.getSkull())
+                            .item(leader.skull())
                             .index(index++);
                     var name = Config.format("leaderName", leader.name());
                     if (leader.showStats()) {
@@ -120,13 +120,13 @@ public class LeadersUI implements Page {
             );
         }
         else {
-            if (data.getFee(gp) <= 0 || EconomyHelper.canProbablyAfford(player.entityDirect(), data.getFee(gp))) {
+            if (data.fee(gp) <= 0 || EconomyHelper.canProbablyAfford(player.entityDirect(), data.fee(gp))) {
                 if (data.hasRequirements(gp)) {
                     {
                         var cooldown = data.isOnCooldown(player.uuid());
                         if (cooldown <= 0) {
                             if (minLevelReq) {
-                                if (data.getParent().hasPermanentNPCs()) {
+                                if (data.parent().hasPermanentNPCs()) {
                                     buttons.collect(Button.builder()
                                             .name(Config.format("joinQueue").prepend("<dark_gray>"))
                                             .loreLine(Config.format("cannotQueueGym1"))
@@ -149,7 +149,7 @@ public class LeadersUI implements Page {
                                                 .build()
                                         );
                                     } else {
-                                        if (data.getParent().hasNPCLeaders()) {
+                                        if (data.parent().hasNPCLeaders()) {
                                             buttons.collect(Button.builder()
                                                     .name(Config.format("joinQueue").prepend("<green>"))
                                                     .loreLine(Config.format("npcBattle"))
@@ -199,7 +199,7 @@ public class LeadersUI implements Page {
                 } else {
                     buttons.collect(Button.builder()
                             .name(Config.format("joinQueue").prepend("<dark_gray>"))
-                            .loreLines(data.getRequirementsLore(true))
+                            .loreLines(data.requirementsLore(true))
                             .item(Config.settings().noQueueButtonItem())
                             .index((this.options(player).rows() * 9) - 8)
                             .sync()
@@ -210,7 +210,7 @@ public class LeadersUI implements Page {
             } else {
                 buttons.collect(Button.builder()
                         .name(Config.format("joinQueue").prepend("<dark_gray>"))
-                        .loreLine(Config.format("battleFeeCantAfford", data.getFee(gp)))
+                        .loreLine(Config.format("battleFeeCantAfford", data.fee(gp)))
                         .item(Config.settings().noQueueButtonItem())
                         .index((this.options(player).rows() * 9) - 8)
                         .sync()
@@ -221,20 +221,20 @@ public class LeadersUI implements Page {
         }
 
         var rules = Button.builder()
-                .name(this.difficulty.getName().prepend(this.difficulty.color()))
+                .name(this.difficulty.name().prepend(this.difficulty.color()))
                 .blankLoreLine()
-                .loreLines(TextHelper.START + data.getRuleString())
+                .loreLines(TextHelper.START + data.ruleString())
                 .item(Config.settings().rulesButtonItem().newStack())
                 .index((this.options(player).rows() * 9) - 6)
                 .sync()
-                .onClick(click -> AtlantisUI.open(player, new LeadersUI(this.parent, this.gym, Config.settings().getNextGymDifficulty(this.difficulty))));
+                .onClick(click -> AtlantisUI.open(player, new LeadersUI(this.parent, this.gym, Config.settings().nextGymDifficulty(this.difficulty))));
         if (this.gym.allowedDifficultyIDs().size() != 1 && Config.settings().difficulties().size() != 1) {
             rules.blankLoreLine().loreLines(TextHelper.START + Config.format("difficultyCycle"));
         }
 
         buttons.collect(rules.build());
 
-        if (data.getParent().hasWarp()) {
+        if (data.parent().hasWarp()) {
             if (!data.isMeetRequirementsToWarp() || data.hasRequirements(gp)) {
                 buttons.collect(Button.builder()
                         .name(Config.format("warpGym").prepend("<light_purple>"))
@@ -245,7 +245,7 @@ public class LeadersUI implements Page {
                         .build()
                 );
             } else {
-                if (data.getParent().spectatorPositions().isEmpty()) {
+                if (data.parent().spectatorPositions().isEmpty()) {
                     buttons.collect(Button.builder()
                             .name(Config.format("warpGym").prepend("<red>"))
                             .loreLines(TextHelper.START + Config.format("warpGymBadges"))
@@ -260,7 +260,7 @@ public class LeadersUI implements Page {
                 }
             }
         } else {
-            if (data.getParent().spectatorPositions().isEmpty()) {
+            if (data.parent().spectatorPositions().isEmpty()) {
                 buttons.collect(Button.builder()
                         .name(Config.format("warpGym").prepend("<red>"))
                         .loreLines(TextHelper.START + Config.format("warpGymCant"))
@@ -296,14 +296,14 @@ public class LeadersUI implements Page {
 
     private void joinQueue(PlayerReference player) {
         var gp = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
-        var data = this.gym.getData(this.difficulty);
+        var data = this.gym.data(this.difficulty);
         var minLevelReq = this.meetsMinLevel(player, data);
         if (minLevelReq && !gp.hasBadge(data, false) && data.isOnCooldown(player.uuid()) <= 0 && data.hasRequirements(gp) &&
-                    (data.getFee(gp) <= 0 || EconomyHelper.canProbablyAfford(player.entityDirect(), data.getFee(gp)))) {
-            if ((data.isALeaderOnline(gp) || data.getParent().hasNPCLeaders()) && !data.getParent().hasPermanentNPCs()) {
+                    (data.fee(gp) <= 0 || EconomyHelper.canProbablyAfford(player.entityDirect(), data.fee(gp)))) {
+            if ((data.isALeaderOnline(gp) || data.parent().hasNPCLeaders()) && !data.parent().hasPermanentNPCs()) {
                 var response = AquaGyms.QUEUE.addToQueue(player, data);
                 if (response.isEmpty()) {
-                    MessageUtils.send(Config.neutral("joinedQueue2", this.gym.getQualifiedName()), player);
+                    MessageUtils.send(Config.neutral("joinedQueue2", this.gym.qualifiedName()), player);
                 } else {
                     MessageUtils.send(Config.negative("joinedQueueError2", response), player);
                 }
@@ -315,17 +315,17 @@ public class LeadersUI implements Page {
 
     private void warp(PlayerReference player) {
         var gp = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
-        var data = this.gym.getData(this.difficulty);
-        if (data.getParent().hasWarp()) {
+        var data = this.gym.data(this.difficulty);
+        if (data.parent().hasWarp()) {
             if (!data.isMeetRequirementsToWarp() || data.hasRequirements(gp)) {
-                this.warpTo = data.getParent();
+                this.warpTo = data.parent();
                 AtlantisUI.open(player, null);
-            } else if (!data.getParent().spectatorPositions().isEmpty()) {
-                this.spectate = data.getParent();
+            } else if (!data.parent().spectatorPositions().isEmpty()) {
+                this.spectate = data.parent();
                 AtlantisUI.open(player, null);
             }
-        } else if (!data.getParent().spectatorPositions().isEmpty()) {
-            this.spectate = data.getParent();
+        } else if (!data.parent().spectatorPositions().isEmpty()) {
+            this.spectate = data.parent();
             AtlantisUI.open(player, null);
         }
     }
@@ -338,7 +338,7 @@ public class LeadersUI implements Page {
             } else if (this.spectate != null) {
                 var position = RandomUtils.element(this.spectate.spectatorPositions());
                 entity.level().playSound(null, entity.blockPosition(), SoundEvents.PORTAL_TRAVEL, SoundSource.MASTER, 1F, 1F);
-                MessageUtils.send(Config.neutral("onSpectate", this.spectate.getQualifiedName()), player);
+                MessageUtils.send(Config.neutral("onSpectate", this.spectate.qualifiedName()), player);
                 PlayerHelper.teleport(entity, this.spectate.dimension().getOrOverworld(), position);
                 entity.level().playSound(null, entity.blockPosition(), SoundEvents.PORTAL_TRAVEL, SoundSource.MASTER, 1F, 1F);
             }

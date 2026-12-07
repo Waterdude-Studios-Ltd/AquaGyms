@@ -42,7 +42,7 @@ public class CategoriesUI implements Page {
                 if ((this.mode == Mode.GYM && category.isGym()) || (this.mode == Mode.E4 && category.isE4())) {
                     var slot = category.displayIndex();
                     buttons.collect(Button.builder()
-                            .name(category.getName())
+                            .name(category.name())
                             .item(category.generateDisplayItem())
                             .index(category.displayIndex())
                             .sync()

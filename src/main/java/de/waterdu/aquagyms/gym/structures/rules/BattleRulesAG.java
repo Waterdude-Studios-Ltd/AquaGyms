@@ -218,7 +218,7 @@ public class BattleRulesAG implements Cloneable {
         return false;
     }
 
-    public BattleSettings getBattleSettings(GymData data, boolean cloneTeams) {
+    public BattleSettings battleSettings(GymData data, boolean cloneTeams) {
         var settings = Config.settings();
         return BattleSettings.builder()
                 .raiseToCap(data.isRaiseToLevelCap())
@@ -247,7 +247,7 @@ public class BattleRulesAG implements Cloneable {
         return builder.toString();
     }
 
-    public String getLore() {
+    public String lore() {
         var r = "<reset><gray>";
         var w = "<white>";
         var allowances = new StringBuilder();

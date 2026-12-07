@@ -70,12 +70,12 @@ public class LangUI implements Page {
             }
             var field = fields[index];
             var slot = i;
-            buttons.collect(this.getStringButton(field.getName(), (String) ReflectionUtils.read(field, messages), i).sync().onClick(click -> this.editField(player, size, slot)));
+            buttons.collect(this.stringButton(field.getName(), (String) ReflectionUtils.read(field, messages), i).sync().onClick(click -> this.editField(player, size, slot)));
             index++;
         }
     }
 
-    private Button.Builder getStringButton(String name, String value, int index) {
+    private Button.Builder stringButton(String name, String value, int index) {
         return Button.builder()
                 .name("<green>" + name)
                 .loreLines("<gray>Unformatted: <white>" + value)

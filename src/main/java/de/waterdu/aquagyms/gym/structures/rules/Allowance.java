@@ -49,13 +49,13 @@ public class Allowance implements Cloneable {
                 }
             }
         }
-        return seen > this.count ? Config.format("allowanceViolation", this.count, this.getList()).get() : "";
+        return seen > this.count ? Config.format("allowanceViolation", this.count, this.list()).get() : "";
     }
 
-    public String getList() {
+    public String list() {
         var builder = new StringBuilder();
         for (var species : this.species) {
-            if (species.getPokemonSpecies().isPresent()) {
+            if (species.pokemonSpecies().isPresent()) {
                 if (builder.length() != 0) {
                     builder.append(", ");
                 }

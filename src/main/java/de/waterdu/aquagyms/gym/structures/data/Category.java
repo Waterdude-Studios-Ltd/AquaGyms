@@ -32,19 +32,19 @@ public class Category implements ItemFields {
         this.e4 = true;
     }
 
-    public Text getName() {
+    public Text name() {
         return this.name.immutable().prepend(this.color);
     }
 
-    public Text getNameNoFormatting() {
+    public Text nameNoFormatting() {
         return this.name.immutable();
     }
 
     public ItemStack generateDisplayItem() {
-        var item = this.getItemField(0);
+        var item = this.itemField(0);
         if (item != null) {
             var stack = new ItemStack(item);
-            ItemUtils.setDisplayName(stack, this.getName());
+            ItemUtils.setDisplayName(stack, this.name());
             return stack;
         }
         TridentLogger.error("Invalid categoryID item {}", this.displayItem);
@@ -52,12 +52,12 @@ public class Category implements ItemFields {
     }
 
     @Override
-    public int getItemFieldCount() {
+    public int itemFieldCount() {
         return 1;
     }
 
     @Override
-    public Item getItemField(int ordinal) {
+    public Item itemField(int ordinal) {
         return this.displayItem.stack().getItem();
     }
 

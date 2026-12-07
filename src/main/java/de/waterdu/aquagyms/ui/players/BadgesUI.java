@@ -42,7 +42,7 @@ public class BadgesUI implements Page {
 
         var rows = this.options(player).rows();
         var size = 9 * (rows - 1);
-        var count = gp.getBadges().size();
+        var count = gp.badges().size();
         var maxPage = (count - 1) / size;
         if (this.page > maxPage) {
             this.page = 0;
@@ -56,7 +56,7 @@ public class BadgesUI implements Page {
             if (index >= count) {
                 break;
             }
-            buttons.collect(gp.getBadge(index).getBadgeButton(i));
+            buttons.collect(gp.badge(index).badgeButton(i));
             index++;
         }
 

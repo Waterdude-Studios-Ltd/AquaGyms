@@ -49,13 +49,13 @@ public class TeamManagerUI implements Page {
         this.data = data;
         this.page = page;
         this.team = new UPokemon<?>[6];
-        var marked = PlayerHelper.getMarkedTeam(player, data, true);
+        var marked = PlayerHelper.markedTeam(player, data, true);
         for (var i = 0; i < Math.min(marked.size(), this.team.length); i++) {
             this.team[i] = marked.get(i);
         }
-        var parent = this.data.getParent();
+        var parent = this.data.parent();
         var canEdit = !(parent instanceof GymDataChampion && Config.settings().isChampionsMustUseTeamFromE4());
-        this.virtual = this.data.getParent().hasVirtualPokemon() || !canEdit;
+        this.virtual = this.data.parent().hasVirtualPokemon() || !canEdit;
     }
 
     public TeamManagerUI(GymData data, int page, UPokemon<?>[] team, boolean virtual) {
@@ -76,7 +76,7 @@ public class TeamManagerUI implements Page {
 
     @Override
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
-        var parent = this.data.getParent();
+        var parent = this.data.parent();
         var canEdit = !(parent instanceof GymDataChampion && Config.settings().isChampionsMustUseTeamFromE4());
         var playerData = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
 
@@ -156,7 +156,7 @@ public class TeamManagerUI implements Page {
                 if (validTeam) {
                     buttons.collect(Button.builder()
                             .name(Config.format("saveTeam").prepend("<green>"))
-                            .loreLines(TextHelper.START + Config.format("saveTeamOK", this.data.getVenueName()))
+                            .loreLines(TextHelper.START + Config.format("saveTeamOK", this.data.venueName()))
                             .item(Blocks.EMERALD_BLOCK)
                             .index(52)
                             .sync()
@@ -179,13 +179,13 @@ public class TeamManagerUI implements Page {
 
         EliteFour e4 = null;
         if (parent instanceof GymDataE4) {
-            e4 = ((GymDataE4) parent).getParent();
+            e4 = ((GymDataE4) parent).parent();
         } if (parent instanceof GymDataChampion) {
-            e4 = ((GymDataChampion) parent).getParent();
+            e4 = ((GymDataChampion) parent).parent();
         }
         buttons.collect(Button.builder()
-                .name(this.data.getVenueName())
-                .loreLines(TextHelper.START + Config.format("typing") + (e4 == null ? ((Gym) parent).getTypeString() : e4.getTypeString()))
+                .name(this.data.venueName())
+                .loreLines(TextHelper.START + Config.format("typing") + (e4 == null ? ((Gym) parent).typeString() : e4.typeString()))
                 .item(this.data.generateBadge())
                 .index(46)
                 .build()
@@ -251,15 +251,15 @@ public class TeamManagerUI implements Page {
     }
 
     private boolean checkTyping(UPokemon<?> pokemon) {
-        var parent = this.data.getParent();
+        var parent = this.data.parent();
         for (var elementalType : pokemon.types()) {
-            var type = TypeHelper.getElementForType(elementalType);
+            var type = TypeHelper.elementForType(elementalType);
             if (parent instanceof Gym gym) {
                 if (gym.types().contains(type) || gym.types().isEmpty() || !this.data.isEnforceTyping()) {
                     return true;
                 }
             } else if (parent instanceof GymDataE4 gde4) {
-                var e4Types = gde4.getParent().types().get(gde4.ordinal());
+                var e4Types = gde4.parent().types().get(gde4.ordinal());
                 if (e4Types.contains(type) || e4Types.isEmpty() || !this.data.isEnforceTyping()) {
                     return true;
                 }
@@ -274,11 +274,11 @@ public class TeamManagerUI implements Page {
         if (this.virtual) {
             return this.data.team().isLocked() || this.data.isCopyBaseTeam();
         }
-        return this.data.getLeaderPlayerObject(leader).getTeam().isLocked();
+        return this.data.leaderPlayerObject(leader).team().isLocked();
     }
 
     private boolean canEdit(Player playerData) {
-        var parent = this.data.getParent();
+        var parent = this.data.parent();
         return !(parent instanceof GymDataChampion && Config.settings().isChampionsMustUseTeamFromE4()) && !this.isLocked(playerData);
     }
 

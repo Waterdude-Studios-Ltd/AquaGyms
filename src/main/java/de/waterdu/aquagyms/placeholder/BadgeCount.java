@@ -15,7 +15,7 @@ public class BadgeCount extends AquaGymsExtension {
 
     @Override
     public String parse(ServerPlayer player, String placeholder, Player p) {
-        return String.valueOf(p.getBadges().size());
+        return String.valueOf(p.badges().size());
     }
 
     @Override

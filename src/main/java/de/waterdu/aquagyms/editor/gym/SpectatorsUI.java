@@ -67,7 +67,7 @@ public class SpectatorsUI implements Page {
 
         var pos = (ArrayList<LocalPosition>)ReflectionUtils.read(this.field, o);
 
-        buttons.collect(this.getLocationButton(this.name, pos, 14));
+        buttons.collect(this.locationButton(this.name, pos, 14));
 
         buttons.collect(Button.builder()
                 .name("<green>Add")
@@ -82,7 +82,7 @@ public class SpectatorsUI implements Page {
         buttons.collect(Buttons.saveAndGoBack(16).sync().onClick(click -> this.goBackAndSave(player)));
     }
 
-    private Button getLocationButton(String name, ArrayList<LocalPosition> value, int index) {
+    private Button locationButton(String name, ArrayList<LocalPosition> value, int index) {
         return Button.builder()
                 .name("<dark_aqua>" + name)
                 .loreLines("<gray>" + (value == null ? "None" : value.size() + " position" + (value.size() == 1 ? "" : "s")))

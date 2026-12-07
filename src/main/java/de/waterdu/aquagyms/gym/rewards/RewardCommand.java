@@ -40,14 +40,14 @@ public class RewardCommand {
         return this.repeat != null;
     }
 
-    public boolean getRepeat() {
+    public boolean repeat() {
         if (this.repeat == null) {
             this.repeat = false;
         }
         return this.repeat;
     }
 
-    public Button.Builder getButton(int index) {
+    public Button.Builder button(int index) {
         return Button.builder()
                 .name("<aqua>" + this.command)
                 .loreLines("<gray>Message: <white>" + this.message)

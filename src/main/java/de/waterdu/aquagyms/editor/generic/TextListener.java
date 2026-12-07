@@ -137,7 +137,7 @@ public class TextListener {
         public void apply(PlayerReference player, String text) {
             if (this.leader) {
                 var data = (GymData) this.instance;
-                var p = PlayerHelper.getPlayer(text).getNow(null);
+                var p = PlayerHelper.player(text).getNow(null);
                 if (p != null) {
                     data.addLeader(p);
                 }

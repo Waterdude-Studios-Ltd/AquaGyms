@@ -77,7 +77,7 @@ public class GymsUI implements GatedPage {
             }
             var gym = this.gyms.get(index);
             var slot = i;
-            buttons.collect(gym.getButton(slot).sync().onClick(click -> this.openGym(player, slot)));
+            buttons.collect(gym.button(slot).sync().onClick(click -> this.openGym(player, slot)));
             index++;
         }
 

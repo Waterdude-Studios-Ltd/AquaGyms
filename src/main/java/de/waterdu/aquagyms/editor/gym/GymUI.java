@@ -57,7 +57,7 @@ public class GymUI implements GatedPage {
                 .sync()
                 .onClick(click -> AquaGyms.TEXT_LISTENER.put(player, this.gym, this.field("name"), this))
         );
-        buttons.collect(fields.text("Scoreboard Name", this.gym.getScoreboardName(), 1)
+        buttons.collect(fields.text("Scoreboard Name", this.gym.scoreboardName(), 1)
                 .sync()
                 .onClick(click -> AquaGyms.TEXT_LISTENER.put(player, this.gym, this.field("scoreboardName"), this))
         );
@@ -65,11 +65,11 @@ public class GymUI implements GatedPage {
                 .sync()
                 .onClick(click -> AtlantisUI.open(player, new ColorFieldUI("Gym Colour", this, this.gym, this.field("colour"))))
         );
-        buttons.collect(fields.submenu("Gym Typings", this.gym.getTypeString(), 3)
+        buttons.collect(fields.submenu("Gym Typings", this.gym.typeString(), 3)
                 .sync()
                 .onClick(click -> AtlantisUI.open(player, new TypingsUI("Gym Typings", this, this.gym)))
         );
-        buttons.collect(fields.category("Gym Category", this.gym.getCategoryObject(), 4).sync().onClick(click -> this.cycleCategory(player)));
+        buttons.collect(fields.category("Gym Category", this.gym.categoryObject(), 4).sync().onClick(click -> this.cycleCategory(player)));
         buttons.collect(fields.number("Gym Weight", this.gym.weight(), 5)
                 .sync()
                 .onClick(click -> AtlantisUI.open(player, new NumericalFieldUI("Gym Weight", this, this.gym, this.field("weight"), 1, 2, 3)))
@@ -94,7 +94,7 @@ public class GymUI implements GatedPage {
                 .sync()
                 .onClick(click -> AtlantisUI.open(player, new SpectatorsUI("Spectator Positions", this, this.gym, this.field("spectatorPositions"))))
         );
-        buttons.collect(fields.submenu("Allowed Difficulties", this.getAllowedDifficulties(), 11)
+        buttons.collect(fields.submenu("Allowed Difficulties", this.allowedDifficulties(), 11)
                 .sync()
                 .onClick(click -> AtlantisUI.open(player, new DifficultiesUI("Allowed Difficulties", this, this.gym)))
         );
@@ -122,7 +122,7 @@ public class GymUI implements GatedPage {
     private void cycleCategory(PlayerReference player) {
         var config = Config.settings();
         var categories = config.categories;
-        var currentIndex = categories.indexOf(this.gym.getCategoryObject());
+        var currentIndex = categories.indexOf(this.gym.categoryObject());
         var nextIndex = currentIndex == -1 || currentIndex == categories.size() - 1 ? 0 : currentIndex + 1;
         this.gym.setCategoryID(categories.get(nextIndex).uuid());
         AtlantisUI.open(player, new GymUI(this));
@@ -148,7 +148,7 @@ public class GymUI implements GatedPage {
             return;
         }
 
-        AquaGyms.CONFIG.remove(Gym.class, this.gym.getUUID());
+        AquaGyms.CONFIG.remove(Gym.class, this.gym.uuid());
         AquaGyms.CONFIG.save(Gym.class);
         AtlantisUI.open(player, new GymsUI(this.parent.page));
     }
@@ -164,7 +164,7 @@ public class GymUI implements GatedPage {
         AtlantisUI.open(player, new GymsUI());
     }
 
-    private String getAllowedDifficulties() {
+    private String allowedDifficulties() {
         if (this.gym.allowedDifficultyIDs().isEmpty()) {
             return "All";
         }
@@ -172,7 +172,7 @@ public class GymUI implements GatedPage {
         var config = Config.settings();
         var builder = new StringBuilder();
         for (var uuid : this.gym.allowedDifficultyIDs()) {
-            var difficulty = config.getGymDifficulty(uuid);
+            var difficulty = config.gymDifficulty(uuid);
             if (difficulty == null) {
                 broken = true;
                 break;
@@ -180,7 +180,7 @@ public class GymUI implements GatedPage {
             if (builder.length() != 0) {
                 builder.append("<gray>").append(", ");
             }
-            builder.append(difficulty.getFormattedName());
+            builder.append(difficulty.formattedName());
         }
         if (broken) {
             this.gym.allowedDifficultyIDs().clear();

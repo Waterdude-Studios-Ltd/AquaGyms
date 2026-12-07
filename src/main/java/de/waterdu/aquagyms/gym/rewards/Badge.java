@@ -21,7 +21,7 @@ public class Badge {
     }
 
     public Badge(GymData data, String leaderName, String teamUsed) {
-        this.gymID = data.getID();
+        this.gymID = data.id();
         this.gymData = data;
         this.leaderName = Text.of(leaderName);
         this.obtainedAt = System.currentTimeMillis();
@@ -30,7 +30,7 @@ public class Badge {
     }
 
     public Badge(GymData data, String leaderName, String[] teamUsed, long obtainedAt) {
-        this.gymID = data.getID();
+        this.gymID = data.id();
         this.gymData = data;
         this.leaderName = Text.of(leaderName);
         this.obtainedAt = obtainedAt;
@@ -57,7 +57,7 @@ public class Badge {
             if (this.serializedBadge != null && this.gymData == null) {
                 var strs = this.serializedBadge.split("\n");
                 this.gymID = strs[0];
-                this.gymData = Gyms.getData(this.gymID);
+                this.gymData = Gyms.data(this.gymID);
                 this.leaderName = Text.of(strs.length > 1 ? strs[1] : "?");
                 this.obtainedAt = strs.length > 2 ? Long.parseLong(strs[2]) : System.currentTimeMillis();
                 this.obtainedAtStr = TimeHelper.epochTimeToString(this.obtainedAt);
@@ -69,10 +69,10 @@ public class Badge {
         return this.gymData != null;
     }
 
-    public Button getBadgeButton(int index) {
+    public Button badgeButton(int index) {
         return Button.builder()
-                .name(this.gymData().getBadgeName())
-                .loreLines(this.gymData().getItemLore(this))
+                .name(this.gymData().badgeName())
+                .loreLines(this.gymData().itemLore(this))
                 .item(this.gymData().generateBadge())
                 .index(index)
                 .build();
@@ -89,7 +89,7 @@ public class Badge {
             return this.gymID.equals(string);
         } else if (obj instanceof GymData) {
             var data = (GymData) obj;
-            return this.gymID.equals(data.getID());
+            return this.gymID.equals(data.id());
         }
         return false;
     }

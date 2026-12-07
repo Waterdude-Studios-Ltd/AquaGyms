@@ -50,7 +50,7 @@ public class GymDataUI implements GatedPage {
         this.data = copy.data;
     }
 
-    public GymData getData() {
+    public GymData data() {
         return this.data;
     }
 
@@ -72,18 +72,18 @@ public class GymDataUI implements GatedPage {
         buttons.collect(fields.number("Team Size", this.data.teamSize(), i++).sync().onClick(click -> AtlantisUI.open(player, new NumericalFieldUI("Team Size", this, this.data, this.field("teamSize"), 1, 2, 3))));
         buttons.collect(fields.toggle("Raise to Level Cap", this.data.isRaiseToLevelCap(), i++).sync().onClick(click -> this.changeAndReopen(player, () -> this.data.raiseToLevelCap = !this.data.raiseToLevelCap)));
         buttons.collect(fields.toggle("Raise to Level Cap (Leaders Only)", this.data.isRaiseToLevelCapLeadersOnly(), i++).sync().onClick(click -> this.changeAndReopen(player, () -> this.data.raiseToLevelCapLeadersOnly = !this.data.raiseToLevelCapLeadersOnly)));
-        buttons.collect(this.supported(PokemonFeature.TEAM_PREVIEW) ? fields.toggle("Preview Teams", this.data.isPreviewTeams(), i++).sync().onClick(click -> this.changeAndReopen(player, () -> this.data.previewTeams = !this.data.previewTeams)) : this.getUnsupportedButton("Preview Teams", i++));
-        buttons.collect(this.supported(PokemonFeature.BATTLE_AI) ? fields.submenu("Battle AI", GymDataUI.orDefault(this.data.ai()), i++).sync().onClick(click -> this.changeAndReopen(player, () -> this.data.ai = GymDataUI.next(Mods.pokemon().trainerAIs(), this.data.ai, false))) : this.getUnsupportedButton("Battle AI", i++));
-        buttons.collect(this.getTeamButton(player, "Base Team", this.data.team(), i++).sync().onClick(click -> AtlantisUI.open(player, new TeamFieldUI("Base Team", this, this.data.team, false))));
+        buttons.collect(this.supported(PokemonFeature.TEAM_PREVIEW) ? fields.toggle("Preview Teams", this.data.isPreviewTeams(), i++).sync().onClick(click -> this.changeAndReopen(player, () -> this.data.previewTeams = !this.data.previewTeams)) : this.unsupportedButton("Preview Teams", i++));
+        buttons.collect(this.supported(PokemonFeature.BATTLE_AI) ? fields.submenu("Battle AI", GymDataUI.orDefault(this.data.ai()), i++).sync().onClick(click -> this.changeAndReopen(player, () -> this.data.ai = GymDataUI.next(Mods.pokemon().trainerAIs(), this.data.ai, false))) : this.unsupportedButton("Battle AI", i++));
+        buttons.collect(this.teamButton(player, "Base Team", this.data.team(), i++).sync().onClick(click -> AtlantisUI.open(player, new TeamFieldUI("Base Team", this, this.data.team, false))));
         buttons.collect(fields.toggle("Leaders Copy Base Team", this.data.isCopyBaseTeam(), i++).sync().onClick(click -> this.changeAndReopen(player, () -> this.data.copyBaseTeam = !this.data.copyBaseTeam)));
         buttons.collect(fields.toggle("NPCs Use Player Teams", this.data.isUsePlayerTeams(), i++).sync().onClick(click -> this.changeAndReopen(player, () -> this.data.usePlayerTeams = !this.data.usePlayerTeams)));
-        buttons.collect(this.supported(PokemonFeature.BOSS_TIERS) ? fields.submenu("Boss Mode", GymDataUI.orDefault(this.data.bossMode()), i++).sync().onClick(click -> this.changeAndReopen(player, () -> this.data.bossMode = GymDataUI.next(Mods.pokemon().bossTiers(), this.data.bossMode, true))) : this.getUnsupportedButton("Boss Mode", i++));
-        buttons.collect(this.getRulesButton(player, "Vs Player Battle Rules", this.data.battleRulesPlayer(), i++).sync().onClick(click -> AtlantisUI.open(player, new RulesFieldUI("Vs Player Battle Rules", this, this.data.battleRulesPlayer, false))));
-        buttons.collect(this.getRulesButton(player, "Vs NPC Battle Rules", this.data.battleRulesNPC(), i++).sync().onClick(click -> AtlantisUI.open(player, new RulesFieldUI("Vs NPC Battle Rules", this, this.data.battleRulesNPC, true))));
+        buttons.collect(this.supported(PokemonFeature.BOSS_TIERS) ? fields.submenu("Boss Mode", GymDataUI.orDefault(this.data.bossMode()), i++).sync().onClick(click -> this.changeAndReopen(player, () -> this.data.bossMode = GymDataUI.next(Mods.pokemon().bossTiers(), this.data.bossMode, true))) : this.unsupportedButton("Boss Mode", i++));
+        buttons.collect(this.rulesButton(player, "Vs Player Battle Rules", this.data.battleRulesPlayer(), i++).sync().onClick(click -> AtlantisUI.open(player, new RulesFieldUI("Vs Player Battle Rules", this, this.data.battleRulesPlayer, false))));
+        buttons.collect(this.rulesButton(player, "Vs NPC Battle Rules", this.data.battleRulesNPC(), i++).sync().onClick(click -> AtlantisUI.open(player, new RulesFieldUI("Vs NPC Battle Rules", this, this.data.battleRulesNPC, true))));
         buttons.collect(fields.toggle("Enforce Typing", this.data.isEnforceTyping(), i++).sync().onClick(click -> this.changeAndReopen(player, () -> this.data.enforceTyping = !this.data.enforceTyping)));
         buttons.collect(fields.number("Battle Cooldown (ms)", this.data.cooldown(), i++).sync().onClick(click -> AtlantisUI.open(player, new NumericalFieldUI("Battle Cooldown", this, this.data, this.field("cooldown"), 1000, 60000, 300000))));
         buttons.collect(fields.item("Badge Item", this.data.badge(), i++).sync().onClick(click -> AtlantisUI.open(player, new ItemFieldUI("Badge Item", this, this.data, this.field("badge")))));
-        buttons.collect(fields.text("Badge Name", this.data.getBadgeName(), i++).sync().onClick(click -> AquaGyms.TEXT_LISTENER.put(player, this.data, this.field("badgeName"), this)));
+        buttons.collect(fields.text("Badge Name", this.data.badgeName(), i++).sync().onClick(click -> AquaGyms.TEXT_LISTENER.put(player, this.data, this.field("badgeName"), this)));
         buttons.collect(fields.number("Display Index", this.data.displayIndex(), i++).sync().onClick(click -> AtlantisUI.open(player, new NumericalFieldUI("Display Index", this, this.data, this.field("displayIndex"), 1, 2, 3))));
         buttons.collect(fields.submenu("Badge Requirements", i++).sync().onClick(click -> AtlantisUI.open(player, new BadgeRequirementUI("Badge Requirements", this, this.data))));
         buttons.collect(fields.submenu("Vs Player Start Commands", i++).sync().onClick(click -> AtlantisUI.open(player, new RewardsUI(this, this.data.startCommandsPlayer))));
@@ -92,17 +92,17 @@ public class GymDataUI implements GatedPage {
         buttons.collect(fields.submenu("Vs NPC Victory Commands", i++).sync().onClick(click -> AtlantisUI.open(player, new RewardsUI(this, this.data.playerWinCommandsNPC))));
         buttons.collect(fields.submenu("Vs Player Defeat Commands", i++).sync().onClick(click -> AtlantisUI.open(player, new RewardsUI(this, this.data.playerLoseCommandsPlayer))));
         buttons.collect(fields.submenu("Vs NPC Defeat Commands", i++).sync().onClick(click -> AtlantisUI.open(player, new RewardsUI(this, this.data.playerLoseCommandsNPC))));
-        buttons.collect(this.getLeadersButton(player, "Player Leaders", this.data.leaders.size(), i++).sync().onClick(click -> AtlantisUI.open(player, new LeadersUI(this, this.data))));
+        buttons.collect(this.leadersButton(player, "Player Leaders", this.data.leaders.size(), i++).sync().onClick(click -> AtlantisUI.open(player, new LeadersUI(this, this.data))));
         buttons.collect(fields.toggle("Teleport Back After Battle", this.data.isTeleportBack(), i++).sync().onClick(click -> this.changeAndReopen(player, () -> this.data.teleportBack = !this.data.teleportBack)));
         buttons.collect(fields.toggle("Meet Badge Requirements to Warp", this.data.isMeetRequirementsToWarp(), i++).sync().onClick(click -> this.changeAndReopen(player, () -> this.data.meetRequirementsToWarp = !this.data.meetRequirementsToWarp)));
-        buttons.collect(fields.text("NPC Name", this.data.getNPCName(), i++).sync().onClick(click -> AquaGyms.TEXT_LISTENER.put(player, this.data, this.field("npcName"), this)));
+        buttons.collect(fields.text("NPC Name", this.data.npcName(), i++).sync().onClick(click -> AquaGyms.TEXT_LISTENER.put(player, this.data, this.field("npcName"), this)));
         buttons.collect(fields.text("NPC Greeting", this.data.greeting(), i++).sync().onClick(click -> AquaGyms.TEXT_LISTENER.put(player, this.data, this.field("greeting"), this)));
         buttons.collect(fields.text("NPC Victory", this.data.winMessage(), i++).sync().onClick(click -> AquaGyms.TEXT_LISTENER.put(player, this.data, this.field("winMessage"), this)));
         buttons.collect(fields.text("NPC Defeat", this.data.loseMessage(), i++).sync().onClick(click -> AquaGyms.TEXT_LISTENER.put(player, this.data, this.field("loseMessage"), this)));
         buttons.collect(fields.text("NPC Skin (Player Name)", this.data.skin(), i++).sync().onClick(click -> AquaGyms.TEXT_LISTENER.put(player, this.data, this.field("skin"), this)));
-        buttons.collect(this.getUnsupportedButton("NPC Texture Index", i++));
-        buttons.collect(fields.text("Rules Lore", this.data.getRuleString(), i++).sync().onClick(click -> AquaGyms.TEXT_LISTENER.put(player, this.data, this.field("ruleString"), this)));
-        buttons.collect(this.getUnsupportedButton("Quest Requirements", i++));
+        buttons.collect(this.unsupportedButton("NPC Texture Index", i++));
+        buttons.collect(fields.text("Rules Lore", this.data.ruleString(), i++).sync().onClick(click -> AquaGyms.TEXT_LISTENER.put(player, this.data, this.field("ruleString"), this)));
+        buttons.collect(this.unsupportedButton("Quest Requirements", i++));
         buttons.collect(fields.submenu("Vs Player On Challenge Commands", i++).sync().onClick(click -> AtlantisUI.open(player, new RewardsUI(this, this.data.challengeCommandsPlayer))));
         buttons.collect(fields.submenu("Vs NPC On Challenge Commands", i++).sync().onClick(click -> AtlantisUI.open(player, new RewardsUI(this, this.data.challengeCommandsNPC))));
         buttons.collect(fields.number("Battle Fee", this.data.fee(), i++).sync().onClick(click -> AtlantisUI.open(player, new NumericalFieldUI("Battle Fee", this, this.data, this.field("fee"), 1, 10, 100))));
@@ -112,10 +112,10 @@ public class GymDataUI implements GatedPage {
         buttons.collect(fields.number("Minimum Level Requirement", this.data.minLevel, i++).sync().onClick(click -> AtlantisUI.open(player, new NumericalFieldUI("Minimum Level Requirement", this, this.data, this.field("minLevel"), 1, 5, 10))));
         buttons.collect(fields.toggle("Can Rebattle After Winning", this.data.allowRebattle, i++).sync().onClick(click -> this.changeAndReopen(player, () -> this.data.allowRebattle = !this.data.allowRebattle)));
         buttons.collect(fields.toggle("Give Fee to Leader", this.data.giveFeeToLeader, i++).sync().onClick(click -> this.changeAndReopen(player, () -> this.data.giveFeeToLeader = !this.data.giveFeeToLeader)));
-        buttons.collect(this.supported(PokemonFeature.BATTLE_GIMMICKS) ? fields.submenu("Battle Gimmick Mode", GymDataUI.orDefault(this.data.battleGimmick), i++).sync().onClick(click -> this.changeAndReopen(player, () -> this.data.battleGimmick = GymDataUI.next(Mods.pokemon().battleGimmicks(), this.data.battleGimmick, true))) : this.getUnsupportedButton("Battle Gimmick Mode", i++));
+        buttons.collect(this.supported(PokemonFeature.BATTLE_GIMMICKS) ? fields.submenu("Battle Gimmick Mode", GymDataUI.orDefault(this.data.battleGimmick), i++).sync().onClick(click -> this.changeAndReopen(player, () -> this.data.battleGimmick = GymDataUI.next(Mods.pokemon().battleGimmicks(), this.data.battleGimmick, true))) : this.unsupportedButton("Battle Gimmick Mode", i++));
         buttons.collect(fields.toggle("Maximize PP", this.data.maxPP, i++).sync().onClick(click -> this.changeAndReopen(player, () -> this.data.maxPP = !this.data.maxPP)));
 
-        buttons.collect(this.data.stats().getButton(66).sync().onClick(click -> this.resetStats(player, click)));
+        buttons.collect(this.data.stats().button(66).sync().onClick(click -> this.resetStats(player, click)));
         buttons.collect(Buttons.goBack(68).sync().onClick(click -> AtlantisUI.open(player, this.parent)));
     }
 
@@ -141,7 +141,7 @@ public class GymDataUI implements GatedPage {
         return Mods.pokemon().supports(feature);
     }
 
-    private Button.Builder getUnsupportedButton(String name, int index) {
+    private Button.Builder unsupportedButton(String name, int index) {
         return Button.builder()
                 .name("<dark_gray>" + name)
                 .loreLines("<gray>Not supported by this Pokémon mod")
@@ -169,7 +169,7 @@ public class GymDataUI implements GatedPage {
         return cycle.get((index + 1) % cycle.size());
     }
 
-    private Button.Builder getLeadersButton(PlayerReference player, String name, int value, int index) {
+    private Button.Builder leadersButton(PlayerReference player, String name, int value, int index) {
         if (!PermGates.hasPermission(player, this, index)) {
             return Buttons.noPermission(index);
         }
@@ -180,7 +180,7 @@ public class GymDataUI implements GatedPage {
                 .index(index);
     }
 
-    private Button.Builder getTeamButton(PlayerReference player, String name, Team value, int index) {
+    private Button.Builder teamButton(PlayerReference player, String name, Team value, int index) {
         if (!PermGates.hasPermission(player, this, index)) {
             return Buttons.noPermission(index);
         }
@@ -192,7 +192,7 @@ public class GymDataUI implements GatedPage {
                 .index(index);
     }
 
-    private Button.Builder getRulesButton(PlayerReference player, String name, BattleRulesAG value, int index) {
+    private Button.Builder rulesButton(PlayerReference player, String name, BattleRulesAG value, int index) {
         if (!PermGates.hasPermission(player, this, index)) {
             return Buttons.noPermission(index);
         }
@@ -202,7 +202,7 @@ public class GymDataUI implements GatedPage {
         }
         return Button.builder()
                 .name("<light_purple>" + name)
-                .loreLines("<gray>" + value.getLore())
+                .loreLines("<gray>" + value.lore())
                 .item(item)
                 .index(index);
     }

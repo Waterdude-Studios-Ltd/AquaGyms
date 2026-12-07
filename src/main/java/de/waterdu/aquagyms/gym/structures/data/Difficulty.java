@@ -22,11 +22,11 @@ public class Difficulty {
         this.color = color;
     }
 
-    public Text getName() {
+    public Text name() {
         return this.name.immutable();
     }
 
-    public UUID getUuid() {
+    public UUID uuid() {
         if (this.uuid == null) {
             this.uuid = UUID.randomUUID();
             AquaGyms.CONFIG.save(Settings.class);
@@ -34,12 +34,12 @@ public class Difficulty {
         return this.uuid;
     }
 
-    public int getOrdinal(boolean e4) {
+    public int ordinal(boolean e4) {
         var config = Config.settings();
         return e4 ? config.e4Difficulties().indexOf(this) : config.difficulties().indexOf(this);
     }
 
-    public Text getFormattedName() {
+    public Text formattedName() {
         return this.name.prepend(this.color);
     }
 

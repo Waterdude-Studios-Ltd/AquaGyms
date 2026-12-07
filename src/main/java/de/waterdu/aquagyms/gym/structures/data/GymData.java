@@ -107,7 +107,7 @@ public class GymData {
     public GymData() {}
 
     public GymData(Difficulty difficultyID, NPCGym parent) {
-        this.difficultyID = difficultyID.getUuid();
+        this.difficultyID = difficultyID.uuid();
         if (parent instanceof Gym) {
             this.gym = (Gym)parent;
         } else if (parent instanceof GymDataE4) {
@@ -119,7 +119,7 @@ public class GymData {
     }
 
     public GymData(Difficulty difficultyID) {
-        this.difficultyID = difficultyID.getUuid();
+        this.difficultyID = difficultyID.uuid();
         this.playerWinCommandsPlayer.add(new RewardCommand("give @p " + PokemonItems.namespace() + ":rare_candy 5", "You have won 5 Rare Candy!", "5x Rare Candy"));
     }
 
@@ -192,29 +192,29 @@ public class GymData {
         this.stats = new GymStats();
     }
 
-    public Text getRuleString() {
+    public Text ruleString() {
         return this.ruleString;
     }
 
-    public Text getBadgeNameFormatted() {
+    public Text badgeNameFormatted() {
         return this.badgeName;
     }
 
-    public Button.Builder getButton(int index) {
-        var difficulty = this.getDifficulty();
+    public Button.Builder button(int index) {
+        var difficulty = this.difficulty();
         var r = "<reset><gray>";
         return Button.builder()
-                .name(this.getVenueName())
-                .loreLines(r + "Difficulty: <white>" + difficulty.getFormattedName())
+                .name(this.venueName())
+                .loreLines(r + "Difficulty: <white>" + difficulty.formattedName())
                 .item(this.generateBadge())
                 .index(index);
     }
 
-    public Text getBadgeName() {
-        return this.getBadgeNameFormatted();
+    public Text badgeName() {
+        return this.badgeNameFormatted();
     }
 
-    public NPCGym getParent() {
+    public NPCGym parent() {
         if (this.gym != null) {
             return this.gym;
         }
@@ -227,7 +227,7 @@ public class GymData {
 
         for (var gym : AquaGyms.CONFIG.all(Gym.class)) {
             for (var gymData : gym.gymData()) {
-                if (this.getUUID().equals(gymData.getUUID())) {
+                if (this.uuid().equals(gymData.uuid())) {
                     this.gym = gym;
                     return this.gym;
                 }
@@ -235,13 +235,13 @@ public class GymData {
         }
         for (var eliteFour : AquaGyms.CONFIG.all(EliteFour.class)) {
             for (var e4Data : eliteFour.eliteFourData()) {
-                if (this.getUUID().equals(e4Data.data().getUUID())) {
+                if (this.uuid().equals(e4Data.data().uuid())) {
                     this.e4 = e4Data;
                     return this.e4;
                 }
             }
             for (var championData : eliteFour.championData()) {
-                if (this.getUUID().equals(championData.data().getUUID())) {
+                if (this.uuid().equals(championData.data().uuid())) {
                     this.champion = championData;
                     return this.champion;
                 }
@@ -249,14 +249,14 @@ public class GymData {
         }
 
         if (this.gym != null || this.e4 != null || this.champion != null) {
-            return this.getParent();
+            return this.parent();
         }
 
         return null;
     }
 
-    public EliteFour getEliteFourIfPresent() {
-        var parent = this.getParent();
+    public EliteFour eliteFourIfPresent() {
+        var parent = this.parent();
         if (parent instanceof GymDataE4) {
             return ((GymDataE4) parent).eliteFour();
         } else if (parent instanceof GymDataChampion) {
@@ -266,22 +266,22 @@ public class GymData {
         }
     }
 
-    public ConfigurableLevel getDimension() {
-        return this.getParent().dimension();
+    public ConfigurableLevel dimension() {
+        return this.parent().dimension();
     }
 
     public void addRequirement(GymData data) {
-        this.requirements.add(data.getID());
+        this.requirements.add(data.id());
     }
 
     public void removeRequirement(GymData data) {
-        this.requirements.removeIf(id -> id.equals(data.getID()));
+        this.requirements.removeIf(id -> id.equals(data.id()));
     }
 
     public boolean hasRequirements(Player gp) {
         for (var iterator = this.requirements.iterator(); iterator.hasNext();) {
             var requirement = iterator.next();
-            var rq = Gyms.getData(requirement);
+            var rq = Gyms.data(requirement);
             if (rq == null) {
                 iterator.remove();
                 continue;
@@ -296,7 +296,7 @@ public class GymData {
     public void setOnCooldown(Player player) {
         if (this.cooldown > 0) {
             this.lastFought.add(new LastFought(player));
-            this.getParent().save();
+            this.parent().save();
         }
     }
 
@@ -305,14 +305,14 @@ public class GymData {
             var lf = iterator.next();
             if (!lf.expired(this)) {
                 if (lf.player().equals(uuid)) {
-                    this.getParent().save();
+                    this.parent().save();
                     return (lf.time() + this.cooldown) - System.currentTimeMillis();
                 }
             } else {
                 iterator.remove();
             }
         }
-        this.getParent().save();
+        this.parent().save();
         return -1;
     }
 
@@ -320,11 +320,11 @@ public class GymData {
         this.lastFought.removeIf(lf -> lf.player().equals(uuid));
     }
 
-    public String getRequirementsLore(boolean start) {
-        return this.getRequirementsLore(start, false);
+    public String requirementsLore(boolean start) {
+        return this.requirementsLore(start, false);
     }
 
-    public String getRequirementsLore(boolean start, boolean trim) {
+    public String requirementsLore(boolean start, boolean trim) {
         var builder = new StringBuilder();
         if (!trim) {
             builder.append(start ? TextHelper.START : TextHelper.NEWLINE);
@@ -342,16 +342,16 @@ public class GymData {
             var first = true;
             for (var iterator = this.requirements.iterator(); iterator.hasNext();) {
                 var requirement = iterator.next();
-                var data = Gyms.getData(requirement);
+                var data = Gyms.data(requirement);
                 if (data != null) {
                     if (!trim || !first) {
                         builder.append(TextHelper.NEWLINE);
                     }
                     first = false;
-                    builder.append(TextHelper.NEWLINE).append(data.getBadgeName()).append(TextHelper.NEWLINE)
-                            .append(data.getParent().getFacilityName()).append(": ").append(data.getParent().getQualifiedName())
+                    builder.append(TextHelper.NEWLINE).append(data.badgeName()).append(TextHelper.NEWLINE)
+                            .append(data.parent().facilityName()).append(": ").append(data.parent().qualifiedName())
                             .append(TextHelper.NEWLINE).append(Config.format("difficulty"))
-                            .append(data.getDifficulty().getFormattedName());
+                            .append(data.difficulty().formattedName());
                 } else {
                     iterator.remove();
                 }
@@ -360,24 +360,24 @@ public class GymData {
         return builder.toString();
     }
 
-    public Difficulty getDifficulty() {
+    public Difficulty difficulty() {
         var config = Config.settings();
-        var parent = this.getParent();
+        var parent = this.parent();
         if (parent instanceof Gym) {
             for (var difficulty : config.difficulties()) {
                 if (this.difficultyID == null) {
-                    this.difficultyID = config.difficulties().get(this.difficulty).getUuid();
+                    this.difficultyID = config.difficulties().get(this.difficulty).uuid();
                 }
-                if (difficulty.getUuid().equals(this.difficultyID)) {
+                if (difficulty.uuid().equals(this.difficultyID)) {
                     return difficulty;
                 }
             }
         } else {
             for (var difficulty : config.e4Difficulties()) {
                 if (this.difficultyID == null) {
-                    this.difficultyID = config.e4Difficulties().get(this.difficulty).getUuid();
+                    this.difficultyID = config.e4Difficulties().get(this.difficulty).uuid();
                 }
-                if (difficulty.getUuid().equals(this.difficultyID)) {
+                if (difficulty.uuid().equals(this.difficultyID)) {
                     return difficulty;
                 }
             }
@@ -385,52 +385,52 @@ public class GymData {
         return null;
     }
 
-    public BattleRulesAG getRules(Player ignore) {
+    public BattleRulesAG rules(Player ignore) {
         return this.isALeaderOnline(ignore) ? this.battleRulesPlayer : this.battleRulesNPC;
     }
 
     public ItemStack generateBadge() {
-        return this.generateBadge(this.getParent());
+        return this.generateBadge(this.parent());
     }
 
     public ItemStack generateBadge(NPCGym gym) {
         var item = this.badge.stack().getItem();
         if (item != null) {
             var stack = new ItemStack(item);
-            ItemUtils.setDisplayName(stack, this.getBadgeNameFormatted());
-            ItemUtils.setDisplayLore(stack, this.getItemLore(gym).split("\n"));
+            ItemUtils.setDisplayName(stack, this.badgeNameFormatted());
+            ItemUtils.setDisplayLore(stack, this.itemLore(gym).split("\n"));
             return stack;
         }
         TridentLogger.error("Invalid badge {}", this.badge);
         return ItemStack.EMPTY;
     }
 
-    public Text getItemLore() {
-        return this.getItemLore(this.getParent());
+    public Text itemLore() {
+        return this.itemLore(this.parent());
     }
 
-    public Text getItemLore(Badge badge) {
-        return this.getItemLore(this.getParent(), badge);
+    public Text itemLore(Badge badge) {
+        return this.itemLore(this.parent(), badge);
     }
 
-    public Text getItemLore(NPCGym gym) {
-        var difficulty = this.getDifficulty();
+    public Text itemLore(NPCGym gym) {
+        var difficulty = this.difficulty();
         return Text.of(TextHelper.START)
-                .append(gym.getFacilityName())
+                .append(gym.facilityName())
                 .append(": ")
-                .append(gym.getQualifiedName())
+                .append(gym.qualifiedName())
                 .append(TextHelper.NEWLINE)
                 .append(Config.format("difficulty"))
-                .append(difficulty == null ? "Not Set" : this.getDifficulty().getFormattedName());
+                .append(difficulty == null ? "Not Set" : this.difficulty().formattedName());
     }
 
-    public Text getItemLore(NPCGym gym, Badge badge) {
+    public Text itemLore(NPCGym gym, Badge badge) {
         return Text.of(TextHelper.START)
-                .append(gym.getFacilityName())
+                .append(gym.facilityName())
                 .append(": ")
-                .append(gym.getQualifiedName())
+                .append(gym.qualifiedName())
                 .append(TextHelper.NEWLINE)
-                .append(Config.format("difficulty")).append(this.getDifficulty().getFormattedName())
+                .append(Config.format("difficulty")).append(this.difficulty().formattedName())
                 .append(TextHelper.NEWLINE)
                 .append(Config.format("givenBy")).append("<white>").append(badge.leaderName())
                 .append(TextHelper.NEWLINE)
@@ -439,31 +439,31 @@ public class GymData {
                 .append(Config.format("teamUsed")).append("<white>").append(badge.teamUsed());
     }
 
-    public String getID() {
-        return this.getID(this.getParent());
+    public String id() {
+        return this.id(this.parent());
     }
 
-    public String getID(NPCGym gym) {
-        var nbtKey = gym.getID();
-        return gym.getID() + (nbtKey.contains("#") ? "" : "-" + this.getDifficulty().getOrdinal(false) + "#G");
+    public String id(NPCGym gym) {
+        var nbtKey = gym.id();
+        return gym.id() + (nbtKey.contains("#") ? "" : "-" + this.difficulty().ordinal(false) + "#G");
     }
 
-    public Text getVenueName() {
-        return Text.empty().append("<gray>").append(this.getParent().getQualifiedName())
-                .append("<gray>").append(" - ").append(this.getDifficulty().getFormattedName()).append("<gray>");
+    public Text venueName() {
+        return Text.empty().append("<gray>").append(this.parent().qualifiedName())
+                .append("<gray>").append(" - ").append(this.difficulty().formattedName()).append("<gray>");
     }
 
-    public Text getNPCName() {
+    public Text npcName() {
         return this.npcName;
     }
 
-    public Text getHologram() {
+    public Text hologram() {
         return this.hologram;
     }
 
     public void setupNPC(Player challenger, UTrainer<?> trainer, boolean async) throws PokemonImportException {
         if (trainer == null) {
-            trainer = this.getNPCEntity();
+            trainer = this.npcEntity();
         }
         if (trainer != null) {
             this.npc = trainer.entity().getUUID();
@@ -475,7 +475,7 @@ public class GymData {
     //  0 = In battle
     // -1 = Already dead
     public int killNPC() {
-        var trainer = this.getNPCEntity();
+        var trainer = this.npcEntity();
         if (trainer != null) {
             trainer.entity().remove(Entity.RemovalReason.DISCARDED);
             return 1;
@@ -484,33 +484,33 @@ public class GymData {
     }
 
     public UTrainer<?> spawnNPC() {
-        var world = this.getParent().dimension().getOrOverworld();
-        return this.spawnNPC(world, this.getParent().leaderPosition(), this.getNPCName());
+        var world = this.parent().dimension().getOrOverworld();
+        return this.spawnNPC(world, this.parent().leaderPosition(), this.npcName());
     }
 
     public UTrainer<?> spawnNPC(ServerLevel level, LocalPosition pos, Text name) {
-        var displayName = this.hologram.isEmpty() ? name.compile() : this.getHologram().compile();
+        var displayName = this.hologram.isEmpty() ? name.compile() : this.hologram().compile();
         var trainer = Mods.pokemon().spawnTrainer(level, pos.add(0, 1, 0), pos.yRot(), displayName);
         var data = EntityUtils.persistentData(trainer.entity());
-        data.putString(GymData.GYM_ID, this.getID());
+        data.putString(GymData.GYM_ID, this.id());
         data.putBoolean(GymData.IS_GYM_NPC, true);
         if (!this.skin.isBlank()) {
             trainer.setSkin(this.skin);
         }
         this.setNpc(trainer.entity().getUUID());
-        this.getParent().save();
+        this.parent().save();
         return trainer;
     }
 
     public void updateNPC(UTrainer<?> trainer, Player challenger, boolean async) throws PokemonImportException {
         if (trainer == null) {
-            trainer = this.spawnNPC(this.getParent().dimension().getOrOverworld(), this.getParent().leaderPosition(), this.getNPCName());
+            trainer = this.spawnNPC(this.parent().dimension().getOrOverworld(), this.parent().leaderPosition(), this.npcName());
             this.npc = trainer.entity().getUUID();
         }
         if (!this.leaders.isEmpty() && this.usePlayerTeams) {
             var randomLeader = RandomUtils.element(this.leaders);
-            if (randomLeader.getTeam().valid()) {
-                randomLeader.getTeam().apply(trainer, this);
+            if (randomLeader.team().valid()) {
+                randomLeader.team().apply(trainer, this);
             } else {
                 this.team.apply(trainer, this);
             }
@@ -518,28 +518,28 @@ public class GymData {
             this.team.apply(trainer, this);
         }
         var data = EntityUtils.persistentData(trainer.entity());
-        data.putString(GymData.GYM_ID, this.getID());
+        data.putString(GymData.GYM_ID, this.id());
         data.putBoolean(GymData.IS_GYM_NPC, true);
         if (!this.skin.isBlank()) {
             trainer.setSkin(this.skin);
         }
-        this.getParent().save();
+        this.parent().save();
     }
 
-    public TrainerSettings getTrainerSettings() {
+    public TrainerSettings trainerSettings() {
         return new TrainerSettings(this.ai.isBlank() ? null : this.ai, this.bossMode.isBlank() ? null : this.bossMode);
     }
 
     public boolean isNPCInBattle() {
-        var trainer = this.getNPCEntity();
+        var trainer = this.npcEntity();
         return trainer != null && trainer.isInBattle();
     }
 
     public boolean isALeaderOnline(Player ignore) {
         for (var leader : this.leaders) {
-            var player = leader.getPlayer();
+            var player = leader.player();
             if (player != null) {
-                if (ignore == null || !player.getUUID().equals(ignore.getUUID())) {
+                if (ignore == null || !player.getUUID().equals(ignore.uuid())) {
                     var gp = AquaGyms.CONFIG.get(Player.class, player.getUUID()).getNow(null);
                     if (gp.isOpen(this)) {
                         return true;
@@ -556,7 +556,7 @@ public class GymData {
         if (this.leaders.contains(player)) {
             return false;
         }
-        var parent = this.getParent();
+        var parent = this.parent();
         if (parent instanceof Gym) {
             this.leaders.add(new de.waterdu.aquagyms.gym.structures.data.Player(player, this));
             player.addLeadership(this);
@@ -574,14 +574,14 @@ public class GymData {
             this.leaders.add(new de.waterdu.aquagyms.gym.structures.data.Player(player, this));
             player.setChampion(this);
         }
-        this.getParent().save();
+        this.parent().save();
         return true;
     }
 
     public boolean removeLeader(Player player) {
         var removed = this.leaders.removeIf(leader -> leader.equals(player));
         if (removed) {
-            var parent = this.getParent();
+            var parent = this.parent();
             if (parent instanceof Gym) {
                 player.removeLeadership(this);
             } else if (parent instanceof GymDataE4) {
@@ -591,7 +591,7 @@ public class GymData {
             }
             player.removeLeadership(this);
         }
-        this.getParent().save();
+        this.parent().save();
         return removed;
     }
 
@@ -603,7 +603,7 @@ public class GymData {
     }
 
     public boolean removeLeader(String name) {
-        var player = PlayerHelper.getPlayer(name).getNow(null);
+        var player = PlayerHelper.player(name).getNow(null);
         if (player != null) {
             return this.removeLeader(player);
         }
@@ -612,7 +612,7 @@ public class GymData {
 
     public boolean isLeader(Player player) {
         for (var p : this.leaders) {
-            if (p.uuid().equals(player.getUUID())) {
+            if (p.uuid().equals(player.uuid())) {
                 return true;
             }
         }
@@ -628,11 +628,11 @@ public class GymData {
         return false;
     }
 
-    public de.waterdu.aquagyms.gym.structures.data.Player getLeaderPlayerObject(Player player) {
-        return this.getLeaderPlayerObject(player.getUUID());
+    public de.waterdu.aquagyms.gym.structures.data.Player leaderPlayerObject(Player player) {
+        return this.leaderPlayerObject(player.uuid());
     }
 
-    public de.waterdu.aquagyms.gym.structures.data.Player getLeaderPlayerObject(UUID uuid) {
+    public de.waterdu.aquagyms.gym.structures.data.Player leaderPlayerObject(UUID uuid) {
         for (var player : this.leaders) {
             if (player.uuid().equals(uuid)) {
                 return player;
@@ -641,7 +641,7 @@ public class GymData {
         return null;
     }
 
-    public de.waterdu.aquagyms.gym.structures.data.Player getLeaderPlayerObject(String name) {
+    public de.waterdu.aquagyms.gym.structures.data.Player leaderPlayerObject(String name) {
         for (var player : this.leaders) {
             if (player.name().equalsIgnoreCase(name)) {
                 return player;
@@ -650,7 +650,7 @@ public class GymData {
         return null;
     }
 
-    public List<String> getStringListOfLeaderNames() {
+    public List<String> stringListOfLeaderNames() {
         List<String> names = new ArrayList<>();
         for (var p : this.leaders) {
             names.add(p.name());
@@ -658,27 +658,27 @@ public class GymData {
         return names;
     }
 
-    public UTrainer<?> getNPCEntity() {
+    public UTrainer<?> npcEntity() {
         if (this.npc == null) {
             return null;
         }
-        var e = this.getDimension().getOrOverworld().getEntity(this.npc);
+        var e = this.dimension().getOrOverworld().getEntity(this.npc);
         return e == null || e.isRemoved() ? null : Mods.pokemon().trainer(e);
     }
 
     public boolean canRebattle() {
-        return !(this.getParent() instanceof Gym) || this.allowRebattle;
+        return !(this.parent() instanceof Gym) || this.allowRebattle;
     }
 
-    public int getFee(boolean rebattle) {
+    public int fee(boolean rebattle) {
         return rebattle ? this.rebattleFee : this.fee;
     }
 
-    public int getFee(Player gp) {
-        return this.getFee(gp.hasBadge(this, true));
+    public int fee(Player gp) {
+        return this.fee(gp.hasBadge(this, true));
     }
 
-    public UUID getUUID() {
+    public UUID uuid() {
         return this.uniqueID;
     }
 
