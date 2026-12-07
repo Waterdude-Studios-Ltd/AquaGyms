@@ -67,7 +67,8 @@ public class SlotFieldUI implements Page {
                     .loreLine("")
                     .loreLine(ChatFormatting.DARK_GRAY + "Middle click to go back")
                     .item(selected ? Blocks.RED_STAINED_GLASS_PANE : Blocks.LIME_STAINED_GLASS_PANE)
-                    .build());
+                    .build()
+            );
         }
     }
 

@@ -68,7 +68,8 @@ public class GymManagerUI implements Page {
                     .lore(strings[1])
                     .item(gd.generateBadge())
                     .index(i)
-                    .build());
+                    .build()
+            );
             index++;
         }
 
@@ -76,12 +77,14 @@ public class GymManagerUI implements Page {
                 .name(Config.format("prevPage").prepend(Config.settings().getLeftRightButtonColour()))
                 .item(Config.settings().getLeftButtonItem())
                 .index(size)
-                .build());
+                .build()
+        );
         buttons.collect(Button.builder()
                 .name(Config.format("nextPage").prepend(Config.settings().getLeftRightButtonColour()))
                 .item(Config.settings().getRightButtonItem())
                 .index(size + 8)
-                .build());
+                .build()
+        );
 
         buttons.collect(Button.builder()
                 .name(Config.format("gymsAllOpenClosed").prepend(Config.settings().getGymsOpenButtonColour()))
@@ -89,7 +92,8 @@ public class GymManagerUI implements Page {
                 .lore(TextHelper.START + Config.format("gymsAllClosedDesc"))
                 .item(Config.settings().getGymsOpenButtonItem())
                 .index(size + 4)
-                .build());
+                .build()
+        );
     }
 
     @Override

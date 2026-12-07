@@ -57,7 +57,8 @@ public class TeamFieldUI implements Page {
                 .lore(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Click to toggle mode")
                 .item(new ItemStack(Blocks.YELLOW_STAINED_GLASS_PANE))
                 .index(84)
-                .build());
+                .build()
+        );
         buttons.collect(Button.builder()
                 .name(ChatFormatting.GREEN + "Assign Team")
                 .blankLoreLine()
@@ -68,17 +69,20 @@ public class TeamFieldUI implements Page {
                 .lore(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Middle click to use a PokePaste URL")
                 .item(new ItemStack(Blocks.LIME_STAINED_GLASS_PANE))
                 .index(82)
-                .build());
+                .build()
+        );
         buttons.collect(Button.builder()
                 .name(this.instance.isLocked() ? ChatFormatting.RED + "Locked" : ChatFormatting.GREEN + "Unlocked")
                 .item(new ItemStack(this.instance.isLocked() ? Blocks.RED_STAINED_GLASS_PANE : Blocks.LIME_STAINED_GLASS_PANE))
                 .index(86)
-                .build());
+                .build()
+        );
         buttons.collect(Button.builder()
                 .name(ChatFormatting.BLUE + "Go Back")
                 .item(new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE))
                 .index(88)
-                .build());
+                .build()
+        );
     }
 
     private Button getButtonForPokemon(PokemonData pokemon, int index) throws PokemonImportException {

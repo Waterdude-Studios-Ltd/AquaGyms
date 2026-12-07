@@ -61,7 +61,8 @@ public class EliteFourPreviewUI implements Page {
                     .lore(ChatFormatting.RESET + "" + Config.format("alreadyDefeatedE4").prepend(ChatFormatting.GRAY))
                     .item(Config.settings().getAlreadyDefeatedButtonItem())
                     .index(10)
-                    .build());
+                    .build()
+            );
         } else {
             if (this.first.hasRequirements(gp)) {
                 long cooldown = this.first.isOnCooldown(player.uuid());
@@ -70,7 +71,8 @@ public class EliteFourPreviewUI implements Page {
                             .name(Config.format("challengeWord").prepend(ChatFormatting.GREEN))
                             .item(Config.settings().getJoinQueueButtonItem())
                             .index(10)
-                            .build());
+                            .build()
+                    );
                 } else {
                     buttons.collect(Button.builder()
                             .name(Config.format("joinQueue").prepend(ChatFormatting.DARK_GRAY))
@@ -78,7 +80,8 @@ public class EliteFourPreviewUI implements Page {
                             .lore(TextHelper.START + TimeHelper.millisecondsToHoursAndMinutes(cooldown))
                             .item(Config.settings().getNoQueueButtonItem())
                             .index(10)
-                            .build());
+                            .build()
+                    );
                 }
             } else {
                 buttons.collect(Button.builder()
@@ -86,7 +89,8 @@ public class EliteFourPreviewUI implements Page {
                         .lore(this.first.getRequirementsLore(true))
                         .item(Config.settings().getNoQueueButtonItem())
                         .index(10)
-                        .build());
+                        .build()
+                );
             }
         }
 
@@ -95,7 +99,8 @@ public class EliteFourPreviewUI implements Page {
                 .lore(ChatFormatting.RESET + this.eliteFour.getTypeString())
                 .item(this.eliteFour.getDisplay())
                 .index(12)
-                .build());
+                .build()
+        );
 
         Button.Builder rules = Button.builder()
                 .name(this.difficulty.getName().prepend(this.difficulty.getColor()))
@@ -115,14 +120,16 @@ public class EliteFourPreviewUI implements Page {
                         .name(Config.format("warpE4").prepend(ChatFormatting.LIGHT_PURPLE))
                         .item(Config.settings().getWarpButtonItem().newStack())
                         .index(14)
-                        .build());
+                        .build()
+                );
             } else {
                 buttons.collect(Button.builder()
                         .name(Config.format("warpE4").prepend(ChatFormatting.RED))
                         .lore(TextHelper.START + Config.format("warpE4Badges"))
                         .item(Config.settings().getCantWarpButtonItem().newStack())
                         .index(14)
-                        .build());
+                        .build()
+                );
             }
         } else {
             buttons.collect(Button.builder()
@@ -130,14 +137,16 @@ public class EliteFourPreviewUI implements Page {
                     .lore(TextHelper.START + Config.format("warpE4Cant"))
                     .item(Config.settings().getCantWarpButtonItem().newStack())
                     .index(14)
-                    .build());
+                    .build()
+            );
         }
 
         buttons.collect(Button.builder()
                 .name(Config.format("showE4s").prepend(Config.settings().getE4ButtonColour()))
                 .item(Config.settings().getE4ButtonItem().newStack())
                 .index(16)
-                .build());
+                .build()
+        );
     }
 
     @Override

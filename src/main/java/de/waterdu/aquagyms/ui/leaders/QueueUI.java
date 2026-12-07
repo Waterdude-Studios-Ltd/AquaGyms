@@ -73,14 +73,16 @@ public class QueueUI implements Page {
                     .name(Config.format("prevPage").prepend(Config.settings().getLeftRightButtonColour()))
                     .item(Config.settings().getLeftButtonItem())
                     .index(size)
-                    .build());
+                    .build()
+            );
         }
         if (this.page != maxPage) {
             buttons.collect(Button.builder()
                     .name(Config.format("nextPage").prepend(Config.settings().getLeftRightButtonColour()))
                     .item(Config.settings().getRightButtonItem())
                     .index(size + 8)
-                    .build());
+                    .build()
+            );
         }
 
         int index = this.page * size;

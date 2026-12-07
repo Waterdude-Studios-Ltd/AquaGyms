@@ -112,7 +112,8 @@ public class TeamSelectionUI implements Page {
                             .lore(pd.getLoreString())
                             .item(pokemon.toItem())
                             .index(index3)
-                            .build());
+                            .build()
+                    );
                 } catch (PokemonImportException e) {
                     e.printStackTrace();
                 }
@@ -121,7 +122,8 @@ public class TeamSelectionUI implements Page {
                         .name(Config.format("noPokemon").prepend(ChatFormatting.YELLOW.toString()))
                         .item(Mods.pokemon().pokeBallItem("poke_ball"))
                         .index(index3)
-                        .build());
+                        .build()
+                );
             }
         }
 
@@ -138,14 +140,16 @@ public class TeamSelectionUI implements Page {
                     .lore(Config.format("startBattleDesc"))
                     .item(Blocks.EMERALD_BLOCK)
                     .index(43)
-                    .build());
+                    .build()
+            );
         } else {
             buttons.collect(Button.builder()
                     .name(Config.format("startBattle").prepend(ChatFormatting.RED.toString()))
                     .lore(Config.format("startBattleError"))
                     .item(Blocks.REDSTONE_BLOCK)
                     .index(43)
-                    .build());
+                    .build()
+            );
         }
 
         buttons.collect(Button.builder()
@@ -153,7 +157,8 @@ public class TeamSelectionUI implements Page {
                 .lore(Config.format("forfeitDesc"))
                 .item(Blocks.TNT)
                 .index(52)
-                .build());
+                .build()
+        );
 
         NPCGym parent = data.getParent();
         EliteFour e4 = null;
@@ -171,23 +176,27 @@ public class TeamSelectionUI implements Page {
                 .lore(Config.format("typing").append((e4 == null ? ((Gym) parent).getTypeString() : e4.getTypeString())))
                 .item(this.challenge.getGymData().generateBadge())
                 .index(37)
-                .build());
+                .build()
+        );
         buttons.collect(Button.builder()
                 .name(Text.of(this.npc ? Config.format("npc").get() : this.challenge.getLeaderName()).prepend(title + " ").prepend(ChatFormatting.AQUA.toString()))
                 .item(this.npc ? new ItemStack(Blocks.COMMAND_BLOCK) : this.challenge.getLeaderPlayerObject().getSkull())
                 .index(46)
-                .build());
+                .build()
+        );
 
         buttons.collect(Button.builder()
                 .name(Config.format("prevPage").prepend(Config.settings().getLeftRightButtonColour().toString()))
                 .item(Config.settings().getLeftButtonItem())
                 .index(size)
-                .build());
+                .build()
+        );
         buttons.collect(Button.builder()
                 .name(Config.format("nextPage").prepend(Config.settings().getLeftRightButtonColour().toString()))
                 .item(Config.settings().getRightButtonItem())
                 .index(size + 8)
-                .build());
+                .build()
+        );
     }
 
     private Button getButtonForPokemon(UPokemon<?> pokemon, int index) throws PokemonImportException {

@@ -118,7 +118,8 @@ public class LeadersUI implements Page {
                     .lore(Config.format("alreadyDefeatedGym"))
                     .item(data.generateBadge())
                     .index((this.options(player).rows() * 9) - 8)
-                    .build());
+                    .build()
+            );
         }
         else {
             if (data.getFee(gp) <= 0 || EconomyHelper.canProbablyAfford(player.entityDirect(), data.getFee(gp))) {
@@ -223,7 +224,8 @@ public class LeadersUI implements Page {
                         .name(Config.format("warpGym").prepend(ChatFormatting.LIGHT_PURPLE))
                         .item(Config.settings().getWarpButtonItem().newStack())
                         .index((this.options(player).rows() * 9) - 4)
-                        .build());
+                        .build()
+                );
             } else {
                 if (data.getParent().getSpectatorPositions().isEmpty()) {
                     buttons.collect(Button.builder()
@@ -231,13 +233,15 @@ public class LeadersUI implements Page {
                             .lore(TextHelper.START + Config.format("warpGymBadges"))
                             .item(Config.settings().getCantWarpButtonItem().newStack())
                             .index((this.options(player).rows() * 9) - 4)
-                            .build());
+                            .build()
+                    );
                 } else {
                     buttons.collect(Button.builder()
                             .name(Config.format("spectateGym").prepend(ChatFormatting.LIGHT_PURPLE))
                             .item(Config.settings().getWarpButtonItem().newStack())
                             .index((this.options(player).rows() * 9) - 4)
-                            .build());
+                            .build()
+                    );
                 }
             }
         } else {
@@ -247,13 +251,15 @@ public class LeadersUI implements Page {
                         .lore(TextHelper.START + Config.format("warpGymCant"))
                         .item(Config.settings().getCantWarpButtonItem().newStack())
                         .index((this.options(player).rows() * 9) - 4)
-                        .build());
+                        .build()
+                );
             } else {
                 buttons.collect(Button.builder()
                         .name(Config.format("spectateGym").prepend(ChatFormatting.LIGHT_PURPLE))
                         .item(Config.settings().getWarpButtonItem().newStack())
                         .index((this.options(player).rows() * 9) - 4)
-                        .build());
+                        .build()
+                );
             }
         }
 
@@ -261,7 +267,8 @@ public class LeadersUI implements Page {
                 .name(Config.format("showGyms").prepend(Config.settings().getGymsButtonColour()))
                 .item(Config.settings().getGymsButtonItem().newStack())
                 .index((this.options(player).rows() * 9) - 2)
-                .build());
+                .build()
+        );
     }
 
     private boolean meetsMinLevel(PlayerReference player, GymData data) {

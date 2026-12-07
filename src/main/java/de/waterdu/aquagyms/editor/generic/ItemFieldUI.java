@@ -75,23 +75,27 @@ public class ItemFieldUI implements Page {
                 .lore(ChatFormatting.RESET + "" + ChatFormatting.GRAY + item.originalString())
                 .item(new ItemStack(selected))
                 .index(30)
-                .build());
+                .build()
+        );
         buttons.collect(Button.builder()
                 .name(ChatFormatting.BLUE + "Save and Go Back")
                 .item(new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE))
                 .index(32)
-                .build());
+                .build()
+        );
 
         buttons.collect(Button.builder()
                 .name(ChatFormatting.BLUE + "Next Page")
                 .item(new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE))
                 .index(35)
-                .build());
+                .build()
+        );
         buttons.collect(Button.builder()
                 .name(ChatFormatting.BLUE + "Prev Page")
                 .item(new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE))
                 .index(27)
-                .build());
+                .build()
+        );
 
         List<Item> allItems = ImmutableList.copyOf(BuiltInRegistries.ITEM);
 

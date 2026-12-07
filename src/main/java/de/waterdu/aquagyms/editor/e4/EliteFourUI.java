@@ -75,12 +75,14 @@ public class EliteFourUI implements Page {
                 .lore(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Requires a shift click")
                 .item(new ItemStack(Blocks.BARRIER))
                 .index(21)
-                .build());
+                .build()
+        );
         buttons.collect(Button.builder()
                 .name(ChatFormatting.BLUE + "Save and Go Back")
                 .item(new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE))
                 .index(23)
-                .build());
+                .build()
+        );
     }
 
     private String getAllowedDifficulties() {

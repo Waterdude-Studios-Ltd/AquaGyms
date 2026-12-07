@@ -78,17 +78,20 @@ public class GymUI implements Page {
                 .lore(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Requires a shift click")
                 .item(new ItemStack(Blocks.BARRIER))
                 .index(20)
-                .build());
+                .build()
+        );
         buttons.collect(Button.builder()
                 .name(ChatFormatting.BLUE + "Save and Go Back")
                 .item(new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE))
                 .index(22)
-                .build());
+                .build()
+        );
         buttons.collect(Button.builder()
                 .name(ChatFormatting.YELLOW + "Clone and Go Back")
                 .item(new ItemStack(Blocks.YELLOW_STAINED_GLASS_PANE))
                 .index(24)
-                .build());
+                .build()
+        );
     }
 
     private String getAllowedDifficulties() {

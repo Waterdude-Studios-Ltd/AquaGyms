@@ -33,7 +33,8 @@ public class StartUI implements Page {
                     .name(ChatFormatting.AQUA + "Configuration")
                     .item(new ItemStack(Items.PAPER))
                     .index(10)
-                    .build());
+                    .build()
+            );
         }
 
         if (!PermGates.hasPermission(player, this, 12)) {
@@ -43,7 +44,8 @@ public class StartUI implements Page {
                     .name(ChatFormatting.AQUA + "Language")
                     .item(new ItemStack(Items.BOOK))
                     .index(12)
-                    .build());
+                    .build()
+            );
         }
 
         if (!PermGates.hasPermission(player, this, 14)) {
@@ -53,7 +55,8 @@ public class StartUI implements Page {
                     .name(ChatFormatting.AQUA + "Gyms")
                     .item(new ItemStack(Items.IRON_INGOT))
                     .index(14)
-                    .build());
+                    .build()
+            );
         }
 
         if (!PermGates.hasPermission(player, this, 16)) {
@@ -63,7 +66,8 @@ public class StartUI implements Page {
                     .name(ChatFormatting.AQUA + "Elite Fours")
                     .item(new ItemStack(Items.GOLD_INGOT))
                     .index(16)
-                    .build());
+                    .build()
+            );
         }
     }
 

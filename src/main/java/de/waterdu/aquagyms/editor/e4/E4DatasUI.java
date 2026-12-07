@@ -61,7 +61,8 @@ public class E4DatasUI implements Page {
                     .name(ChatFormatting.GOLD + "Elite Four " + (i + 1))
                     .item(new ItemStack(Items.NETHER_STAR))
                     .index(i + 10)
-                    .build());
+                    .build()
+            );
             buttons.collect(this.getLocationButton("Leader Position", data.leaderPosition, i + 19));
             buttons.collect(this.getLocationButton("Challenger Position", data.challengerPosition, i + 28));
             buttons.collect(this.getSpecialButton("Typings", this.e4.getTypeStringForOrdinal(i), i + 37));
@@ -73,7 +74,8 @@ public class E4DatasUI implements Page {
                 .name(ChatFormatting.GOLD + "Champion")
                 .item(new ItemStack(Items.NETHER_STAR))
                 .index(i)
-                .build());
+                .build()
+        );
         buttons.collect(this.getLocationButton("Leader Position", data.leaderPosition, i + 9));
         buttons.collect(this.getLocationButton("Challenger Position", data.challengerPosition, i + 18));
 
@@ -82,20 +84,23 @@ public class E4DatasUI implements Page {
                     .name(ChatFormatting.YELLOW + "Respawn NPCs")
                     .item(new ItemStack(Blocks.YELLOW_STAINED_GLASS_PANE))
                     .index(41)
-                    .build());
+                    .build()
+            );
         }
 
         buttons.collect(Button.builder()
                 .name(ChatFormatting.BLUE + "Save and Go Back")
                 .item(new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE))
                 .index(25)
-                .build());
+                .build()
+        );
         buttons.collect(Button.builder()
                 .name(this.difficulty.getFormattedName())
                 .lore(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Click to cycle")
                 .item(new ItemStack(Items.BOOK))
                 .index(34)
-                .build());
+                .build()
+        );
     }
 
     private Button getLocationButton(String name, Position value, int index) {

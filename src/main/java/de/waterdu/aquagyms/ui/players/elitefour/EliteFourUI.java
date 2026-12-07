@@ -63,7 +63,8 @@ public class EliteFourUI implements Page {
                             .lore(TextHelper.START + Config.format("cannotQueueE42"))
                             .item(Config.settings().getNoQueueButtonItem().newStack())
                             .index(10)
-                            .build());
+                            .build()
+                    );
                 } else {
                     if (gymOpen) {
                         buttons.collect(Button.builder()
@@ -71,7 +72,8 @@ public class EliteFourUI implements Page {
                                 .lore(TextHelper.START + Config.format("playerBattle"))
                                 .item(Config.settings().getJoinQueueButtonItem().newStack())
                                 .index(10)
-                                .build());
+                                .build()
+                        );
                     } else {
                         if (this.eliteFour.hasNPCLeaders()) {
                             buttons.collect(Button.builder()
@@ -79,14 +81,16 @@ public class EliteFourUI implements Page {
                                     .lore(TextHelper.START + Config.format("npcBattle"))
                                     .item(Config.settings().getJoinQueueButtonItem().newStack())
                                     .index(10)
-                                    .build());
+                                    .build()
+                            );
                         } else {
                             buttons.collect(Button.builder()
                                     .name(Config.format("joinQueue").prepend(ChatFormatting.DARK_GRAY))
                                     .lore(TextHelper.START + (this.ordinal == 4 ? Config.format("noChampOnline") : Config.format("noE4Online")))
                                     .item(Config.settings().getNoQueueButtonItem().newStack())
                                     .index(10)
-                                    .build());
+                                    .build()
+                            );
                         }
                     }
                 }
@@ -97,7 +101,8 @@ public class EliteFourUI implements Page {
                         .lore(TextHelper.START + TimeHelper.millisecondsToHoursAndMinutes(cooldown))
                         .item(Config.settings().getNoQueueButtonItem().newStack())
                         .index(10)
-                        .build());
+                        .build()
+                );
             }
         } else {
             buttons.collect(Button.builder()
@@ -105,7 +110,8 @@ public class EliteFourUI implements Page {
                     .lore(this.data.getRequirementsLore(true))
                     .item(Config.settings().getNoQueueButtonItem().newStack())
                     .index(10)
-                    .build());
+                    .build()
+            );
         }
 
         buttons.collect(Button.builder()
@@ -117,13 +123,15 @@ public class EliteFourUI implements Page {
                 .lore(TextHelper.START + this.data.getRuleString())
                 .item(this.eliteFour.getDisplay())
                 .index(12)
-                .build());
+                .build()
+        );
 
         buttons.collect(Button.builder()
                 .name(Config.format("forfeit").prepend(ChatFormatting.DARK_RED))
                 .item(new ItemStack(Blocks.TNT))
                 .index(16)
-                .build());
+                .build()
+        );
 
         StringBuilder checkpointStr = new StringBuilder();
         for (Integer checkpoint : this.eliteFour.getCheckpoints()) {
@@ -138,7 +146,8 @@ public class EliteFourUI implements Page {
                 .lore(TextHelper.START + (checkpointStr.length() == 0 ? Config.format("noCheckpoints").prepend(ChatFormatting.RED) : checkpointStr))
                 .item(Config.settings().getE4CheckpointButtonItem().newStack())
                 .index(13)
-                .build());
+                .build()
+        );
 
         if (this.data.getParent().hasWarp()) {
             if (!this.data.isMeetRequirementsToWarp() || this.data.hasRequirements(gp)) {
@@ -146,14 +155,16 @@ public class EliteFourUI implements Page {
                         .name(Config.format("warpE4").prepend(ChatFormatting.LIGHT_PURPLE))
                         .item(Config.settings().getWarpButtonItem().newStack())
                         .index(14)
-                        .build());
+                        .build()
+                );
             } else {
                 buttons.collect(Button.builder()
                         .name(Config.format("warpE4").prepend(ChatFormatting.RED))
                         .lore(TextHelper.START + Config.format("warpE4Badges"))
                         .item(Config.settings().getCantWarpButtonItem().newStack())
                         .index(14)
-                        .build());
+                        .build()
+                );
             }
         } else {
             buttons.collect(Button.builder()
@@ -161,7 +172,8 @@ public class EliteFourUI implements Page {
                     .lore(TextHelper.START + Config.format("warpE4Cant"))
                     .item(Config.settings().getCantWarpButtonItem().newStack())
                     .index(14)
-                    .build());
+                    .build()
+            );
         }
     }
 

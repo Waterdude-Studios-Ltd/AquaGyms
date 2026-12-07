@@ -46,7 +46,8 @@ public class CategoriesUI implements Page {
                             .name(category.getName())
                             .item(category.generateDisplayItem())
                             .index(category.getDisplayIndex())
-                            .build());
+                            .build()
+                    );
                 }
             }
         }
@@ -57,7 +58,8 @@ public class CategoriesUI implements Page {
                     .name(Config.format("back").prepend(ChatFormatting.RED.toString()))
                     .item(settings.goBackButton)
                     .index(i)
-                    .build());
+                    .build()
+            );
         }
     }
 

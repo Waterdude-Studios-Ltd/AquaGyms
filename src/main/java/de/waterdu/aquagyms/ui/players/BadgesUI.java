@@ -65,12 +65,14 @@ public class BadgesUI implements Page {
                 .name(Config.format("prevPage").prepend(Config.settings().getLeftRightButtonColour().toString()))
                 .item(Config.settings().getLeftButtonItem())
                 .index(size)
-                .build());
+                .build()
+        );
         buttons.collect(Button.builder()
                 .name(Config.format("nextPage").prepend(Config.settings().getLeftRightButtonColour().toString()))
                 .item(Config.settings().getRightButtonItem())
                 .index(size + 8)
-                .build());
+                .build()
+        );
     }
 
     @Override

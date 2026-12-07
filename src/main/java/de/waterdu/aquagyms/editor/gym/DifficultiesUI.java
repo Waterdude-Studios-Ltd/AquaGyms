@@ -75,7 +75,8 @@ public class DifficultiesUI implements Page {
                     .lore(ChatFormatting.RESET + "" + ChatFormatting.GRAY + this.gym.getDifficultyString())
                     .item(new ItemStack(Blocks.MAGENTA_STAINED_GLASS_PANE))
                     .index(30)
-                    .build());
+                    .build()
+            );
             difficulties = config.getDifficulties();
         } else {
             buttons.collect(Button.builder()
@@ -83,7 +84,8 @@ public class DifficultiesUI implements Page {
                     .lore(ChatFormatting.RESET + "" + ChatFormatting.GRAY + this.e4.getDifficultyString())
                     .item(new ItemStack(Blocks.MAGENTA_STAINED_GLASS_PANE))
                     .index(30)
-                    .build());
+                    .build()
+            );
             difficulties = config.getE4Difficulties();
         }
 
@@ -94,14 +96,16 @@ public class DifficultiesUI implements Page {
                     .lore(ChatFormatting.RESET + "" + ChatFormatting.WHITE + "Wins for Reward: " + ChatFormatting.GRAY + difficulty.getWinsForReward())
                     .item(new ItemStack(item))
                     .index(i)
-                    .build());
+                    .build()
+            );
         }
 
         buttons.collect(Button.builder()
                 .name(ChatFormatting.BLUE + "Save and Go Back")
                 .item(new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE))
                 .index(32)
-                .build());
+                .build()
+        );
     }
 
     @SneakyThrows

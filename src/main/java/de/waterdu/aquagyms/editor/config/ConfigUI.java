@@ -52,7 +52,8 @@ public class ConfigUI implements Page {
                 .name(ChatFormatting.BLUE + "Go Back")
                 .item(new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE))
                 .index(49)
-                .build());
+                .build()
+        );
 
         int i = 0;
         if (this.page == 0) {
@@ -106,7 +107,8 @@ public class ConfigUI implements Page {
                     .name(ChatFormatting.BLUE + "Next Page")
                     .item(new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE))
                     .index(53)
-                    .build());
+                    .build()
+            );
         } else if (this.page == 1) {
             buttons.collect(this.getNumberButton(player, "Turn Time (seconds)", config.getTurnTime(), i++));
             buttons.collect(this.getNumberButton(player, "Champion Inactivity Demote Time (hours)", config.getChampionNoLoginDemoteHours(), i++));
@@ -154,19 +156,22 @@ public class ConfigUI implements Page {
                     .name(ChatFormatting.BLUE + "Next Page")
                     .item(new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE))
                     .index(53)
-                    .build());
+                    .build()
+            );
             buttons.collect(Button.builder()
                     .name(ChatFormatting.BLUE + "Prev Page")
                     .item(new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE))
                     .index(45)
-                    .build());
+                    .build()
+            );
         } else if (this.page == 2) {
 
             buttons.collect(Button.builder()
                     .name(ChatFormatting.BLUE + "Prev Page")
                     .item(new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE))
                     .index(45)
-                    .build());
+                    .build()
+            );
         }
     }
     

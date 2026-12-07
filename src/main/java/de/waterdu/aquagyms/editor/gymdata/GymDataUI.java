@@ -118,7 +118,8 @@ public class GymDataUI implements Page {
                 .name(ChatFormatting.BLUE + "Go Back")
                 .item(new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE))
                 .index(68)
-                .build());
+                .build()
+        );
     }
 
     private Button getNumberButton(PlayerReference player, String name, int value, int index) {

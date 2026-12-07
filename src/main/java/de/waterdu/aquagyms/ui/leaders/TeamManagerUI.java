@@ -122,7 +122,8 @@ public class TeamManagerUI implements Page {
                             .lore(pd.getLoreString())
                             .item(pokemon.toItem())
                             .index(index3)
-                            .build());
+                            .build()
+                    );
                 } catch (PokemonImportException e) {
                     e.printStackTrace();
                 }
@@ -131,7 +132,8 @@ public class TeamManagerUI implements Page {
                         .name(Config.format("noPokemon").prepend(ChatFormatting.YELLOW))
                         .item(Mods.pokemon().pokeBallItem("poke_ball"))
                         .index(index3)
-                        .build());
+                        .build()
+                );
             }
         }
 
@@ -141,7 +143,8 @@ public class TeamManagerUI implements Page {
                     .lore(TextHelper.START + Config.format("saveTeamChampError"))
                     .item(new ItemStack(Blocks.BEDROCK))
                     .index(52)
-                    .build());
+                    .build()
+            );
         } else {
             if (this.isLocked(playerData)) {
                 buttons.collect(Button.builder()
@@ -149,7 +152,8 @@ public class TeamManagerUI implements Page {
                         .lore(TextHelper.START + Config.format("saveTeamLockedError"))
                         .item(new ItemStack(Blocks.BEDROCK))
                         .index(52)
-                        .build());
+                        .build()
+                );
             } else {
                 boolean validTeam = false;
                 for (UPokemon<?> pokemon : this.team) {
@@ -164,14 +168,16 @@ public class TeamManagerUI implements Page {
                             .lore(TextHelper.START + Config.format("saveTeamOK", this.data.getVenueName()))
                             .item(new ItemStack(Blocks.EMERALD_BLOCK))
                             .index(52)
-                            .build());
+                            .build()
+                    );
                 } else {
                     buttons.collect(Button.builder()
                             .name(Config.format("saveTeam").prepend(ChatFormatting.RED))
                             .lore(TextHelper.START + Config.format("saveTeamEmptyError"))
                             .item(new ItemStack(Blocks.REDSTONE_BLOCK))
                             .index(52)
-                            .build());
+                            .build()
+                    );
                 }
             }
         }
@@ -187,18 +193,21 @@ public class TeamManagerUI implements Page {
                 .lore(TextHelper.START + Config.format("typing") + (e4 == null ? ((Gym) parent).getTypeString() : e4.getTypeString()))
                 .item(this.data.generateBadge())
                 .index(46)
-                .build());
+                .build()
+        );
 
         buttons.collect(Button.builder()
                 .name(Config.format("prevPage").prepend(Config.settings().getLeftRightButtonColour()))
                 .item(Config.settings().getLeftButtonItem())
                 .index(size)
-                .build());
+                .build()
+        );
         buttons.collect(Button.builder()
                 .name(Config.format("nextPage").prepend(Config.settings().getLeftRightButtonColour()))
                 .item(Config.settings().getRightButtonItem())
                 .index(size + 8)
-                .build());
+                .build()
+        );
 
         if (playerData.isOpen(this.data)) {
             buttons.collect(Button.builder()
@@ -206,21 +215,24 @@ public class TeamManagerUI implements Page {
                     .lore(TextHelper.START + Config.format("gymsOpenDesc"))
                     .item(Config.settings().getGymsOpenButtonItem())
                     .index(size + 3)
-                    .build());
+                    .build()
+            );
         } else {
             buttons.collect(Button.builder()
                     .name(Config.format("gymsClosed").prepend(Config.settings().getGymsClosedButtonColour()))
                     .lore(TextHelper.START + Config.format("gymsClosedDesc"))
                     .item(Config.settings().getGymsClosedButtonItem())
                     .index(size + 3)
-                    .build());
+                    .build()
+            );
         }
 
         buttons.collect(Button.builder()
                 .name(Config.format("goBack").prepend(ChatFormatting.BLUE))
                 .item(ModItems.shared("eject_button", "minecraft:red_dye").newStack())
                 .index(size + 5)
-                .build());
+                .build()
+        );
     }
 
     private Button getButtonForPokemon(UPokemon<?> pokemon, int index) throws PokemonImportException {

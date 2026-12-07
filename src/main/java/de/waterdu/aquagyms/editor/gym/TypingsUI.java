@@ -66,7 +66,8 @@ public class TypingsUI implements Page {
                     .lore(ChatFormatting.RESET + "" + ChatFormatting.GRAY + this.gym.getTypeString())
                     .item(new ItemStack(Blocks.MAGENTA_STAINED_GLASS_PANE))
                     .index(30)
-                    .build());
+                    .build()
+            );
             typeList = this.gym.types;
         } else {
             buttons.collect(Button.builder()
@@ -74,7 +75,8 @@ public class TypingsUI implements Page {
                     .lore(ChatFormatting.RESET + "" + ChatFormatting.GRAY + this.e4.getTypeStringForOrdinal(this.e4Ordinal))
                     .item(new ItemStack(Blocks.MAGENTA_STAINED_GLASS_PANE))
                     .index(30)
-                    .build());
+                    .build()
+            );
             typeList = this.e4.getTypes().get(this.e4Ordinal);
         }
 
@@ -87,14 +89,16 @@ public class TypingsUI implements Page {
                     .item(this.gemToStack(type))
                     .index(i)
                     .effect(contains)
-                    .build());
+                    .build()
+            );
         }
 
         buttons.collect(Button.builder()
                 .name(ChatFormatting.BLUE + "Save and Go Back")
                 .item(new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE))
                 .index(32)
-                .build());
+                .build()
+        );
     }
 
     private ItemStack gemToStack(TypeHelper gem) {

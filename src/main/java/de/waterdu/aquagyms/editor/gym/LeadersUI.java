@@ -51,19 +51,22 @@ public class LeadersUI implements Page {
                     .lore(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Shift click to remove")
                     .item(p.getSkull())
                     .index(i++)
-                    .build());
+                    .build()
+            );
         }
 
         buttons.collect(Button.builder()
                 .name(ChatFormatting.GREEN + "Add Leader")
                 .item(new ItemStack(Blocks.LIME_STAINED_GLASS_PANE))
                 .index(48)
-                .build());
+                .build()
+        );
         buttons.collect(Button.builder()
                 .name(ChatFormatting.BLUE + "Go Back")
                 .item(new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE))
                 .index(50)
-                .build());
+                .build()
+        );
     }
 
     @SneakyThrows

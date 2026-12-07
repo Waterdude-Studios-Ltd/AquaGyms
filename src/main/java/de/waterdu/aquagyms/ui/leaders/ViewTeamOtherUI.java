@@ -59,7 +59,8 @@ public class ViewTeamOtherUI implements Page {
                             .lore(data.getLoreString())
                             .item((data.create()).toItem())
                             .index(index)
-                            .build());
+                            .build()
+                    );
                 } catch (PokemonImportException e) {
                     e.printStackTrace();
                 }
@@ -68,7 +69,8 @@ public class ViewTeamOtherUI implements Page {
                         .name(Config.format("noPokemon").prepend(ChatFormatting.YELLOW))
                         .item(Mods.pokemon().pokeBallItem("poke_ball"))
                         .index(index)
-                        .build());
+                        .build()
+                );
             }
         }
 
@@ -87,12 +89,14 @@ public class ViewTeamOtherUI implements Page {
                 .lore(TextHelper.START + Config.format("typing") + (e4 == null ? ((Gym) parent).getTypeString() : e4.getTypeString()))
                 .item(this.data.generateBadge())
                 .index(14)
-                .build());
+                .build()
+        );
         buttons.collect(Button.builder()
                 .name(TextHelper.START + ChatFormatting.AQUA + title + " " + (this.player == null ? Config.format("npc") : this.player.getName()))
                 .item((this.player == null ? new ItemStack(Blocks.COMMAND_BLOCK) : this.player.getSkull()))
                 .index(12)
-                .build());
+                .build()
+        );
     }
 
     public Text getDisplayName() {

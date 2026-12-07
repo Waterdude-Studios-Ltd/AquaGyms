@@ -69,17 +69,20 @@ public class LocationFieldUI implements Page {
                 .lore(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Shift click to snap to grid")
                 .item(new ItemStack(Blocks.LIME_STAINED_GLASS_PANE))
                 .index(10)
-                .build());
+                .build()
+        );
         buttons.collect(Button.builder()
                 .name(ChatFormatting.RED + "Clear")
                 .item(new ItemStack(Blocks.RED_STAINED_GLASS_PANE))
                 .index(12)
-                .build());
+                .build()
+        );
         buttons.collect(Button.builder()
                 .name(ChatFormatting.BLUE + "Save and Go Back")
                 .item(new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE))
                 .index(16)
-                .build());
+                .build()
+        );
     }
 
     private Button getLocationButton(String name, Position value, int index) {

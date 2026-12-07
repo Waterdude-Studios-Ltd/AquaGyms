@@ -66,7 +66,8 @@ public class ColorFieldUI implements Page {
                 .lore(ChatFormatting.RESET + "" + ChatFormatting.GRAY + tf.getFriendlyName())
                 .item(new ItemStack(GuiHelper.getWoolForMetadata(tf.getMetadata())))
                 .index(30)
-                .build());
+                .build()
+        );
 
         ChatFormatting[] values = ChatFormatting.values();
         for (int i = 0; i < 16; i++) {
@@ -76,14 +77,16 @@ public class ColorFieldUI implements Page {
                     .name(color + color.getFriendlyName())
                     .item(new ItemStack(GuiHelper.getWoolForMetadata(color.getMetadata())))
                     .index(index)
-                    .build());
+                    .build()
+            );
         }
 
         buttons.collect(Button.builder()
                 .name(ChatFormatting.BLUE + "Save and Go Back")
                 .item(new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE))
                 .index(32)
-                .build());
+                .build()
+        );
     }
 
     @SneakyThrows

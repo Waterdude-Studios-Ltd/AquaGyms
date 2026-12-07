@@ -67,42 +67,50 @@ public class NumericalFieldUI implements Page {
                 .lore(ChatFormatting.RESET + "" + ChatFormatting.GRAY + this.field.get(o))
                 .item(new ItemStack(Blocks.YELLOW_STAINED_GLASS_PANE))
                 .index(13)
-                .build());
+                .build()
+        );
         buttons.collect(Button.builder()
                 .name(ChatFormatting.RED + "-" + this.modifiers[0])
                 .item(new ItemStack(Blocks.RED_STAINED_GLASS_PANE))
                 .index(12)
-                .build());
+                .build()
+        );
         buttons.collect(Button.builder()
                 .name(ChatFormatting.RED + "-" + this.modifiers[1])
                 .item(new ItemStack(Blocks.RED_STAINED_GLASS_PANE))
                 .index(11)
-                .build());
+                .build()
+        );
         buttons.collect(Button.builder()
                 .name(ChatFormatting.RED + "-" + this.modifiers[2])
                 .item(new ItemStack(Blocks.RED_STAINED_GLASS_PANE))
                 .index(10)
-                .build());
+                .build()
+        );
         buttons.collect(Button.builder()
                 .name(ChatFormatting.GREEN + "+" + this.modifiers[0])
                 .item(new ItemStack(Blocks.LIME_STAINED_GLASS_PANE))
                 .index(14)
-                .build());
+                .build()
+        );
         buttons.collect(Button.builder()
                 .name(ChatFormatting.GREEN + "+" + this.modifiers[1])
                 .item(new ItemStack(Blocks.LIME_STAINED_GLASS_PANE))
                 .index(15)
-                .build());
+                .build()
+        );
         buttons.collect(Button.builder()
                 .name(ChatFormatting.GREEN + "+" + this.modifiers[2])
                 .item(new ItemStack(Blocks.LIME_STAINED_GLASS_PANE))
                 .index(16)
-                .build());
+                .build()
+        );
         buttons.collect(Button.builder()
                 .name(ChatFormatting.BLUE + "Save and Go Back")
                 .item(new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE))
                 .index(22)
-                .build());
+                .build()
+        );
     }
 
     @SneakyThrows

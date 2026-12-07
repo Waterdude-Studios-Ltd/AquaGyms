@@ -80,14 +80,16 @@ public class BadgeManagerUI implements Page {
                         .lore(gd.getItemLore())
                         .item(gd.generateBadge())
                         .index(i)
-                        .build());
+                        .build()
+                );
             } else {
                 buttons.collect(Button.builder()
                         .name(gd.getBadgeName() + " " + (target.hasBadge(gd, true) ? Config.format("owned").prepend(ChatFormatting.GREEN) : Config.format("notOwned").prepend(ChatFormatting.RED)))
                         .lore(gd.getItemLore())
                         .item(gd.generateBadge())
                         .index(i)
-                        .build());
+                        .build()
+                );
             }
             index++;
         }
@@ -96,12 +98,14 @@ public class BadgeManagerUI implements Page {
                 .name(Config.format("prevPage").prepend(Config.settings().getLeftRightButtonColour()))
                 .item(Config.settings().getLeftButtonItem())
                 .index(size)
-                .build());
+                .build()
+        );
         buttons.collect(Button.builder()
                 .name(Config.format("nextPage").prepend(Config.settings().getLeftRightButtonColour()))
                 .item(Config.settings().getRightButtonItem())
                 .index(size + 8)
-                .build());
+                .build()
+        );
     }
 
     @Override

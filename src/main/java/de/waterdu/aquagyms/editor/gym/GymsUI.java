@@ -70,14 +70,16 @@ public class GymsUI implements Page {
                     .name(ChatFormatting.BLUE + "Prev Page")
                     .item(new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE))
                     .index(45)
-                    .build());
+                    .build()
+            );
         }
         if (this.page != maxPage) {
             buttons.collect(Button.builder()
                     .name(ChatFormatting.BLUE + "Next Page")
                     .item(new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE))
                     .index(53)
-                    .build());
+                    .build()
+            );
         }
 
         int index = this.page * size;
@@ -97,13 +99,15 @@ public class GymsUI implements Page {
                     .name(ChatFormatting.GREEN + "Create New Gym")
                     .item(new ItemStack(Blocks.LIME_STAINED_GLASS_PANE))
                     .index(48)
-                    .build());
+                    .build()
+            );
         }
         buttons.collect(Button.builder()
                 .name(ChatFormatting.BLUE + "Save and Go Back")
                 .item(new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE))
                 .index(50)
-                .build());
+                .build()
+        );
     }
 
     private Button getItemButton(String name, ConfigurableItemStack value, int index) {

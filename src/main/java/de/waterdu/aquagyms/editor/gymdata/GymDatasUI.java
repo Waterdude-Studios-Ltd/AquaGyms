@@ -57,19 +57,22 @@ public class GymDatasUI implements Page {
                         .name(ChatFormatting.YELLOW + "Respawn NPC")
                         .item(new ItemStack(Blocks.YELLOW_STAINED_GLASS_PANE))
                         .index(21)
-                        .build());
+                        .build()
+                );
             }
             buttons.collect(Button.builder()
                     .name(ChatFormatting.BLUE + "Save and Go Back")
                     .item(new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE))
                     .index(23)
-                    .build());
+                    .build()
+            );
         } else {
             buttons.collect(Button.builder()
                     .name(ChatFormatting.BLUE + "Save and Go Back")
                     .item(new ItemStack(Blocks.BLUE_STAINED_GLASS_PANE))
                     .index(22)
-                    .build());
+                    .build()
+            );
         }
     }
 

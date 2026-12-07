@@ -81,7 +81,8 @@ public class GymsUI implements Page {
                     .lore(TextHelper.START + (gym.isOpen() ? Config.format("open").prepend(ChatFormatting.GREEN).get() : Config.format("closed").prepend(ChatFormatting.RED).get()))
                     .item(gym.getFirstData().generateBadge())
                     .index(slot)
-                    .build());
+                    .build()
+            );
 
             index++;
         }
@@ -90,18 +91,21 @@ public class GymsUI implements Page {
                 .name(Config.format("prevPage").prepend(Config.settings().getLeftRightButtonColour()))
                 .item(Config.settings().getLeftButtonItem().newStack())
                 .index(settings.prevPageGymsIndex)
-                .build());
+                .build()
+        );
         buttons.collect(Button.builder()
                 .name(Config.format("nextPage").prepend(Config.settings().getLeftRightButtonColour()))
                 .item(Config.settings().getRightButtonItem().newStack())
                 .index(settings.nextPageGymsIndex)
-                .build());
+                .build()
+        );
         if (Config.settings().getOnlyCategory(false) == null) {
             buttons.collect(Button.builder()
                     .name(Config.format("categories").prepend(Config.settings().getCategoryButtonColour()))
                     .item(Config.settings().getCategoryButtonItem().newStack())
                     .index(settings.categoriesGymsIndex)
-                    .build());
+                    .build()
+            );
         }
     }
 

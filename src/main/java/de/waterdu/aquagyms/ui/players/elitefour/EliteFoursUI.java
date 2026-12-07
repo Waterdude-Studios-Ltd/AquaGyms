@@ -78,7 +78,8 @@ public class EliteFoursUI implements Page {
                     .lore(TextHelper.START + Config.format("typing") + e4.getTypeString())
                     .item(e4.getDisplay())
                     .index(slot)
-                    .build());
+                    .build()
+            );
             index++;
         }
 
@@ -86,18 +87,21 @@ public class EliteFoursUI implements Page {
                 .name(Config.format("prevPage").prepend(Config.settings().getLeftRightButtonColour()))
                 .item(Config.settings().getLeftButtonItem())
                 .index(settings.prevPageE4Index)
-                .build());
+                .build()
+        );
         buttons.collect(Button.builder()
                 .name(Config.format("nextPage").prepend(Config.settings().getLeftRightButtonColour()))
                 .item(Config.settings().getRightButtonItem())
                 .index(settings.nextPageE4Index)
-                .build());
+                .build()
+        );
         if (Config.settings().getOnlyCategory(true) == null) {
             buttons.collect(Button.builder()
                     .name(Config.format("categories").prepend(Config.settings().getCategoryButtonColour()))
                     .item(Config.settings().getCategoryButtonItem().newStack())
                     .index(settings.categoriesE4Index)
-                    .build());
+                    .build()
+            );
         }
     }
 
