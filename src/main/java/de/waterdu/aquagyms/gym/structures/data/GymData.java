@@ -213,7 +213,7 @@ public class GymData {
         String r = ChatFormatting.RESET + "" + ChatFormatting.GRAY;
         return Button.builder()
                 .name(this.getVenueName())
-                .lore(r + "Difficulty: " + ChatFormatting.WHITE + difficulty.getFormattedName())
+                .loreLines(r + "Difficulty: " + ChatFormatting.WHITE + difficulty.getFormattedName())
                 .item(this.generateBadge())
                 .index(index);
     }

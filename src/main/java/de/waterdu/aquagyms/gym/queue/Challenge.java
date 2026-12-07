@@ -74,11 +74,11 @@ public class Challenge {
         String r = ChatFormatting.RESET + "" + ChatFormatting.GRAY;
         return Button.builder()
                 .name(ChatFormatting.AQUA + this.challengerName)
-                .lore(r + Config.format("inChallenger"))
-                .lore(r + this.getGymData().getVenueName())
+                .loreLines(r + Config.format("inChallenger"))
+                .loreLines(r + this.getGymData().getVenueName())
                 .blankLoreLine()
-                .lore(r + Config.format("acceptChallengeButton").prepend(ChatFormatting.DARK_GRAY))
-                .lore(r + Config.format("declineChallengeButton").prepend(ChatFormatting.DARK_GRAY))
+                .loreLines(r + Config.format("acceptChallengeButton").prepend(ChatFormatting.DARK_GRAY))
+                .loreLines(r + Config.format("declineChallengeButton").prepend(ChatFormatting.DARK_GRAY))
                 .item(PlayerHelper.getSkull(this.challenger))
                 .index(index);
     }

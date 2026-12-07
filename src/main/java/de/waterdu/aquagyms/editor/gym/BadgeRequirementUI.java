@@ -53,7 +53,7 @@ public class BadgeRequirementUI implements Page {
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
         buttons.collect(Button.builder()
                 .name(ChatFormatting.AQUA + this.name)
-                .lore(this.data.getRequirementsLore(true, true))
+                .loreLines(this.data.getRequirementsLore(true, true))
                 .item(ModItems.pick("pixelmon:rainbow_badge", null, "minecraft:gold_nugget").newStack())
                 .index(30)
                 .build()
@@ -83,7 +83,7 @@ public class BadgeRequirementUI implements Page {
             int slot = i;
             buttons.collect(Button.builder()
                     .name(data.getBadgeName())
-                    .lore(data.getItemLore())
+                    .loreLines(data.getItemLore())
                     .item(data.generateBadge())
                     .index(i)
                     .effect(this.data.getRequirements().contains(data.getID()))

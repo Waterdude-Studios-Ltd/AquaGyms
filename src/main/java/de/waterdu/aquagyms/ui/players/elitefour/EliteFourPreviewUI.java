@@ -58,7 +58,7 @@ public class EliteFourPreviewUI implements Page {
         if (gp.hasBadge(this.eliteFour.getDataChampion(this.difficulty).getData(), false)) {
             buttons.collect(Button.builder()
                     .name(Config.format("alreadyDefeated").prepend(ChatFormatting.GOLD))
-                    .lore(ChatFormatting.RESET + "" + Config.format("alreadyDefeatedE4").prepend(ChatFormatting.GRAY))
+                    .loreLines(ChatFormatting.RESET + "" + Config.format("alreadyDefeatedE4").prepend(ChatFormatting.GRAY))
                     .item(Config.settings().getAlreadyDefeatedButtonItem())
                     .index(10)
                     .sync()
@@ -80,8 +80,8 @@ public class EliteFourPreviewUI implements Page {
                 } else {
                     buttons.collect(Button.builder()
                             .name(Config.format("joinQueue").prepend(ChatFormatting.DARK_GRAY))
-                            .lore(TextHelper.START + Config.format("cooldown"))
-                            .lore(TextHelper.START + TimeHelper.millisecondsToHoursAndMinutes(cooldown))
+                            .loreLines(TextHelper.START + Config.format("cooldown"))
+                            .loreLines(TextHelper.START + TimeHelper.millisecondsToHoursAndMinutes(cooldown))
                             .item(Config.settings().getNoQueueButtonItem())
                             .index(10)
                             .sync()
@@ -92,7 +92,7 @@ public class EliteFourPreviewUI implements Page {
             } else {
                 buttons.collect(Button.builder()
                         .name(Config.format("joinQueue").prepend(ChatFormatting.DARK_GRAY))
-                        .lore(this.first.getRequirementsLore(true))
+                        .loreLines(this.first.getRequirementsLore(true))
                         .item(Config.settings().getNoQueueButtonItem())
                         .index(10)
                         .sync()
@@ -104,7 +104,7 @@ public class EliteFourPreviewUI implements Page {
 
         buttons.collect(Button.builder()
                 .name(this.eliteFour.getQualifiedName())
-                .lore(ChatFormatting.RESET + this.eliteFour.getTypeString())
+                .loreLines(ChatFormatting.RESET + this.eliteFour.getTypeString())
                 .item(this.eliteFour.getDisplay())
                 .index(12)
                 .build()
@@ -113,13 +113,13 @@ public class EliteFourPreviewUI implements Page {
         Button.Builder rules = Button.builder()
                 .name(this.difficulty.getName().prepend(this.difficulty.getColor()))
                 .blankLoreLine()
-                .lore(TextHelper.START + this.first.getRuleString())
+                .loreLines(TextHelper.START + this.first.getRuleString())
                 .item(Config.settings().getRulesButtonItem().newStack())
                 .index(13)
                 .sync()
                 .onClick(click -> AtlantisUI.open(player, new EliteFourPreviewUI(this.parent, this.eliteFour, Config.settings().getNextE4Difficulty(this.difficulty))));
         if (this.eliteFour.getAllowedDifficultyIDs().size() != 1 && Config.settings().getE4Difficulties().size() != 1) {
-            rules.blankLoreLine().lore(TextHelper.START + Config.format("difficultyCycle"));
+            rules.blankLoreLine().loreLines(TextHelper.START + Config.format("difficultyCycle"));
         }
 
         buttons.collect(rules.build());

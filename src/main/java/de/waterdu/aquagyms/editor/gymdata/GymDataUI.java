@@ -146,7 +146,7 @@ public class GymDataUI implements GatedPage {
     private Button.Builder getUnsupportedButton(String name, int index) {
         return Button.builder()
                 .name(ChatFormatting.DARK_GRAY + name)
-                .lore(ChatFormatting.RESET + "" + ChatFormatting.GRAY + "Not supported by this Pokémon mod")
+                .loreLines(ChatFormatting.RESET + "" + ChatFormatting.GRAY + "Not supported by this Pokémon mod")
                 .item(new ItemStack(Blocks.GRAY_STAINED_GLASS_PANE))
                 .index(index);
     }
@@ -177,7 +177,7 @@ public class GymDataUI implements GatedPage {
         }
         return Button.builder()
                 .name(ChatFormatting.AQUA + name)
-                .lore(ChatFormatting.RESET + "" + ChatFormatting.GRAY + value + " player leader" + (value == 1 ? "" : "s"))
+                .loreLines(ChatFormatting.RESET + "" + ChatFormatting.GRAY + value + " player leader" + (value == 1 ? "" : "s"))
                 .item(new ItemStack(Items.DIAMOND))
                 .index(index);
     }
@@ -188,8 +188,8 @@ public class GymDataUI implements GatedPage {
         }
         return Button.builder()
                 .name(ChatFormatting.LIGHT_PURPLE + name)
-                .lore(ChatFormatting.RESET + "" + ChatFormatting.GRAY + value.getPokemon().size() + " Pokémon")
-                .lore(ChatFormatting.RESET + "" + ChatFormatting.GRAY + (value.isLocked() ? "Locked" : "Unlocked"))
+                .loreLines(ChatFormatting.RESET + "" + ChatFormatting.GRAY + value.getPokemon().size() + " Pokémon")
+                .loreLines(ChatFormatting.RESET + "" + ChatFormatting.GRAY + (value.isLocked() ? "Locked" : "Unlocked"))
                 .item(Mods.pokemon().pokeBallItem("poke_ball"))
                 .index(index);
     }
@@ -204,7 +204,7 @@ public class GymDataUI implements GatedPage {
         }
         return Button.builder()
                 .name(ChatFormatting.LIGHT_PURPLE + name)
-                .lore(ChatFormatting.RESET + "" + ChatFormatting.GRAY + value.getLore())
+                .loreLines(ChatFormatting.RESET + "" + ChatFormatting.GRAY + value.getLore())
                 .item(new ItemStack(item))
                 .index(index);
     }

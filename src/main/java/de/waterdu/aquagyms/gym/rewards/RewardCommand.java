@@ -50,10 +50,10 @@ public class RewardCommand {
     public Button.Builder getButton(int index) {
         return Button.builder()
                 .name(ChatFormatting.AQUA + this.command)
-                .lore(ChatFormatting.RESET + "" + ChatFormatting.GRAY + "Message: " + ChatFormatting.WHITE + this.message)
-                .lore(ChatFormatting.RESET + "" + ChatFormatting.GRAY + "Description: " + ChatFormatting.WHITE + this.descriptor)
-                .lore(ChatFormatting.RESET + "" + ChatFormatting.GRAY + "Weight: " + ChatFormatting.WHITE + this.weight)
-                .lore(ChatFormatting.RESET + "" + ChatFormatting.GRAY + "Repeats: " + ChatFormatting.WHITE + this.repeat)
+                .loreLines(ChatFormatting.RESET + "" + ChatFormatting.GRAY + "Message: " + ChatFormatting.WHITE + this.message)
+                .loreLines(ChatFormatting.RESET + "" + ChatFormatting.GRAY + "Description: " + ChatFormatting.WHITE + this.descriptor)
+                .loreLines(ChatFormatting.RESET + "" + ChatFormatting.GRAY + "Weight: " + ChatFormatting.WHITE + this.weight)
+                .loreLines(ChatFormatting.RESET + "" + ChatFormatting.GRAY + "Repeats: " + ChatFormatting.WHITE + this.repeat)
                 .item(new ItemStack(Items.PAPER))
                 .index(index);
     }

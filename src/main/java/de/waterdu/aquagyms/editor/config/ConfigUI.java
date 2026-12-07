@@ -470,7 +470,7 @@ public class ConfigUI implements GatedPage {
         }
         return Button.builder()
                 .name(ChatFormatting.AQUA + name)
-                .lore(ChatFormatting.RESET + "" + ChatFormatting.GRAY + value.originalString())
+                .loreLines(ChatFormatting.RESET + "" + ChatFormatting.GRAY + value.originalString())
                 .item(value)
                 .index(index);
     }

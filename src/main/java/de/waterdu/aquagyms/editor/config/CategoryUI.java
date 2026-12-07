@@ -57,9 +57,9 @@ public class CategoryUI implements Page {
                 int slot = i;
                 buttons.collect(Button.builder()
                         .name(category.getName())
-                        .lore(ChatFormatting.RESET + "" + ChatFormatting.WHITE + "Display Index: " + ChatFormatting.GRAY + category.getDisplayIndex())
-                        .lore(ChatFormatting.RESET + "" + ChatFormatting.WHITE + "Gyms: " + ChatFormatting.GRAY + (category.isGym() ? "Yes" : "No"))
-                        .lore(ChatFormatting.RESET + "" + ChatFormatting.WHITE + "Elite Fours: " + ChatFormatting.GRAY + (category.isE4() ? "Yes" : "No"))
+                        .loreLines(ChatFormatting.RESET + "" + ChatFormatting.WHITE + "Display Index: " + ChatFormatting.GRAY + category.getDisplayIndex())
+                        .loreLines(ChatFormatting.RESET + "" + ChatFormatting.WHITE + "Gyms: " + ChatFormatting.GRAY + (category.isGym() ? "Yes" : "No"))
+                        .loreLines(ChatFormatting.RESET + "" + ChatFormatting.WHITE + "Elite Fours: " + ChatFormatting.GRAY + (category.isE4() ? "Yes" : "No"))
                         .item(new ItemStack(category.getItemField(0)))
                         .index(i++)
                         .sync()
@@ -79,7 +79,7 @@ public class CategoryUI implements Page {
         } else {
             buttons.collect(Button.builder()
                     .name(this.selection.getName())
-                    .lore(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Click to rename")
+                    .loreLines(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Click to rename")
                     .item(new ItemStack(this.selection.getItemField(0)))
                     .index(10)
                     .sync()
@@ -90,8 +90,8 @@ public class CategoryUI implements Page {
             buttons.collect(Buttons.item("Display Item", this.selection.getDisplayItem(), 12).sync().onClick(click -> AtlantisUI.open(player, new ItemFieldUI("Display Item", this, this.selection, ReflectionHelper.field(this.selection.getClass(), "displayItem")))));
             buttons.collect(Button.builder()
                     .name(ChatFormatting.YELLOW + "Display Index: " + ChatFormatting.GRAY + this.selection.getDisplayIndex())
-                    .lore(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Left click +1")
-                    .lore(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Shift click -1")
+                    .loreLines(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Left click +1")
+                    .loreLines(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Shift click -1")
                     .item(new ItemStack(Blocks.YELLOW_STAINED_GLASS_PANE))
                     .index(19)
                     .sync()

@@ -49,7 +49,7 @@ public class CheckpointsUI implements Page {
         
         buttons.collect(Button.builder()
                 .name((is0 ? ChatFormatting.GREEN : ChatFormatting.RED) + "Elite Four 1")
-                .lore(ChatFormatting.RESET + "" + ChatFormatting.GRAY + (is0 ? "Checkpoint" : "Not Checkpoint"))
+                .loreLines(ChatFormatting.RESET + "" + ChatFormatting.GRAY + (is0 ? "Checkpoint" : "Not Checkpoint"))
                 .item(new ItemStack(is2 ? Blocks.LIME_STAINED_GLASS_PANE : Blocks.RED_STAINED_GLASS_PANE))
                 .index(10)
                 .sync()
@@ -58,7 +58,7 @@ public class CheckpointsUI implements Page {
         );
         buttons.collect(Button.builder()
                 .name((is1 ? ChatFormatting.GREEN : ChatFormatting.RED) + "Elite Four 2")
-                .lore(ChatFormatting.RESET + "" + ChatFormatting.GRAY + (is1 ? "Checkpoint" : "Not Checkpoint"))
+                .loreLines(ChatFormatting.RESET + "" + ChatFormatting.GRAY + (is1 ? "Checkpoint" : "Not Checkpoint"))
                 .item(new ItemStack(is2 ? Blocks.LIME_STAINED_GLASS_PANE : Blocks.RED_STAINED_GLASS_PANE))
                 .index(11)
                 .sync()
@@ -67,7 +67,7 @@ public class CheckpointsUI implements Page {
         );
         buttons.collect(Button.builder()
                 .name((is2 ? ChatFormatting.GREEN : ChatFormatting.RED) + "Elite Four 3")
-                .lore(ChatFormatting.RESET + "" + ChatFormatting.GRAY + (is2 ? "Checkpoint" : "Not Checkpoint"))
+                .loreLines(ChatFormatting.RESET + "" + ChatFormatting.GRAY + (is2 ? "Checkpoint" : "Not Checkpoint"))
                 .item(new ItemStack(is2 ? Blocks.LIME_STAINED_GLASS_PANE : Blocks.RED_STAINED_GLASS_PANE))
                 .index(12)
                 .sync()
@@ -76,7 +76,7 @@ public class CheckpointsUI implements Page {
         );
         buttons.collect(Button.builder()
                 .name((is3 ? ChatFormatting.GREEN : ChatFormatting.RED) + "Elite Four 4")
-                .lore(ChatFormatting.RESET + "" + ChatFormatting.GRAY + (is3 ? "Checkpoint" : "Not Checkpoint"))
+                .loreLines(ChatFormatting.RESET + "" + ChatFormatting.GRAY + (is3 ? "Checkpoint" : "Not Checkpoint"))
                 .item(new ItemStack(is2 ? Blocks.LIME_STAINED_GLASS_PANE : Blocks.RED_STAINED_GLASS_PANE))
                 .index(13)
                 .sync()

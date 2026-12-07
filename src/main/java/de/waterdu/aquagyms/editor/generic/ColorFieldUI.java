@@ -67,7 +67,7 @@ public class ColorFieldUI implements Page {
 
         buttons.collect(Button.builder()
                 .name(tf + this.name)
-                .lore(ChatFormatting.RESET + "" + ChatFormatting.GRAY + tf.getFriendlyName())
+                .loreLines(ChatFormatting.RESET + "" + ChatFormatting.GRAY + tf.getFriendlyName())
                 .item(new ItemStack(GuiHelper.getWoolForMetadata(tf.getMetadata())))
                 .index(30)
                 .build()

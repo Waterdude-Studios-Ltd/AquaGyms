@@ -67,7 +67,7 @@ public class GymManagerUI implements Page {
             int slot = i;
             buttons.collect(Button.builder()
                     .name(strings[0])
-                    .lore(strings[1])
+                    .loreLines(strings[1])
                     .item(gd.generateBadge())
                     .index(slot)
                     .sync()
@@ -82,8 +82,8 @@ public class GymManagerUI implements Page {
 
         buttons.collect(Button.builder()
                 .name(Config.format("gymsAllOpenClosed").prepend(Config.settings().getGymsOpenButtonColour()))
-                .lore(TextHelper.START + Config.format("gymsAllOpenDesc"))
-                .lore(TextHelper.START + Config.format("gymsAllClosedDesc"))
+                .loreLines(TextHelper.START + Config.format("gymsAllOpenDesc"))
+                .loreLines(TextHelper.START + Config.format("gymsAllClosedDesc"))
                 .item(Config.settings().getGymsOpenButtonItem())
                 .index(size + 4)
                 .sync()

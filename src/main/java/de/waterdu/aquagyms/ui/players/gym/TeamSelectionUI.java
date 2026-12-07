@@ -127,7 +127,7 @@ public class TeamSelectionUI implements Page {
         if (validTeam) {
             buttons.collect(Button.builder()
                     .name(Config.format("startBattle").prepend(ChatFormatting.GREEN.toString()))
-                    .lore(Config.format("startBattleDesc"))
+                    .loreLines(Config.format("startBattleDesc"))
                     .item(Blocks.EMERALD_BLOCK)
                     .index(43)
                     .sync()
@@ -137,7 +137,7 @@ public class TeamSelectionUI implements Page {
         } else {
             buttons.collect(Button.builder()
                     .name(Config.format("startBattle").prepend(ChatFormatting.RED.toString()))
-                    .lore(Config.format("startBattleError"))
+                    .loreLines(Config.format("startBattleError"))
                     .item(Blocks.REDSTONE_BLOCK)
                     .index(43)
                     .sync()
@@ -148,7 +148,7 @@ public class TeamSelectionUI implements Page {
 
         buttons.collect(Button.builder()
                 .name(Config.format("forfeit").prepend(ChatFormatting.DARK_RED.toString()))
-                .lore(Config.format("forfeitDesc"))
+                .loreLines(Config.format("forfeitDesc"))
                 .item(Blocks.TNT)
                 .index(52)
                 .sync()
@@ -169,7 +169,7 @@ public class TeamSelectionUI implements Page {
 
         buttons.collect(Button.builder()
                 .name(parent.getQualifiedName())
-                .lore(Config.format("typing").append((e4 == null ? ((Gym) parent).getTypeString() : e4.getTypeString())))
+                .loreLines(Config.format("typing").append((e4 == null ? ((Gym) parent).getTypeString() : e4.getTypeString())))
                 .item(this.challenge.getGymData().generateBadge())
                 .index(37)
                 .build()

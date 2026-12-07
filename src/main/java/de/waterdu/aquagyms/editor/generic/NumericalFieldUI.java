@@ -69,7 +69,7 @@ public class NumericalFieldUI implements Page {
         
         buttons.collect(Button.builder()
                 .name(ChatFormatting.YELLOW + this.name)
-                .lore(ChatFormatting.RESET + "" + ChatFormatting.GRAY + this.field.get(o))
+                .loreLines(ChatFormatting.RESET + "" + ChatFormatting.GRAY + this.field.get(o))
                 .item(new ItemStack(Blocks.YELLOW_STAINED_GLASS_PANE))
                 .index(13)
                 .build()

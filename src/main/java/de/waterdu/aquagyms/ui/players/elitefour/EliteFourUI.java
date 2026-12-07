@@ -59,8 +59,8 @@ public class EliteFourUI implements Page {
                 if (this.eliteFour.hasPermanentNPCs()) {
                     buttons.collect(Button.builder()
                             .name(Config.format("joinQueue").prepend(ChatFormatting.DARK_GRAY))
-                            .lore(TextHelper.START + Config.format("cannotQueueE41"))
-                            .lore(TextHelper.START + Config.format("cannotQueueE42"))
+                            .loreLines(TextHelper.START + Config.format("cannotQueueE41"))
+                            .loreLines(TextHelper.START + Config.format("cannotQueueE42"))
                             .item(Config.settings().getNoQueueButtonItem().newStack())
                             .index(10)
                             .sync()
@@ -71,7 +71,7 @@ public class EliteFourUI implements Page {
                     if (gymOpen) {
                         buttons.collect(Button.builder()
                                 .name(Config.format("joinQueue").prepend(ChatFormatting.GREEN))
-                                .lore(TextHelper.START + Config.format("playerBattle"))
+                                .loreLines(TextHelper.START + Config.format("playerBattle"))
                                 .item(Config.settings().getJoinQueueButtonItem().newStack())
                                 .index(10)
                                 .sync()
@@ -82,7 +82,7 @@ public class EliteFourUI implements Page {
                         if (this.eliteFour.hasNPCLeaders()) {
                             buttons.collect(Button.builder()
                                     .name(Config.format("joinQueue").prepend(ChatFormatting.GREEN))
-                                    .lore(TextHelper.START + Config.format("npcBattle"))
+                                    .loreLines(TextHelper.START + Config.format("npcBattle"))
                                     .item(Config.settings().getJoinQueueButtonItem().newStack())
                                     .index(10)
                                     .sync()
@@ -92,7 +92,7 @@ public class EliteFourUI implements Page {
                         } else {
                             buttons.collect(Button.builder()
                                     .name(Config.format("joinQueue").prepend(ChatFormatting.DARK_GRAY))
-                                    .lore(TextHelper.START + (this.ordinal == 4 ? Config.format("noChampOnline") : Config.format("noE4Online")))
+                                    .loreLines(TextHelper.START + (this.ordinal == 4 ? Config.format("noChampOnline") : Config.format("noE4Online")))
                                     .item(Config.settings().getNoQueueButtonItem().newStack())
                                     .index(10)
                                     .sync()
@@ -105,8 +105,8 @@ public class EliteFourUI implements Page {
             } else {
                 buttons.collect(Button.builder()
                         .name(Config.format("joinQueue").prepend(ChatFormatting.DARK_GRAY))
-                        .lore(TextHelper.START + Config.format("cooldown"))
-                        .lore(TextHelper.START + TimeHelper.millisecondsToHoursAndMinutes(cooldown))
+                        .loreLines(TextHelper.START + Config.format("cooldown"))
+                        .loreLines(TextHelper.START + TimeHelper.millisecondsToHoursAndMinutes(cooldown))
                         .item(Config.settings().getNoQueueButtonItem().newStack())
                         .index(10)
                         .sync()
@@ -117,7 +117,7 @@ public class EliteFourUI implements Page {
         } else {
             buttons.collect(Button.builder()
                     .name(Config.format("joinQueue").prepend(ChatFormatting.DARK_GRAY))
-                    .lore(this.data.getRequirementsLore(true))
+                    .loreLines(this.data.getRequirementsLore(true))
                     .item(Config.settings().getNoQueueButtonItem().newStack())
                     .index(10)
                     .sync()
@@ -128,11 +128,11 @@ public class EliteFourUI implements Page {
 
         buttons.collect(Button.builder()
                 .name(this.eliteFour.getQualifiedName())
-                .lore(TextHelper.START + Config.format("versus") + ChatFormatting.WHITE + this.eliteFour.getLeaderTitle(this.ordinal))
-                .lore(TextHelper.START + Config.format("typing") + this.eliteFour.getTypeStringForOrdinal(this.ordinal))
-                .lore(TextHelper.START + Config.format("difficulty") + this.data.getDifficulty().getFormattedName())
+                .loreLines(TextHelper.START + Config.format("versus") + ChatFormatting.WHITE + this.eliteFour.getLeaderTitle(this.ordinal))
+                .loreLines(TextHelper.START + Config.format("typing") + this.eliteFour.getTypeStringForOrdinal(this.ordinal))
+                .loreLines(TextHelper.START + Config.format("difficulty") + this.data.getDifficulty().getFormattedName())
                 .blankLoreLine()
-                .lore(TextHelper.START + this.data.getRuleString())
+                .loreLines(TextHelper.START + this.data.getRuleString())
                 .item(this.eliteFour.getDisplay())
                 .index(12)
                 .build()
@@ -157,7 +157,7 @@ public class EliteFourUI implements Page {
 
         buttons.collect(Button.builder()
                 .name(Config.format("checkpoints").prepend(Config.settings().getE4CheckpointButtonColour()))
-                .lore(TextHelper.START + (checkpointStr.length() == 0 ? Config.format("noCheckpoints").prepend(ChatFormatting.RED) : checkpointStr))
+                .loreLines(TextHelper.START + (checkpointStr.length() == 0 ? Config.format("noCheckpoints").prepend(ChatFormatting.RED) : checkpointStr))
                 .item(Config.settings().getE4CheckpointButtonItem().newStack())
                 .index(13)
                 .build()

@@ -75,7 +75,7 @@ public class EliteFoursUI implements Page {
             EliteFour e4 = this.eliteFours.get(index);
             buttons.collect(Button.builder()
                     .name(e4.getQualifiedName())
-                    .lore(TextHelper.START + Config.format("typing") + e4.getTypeString())
+                    .loreLines(TextHelper.START + Config.format("typing") + e4.getTypeString())
                     .item(e4.getDisplay())
                     .index(slot)
                     .sync()

@@ -73,7 +73,7 @@ public class SpectatorsUI implements Page {
 
         buttons.collect(Button.builder()
                 .name(ChatFormatting.GREEN + "Add")
-                .lore(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Shift click to snap to grid")
+                .loreLines(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Shift click to snap to grid")
                 .item(new ItemStack(Blocks.LIME_STAINED_GLASS_PANE))
                 .index(10)
                 .sync()
@@ -87,7 +87,7 @@ public class SpectatorsUI implements Page {
     private Button getLocationButton(String name, ArrayList<Position> value, int index) {
         return Button.builder()
                 .name(ChatFormatting.DARK_AQUA + name)
-                .lore(ChatFormatting.RESET + "" + ChatFormatting.GRAY + (value == null ? "None" : value.size() + " position" + (value.size() == 1 ? "" : "s")))
+                .loreLines(ChatFormatting.RESET + "" + ChatFormatting.GRAY + (value == null ? "None" : value.size() + " position" + (value.size() == 1 ? "" : "s")))
                 .item(new ItemStack(Blocks.CYAN_STAINED_GLASS_PANE))
                 .index(index)
                 .build();

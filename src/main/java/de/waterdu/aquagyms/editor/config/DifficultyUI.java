@@ -77,7 +77,7 @@ public class DifficultyUI implements Page {
         } else {
             buttons.collect(Button.builder()
                     .name(this.selection.getFormattedName())
-                    .lore(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Click to rename")
+                    .loreLines(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Click to rename")
                     .item(new ItemStack(item))
                     .index(10)
                     .sync()
@@ -87,8 +87,8 @@ public class DifficultyUI implements Page {
             buttons.collect(Buttons.colourCycle(this.selection.getColor(), 11).sync().onClick(click -> this.cycleColour(player)));
             buttons.collect(Button.builder()
                     .name(ChatFormatting.YELLOW + "Wins for Reward: " + ChatFormatting.GRAY + this.selection.getWinsForReward())
-                    .lore(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Left click +1")
-                    .lore(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Shift click -1")
+                    .loreLines(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Left click +1")
+                    .loreLines(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Shift click -1")
                     .item(new ItemStack(Blocks.YELLOW_STAINED_GLASS_PANE))
                     .index(12)
                     .sync()

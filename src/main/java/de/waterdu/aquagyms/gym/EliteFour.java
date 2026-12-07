@@ -196,10 +196,10 @@ public class EliteFour implements Data {
         String r = ChatFormatting.RESET + "" + ChatFormatting.GRAY;
         return Button.builder()
                 .name(this.getQualifiedName())
-                .lore(r + Config.format("typesWord") + ": " + this.getTypeString())
-                .lore(r + Config.format("categoryWord") + ": " + (category == null ? Config.format("none").prepend(ChatFormatting.DARK_RED) : category.getName()))
-                .lore(r + Config.format("weightWord") + ": " + ChatFormatting.WHITE + this.weight)
-                .lore(r + Config.format("dimensionWord") + ": " + ChatFormatting.WHITE + this.dimension)
+                .loreLines(r + Config.format("typesWord") + ": " + this.getTypeString())
+                .loreLines(r + Config.format("categoryWord") + ": " + (category == null ? Config.format("none").prepend(ChatFormatting.DARK_RED) : category.getName()))
+                .loreLines(r + Config.format("weightWord") + ": " + ChatFormatting.WHITE + this.weight)
+                .loreLines(r + Config.format("dimensionWord") + ": " + ChatFormatting.WHITE + this.dimension)
                 .item(this.getDisplay())
                 .index(index);
     }

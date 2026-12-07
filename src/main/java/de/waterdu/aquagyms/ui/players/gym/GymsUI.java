@@ -76,9 +76,9 @@ public class GymsUI implements Page {
             Gym gym = this.gyms.get(index);
             buttons.collect(Button.builder()
                     .name(gym.getQualifiedName())
-                    .lore(TextHelper.START + Config.format("typing") + gym.getTypeString())
+                    .loreLines(TextHelper.START + Config.format("typing") + gym.getTypeString())
                     .blankLoreLine()
-                    .lore(TextHelper.START + (gym.isOpen() ? Config.format("open").prepend(ChatFormatting.GREEN).get() : Config.format("closed").prepend(ChatFormatting.RED).get()))
+                    .loreLines(TextHelper.START + (gym.isOpen() ? Config.format("open").prepend(ChatFormatting.GREEN).get() : Config.format("closed").prepend(ChatFormatting.RED).get()))
                     .item(gym.getFirstData().generateBadge())
                     .index(slot)
                     .sync()

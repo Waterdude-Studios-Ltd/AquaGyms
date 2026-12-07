@@ -70,7 +70,7 @@ public class LocationFieldUI implements Page {
 
         buttons.collect(Button.builder()
                 .name(ChatFormatting.GREEN + "Set")
-                .lore(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Shift click to snap to grid")
+                .loreLines(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Shift click to snap to grid")
                 .item(new ItemStack(Blocks.LIME_STAINED_GLASS_PANE))
                 .index(10)
                 .sync()

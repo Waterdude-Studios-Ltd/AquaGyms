@@ -81,10 +81,10 @@ public class RulesFieldUI implements Page {
         );
         buttons.collect(Button.builder()
                 .name(ChatFormatting.GREEN + "Add To Allowance")
-                .lore(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Examples:")
-                .lore(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "0 Blaziken - 2")
-                .lore(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "1 Necrozma ultranecrozium_z")
-                .lore(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "0 Landorus-Therian")
+                .loreLines(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Examples:")
+                .loreLines(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "0 Blaziken - 2")
+                .loreLines(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "1 Necrozma ultranecrozium_z")
+                .loreLines(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "0 Landorus-Therian")
                 .item(new ItemStack(Blocks.LIME_STAINED_GLASS_PANE))
                 .index(11)
                 .sync()
@@ -149,7 +149,7 @@ public class RulesFieldUI implements Page {
         );
         buttons.collect(Button.builder()
                 .name(ChatFormatting.GREEN + "Add Potion Restriction")
-                .lore(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Example - 3x pixelmon:hyper_potion")
+                .loreLines(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Example - 3x pixelmon:hyper_potion")
                 .item(new ItemStack(Blocks.LIME_STAINED_GLASS_PANE))
                 .index(15)
                 .sync()
@@ -166,8 +166,8 @@ public class RulesFieldUI implements Page {
         );
         buttons.collect(Button.builder()
                 .name(ChatFormatting.GREEN + "Increase Enforced Level Cap")
-                .lore(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Left click +1")
-                .lore(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Shift click +5")
+                .loreLines(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Left click +1")
+                .loreLines(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Shift click +5")
                 .item(new ItemStack(Blocks.LIME_STAINED_GLASS_PANE))
                 .index(16)
                 .sync()
@@ -176,8 +176,8 @@ public class RulesFieldUI implements Page {
         );
         buttons.collect(Button.builder()
                 .name(ChatFormatting.RED + "Decrease Enforced Level Cap")
-                .lore(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Left click -1")
-                .lore(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Shift click -5")
+                .loreLines(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Left click -1")
+                .loreLines(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Shift click -5")
                 .item(new ItemStack(Blocks.RED_STAINED_GLASS_PANE))
                 .index(25)
                 .sync()
@@ -204,11 +204,11 @@ public class RulesFieldUI implements Page {
         }
         return Button.builder()
                 .name(ChatFormatting.LIGHT_PURPLE + name)
-                .lore(ChatFormatting.RESET + "" + ChatFormatting.GRAY + value.getLore())
+                .loreLines(ChatFormatting.RESET + "" + ChatFormatting.GRAY + value.getLore())
                 .blankLoreLine()
-                .lore(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Click to clone these rules throughout this facility")
-                .lore(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Shift click to clone these rules throughout this Category")
-                .lore(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Middle click to clone these rules throughout this Difficulty")
+                .loreLines(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Click to clone these rules throughout this facility")
+                .loreLines(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Shift click to clone these rules throughout this Category")
+                .loreLines(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Middle click to clone these rules throughout this Difficulty")
                 .item(new ItemStack(item))
                 .index(index);
     }

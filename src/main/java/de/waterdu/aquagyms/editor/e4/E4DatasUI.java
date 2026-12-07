@@ -122,7 +122,7 @@ public class E4DatasUI implements GatedPage {
         buttons.collect(Buttons.saveAndGoBack(25).sync().onClick(click -> this.saveAndGoBack(player)));
         buttons.collect(Button.builder()
                 .name(this.difficulty.getFormattedName())
-                .lore(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Click to cycle")
+                .loreLines(ChatFormatting.RESET + "" + ChatFormatting.DARK_GRAY + "Click to cycle")
                 .item(new ItemStack(Items.BOOK))
                 .index(34)
                 .sync()

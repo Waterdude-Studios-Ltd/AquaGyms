@@ -81,8 +81,8 @@ public class LangUI implements Page {
     private Button.Builder getStringButton(String name, String value, int index) {
         return Button.builder()
                 .name(ChatFormatting.GREEN + name)
-                .lore(ChatFormatting.RESET + "" + ChatFormatting.GRAY + "Unformatted: " + ChatFormatting.WHITE + value)
-                .lore(ChatFormatting.RESET + "" + ChatFormatting.GRAY + "Formatted: " + ChatFormatting.WHITE + value.replace("&", "\u00A7"))
+                .loreLines(ChatFormatting.RESET + "" + ChatFormatting.GRAY + "Unformatted: " + ChatFormatting.WHITE + value)
+                .loreLines(ChatFormatting.RESET + "" + ChatFormatting.GRAY + "Formatted: " + ChatFormatting.WHITE + value.replace("&", "\u00A7"))
                 .item(new ItemStack(Blocks.LIME_STAINED_GLASS_PANE))
                 .index(index);
     }

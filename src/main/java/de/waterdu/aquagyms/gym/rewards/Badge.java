@@ -74,7 +74,7 @@ public class Badge {
     public Button getBadgeButton(int index) {
         return Button.builder()
                 .name(this.getGymData().getBadgeName())
-                .lore(this.getGymData().getItemLore(this))
+                .loreLines(this.getGymData().getItemLore(this))
                 .item(this.getGymData().generateBadge())
                 .index(index)
                 .build();

@@ -115,7 +115,7 @@ public class LeadersUI implements Page {
         if (gp.hasBadge(data, false)) {
             buttons.collect(Button.builder()
                     .name(Config.format("alreadyDefeated").prepend(ChatFormatting.RED.toString()))
-                    .lore(Config.format("alreadyDefeatedGym"))
+                    .loreLines(Config.format("alreadyDefeatedGym"))
                     .item(data.generateBadge())
                     .index((this.options(player).rows() * 9) - 8)
                     .sync()
@@ -203,7 +203,7 @@ public class LeadersUI implements Page {
                 } else {
                     buttons.collect(Button.builder()
                             .name(Config.format("joinQueue").prepend(ChatFormatting.DARK_GRAY))
-                            .lore(data.getRequirementsLore(true))
+                            .loreLines(data.getRequirementsLore(true))
                             .item(Config.settings().getNoQueueButtonItem())
                             .index((this.options(player).rows() * 9) - 8)
                             .sync()
@@ -227,13 +227,13 @@ public class LeadersUI implements Page {
         Button.Builder rules = Button.builder()
                 .name(this.difficulty.getName().prepend(this.difficulty.getColor()))
                 .blankLoreLine()
-                .lore(TextHelper.START + data.getRuleString())
+                .loreLines(TextHelper.START + data.getRuleString())
                 .item(Config.settings().getRulesButtonItem().newStack())
                 .index((this.options(player).rows() * 9) - 6)
                 .sync()
                 .onClick(click -> AtlantisUI.open(player, new LeadersUI(this.parent, this.gym, Config.settings().getNextGymDifficulty(this.difficulty))));
         if (this.gym.getAllowedDifficultyIDs().size() != 1 && Config.settings().getDifficulties().size() != 1) {
-            rules.blankLoreLine().lore(TextHelper.START + Config.format("difficultyCycle"));
+            rules.blankLoreLine().loreLines(TextHelper.START + Config.format("difficultyCycle"));
         }
 
         buttons.collect(rules.build());
@@ -252,7 +252,7 @@ public class LeadersUI implements Page {
                 if (data.getParent().getSpectatorPositions().isEmpty()) {
                     buttons.collect(Button.builder()
                             .name(Config.format("warpGym").prepend(ChatFormatting.RED))
-                            .lore(TextHelper.START + Config.format("warpGymBadges"))
+                            .loreLines(TextHelper.START + Config.format("warpGymBadges"))
                             .item(Config.settings().getCantWarpButtonItem().newStack())
                             .index((this.options(player).rows() * 9) - 4)
                             .sync()
@@ -267,7 +267,7 @@ public class LeadersUI implements Page {
             if (data.getParent().getSpectatorPositions().isEmpty()) {
                 buttons.collect(Button.builder()
                         .name(Config.format("warpGym").prepend(ChatFormatting.RED))
-                        .lore(TextHelper.START + Config.format("warpGymCant"))
+                        .loreLines(TextHelper.START + Config.format("warpGymCant"))
                         .item(Config.settings().getCantWarpButtonItem().newStack())
                         .index((this.options(player).rows() * 9) - 4)
                         .sync()
