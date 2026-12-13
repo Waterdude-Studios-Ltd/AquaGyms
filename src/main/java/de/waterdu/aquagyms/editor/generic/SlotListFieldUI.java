@@ -16,7 +16,7 @@ import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.Comparator;
 
-public class SlotListFieldUI implements Page {
+public final class SlotListFieldUI implements Page {
 
     private final String name;
     private final Page parent;

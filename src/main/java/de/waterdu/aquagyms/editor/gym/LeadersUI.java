@@ -4,7 +4,6 @@ import de.waterdu.aquagyms.AquaGyms;
 import de.waterdu.aquagyms.editor.generic.LastEditorUI;
 import de.waterdu.aquagyms.editor.generic.TeamFieldUI;
 import de.waterdu.aquagyms.gym.structures.data.GymData;
-import de.waterdu.aquagyms.gym.structures.data.Player;
 import de.waterdu.aquagyms.helper.Buttons;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
@@ -15,7 +14,7 @@ import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
 import net.minecraft.world.level.block.Blocks;
 
-public class LeadersUI implements Page {
+public final class LeadersUI implements Page {
 
     private final Page parent;
     private final GymData data;

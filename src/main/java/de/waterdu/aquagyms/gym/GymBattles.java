@@ -2,6 +2,7 @@ package de.waterdu.aquagyms.gym;
 
 import de.waterdu.aquagyms.gym.structures.data.GymData;
 import de.waterdu.atlantis.mod.wrapper.pokemon.battle.UBattle;
+import de.waterdu.atlantis.util.java.ExceptionUtils;
 import de.waterdu.atlantis.util.server.ServerUtils;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -24,7 +25,7 @@ public final class GymBattles {
     private static final Map<String, Context> ACTIVE = new ConcurrentHashMap<>();
 
     private GymBattles() {
-        throw new IllegalStateException("Cannot instantiate this class");
+        ExceptionUtils.throwCannotInstantiateClassException();
     }
 
     public static void expect(ServerPlayer challenger, Entity leader, GymData data, boolean npc) {

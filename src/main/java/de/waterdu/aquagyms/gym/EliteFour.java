@@ -2,10 +2,10 @@ package de.waterdu.aquagyms.gym;
 
 import de.waterdu.aquagyms.AquaGyms;
 import de.waterdu.aquagyms.file.Player;
-import de.waterdu.aquagyms.file.Settings;
 import de.waterdu.aquagyms.gym.structures.NPCGym;
 import de.waterdu.aquagyms.gym.structures.data.Category;
 import de.waterdu.aquagyms.gym.structures.data.Difficulty;
+import de.waterdu.aquagyms.gym.structures.data.EliteFourStage;
 import de.waterdu.aquagyms.gym.structures.data.GymData;
 import de.waterdu.aquagyms.gym.structures.data.GymDataChampion;
 import de.waterdu.aquagyms.gym.structures.data.GymDataE4;
@@ -31,46 +31,43 @@ import net.minecraft.world.level.Level;
 
 import java.util.ArrayList;
 import java.util.HashSet;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
 @FileBackedObject(mod = AquaGyms.ID, path = "e4s")
-public class EliteFour implements Data {
+public final class EliteFour implements Data {
 
     public static final String PERMANENT_NPC_ID = "PermanentNPCE4Id";
     public static final String PERMANENT_NPC_ID_ORDINAL = "PermanentNPCOrdinal";
 
-    public UUID id = UUID.randomUUID();
-    public Text name;
-    public List<List<TypeHelper>> types = new ArrayList<>();
-    public int category;
-    public UUID categoryID;
-    public int weight = 0;
-    public ConfigurableItemStack displayItem = PokemonItems.shared("thunder_stone", "minecraft:lightning_rod");
-    public String colour = "<aqua>";
-    public Set<Integer> checkpoints = new HashSet<>();
-    public List<Integer> allowedDifficulties = new ArrayList<>();
-    public List<UUID> allowedDifficultyIDs = new ArrayList<>();
-    public boolean permanentNPCs = false;
-    public boolean useLeaderNPCs = true;
-    public boolean virtualPokemon = true;
-    public ConfigurableLevel dimension;
-    public LocalPosition warpPosition = null;
+    private UUID id = UUID.randomUUID();
+    private Text name;
+    private List<List<TypeHelper>> types = new ArrayList<>();
+    private UUID categoryId;
+    private int weight = 0;
+    private ConfigurableItemStack displayItem = PokemonItems.shared("thunder_stone", "minecraft:lightning_rod");
+    private String colour = "<aqua>";
+    private Set<Integer> checkpoints = new HashSet<>();
+    private List<UUID> allowedDifficultyIds = new ArrayList<>();
+    private boolean permanentNpcs = false;
+    private boolean useLeaderNpcs = true;
+    private boolean virtualPokemon = true;
+    private ConfigurableLevel dimension;
+    private LocalPosition warpPosition = null;
 
-    public List<GymDataE4> eliteFourData = new ArrayList<>();
-    public List<GymDataChampion> championData = new ArrayList<>();
+    private List<GymDataE4> eliteFourData = new ArrayList<>();
+    private List<GymDataChampion> championData = new ArrayList<>();
 
     public EliteFour() {}
 
     public EliteFour(String name, ServerPlayer player) {
         this();
         this.name = Text.of(name);
-        this.categoryID = Config.settings().firstCategory().uuid();
+        this.categoryId = Config.settings().firstCategory().uuid();
         this.checkpoints.add(1);
         for (var difficulty : Config.settings().e4Difficulties()) {
-            this.allowedDifficultyIDs.add(difficulty.uuid());
+            this.allowedDifficultyIds.add(difficulty.uuid());
             for (var i = 0; i < 4; i++) {
                 var gymData = new GymDataE4(this, difficulty, i, player);
                 this.eliteFourData.add(gymData);
@@ -112,21 +109,21 @@ public class EliteFour implements Data {
         return this.virtualPokemon;
     }
 
-    public boolean hasNPCLeaders() {
-        return this.useLeaderNPCs || this.permanentNPCs;
+    public boolean hasNpcLeaders() {
+        return this.useLeaderNpcs || this.permanentNpcs;
     }
 
-    public boolean hasPermanentNPCs() {
-        return this.permanentNPCs && this.allowedDifficultyIDs.size() == 1;
+    public boolean hasPermanentNpcs() {
+        return this.permanentNpcs && this.allowedDifficultyIds.size() == 1;
     }
 
     public boolean isInUse(int ordinal) {
         if (ordinal < 4) {
             for (var data : this.eliteFourData) {
                 if (data.ordinal() == ordinal) {
-                    if (data.data().isNPCInBattle()) {
+                    if (data.data().isNpcInBattle()) {
                         return true;
-                    } else if (!this.hasPermanentNPCs()) {
+                    } else if (!this.hasPermanentNpcs()) {
                         for (var leader : data.data().leaders()) {
                             var leaderPlayer = leader.player();
                             if (leaderPlayer != null && Mods.pokemon().isInBattle(leaderPlayer)) {
@@ -138,9 +135,9 @@ public class EliteFour implements Data {
             }
         } else {
             for (var data : this.championData) {
-                if (data.data().isNPCInBattle()) {
+                if (data.data().isNpcInBattle()) {
                     return true;
-                } else if (!this.hasPermanentNPCs()) {
+                } else if (!this.hasPermanentNpcs()) {
                     for (var leader : data.data().leaders()) {
                         var leaderPlayer = leader.player();
                         if (leaderPlayer != null && Mods.pokemon().isInBattle(leaderPlayer)) {
@@ -154,11 +151,7 @@ public class EliteFour implements Data {
     }
 
     public Category categoryObject() {
-        var config = Config.settings();
-        if (this.categoryID == null) {
-            this.categoryID = config.categories().get(this.category).uuid();
-        }
-        return Config.settings().category(this.categoryID);
+        return Config.settings().category(this.categoryId);
     }
 
     public String typeString() {
@@ -229,11 +222,11 @@ public class EliteFour implements Data {
 
     public String difficultyString() {
         var builder = new StringBuilder();
-        if (this.allowedDifficultyIDs.isEmpty()) {
+        if (this.allowedDifficultyIds.isEmpty()) {
             builder.append("<gray>").append(Config.format("any"));
         } else {
             var config = Config.settings();
-            for (var iterator = this.allowedDifficultyIDs.iterator(); iterator.hasNext();) {
+            for (var iterator = this.allowedDifficultyIds.iterator(); iterator.hasNext();) {
                 var uuid = iterator.next();
                 var difficulty = config.e4Difficulty(uuid);
                 if (difficulty != null) {
@@ -451,8 +444,8 @@ public class EliteFour implements Data {
         return this.types;
     }
 
-    public void setCategoryID(UUID categoryID) {
-        this.categoryID = categoryID;
+    public void setCategoryId(UUID categoryId) {
+        this.categoryId = categoryId;
     }
 
     public int weight() {
@@ -471,32 +464,24 @@ public class EliteFour implements Data {
         return this.checkpoints;
     }
 
-    public List<Integer> allowedDifficulties() {
-        return this.allowedDifficulties;
+    public List<UUID> allowedDifficultyIds() {
+        return this.allowedDifficultyIds;
     }
 
-    public void setAllowedDifficulties(List<Integer> allowedDifficulties) {
-        this.allowedDifficulties = allowedDifficulties;
+    public boolean isPermanentNpcs() {
+        return this.permanentNpcs;
     }
 
-    public List<UUID> allowedDifficultyIDs() {
-        return this.allowedDifficultyIDs;
+    public void setPermanentNpcs(boolean permanentNpcs) {
+        this.permanentNpcs = permanentNpcs;
     }
 
-    public boolean isPermanentNPCs() {
-        return this.permanentNPCs;
+    public boolean isUseLeaderNpcs() {
+        return this.useLeaderNpcs;
     }
 
-    public void setPermanentNPCs(boolean permanentNPCs) {
-        this.permanentNPCs = permanentNPCs;
-    }
-
-    public boolean isUseLeaderNPCs() {
-        return this.useLeaderNPCs;
-    }
-
-    public void setUseLeaderNPCs(boolean useLeaderNPCs) {
-        this.useLeaderNPCs = useLeaderNPCs;
+    public void setUseLeaderNpcs(boolean useLeaderNpcs) {
+        this.useLeaderNpcs = useLeaderNpcs;
     }
 
     public boolean isVirtualPokemon() {
@@ -517,5 +502,14 @@ public class EliteFour implements Data {
 
     public List<GymDataChampion> championData() {
         return this.championData;
+    }
+
+    /**
+     * @return the members, then the champions, of every difficulty
+     */
+    public List<EliteFourStage> stages() {
+        List<EliteFourStage> stages = new ArrayList<>(this.eliteFourData);
+        stages.addAll(this.championData);
+        return stages;
     }
 }

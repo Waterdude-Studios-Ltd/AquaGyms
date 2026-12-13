@@ -2,7 +2,6 @@ package de.waterdu.aquagyms.ui.players;
 
 import de.waterdu.aquagyms.AquaGyms;
 import de.waterdu.aquagyms.file.Decorations;
-import de.waterdu.aquagyms.gym.structures.data.Category;
 import de.waterdu.aquagyms.helper.Config;
 import de.waterdu.aquagyms.ui.players.elitefour.EliteFoursUI;
 import de.waterdu.aquagyms.ui.players.gym.GymsUI;
@@ -13,11 +12,11 @@ import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
 
-public class GymOrE4UI implements Page {
+public final class GymOrE4UI implements Page {
 
     @Override
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
-        AquaGyms.CONFIG.get(Decorations.class).createDecorations(buttons, 0);
+        AquaGyms.CONFIG.get(Decorations.class).addTo(buttons, Decorations.Menu.MAIN_MENU);
         buttons.collect(Button.builder()
                 .name(Config.format("gyms").prepend(Config.settings().gymsButtonColour().toString()))
                 .item(Config.settings().gymsButtonItem())
@@ -40,7 +39,7 @@ public class GymOrE4UI implements Page {
     public PageOptions options(PlayerReference player) {
         return PageOptions.builder()
                 .inventoryHidden(true)
-                .title(Config.format("mainUI"))
+                .title(Config.format("mainUi"))
                 .build();
     }
 

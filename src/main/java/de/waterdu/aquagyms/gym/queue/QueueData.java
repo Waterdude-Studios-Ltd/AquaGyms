@@ -10,19 +10,14 @@ import net.minecraft.server.level.ServerPlayer;
 
 import java.util.UUID;
 
-public class QueueData {
-
-    private UUID player;
-    private String name;
-    private GymData data;
-
-    public QueueData() {}
-
-    public QueueData(UUID player, String name, GymData data) {
-        this.player = player;
-        this.name = name;
-        this.data = data;
-    }
+/**
+ * A player in the queue of a gym.
+ *
+ * @param player the UUID of the player
+ * @param name the name of the player
+ * @param data the gym data that the player queues for
+ */
+public record QueueData(UUID player, String name, GymData data) {
 
     public ServerPlayer playerEntity() {
         return ServerUtils.player(this.player).orElse(null);
@@ -39,17 +34,5 @@ public class QueueData {
                 .loreLines(r + "<dark_gray>" + Config.format("kickFromQueueButton").prepend("<dark_gray>"))
                 .item(AtlantisData.headItem(this.player))
                 .index(index);
-    }
-
-    public UUID player() {
-        return this.player;
-    }
-
-    public String name() {
-        return this.name;
-    }
-
-    public GymData data() {
-        return this.data;
     }
 }

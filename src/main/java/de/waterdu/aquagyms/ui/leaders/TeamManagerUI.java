@@ -5,12 +5,10 @@ import de.waterdu.aquagyms.exceptions.PokemonImportException;
 import de.waterdu.aquagyms.file.Player;
 import de.waterdu.aquagyms.gym.EliteFour;
 import de.waterdu.aquagyms.gym.Gym;
-import de.waterdu.aquagyms.gym.structures.NPCGym;
 import de.waterdu.aquagyms.gym.structures.data.GymData;
 import de.waterdu.aquagyms.gym.structures.data.GymDataChampion;
 import de.waterdu.aquagyms.gym.structures.data.GymDataE4;
 import de.waterdu.aquagyms.gym.structures.pokemon.PokemonData;
-import de.waterdu.aquagyms.gym.structures.rules.BattleRulesAG;
 import de.waterdu.aquagyms.helper.Buttons;
 import de.waterdu.aquagyms.helper.Config;
 import de.waterdu.aquagyms.helper.PlayerHelper;
@@ -34,7 +32,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 
-public class TeamManagerUI implements Page {
+public final class TeamManagerUI implements Page {
 
     private int page;
     private final UPokemon<?>[] team;
@@ -156,7 +154,7 @@ public class TeamManagerUI implements Page {
                 if (validTeam) {
                     buttons.collect(Button.builder()
                             .name(Config.format("saveTeam").prepend("<green>"))
-                            .lore(TextHelper.START + Config.format("saveTeamOK", this.data.venueName()))
+                            .lore(TextHelper.START + Config.format("saveTeamOk", this.data.venueName()))
                             .item(Blocks.EMERALD_BLOCK)
                             .index(52)
                             .sync()
@@ -227,7 +225,7 @@ public class TeamManagerUI implements Page {
     }
 
     private List<UPokemon<?>> validPokemon(PlayerReference player) {
-        var rules = this.data.battleRulesPlayer();
+        var rules = this.data.vsPlayer().rules();
         var candidates = new ArrayList<UPokemon<?>>();
         if (this.virtual) {
             for (var data : this.data.team().pokemon()) {

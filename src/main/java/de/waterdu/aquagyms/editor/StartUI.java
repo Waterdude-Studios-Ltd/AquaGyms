@@ -12,7 +12,7 @@ import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
 import net.minecraft.world.item.Items;
 
-public class StartUI implements GatedPage {
+public final class StartUI implements GatedPage {
     
     @Override
     public PageOptions options(PlayerReference player) {

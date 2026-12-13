@@ -18,7 +18,7 @@ import net.minecraft.world.item.Item;
 import java.lang.reflect.Field;
 import java.util.List;
 
-public class ItemFieldUI implements Page {
+public final class ItemFieldUI implements Page {
 
     private final String name;
     private final Page parent;

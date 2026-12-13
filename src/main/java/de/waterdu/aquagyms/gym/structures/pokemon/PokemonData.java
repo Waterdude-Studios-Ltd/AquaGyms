@@ -13,7 +13,12 @@ import de.waterdu.atlantis.mod.wrapper.pokemon.pokemon.properties.stats.UStatsSt
 
 import java.util.List;
 
-public class PokemonData {
+/**
+ * A Pokémon of a team, stored in the Showdown format.
+ *
+ * @param data the Pokémon in the Showdown format
+ */
+public record PokemonData(String data) {
 
     private static final String[] STAT_COLOURS = {
             "<red>", "<gold>", "<yellow>",
@@ -21,16 +26,12 @@ public class PokemonData {
     };
     private static final String[] STATS = {UStat.HP, UStat.ATTACK, UStat.DEFENSE, UStat.SPECIAL_ATTACK, UStat.SPECIAL_DEFENSE, UStat.SPEED};
 
-    public String data = "";
-
-    public PokemonData() {}
-
-    public PokemonData(UPokemon<?> copy) {
-        this.data = ShowdownFormat.write(copy);
+    public PokemonData {
+        data = data == null ? "" : data;
     }
 
-    public PokemonData(PokemonData copy) {
-        this.data = copy.data;
+    public PokemonData(UPokemon<?> pokemon) {
+        this(ShowdownFormat.write(pokemon));
     }
 
     public UPokemon<?> create(GymData data) throws PokemonImportException {
@@ -39,7 +40,7 @@ public class PokemonData {
             pokemon.setLevel(data.levelCap());
         }
         for (var move : pokemon.moveset().moves()) {
-            if (data.isMaxPP()) {
+            if (data.isMaxPp()) {
                 move.setPPUps(3);
             }
             move.restorePP();

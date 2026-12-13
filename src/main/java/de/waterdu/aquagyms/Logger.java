@@ -2,6 +2,7 @@ package de.waterdu.aquagyms;
 
 import de.waterdu.aquagyms.gym.GymResult;
 import de.waterdu.aquagyms.helper.FileHelper;
+import de.waterdu.atlantis.util.java.ExceptionUtils;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -10,10 +11,10 @@ import java.io.PrintWriter;
 import java.sql.Timestamp;
 import java.util.UUID;
 
-public class Logger {
+public final class Logger {
 
     private Logger() {
-        throw new IllegalStateException("Cannot instantiate this class");
+        ExceptionUtils.throwCannotInstantiateClassException();
     }
 
     public static void log(Component leaderName, UUID leader, boolean npc, ServerPlayer challenger, GymResult challengerResults) {

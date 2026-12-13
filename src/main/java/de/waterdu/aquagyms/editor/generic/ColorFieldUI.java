@@ -13,9 +13,8 @@ import de.waterdu.atlantis.util.java.ReflectionUtils;
 import de.waterdu.atlantis.util.text.Colors;
 
 import java.lang.reflect.Field;
-import java.util.List;
 
-public class ColorFieldUI implements Page {
+public final class ColorFieldUI implements Page {
 
     private final String name;
     private final Page parent;

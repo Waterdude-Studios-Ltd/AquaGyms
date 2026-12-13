@@ -10,7 +10,7 @@ import de.waterdu.atlantis.util.server.ArgumentCommand;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.level.ServerPlayer;
 
-public class FeedTextCommand extends ArgumentCommand {
+public final class FeedTextCommand extends ArgumentCommand {
 
     @Override
     public String name() {

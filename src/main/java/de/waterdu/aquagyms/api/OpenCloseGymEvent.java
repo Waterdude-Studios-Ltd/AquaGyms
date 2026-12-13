@@ -5,18 +5,13 @@ import de.waterdu.atlantis.mod.impl.common.event.EventPayload;
 import de.waterdu.atlantis.util.config.Key;
 import net.minecraft.server.level.ServerPlayer;
 
-public class OpenCloseGymEvent implements EventPayload {
-
-    /** The {@link ServerPlayer} who is the leader who opened/closed their gyms. */
-    private final ServerPlayer leader;
-
-    /** The {@link Player} object representing the leader. */
-    private final Player player;
-
-    public OpenCloseGymEvent(ServerPlayer leader, Player player) {
-        this.leader = leader;
-        this.player = player;
-    }
+/**
+ * Fires when a leader opens or closes a gym.
+ *
+ * @param leader the leader
+ * @param player the AquaGyms data of the leader
+ */
+public record OpenCloseGymEvent(ServerPlayer leader, Player player) implements EventPayload {
 
     @Override
     public Key<?> type() {

@@ -10,28 +10,28 @@ import de.waterdu.atlantis.util.item.PokemonItems;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.concurrent.CopyOnWriteArrayList;
 
-public class Allowance implements Cloneable {
+/**
+ * Limits how many Pokémon of some species a team can have.
+ *
+ * @param count the most Pokémon of the species that a team can have
+ * @param species the species that the limit counts
+ */
+public record Allowance(int count, List<SpeciesAG> species) {
 
-    private int count = 0;
-    private List<SpeciesAG> species = new ArrayList<>();
-
-    public Allowance() {}
-
-    public Allowance(int count, SpeciesAG... species) {
-        this.count = count;
-        this.species.addAll(Arrays.asList(species));
+    public Allowance {
+        species = species == null ? new ArrayList<>() : species;
     }
 
-    public Allowance clone() throws CloneNotSupportedException {
-        var allowance = new Allowance();
-        allowance.count = this.count;
-        List<SpeciesAG> species = new CopyOnWriteArrayList<>(this.species);
-        for (var speciesAG : species) {
-            allowance.species.add(speciesAG.clone());
-        }
-        return allowance;
+    public Allowance(int count, SpeciesAG... species) {
+        this(count, new ArrayList<>(Arrays.asList(species)));
+    }
+
+    /**
+     * @return a copy with its own list of species
+     */
+    public Allowance copy() {
+        return new Allowance(this.count, new ArrayList<>(this.species));
     }
 
     public String checkValidity(List<? extends UPokemon<?>> team) {
@@ -78,13 +78,5 @@ public class Allowance implements Cloneable {
             }
         }
         return builder.toString();
-    }
-
-    public int count() {
-        return this.count;
-    }
-
-    public List<SpeciesAG> species() {
-        return this.species;
     }
 }

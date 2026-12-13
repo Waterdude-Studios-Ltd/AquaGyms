@@ -6,26 +6,29 @@ import de.waterdu.aquagyms.file.Player;
 import de.waterdu.aquagyms.gym.EliteFour;
 import de.waterdu.aquagyms.gym.Gym;
 import de.waterdu.aquagyms.gym.queue.Challenge;
-import de.waterdu.aquagyms.gym.structures.NPCGym;
 import de.waterdu.aquagyms.gym.structures.data.Category;
+import de.waterdu.aquagyms.gym.structures.data.EliteFourStage;
 import de.waterdu.aquagyms.gym.structures.data.GymData;
 import de.waterdu.aquagyms.gym.structures.data.GymDataChampion;
-import de.waterdu.aquagyms.gym.structures.data.GymDataE4;
 import de.waterdu.aquagyms.ui.players.gym.TeamSelectionUI;
 import de.waterdu.atlantis.mod.Mods;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.util.entity.PlayerReference;
+import de.waterdu.atlantis.util.java.ExceptionUtils;
 import de.waterdu.atlantis.util.text.Text;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 import java.util.UUID;
 
-public class Gyms {
+public final class Gyms {
+
+    private Gyms() {
+        ExceptionUtils.throwCannotInstantiateClassException();
+    }
 
     public static List<GymData> everything() {
         List<GymData> data = new ArrayList<>();
@@ -249,7 +252,7 @@ public class Gyms {
                 continue;
             }
             if (!data.parent().hasVirtualPokemon()) {
-                var leaderValidation = data.battleRulesPlayer().validate(player, true);
+                var leaderValidation = data.vsPlayer().rules().validate(player, true);
                 if (!leaderValidation.isEmpty()) {
                     Gyms.send(player, Config.negative("teamNeedsChanging", leaderValidation));
                     return;
@@ -260,12 +263,9 @@ public class Gyms {
             var message = Config.format("acceptChallenge", player.getName(), data.parent().qualifiedName());
             if (parent instanceof Gym) {
                 message = Config.format("acceptChallengeG", message);
-            } else if (parent instanceof GymDataE4) {
-                message = Config.format("acceptChallengeE4", message);
-                eliteFour = ((GymDataE4) parent).eliteFour();
-            } else {
-                message = Config.format("acceptChallengeC", message);
-                eliteFour = ((GymDataChampion) parent).eliteFour();
+            } else if (parent instanceof EliteFourStage stage) {
+                message = Config.format(stage instanceof GymDataChampion ? "acceptChallengeC" : "acceptChallengeE4", message);
+                eliteFour = stage.parent();
             }
             message.prepend("<gray>").prepend(neutral);
             Gyms.send(challenger, message);
@@ -279,7 +279,7 @@ public class Gyms {
 
             if (eliteFour != null) {
                 if (Config.settings().isForceSameTeam()) {
-                    var ordinal = parent instanceof GymDataChampion ? 4 : ((GymDataE4) parent).ordinal();
+                    var ordinal = ((EliteFourStage) parent).ordinal();
                     if (ordinal == 0) {
                         pickTeam = true;
                     } else if (Config.settings().isChangeBeforeChampion() && parent instanceof GymDataChampion) {
@@ -295,7 +295,7 @@ public class Gyms {
             }
 
             if (pickTeam) {
-                if (Config.settings().challengersSkipTeamSelection) {
+                if (Config.settings().isChallengersSkipTeamSelection()) {
                     AquaGyms.QUEUE.startBattle(challenge, Mods.pokemon().party(PlayerReference.get(challenger)).all(),
                             false, gp, data.eliteFourIfPresent());
                 } else {

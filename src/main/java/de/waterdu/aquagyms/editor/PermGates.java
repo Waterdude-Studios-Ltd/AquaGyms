@@ -15,9 +15,9 @@ import java.util.List;
 import java.util.Map;
 
 @FileBackedObject(mod = AquaGyms.ID, path = "perms.json")
-public class PermGates implements Configuration {
+public final class PermGates implements Configuration {
 
-    private Map<String, List<Gate>> gates = new HashMap<>();
+    private final Map<String, List<Gate>> gates = new HashMap<>();
 
     public PermGates() {
         this.gates.put("StartUI", new ArrayList<>(List.of(
@@ -48,30 +48,20 @@ public class PermGates implements Configuration {
         var gates = AquaGyms.CONFIG.get(PermGates.class).gates.get(instance.getClass().getSimpleName());
         if (gates != null) {
             for (var gate : gates) {
-                if (gate.page == page && gate.index == index) {
-                    return PermissionRegistry.isValid(gate.perm) && player.permission(gate.perm, PermissionDefault.GAMEMASTER);
+                if (gate.page() == page && gate.index() == index) {
+                    return PermissionRegistry.isValid(gate.perm()) && player.permission(gate.perm(), PermissionDefault.GAMEMASTER);
                 }
             }
         }
         return true;
     }
 
-    public static class Gate {
-
-        private int page;
-        private int index;
-        private String perm;
-
-        public Gate() {}
-
-        public Gate(int page, int index, String perm) {
-            this.page = page;
-            this.index = index;
-            this.perm = perm;
-        }
-
-        public String perm() {
-            return this.perm;
-        }
-    }
+    /**
+     * Limits a button of a page to players with a permission.
+     *
+     * @param page the page number of the menu
+     * @param index the slot of the button
+     * @param perm the permission node
+     */
+    public record Gate(int page, int index, String perm) {}
 }

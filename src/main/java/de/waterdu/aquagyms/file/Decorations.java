@@ -7,60 +7,46 @@ import de.waterdu.atlantis.ui.api.ButtonCollector;
 import de.waterdu.atlantis.ui.api.Decoration;
 
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 
 @FileBackedObject(mod = AquaGyms.ID, path = "decorations.json")
-public class Decorations implements Configuration {
+public final class Decorations implements Configuration {
 
-    private List<String> mainMenuDecorations = new ArrayList<>();
-    private List<String> categoriesDecorations = new ArrayList<>();
-    private List<String> badgesDecorations = new ArrayList<>();
-    private List<String> inQueueDecorations = new ArrayList<>();
-    private List<String> teamSelectionDecorations = new ArrayList<>();
-    private List<String> leadersDecorations = new ArrayList<>();
-    private List<String> gymsDecorations = new ArrayList<>();
-    private List<String> eliteFourDecorations = new ArrayList<>();
-    private List<String> eliteFoursDecorations = new ArrayList<>();
-    private List<String> eliteFourPreviewDecorations = new ArrayList<>();
+    private Map<Menu, List<String>> decorations = new EnumMap<>(Menu.class);
 
-    public void createDecorations(ButtonCollector buttons, int page) {
-        List<String> strings;
-        switch (page) {
-            case 0:
-                strings = this.mainMenuDecorations;
-                break;
-            case 1:
-                strings = this.categoriesDecorations;
-                break;
-            case 2:
-                strings = this.badgesDecorations;
-                break;
-            case 3:
-                strings = this.inQueueDecorations;
-                break;
-            case 4:
-                strings = this.teamSelectionDecorations;
-                break;
-            case 5:
-                strings = this.leadersDecorations;
-                break;
-            case 6:
-                strings = this.gymsDecorations;
-                break;
-            case 7:
-                strings = this.eliteFourDecorations;
-                break;
-            case 8:
-                strings = this.eliteFoursDecorations;
-                break;
-            case 9:
-                strings = this.eliteFourPreviewDecorations;
-                break;
-            default:
-                return;
+    public Decorations() {
+        for (var menu : Menu.values()) {
+            this.decorations.put(menu, new ArrayList<>());
         }
-        for (var str : strings) {
-            buttons.collect(Decoration.from(str));
+    }
+
+    /**
+     * Adds the decorations of the menu to the buttons.
+     *
+     * @param buttons the buttons of the menu
+     * @param menu the menu
+     */
+    public void addTo(ButtonCollector buttons, Menu menu) {
+        for (var decoration : this.decorations.getOrDefault(menu, List.of())) {
+            buttons.collect(Decoration.from(decoration));
         }
+    }
+
+    /**
+     * The player menus that can have decorations.
+     */
+    public enum Menu {
+        MAIN_MENU,
+        CATEGORIES,
+        BADGES,
+        IN_QUEUE,
+        TEAM_SELECTION,
+        LEADERS,
+        GYMS,
+        ELITE_FOUR,
+        ELITE_FOURS,
+        ELITE_FOUR_PREVIEW
     }
 }

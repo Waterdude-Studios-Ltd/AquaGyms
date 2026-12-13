@@ -5,25 +5,16 @@ import de.waterdu.aquagyms.gym.structures.data.GymData;
 import de.waterdu.atlantis.mod.impl.common.event.EventPayload;
 import de.waterdu.atlantis.util.config.Key;
 
-public class RemoveLeaderEvent implements EventPayload {
-
-    /** The {@link Player} object representing the entity. */
-    private final Player player;
-
-    /** The {@link GymData} of which the player is no longer a leader of. */
-    private final GymData data;
-
-    public RemoveLeaderEvent(Player player, GymData data) {
-        this.player = player;
-        this.data = data;
-    }
+/**
+ * Fires when a player stops being a leader of a gym.
+ *
+ * @param player the player
+ * @param data the gym data that the player is no longer a leader of
+ */
+public record RemoveLeaderEvent(Player player, GymData data) implements EventPayload {
 
     @Override
     public Key<?> type() {
         return AquaGymsEvents.REMOVE_LEADER;
-    }
-
-    public Player player() {
-        return this.player;
     }
 }

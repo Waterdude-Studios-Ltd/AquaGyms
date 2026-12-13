@@ -17,7 +17,7 @@ import net.minecraft.world.level.block.Blocks;
 
 import java.util.List;
 
-public class TypingsUI implements Page {
+public final class TypingsUI implements Page {
 
     private final String name;
     private final Page parent;
@@ -70,7 +70,7 @@ public class TypingsUI implements Page {
                     .index(30)
                     .build()
             );
-            typeList = this.gym.types;
+            typeList = this.gym.types();
         } else {
             buttons.collect(Button.builder()
                     .name("<light_purple>" + this.name)
@@ -120,7 +120,7 @@ public class TypingsUI implements Page {
 
         List<TypeHelper> typeList;
         if (this.gym != null) {
-            typeList = this.gym.types;
+            typeList = this.gym.types();
         } else {
             typeList = this.e4.types().get(this.e4Ordinal);
         }

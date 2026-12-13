@@ -7,30 +7,16 @@ import de.waterdu.atlantis.util.config.Key;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 
-public class EndBattleEvent implements EventPayload {
-
-    /** The {@link ServerPlayer} who is the challenger. */
-    private final ServerPlayer challenger;
-
-    /** The {@link GymResult} of the challenger. */
-    private final GymResult results;
-
-    /** The {@link LivingEntity} who is the leader. This can be a player or NPC. */
-    private final LivingEntity leader;
-
-    /** The {@link GymData} this is in. */
-    private final GymData gymData;
-
-    /** Whether this battle ended with an error or not. */
-    private final boolean abnormal;
-
-    public EndBattleEvent(ServerPlayer challenger, GymResult results, LivingEntity leader, GymData gymData, boolean abnormal) {
-        this.challenger = challenger;
-        this.results = results;
-        this.leader = leader;
-        this.gymData = gymData;
-        this.abnormal = abnormal;
-    }
+/**
+ * Fires when a gym battle ends.
+ *
+ * @param challenger the challenger
+ * @param results the result for the challenger
+ * @param leader the leader, a player or an NPC
+ * @param gymData the gym data of the battle
+ * @param abnormal {@code true} if the battle ended with an error
+ */
+public record EndBattleEvent(ServerPlayer challenger, GymResult results, LivingEntity leader, GymData gymData, boolean abnormal) implements EventPayload {
 
     @Override
     public Key<?> type() {

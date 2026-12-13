@@ -15,17 +15,16 @@ import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.CopyOnWriteArrayList;
 
-public class BattleRulesAG implements Cloneable {
+public final class BattleRulesAG {
 
-    public List<String> clauses = new ArrayList<>();
-    public List<Allowance> bannedPokemon = new ArrayList<>();
-    public List<String> bannedItems = new ArrayList<>();
-    public List<String> bannedMoves = new ArrayList<>();
-    public List<String> bannedAbilities = new ArrayList<>();
-    public List<PotionRestriction> potionRestrictions = new ArrayList<>();
-    public int enforcedCap = 100;
+    private List<String> clauses = new ArrayList<>();
+    private List<Allowance> bannedPokemon = new ArrayList<>();
+    private List<String> bannedItems = new ArrayList<>();
+    private List<String> bannedMoves = new ArrayList<>();
+    private List<String> bannedAbilities = new ArrayList<>();
+    private List<PotionRestriction> potionRestrictions = new ArrayList<>();
+    private int enforcedCap = 100;
 
     public BattleRulesAG() {
         this(false);
@@ -37,26 +36,15 @@ public class BattleRulesAG implements Cloneable {
         }
     }
 
-    public BattleRulesAG clone() {
-        BattleRulesAG rules = null;
-        try {
-            rules = new BattleRulesAG(true);
-            rules.clauses.addAll(this.clauses);
-            List<Allowance> allowances = new CopyOnWriteArrayList<>(this.bannedPokemon);
-            for (var allowance : allowances) {
-                rules.bannedPokemon.add(allowance.clone());
-            }
-            rules.bannedItems.addAll(this.bannedItems);
-            rules.bannedMoves.addAll(this.bannedMoves);
-            rules.bannedAbilities.addAll(this.bannedAbilities);
-            List<PotionRestriction> potionRestrictions = new CopyOnWriteArrayList<>(this.potionRestrictions);
-            for (var potionRestriction : potionRestrictions) {
-                rules.potionRestrictions.add(potionRestriction.clone());
-            }
-            rules.enforcedCap = this.enforcedCap;
-        } catch (CloneNotSupportedException ignored) {
-            // Unreachable
-        }
+    public BattleRulesAG copy() {
+        var rules = new BattleRulesAG(true);
+        rules.clauses.addAll(this.clauses);
+        this.bannedPokemon.forEach(allowance -> rules.bannedPokemon.add(allowance.copy()));
+        rules.bannedItems.addAll(this.bannedItems);
+        rules.bannedMoves.addAll(this.bannedMoves);
+        rules.bannedAbilities.addAll(this.bannedAbilities);
+        rules.potionRestrictions.addAll(this.potionRestrictions);
+        rules.enforcedCap = this.enforcedCap;
         return rules;
     }
 
@@ -322,5 +310,13 @@ public class BattleRulesAG implements Cloneable {
 
     public List<PotionRestriction> potionRestrictions() {
         return this.potionRestrictions;
+    }
+
+    public int enforcedCap() {
+        return this.enforcedCap;
+    }
+
+    public void setEnforcedCap(int enforcedCap) {
+        this.enforcedCap = enforcedCap;
     }
 }

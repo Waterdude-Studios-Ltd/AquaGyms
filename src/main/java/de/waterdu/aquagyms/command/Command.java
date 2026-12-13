@@ -13,14 +13,6 @@ import de.waterdu.aquagyms.file.Settings;
 import de.waterdu.aquagyms.gym.EliteFour;
 import de.waterdu.aquagyms.gym.Gym;
 import de.waterdu.aquagyms.gym.GymBattles;
-import de.waterdu.aquagyms.gym.queue.Challenge;
-import de.waterdu.aquagyms.gym.rewards.RewardCommand;
-import de.waterdu.aquagyms.gym.structures.data.Category;
-import de.waterdu.aquagyms.gym.structures.data.Difficulty;
-import de.waterdu.aquagyms.gym.structures.data.GymData;
-import de.waterdu.aquagyms.gym.structures.data.GymDataChampion;
-import de.waterdu.aquagyms.gym.structures.data.GymDataE4;
-import de.waterdu.aquagyms.gym.structures.pokemon.Team;
 import de.waterdu.aquagyms.helper.Config;
 import de.waterdu.aquagyms.helper.Gyms;
 import de.waterdu.aquagyms.helper.PlayerHelper;
@@ -48,7 +40,6 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.Style;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 
 import java.util.ArrayList;
@@ -58,7 +49,7 @@ import java.util.Locale;
 import net.minecraft.util.Mth;
 import org.apache.commons.lang3.math.NumberUtils;
 
-public class Command extends ArgumentCommand {
+public final class Command extends ArgumentCommand {
 
     private static final List<String> ADMIN_SUBCOMMANDS = List.of("reload", "clauses", "editor", "import", "badges", "listforms",
             "givegymbadge", "give", "takegymbadge", "take", "removecooldowns", "removeallleaderships", "sete4position",
@@ -91,7 +82,7 @@ public class Command extends ArgumentCommand {
 
     @Override
     public String name() {
-        return Command.settings().command;
+        return Command.settings().command();
     }
 
     @Override
@@ -141,7 +132,7 @@ public class Command extends ArgumentCommand {
                 }
             } else if (this.match(args[0], "editor") && isPlayer) {
                 if (isAdmin) {
-                    if (!LastEditorUI.openLastUI(player)) {
+                    if (!LastEditorUI.openLastUi(player)) {
                         AtlantisUI.open(player, new StartUI());
                     }
                 } else {
@@ -285,7 +276,7 @@ public class Command extends ArgumentCommand {
                 }
             } else if (this.match(args[0], "givegymbadge") || this.match(args[0], "give")) {
                 if (isPlayer) {
-                    if (isAdmin || (config.leadersHaveGiveGymBadge && gp.hasRole())) {
+                    if (isAdmin || (config.isLeadersHaveGiveGymBadge() && gp.hasRole())) {
                         var target = server.getPlayerList().getPlayerByName(args[1]);
                         if (target != null) {
                             AtlantisUI.open(player, new BadgeManagerUI(target, BadgeManagerUI.Mode.GIVE));
@@ -300,7 +291,7 @@ public class Command extends ArgumentCommand {
                 }
             } else if (this.match(args[0], "takegymbadge") || this.match(args[0], "take")) {
                 if (isPlayer) {
-                    if (isAdmin || (config.leadersHaveTakeGymBadge && gp.hasRole())) {
+                    if (isAdmin || (config.isLeadersHaveTakeGymBadge() && gp.hasRole())) {
                         var target = server.getPlayerList().getPlayerByName(args[1]);
                         if (target != null) {
                             AtlantisUI.open(player, new BadgeManagerUI(target, BadgeManagerUI.Mode.TAKE));
@@ -475,7 +466,7 @@ public class Command extends ArgumentCommand {
                                 var leader = data.leaderPlayerObject(args[3]);
                                 if (leader != null) {
                                     AtlantisUI.open(player, new ViewTeamOtherUI(leader.team(), leader, data));
-                                } else if (this.match(args[3], "npc") && data.parent().hasNPCLeaders()) {
+                                } else if (this.match(args[3], "npc") && data.parent().hasNpcLeaders()) {
                                     AtlantisUI.open(player, new ViewTeamOtherUI(data.team(), null, data));
                                 } else {
                                     this.send(sender, Config.negative("notGymLeader", args[1], args[3]));
@@ -502,14 +493,14 @@ public class Command extends ArgumentCommand {
                             this.send(sender, Config.format("prefixNeutral").get() + gym.qualifiedName() +
                                     "<gray> - " + difficulty.formattedName() + "<gray> " + 
                                     Config.format("npcRewards"));
-                            for (var rc : data.playerWinCommandsNPC()) {
+                            for (var rc : data.vsNpc().challengerWinCommands()) {
                                 this.send(sender, rc.descriptor().prepend("<gray>"));
                             }
                         } else if (this.match(args[3], "player")) {
                             this.send(sender, Config.format("prefixNeutral").get() + gym.qualifiedName() +
                                     "<gray> - " + difficulty.formattedName() + "<gray> " + 
                                     Config.format("playerRewards"));
-                            for (var rc : data.playerWinCommandsPlayer()) {
+                            for (var rc : data.vsPlayer().challengerWinCommands()) {
                                 this.send(sender, rc.descriptor().prepend("<gray>"));
                             }
                         }
@@ -672,7 +663,7 @@ public class Command extends ArgumentCommand {
                                     var leader = data.leaderPlayerObject(args[4]);
                                     if (leader != null) {
                                         AtlantisUI.open(player, new ViewTeamOtherUI(leader.team(), leader, data));
-                                    } else if (this.match(args[4], "npc") && data.parent().hasNPCLeaders()) {
+                                    } else if (this.match(args[4], "npc") && data.parent().hasNpcLeaders()) {
                                         AtlantisUI.open(player, new ViewTeamOtherUI(data.team(), null, data));
                                     } else {
                                         this.send(sender, Config.negative("notE4Leader", args[4], args[1]));
@@ -715,14 +706,14 @@ public class Command extends ArgumentCommand {
                                 this.send(sender, Config.format("prefixNeutral").get() + e4.qualifiedName() +
                                         "<gray> (" + args[2].toUpperCase() + ") - " +
                                         difficulty.formattedName() + "<gray> " + Config.format("npcRewards"));
-                                for (var rc : data.playerWinCommandsNPC()) {
+                                for (var rc : data.vsNpc().challengerWinCommands()) {
                                     this.send(sender, rc.descriptor().prepend("<gray>"));
                                 }
                             } else if (this.match(args[4], "player")) {
                                 this.send(sender, Config.format("prefixNeutral").get() + e4.qualifiedName() +
                                         "<gray> - " + difficulty.formattedName() +
                                         "<gray> " + Config.format("playerRewards"));
-                                for (var rc : data.playerWinCommandsPlayer()) {
+                                for (var rc : data.vsPlayer().challengerWinCommands()) {
                                     this.send(sender, rc.descriptor().prepend("<gray>"));
                                 }
                             }
@@ -946,7 +937,7 @@ public class Command extends ArgumentCommand {
                         if (gym != null) {
                             var difficulty = Config.settings().gymDifficulty(args[2]);
                             if (difficulty != null) {
-                                if (gym.hasNPCLeaders()) {
+                                if (gym.hasNpcLeaders()) {
                                     possibleArgs.add("npc");
                                 }
                                 possibleArgs.addAll(gym.data(difficulty).stringListOfLeaderNames());
@@ -1007,7 +998,7 @@ public class Command extends ArgumentCommand {
                                     ordinal = 4;
                                 }
                                 if (ordinal != -1) {
-                                    if (e4.hasNPCLeaders()) {
+                                    if (e4.hasNpcLeaders()) {
                                         possibleArgs.add("npc");
                                     }
                                     possibleArgs.addAll(e4.internalData(difficulty, ordinal).stringListOfLeaderNames());
@@ -1051,7 +1042,7 @@ public class Command extends ArgumentCommand {
 
     @Override
     public List<String> aliases() {
-        var value = Command.settings().aliases;
+        var value = Command.settings().aliases();
         var values = value.split(",");
         return new ArrayList<>(Arrays.asList(values));
     }

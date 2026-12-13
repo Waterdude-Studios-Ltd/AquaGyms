@@ -4,13 +4,13 @@ import de.waterdu.atlantis.ui.api.Button;
 import de.waterdu.atlantis.util.text.Text;
 import net.minecraft.world.item.Items;
 
-public class RewardCommand {
+public final class RewardCommand {
 
-    public String command = null;
-    public Text message = null;
-    public Text descriptor = null;
-    public int weight = -1;
-    public Boolean repeat = null;
+    private String command = null;
+    private Text message = null;
+    private Text descriptor = null;
+    private int weight = -1;
+    private Boolean repeat = null;
 
     public RewardCommand() {}
 

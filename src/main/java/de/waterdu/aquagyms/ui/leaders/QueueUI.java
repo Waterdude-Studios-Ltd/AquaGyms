@@ -5,7 +5,6 @@ import de.waterdu.aquagyms.exceptions.PokemonImportException;
 import de.waterdu.aquagyms.file.Player;
 import de.waterdu.aquagyms.gym.queue.Challenge;
 import de.waterdu.aquagyms.gym.queue.QueueData;
-import de.waterdu.aquagyms.gym.rewards.RewardCommand;
 import de.waterdu.aquagyms.helper.Buttons;
 import de.waterdu.aquagyms.helper.CommandExecutor;
 import de.waterdu.aquagyms.helper.Config;
@@ -19,12 +18,11 @@ import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.concurrency.Concurrency;
 import de.waterdu.atlantis.util.entity.PlayerReference;
 import de.waterdu.atlantis.util.text.MessageUtils;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.Blocks;
 
 import java.util.List;
 
-public class QueueUI implements Page {
+public final class QueueUI implements Page {
 
     private int page;
 
@@ -52,7 +50,7 @@ public class QueueUI implements Page {
         return PageOptions.builder()
                 .inventoryHidden(true)
                 .rows(2)
-                .title(Config.format("queueUI"))
+                .title(Config.format("queueUi"))
                 .outsideScreenClick(click -> Concurrency.sync(() -> AtlantisUI.open(player, new QueueUI(player))))
                 .build();
     }
@@ -146,7 +144,7 @@ public class QueueUI implements Page {
 
             AquaGyms.QUEUE.addChallenge(new Challenge(player.uuid(), player.name(), data.data().id(),
                     data.player(), data.name()));
-            for (var rc : data.data().challengeCommandsPlayer()) {
+            for (var rc : data.data().vsPlayer().challengeCommands()) {
                 CommandExecutor.run(rc, false, AquaGyms.CONFIG.get(Player.class, data.player()).getNow(null), data.data(), player.entityDirect());
             }
         }

@@ -6,13 +6,13 @@ import de.waterdu.aquagyms.file.Player;
 import de.waterdu.aquagyms.gym.EliteFour;
 import de.waterdu.aquagyms.gym.Gym;
 import de.waterdu.aquagyms.gym.rewards.RewardCommand;
-import de.waterdu.aquagyms.gym.structures.NPCGym;
 import de.waterdu.aquagyms.gym.structures.data.GymData;
 import de.waterdu.aquagyms.gym.structures.data.GymDataChampion;
 import de.waterdu.aquagyms.gym.structures.pokemon.Team;
 import de.waterdu.atlantis.mod.Mods;
 import de.waterdu.atlantis.mod.wrapper.pokemon.pokemon.UPokemon;
 import de.waterdu.atlantis.util.entity.PlayerReference;
+import de.waterdu.atlantis.util.java.ExceptionUtils;
 import de.waterdu.atlantis.util.java.RandomUtils;
 import de.waterdu.atlantis.util.level.LocalPosition;
 import net.minecraft.core.BlockPos;
@@ -26,10 +26,10 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
-public class PlayerHelper {
+public final class PlayerHelper {
 
     private PlayerHelper() {
-        throw new IllegalStateException("Cannot instantiate this class");
+        ExceptionUtils.throwCannotInstantiateClassException();
     }
 
     public static CompletableFuture<Player> player(String name) {

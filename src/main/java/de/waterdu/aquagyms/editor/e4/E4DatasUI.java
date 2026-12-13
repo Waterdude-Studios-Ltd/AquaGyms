@@ -6,14 +6,13 @@ import de.waterdu.aquagyms.editor.generic.LastEditorUI;
 import de.waterdu.aquagyms.editor.generic.LocationFieldUI;
 import de.waterdu.aquagyms.editor.gym.TypingsUI;
 import de.waterdu.aquagyms.editor.gymdata.GymDataUI;
-import de.waterdu.aquagyms.file.Settings;
 import de.waterdu.aquagyms.gym.EliteFour;
 import de.waterdu.aquagyms.gym.structures.data.Difficulty;
-import de.waterdu.aquagyms.gym.structures.data.GymData;
 import de.waterdu.aquagyms.gym.structures.data.GymDataChampion;
 import de.waterdu.aquagyms.gym.structures.data.GymDataE4;
 import de.waterdu.aquagyms.helper.Buttons;
 import de.waterdu.aquagyms.helper.Config;
+import de.waterdu.aquagyms.helper.Fields;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
 import de.waterdu.atlantis.ui.api.ButtonCollector;
@@ -21,21 +20,20 @@ import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.EntityUtils;
 import de.waterdu.atlantis.util.entity.PlayerReference;
-import de.waterdu.atlantis.util.java.ReflectionUtils;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 
-public class E4DatasUI implements GatedPage {
+public final class E4DatasUI implements GatedPage {
 
     private final EliteFour e4;
-    protected Page parent;
+    private final Page parent;
     private Difficulty difficulty;
 
     public E4DatasUI(EliteFour e4, Page parent) {
         this.e4 = e4;
         this.parent = parent;
         var config = Config.settings();
-        this.difficulty = e4.allowedDifficultyIDs().isEmpty() ? config.e4Difficulties().get(0) : config.e4Difficulty(e4.allowedDifficultyIDs().get(0));
+        this.difficulty = e4.allowedDifficultyIds().isEmpty() ? config.e4Difficulties().get(0) : config.e4Difficulty(e4.allowedDifficultyIds().get(0));
     }
 
     public E4DatasUI(E4DatasUI copy) {
@@ -64,18 +62,18 @@ public class E4DatasUI implements GatedPage {
                     .item(Items.NETHER_STAR)
                     .index(i + 10)
                     .sync()
-                    .onClick(click -> AtlantisUI.open(player, new GymDataUI(this, this.e4.dataEliteFour(this.difficulty, ordinal).data)))
+                    .onClick(click -> AtlantisUI.open(player, new GymDataUI(this, this.e4.dataEliteFour(this.difficulty, ordinal).data())))
                     .build()
             );
-            buttons.collect(Buttons.location("Leader Position", data.leaderPosition, i + 19)
+            buttons.collect(Buttons.location("Leader Position", data.leaderPosition(), i + 19)
                     .sync()
                     .onClick(click -> AtlantisUI.open(player, new LocationFieldUI("Leader Position", this, this.e4.dataEliteFour(this.difficulty, ordinal),
-                            ReflectionUtils.declaredField(GymDataE4.class, "leaderPosition"))))
+                            Fields.of(GymDataE4.class, "leaderPosition"))))
             );
-            buttons.collect(Buttons.location("Challenger Position", data.challengerPosition, i + 28)
+            buttons.collect(Buttons.location("Challenger Position", data.challengerPosition(), i + 28)
                     .sync()
                     .onClick(click -> AtlantisUI.open(player, new LocationFieldUI("Challenger Position", this, this.e4.dataEliteFour(this.difficulty, ordinal),
-                            ReflectionUtils.declaredField(GymDataE4.class, "challengerPosition"))))
+                            Fields.of(GymDataE4.class, "challengerPosition"))))
             );
             buttons.collect(Buttons.submenu("Typings", this.e4.typeStringForOrdinal(i), i + 37)
                     .sync()
@@ -90,27 +88,27 @@ public class E4DatasUI implements GatedPage {
                 .item(Items.NETHER_STAR)
                 .index(i)
                 .sync()
-                .onClick(click -> AtlantisUI.open(player, new GymDataUI(this, this.e4.dataChampion(this.difficulty).data)))
+                .onClick(click -> AtlantisUI.open(player, new GymDataUI(this, this.e4.dataChampion(this.difficulty).data())))
                 .build()
         );
-        buttons.collect(Buttons.location("Leader Position", data.leaderPosition, i + 9)
+        buttons.collect(Buttons.location("Leader Position", data.leaderPosition(), i + 9)
                 .sync()
                 .onClick(click -> AtlantisUI.open(player, new LocationFieldUI("Leader Position", this, this.e4.dataChampion(this.difficulty),
-                        ReflectionUtils.declaredField(GymDataChampion.class, "leaderPosition"))))
+                        Fields.of(GymDataChampion.class, "leaderPosition"))))
         );
-        buttons.collect(Buttons.location("Challenger Position", data.challengerPosition, i + 18)
+        buttons.collect(Buttons.location("Challenger Position", data.challengerPosition(), i + 18)
                 .sync()
                 .onClick(click -> AtlantisUI.open(player, new LocationFieldUI("Challenger Position", this, this.e4.dataChampion(this.difficulty),
-                        ReflectionUtils.declaredField(GymDataChampion.class, "challengerPosition"))))
+                        Fields.of(GymDataChampion.class, "challengerPosition"))))
         );
 
-        if (this.e4.hasPermanentNPCs()) {
+        if (this.e4.hasPermanentNpcs()) {
             buttons.collect(Button.builder()
                     .name("<yellow>Respawn NPCs")
                     .item(Blocks.YELLOW_STAINED_GLASS_PANE)
                     .index(41)
                     .sync()
-                    .onClick(click -> this.respawnNPCs())
+                    .onClick(click -> this.respawnNpcs())
                     .build()
             );
         }
@@ -133,30 +131,30 @@ public class E4DatasUI implements GatedPage {
     }
 
     private void cycleDifficulty(PlayerReference player) {
-        if (this.e4.allowedDifficultyIDs.isEmpty()) {
+        if (this.e4.allowedDifficultyIds().isEmpty()) {
             this.difficulty = Config.settings().nextE4Difficulty(this.difficulty);
         } else {
-            var currentIndex = this.e4.allowedDifficultyIDs.indexOf(this.difficulty.uuid());
-            var nextIndex = currentIndex == -1 || currentIndex == this.e4.allowedDifficultyIDs.size() - 1 ? 0 : currentIndex + 1;
-            this.difficulty = Config.settings().e4Difficulty(this.e4.allowedDifficultyIDs.get(nextIndex));
+            var currentIndex = this.e4.allowedDifficultyIds().indexOf(this.difficulty.uuid());
+            var nextIndex = currentIndex == -1 || currentIndex == this.e4.allowedDifficultyIds().size() - 1 ? 0 : currentIndex + 1;
+            this.difficulty = Config.settings().e4Difficulty(this.e4.allowedDifficultyIds().get(nextIndex));
         }
 
         AtlantisUI.open(player, new E4DatasUI(this));
     }
 
-    private void respawnNPCs() {
-        if (!this.e4.hasPermanentNPCs()) {
+    private void respawnNpcs() {
+        if (!this.e4.hasPermanentNpcs()) {
             return;
         }
 
         for (var gde4 : this.e4.eliteFourData()) {
-            if (this.e4.allowedDifficultyIDs().contains(gde4.data().difficultyID())) {
+            if (this.e4.allowedDifficultyIds().contains(gde4.data().difficultyId())) {
                 var data = gde4.data();
-                data.killNPC();
-                var npc = data.spawnNPC();
-                data.setupNPC(null, npc, false);
+                data.killNpc();
+                var npc = data.spawnNpc();
+                data.setupNpc(null, npc, false);
                 EntityUtils.persistentData(npc.entity()).putUUID(EliteFour.PERMANENT_NPC_ID, this.e4.uuid());
-                EntityUtils.persistentData(npc.entity()).putInt(EliteFour.PERMANENT_NPC_ID_ORDINAL, gde4.ordinal);
+                EntityUtils.persistentData(npc.entity()).putInt(EliteFour.PERMANENT_NPC_ID_ORDINAL, gde4.ordinal());
             }
         }
 

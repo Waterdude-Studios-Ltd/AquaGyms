@@ -8,24 +8,24 @@ import de.waterdu.atlantis.util.item.ItemUtils;
 import java.util.Locale;
 import java.util.Optional;
 
-public class SpeciesAG implements Cloneable {
+/**
+ * A species that a rule bans or limits. An empty ability, form or held item matches any.
+ *
+ * @param species the name of the species
+ * @param ability the ability, or an empty string
+ * @param form the form, or an empty string
+ * @param heldItem the held item without its namespace, or an empty string
+ */
+public record SpeciesAG(String species, String ability, String form, String heldItem) {
 
-    private String species;
-    private String ability = "";
-    private String form = "";
-    private String heldItem = "";
-
-    public SpeciesAG() {}
-
-    public SpeciesAG(String species, String ability, String form, String heldItem) {
-        this.species = species;
-        this.ability = ability;
-        this.form = form;
-        this.heldItem = heldItem;
+    public SpeciesAG {
+        ability = ability == null ? "" : ability;
+        form = form == null ? "" : form;
+        heldItem = heldItem == null ? "" : heldItem;
     }
 
     public SpeciesAG(String species) {
-        this.species = species;
+        this(species, "", "", "");
     }
 
     public Optional<USpecies<?>> pokemonSpecies() {
@@ -51,25 +51,5 @@ public class SpeciesAG implements Cloneable {
 
     private static String normalise(String text) {
         return text.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]", "");
-    }
-
-    public SpeciesAG clone() throws CloneNotSupportedException {
-        return new SpeciesAG(this.species, this.ability, this.form, this.heldItem);
-    }
-
-    public String species() {
-        return this.species;
-    }
-
-    public String ability() {
-        return this.ability;
-    }
-
-    public String form() {
-        return this.form;
-    }
-
-    public String heldItem() {
-        return this.heldItem;
     }
 }

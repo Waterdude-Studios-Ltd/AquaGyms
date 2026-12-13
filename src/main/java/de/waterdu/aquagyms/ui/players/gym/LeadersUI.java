@@ -23,15 +23,13 @@ import de.waterdu.atlantis.util.concurrency.Concurrency;
 import de.waterdu.atlantis.util.entity.PlayerReference;
 import de.waterdu.atlantis.util.java.RandomUtils;
 import de.waterdu.atlantis.util.text.MessageUtils;
-import de.waterdu.atlantis.util.text.Text;
 import de.waterdu.atlantis.util.text.TextUtils;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 
 import java.util.concurrent.TimeUnit;
 
-public class LeadersUI implements Page {
+public final class LeadersUI implements Page {
 
     private final GymsUI parent;
     private final Gym gym;
@@ -48,8 +46,8 @@ public class LeadersUI implements Page {
         this.parent = parent;
         this.gym = gym;
         this.difficulty = difficulty;
-        if (!this.gym.allowedDifficultyIDs().isEmpty()) {
-            while (!this.gym.allowedDifficultyIDs().contains(this.difficulty.uuid())) {
+        if (!this.gym.allowedDifficultyIds().isEmpty()) {
+            while (!this.gym.allowedDifficultyIds().contains(this.difficulty.uuid())) {
                 this.difficulty = Config.settings().nextGymDifficulty(this.difficulty);
             }
         }
@@ -66,7 +64,7 @@ public class LeadersUI implements Page {
 
     @Override
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
-        AquaGyms.CONFIG.get(Decorations.class).createDecorations(buttons, 5);
+        AquaGyms.CONFIG.get(Decorations.class).addTo(buttons, Decorations.Menu.LEADERS);
         var gp = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
         var data = this.gym.data(this.difficulty);
         var minLevelReq = this.meetsMinLevel(player, data);
@@ -126,7 +124,7 @@ public class LeadersUI implements Page {
                         var cooldown = data.isOnCooldown(player.uuid());
                         if (cooldown <= 0) {
                             if (minLevelReq) {
-                                if (data.parent().hasPermanentNPCs()) {
+                                if (data.parent().hasPermanentNpcs()) {
                                     buttons.collect(Button.builder()
                                             .name(Config.format("joinQueue").prepend("<dark_gray>"))
                                             .loreLine(Config.format("cannotQueueGym1"))
@@ -149,7 +147,7 @@ public class LeadersUI implements Page {
                                                 .build()
                                         );
                                     } else {
-                                        if (data.parent().hasNPCLeaders()) {
+                                        if (data.parent().hasNpcLeaders()) {
                                             buttons.collect(Button.builder()
                                                     .name(Config.format("joinQueue").prepend("<green>"))
                                                     .loreLine(Config.format("npcBattle"))
@@ -228,7 +226,7 @@ public class LeadersUI implements Page {
                 .index((this.options(player).rows() * 9) - 6)
                 .sync()
                 .onClick(click -> AtlantisUI.open(player, new LeadersUI(this.parent, this.gym, Config.settings().nextGymDifficulty(this.difficulty))));
-        if (this.gym.allowedDifficultyIDs().size() != 1 && Config.settings().difficulties().size() != 1) {
+        if (this.gym.allowedDifficultyIds().size() != 1 && Config.settings().difficulties().size() != 1) {
             rules.blankLoreLine().loreLines(TextHelper.START + Config.format("difficultyCycle"));
         }
 
@@ -300,7 +298,7 @@ public class LeadersUI implements Page {
         var minLevelReq = this.meetsMinLevel(player, data);
         if (minLevelReq && !gp.hasBadge(data, false) && data.isOnCooldown(player.uuid()) <= 0 && data.hasRequirements(gp) &&
                     (data.fee(gp) <= 0 || EconomyHelper.canProbablyAfford(player.entityDirect(), data.fee(gp)))) {
-            if ((data.isALeaderOnline(gp) || data.parent().hasNPCLeaders()) && !data.parent().hasPermanentNPCs()) {
+            if ((data.isALeaderOnline(gp) || data.parent().hasNpcLeaders()) && !data.parent().hasPermanentNpcs()) {
                 var response = AquaGyms.QUEUE.addToQueue(player, data);
                 if (response.isEmpty()) {
                     MessageUtils.send(Config.neutral("joinedQueue2", this.gym.qualifiedName()), player);

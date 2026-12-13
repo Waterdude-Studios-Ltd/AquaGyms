@@ -1,7 +1,6 @@
 package de.waterdu.aquagyms.editor.generic;
 
 import de.waterdu.aquagyms.AquaGyms;
-import de.waterdu.aquagyms.file.Player;
 import de.waterdu.aquagyms.gym.rewards.RewardCommand;
 import de.waterdu.aquagyms.gym.structures.data.GymData;
 import de.waterdu.aquagyms.gym.structures.pokemon.Team;
@@ -31,7 +30,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-public class TextListener {
+public final class TextListener {
 
     private final Map<UUID, TextField> map = new HashMap<>();
 
@@ -85,53 +84,32 @@ public class TextListener {
         return false;
     }
 
+    /**
+     * A value that waits for the next chat message of a player.
+     *
+     * @param clazz the configuration that holds the field, or {@code null} if {@code instance} holds it
+     * @param instance the object that holds the field, the list of commands, or the gym data
+     * @param field the field to set, or {@code null}
+     * @param rc the reward command to edit, or {@code null}
+     * @param leader {@code true} if the message is the name of a new leader
+     * @param page the page to open after the message
+     */
+    private record TextField(Class<? extends Configuration> clazz, Object instance, Field field, RewardCommand rc, boolean leader, Page page) {
 
-    private static class TextField {
-
-        private final Class<? extends Configuration> clazz;
-        private final Object instance;
-        private final Field field;
-
-        private final RewardCommand rc;
-
-        private final boolean leader;
-
-        private final Page page;
-
-        public TextField(Class<? extends Configuration> clazz, Field field, Page page) {
-            this.clazz = clazz;
-            this.instance = null;
-            this.field = field;
-            this.page = page;
-            this.rc = null;
-            this.leader = false;
+        TextField(Class<? extends Configuration> clazz, Field field, Page page) {
+            this(clazz, null, field, null, false, page);
         }
 
-        public TextField(Object instance, Field field, Page page) {
-            this.clazz = null;
-            this.instance = instance;
-            this.field = field;
-            this.page = page;
-            this.rc = null;
-            this.leader = false;
+        TextField(Object instance, Field field, Page page) {
+            this(null, instance, field, null, false, page);
         }
 
-        public TextField(Object instance, Page page, RewardCommand rc) {
-            this.clazz = null;
-            this.instance = instance;
-            this.field = null;
-            this.page = page;
-            this.rc = rc;
-            this.leader = false;
+        TextField(Object instance, Page page, RewardCommand rc) {
+            this(null, instance, null, rc, false, page);
         }
 
-        public TextField(Object instance, Page page) {
-            this.clazz = null;
-            this.instance = instance;
-            this.field = null;
-            this.page = page;
-            this.rc = null;
-            this.leader = true;
+        TextField(Object instance, Page page) {
+            this(null, instance, null, null, true, page);
         }
 
         public void apply(PlayerReference player, String text) {
@@ -177,7 +155,7 @@ public class TextListener {
                         if (this.field.getName().equalsIgnoreCase("potionRestrictions")) {
                             var list = (List<PotionRestriction>) ReflectionUtils.read(this.field, o);
                             try {
-                                var pr = new PotionRestriction(text);
+                                var pr = PotionRestriction.parse(text);
                                 list.add(pr);
                             } catch (Exception ignored) {}
                         } else if (this.field.getName().equalsIgnoreCase("bannedPokemon")) {
@@ -248,7 +226,7 @@ public class TextListener {
                         if (o instanceof Team) {
                             var page = (TeamFieldUI) this.page;
                             var team = (Team) o;
-                            team.parsePokepaste(!page.addMode);
+                            team.parsePokepaste(!page.isAddMode());
                         }
                     }
                 }

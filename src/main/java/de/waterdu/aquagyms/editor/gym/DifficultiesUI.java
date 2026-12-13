@@ -2,7 +2,6 @@ package de.waterdu.aquagyms.editor.gym;
 
 import de.waterdu.aquagyms.AquaGyms;
 import de.waterdu.aquagyms.editor.generic.LastEditorUI;
-import de.waterdu.aquagyms.file.Settings;
 import de.waterdu.aquagyms.gym.EliteFour;
 import de.waterdu.aquagyms.gym.Gym;
 import de.waterdu.aquagyms.gym.structures.data.Difficulty;
@@ -14,14 +13,12 @@ import de.waterdu.atlantis.ui.api.ButtonCollector;
 import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 
 import java.util.List;
-import java.util.UUID;
 
-public class DifficultiesUI implements Page {
+public final class DifficultiesUI implements Page {
 
     private final String name;
     private final Page parent;
@@ -117,7 +114,7 @@ public class DifficultiesUI implements Page {
         }
 
         var difficulty = difficulties.get(index);
-        var allowedDifficulties = this.gym != null ? this.gym.allowedDifficultyIDs : this.e4.allowedDifficultyIDs;
+        var allowedDifficulties = this.gym != null ? this.gym.allowedDifficultyIds() : this.e4.allowedDifficultyIds();
         if (allowedDifficulties.contains(difficulty.uuid())) {
             allowedDifficulties.remove(difficulty.uuid());
         } else {

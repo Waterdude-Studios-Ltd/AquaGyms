@@ -7,7 +7,7 @@ import de.waterdu.atlantis.util.config.Key;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 
-public class StartBattleEvent implements EventPayload, Cancellable {
+public final class StartBattleEvent implements EventPayload, Cancellable {
 
     private boolean cancelled = false;
 

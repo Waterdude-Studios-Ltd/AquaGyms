@@ -6,7 +6,7 @@ import de.waterdu.atlantis.mod.impl.common.event.EventPayload;
 import de.waterdu.atlantis.util.config.Key;
 import net.minecraft.server.level.ServerPlayer;
 
-public class JoinQueueEvent implements EventPayload, Cancellable {
+public final class JoinQueueEvent implements EventPayload, Cancellable {
 
     private boolean cancelled = false;
 

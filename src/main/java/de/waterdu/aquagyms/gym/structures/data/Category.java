@@ -11,15 +11,15 @@ import net.minecraft.world.item.ItemStack;
 
 import java.util.UUID;
 
-public class Category implements ItemFields {
+public final class Category implements ItemFields {
 
-    public UUID uuid;
-    public Text name;
-    public String color;
-    public ConfigurableItemStack displayItem = ConfigurableItemStack.of("pixelmon:poke_ball");
-    public int displayIndex = 0;
-    public boolean gym;
-    public boolean e4;
+    private UUID uuid;
+    private Text name;
+    private String color;
+    private ConfigurableItemStack displayItem = ConfigurableItemStack.of("pixelmon:poke_ball");
+    private int displayIndex = 0;
+    private boolean gym;
+    private boolean e4;
 
     public Category() {}
 
@@ -47,7 +47,7 @@ public class Category implements ItemFields {
             ItemUtils.setDisplayName(stack, this.name());
             return stack;
         }
-        TridentLogger.error("Invalid categoryID item {}", this.displayItem);
+        TridentLogger.error("Invalid category item {}", this.displayItem);
         return ItemStack.EMPTY;
     }
 

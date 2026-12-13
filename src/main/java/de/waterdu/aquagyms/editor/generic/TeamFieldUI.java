@@ -5,6 +5,7 @@ import de.waterdu.aquagyms.exceptions.PokemonImportException;
 import de.waterdu.aquagyms.gym.structures.pokemon.PokemonData;
 import de.waterdu.aquagyms.gym.structures.pokemon.Team;
 import de.waterdu.aquagyms.helper.Buttons;
+import de.waterdu.aquagyms.helper.Fields;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
 import de.waterdu.atlantis.ui.api.ButtonCollector;
@@ -12,15 +13,14 @@ import de.waterdu.atlantis.ui.api.Click;
 import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
-import de.waterdu.atlantis.util.java.ReflectionUtils;
 import net.minecraft.world.level.block.Blocks;
 
-public class TeamFieldUI implements Page {
+public final class TeamFieldUI implements Page {
 
     private final String name;
     private final Page parent;
     private final Team instance;
-    public final boolean addMode;
+    private final boolean addMode;
 
     public TeamFieldUI(String name, Page parent, Team instance, boolean addMode) {
         this.name = name;
@@ -105,8 +105,8 @@ public class TeamFieldUI implements Page {
 
     private void removePokemon(PlayerReference player, int slot, Click click) {
         if (slot <= 44 && click.style().isShift()) {
-            if (slot < this.instance.pokemon.size()) {
-                this.instance.pokemon.remove(slot);
+            if (slot < this.instance.pokemon().size()) {
+                this.instance.pokemon().remove(slot);
                 AtlantisUI.open(player, new TeamFieldUI(this));
             }
         }
@@ -114,7 +114,7 @@ public class TeamFieldUI implements Page {
 
     private void assignTeam(PlayerReference player, Click click) {
         if (click.button().isMiddle()) {
-            AquaGyms.TEXT_LISTENER.put(player, this.instance, ReflectionUtils.declaredField(this.instance.getClass(), "pokepaste"), this);
+            AquaGyms.TEXT_LISTENER.put(player, this.instance, Fields.of(this.instance.getClass(), "pokepaste"), this);
         } else if (click.style().isNormal()) {
             this.instance.copy(player, !this.addMode);
             AtlantisUI.open(player, new TeamFieldUI(this));
@@ -124,5 +124,9 @@ public class TeamFieldUI implements Page {
     private void toggleLock(PlayerReference player) {
         this.instance.setLocked(!this.instance.isLocked());
         AtlantisUI.open(player, new TeamFieldUI(this));
+    }
+
+    public boolean isAddMode() {
+        return this.addMode;
     }
 }

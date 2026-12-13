@@ -15,11 +15,10 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.HashSet;
-import java.util.Iterator;
 import java.util.Set;
 import java.util.UUID;
 
-public class Player {
+public final class Player {
 
     @DatabaseSerializable(type = DatabaseEncoders.Defaults.INT, encoder = DatabaseEncoders.Defaults.INT, autoIncrement = true, primaryKey = true)
     private transient int id;
@@ -35,7 +34,7 @@ public class Player {
     @DatabaseSerializable
     private Set<RewardCommand> prizesToGive = new HashSet<>();
     @DatabaseSerializable(type = "VARCHAR(500)", encoder = DatabaseEncoders.Defaults.STRING)
-    private String parentID;
+    private String parentId;
 
     @DatabaseSerializable(type = "bool", encoder = "bool")
     private boolean showStats = true;
@@ -55,7 +54,7 @@ public class Player {
         this.uuid = player.uuid();
         this.name = player.name();
         this.team = new Team();
-        this.parentID = data.id();
+        this.parentId = data.id();
         this.onLogin(player);
     }
 
@@ -65,7 +64,7 @@ public class Player {
 
     public GymData parent() {
         if (this.parent == null) {
-            this.parent = Gyms.data(this.parentID);
+            this.parent = Gyms.data(this.parentId);
         }
         return this.parent;
     }
@@ -156,7 +155,7 @@ public class Player {
 
     public Team team() {
         if (this.parent().isCopyBaseTeam()) {
-            if (this.team == null || this.team.pokemon.isEmpty()) {
+            if (this.team == null || this.team.pokemon().isEmpty()) {
                 return new Team(this.parent().team(), this.parent().team());
             } else {
                 return this.team;

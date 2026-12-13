@@ -4,16 +4,17 @@ import de.waterdu.aquagyms.AquaGyms;
 import de.waterdu.aquagyms.file.Messages;
 import de.waterdu.aquagyms.file.Player;
 import de.waterdu.aquagyms.file.Settings;
+import de.waterdu.atlantis.util.java.ExceptionUtils;
 import de.waterdu.atlantis.util.text.Text;
 import net.minecraft.server.level.ServerPlayer;
 
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
-public class Config {
+public final class Config {
 
     private Config() {
-        throw new IllegalStateException("Cannot instantiate this class");
+        ExceptionUtils.throwCannotInstantiateClassException();
     }
 
     public static Settings settings() {

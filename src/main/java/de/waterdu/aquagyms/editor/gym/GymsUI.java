@@ -19,10 +19,10 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
-public class GymsUI implements GatedPage {
+public final class GymsUI implements GatedPage {
 
     private final List<Gym> gyms;
-    protected int page;
+    private int page;
 
     public GymsUI() {
         this.gyms = new ArrayList<>(AquaGyms.CONFIG.all(Gym.class));
@@ -113,5 +113,9 @@ public class GymsUI implements GatedPage {
         if (i >= 0 && i < this.gyms.size()) {
             AtlantisUI.open(player, new GymUI(this, this.gyms.get(i)));
         }
+    }
+
+    public int page() {
+        return this.page;
     }
 }

@@ -22,131 +22,131 @@ import java.util.Map;
 import java.util.UUID;
 
 @FileBackedObject(mod = AquaGyms.ID, path = "config.json", order = LoadOrder.FIRST)
-public class Settings implements Configuration {
+public final class Settings implements Configuration {
 
     private boolean useDatabase = false;
     private DatabaseSettings databaseSettings = new DatabaseSettings.Explicit("127.0.0.1", 3306, "root", "admin");
 
-    public boolean shouldPrintSaveMessage = true;
+    private boolean shouldPrintSaveMessage = true;
 
-    public List<Difficulty> difficulties = new ArrayList<>();
-    public List<Difficulty> e4Difficulties = new ArrayList<>();
+    private List<Difficulty> difficulties = new ArrayList<>();
+    private List<Difficulty> e4Difficulties = new ArrayList<>();
 
-    public List<Category> categories = new ArrayList<>();
+    private List<Category> categories = new ArrayList<>();
 
-    public short categoryScreenRows = 4;
-    public short gymScreenRows = 3;
-    public short e4ScreenRows = 3;
-    public short badgeScreenRows = 6;
-    public short leadersScreenRows = 3;
-    public short manageGymsScreenRows = 3;
+    private short categoryScreenRows = 4;
+    private short gymScreenRows = 3;
+    private short e4ScreenRows = 3;
+    private short badgeScreenRows = 6;
+    private short leadersScreenRows = 3;
+    private short manageGymsScreenRows = 3;
 
-    public List<Integer> gymSlots = new ArrayList<>(List.of(1, 2, 3, 4, 5, 6, 7, 10, 11, 12, 13, 14, 15, 16));
-    public List<Integer> e4Slots = new ArrayList<>(List.of(2,4,6,12,14));
+    private List<Integer> gymSlots = new ArrayList<>(List.of(1, 2, 3, 4, 5, 6, 7, 10, 11, 12, 13, 14, 15, 16));
+    private List<Integer> e4Slots = new ArrayList<>(List.of(2,4,6,12,14));
 
-    public int prevPageGymsIndex = 18;
-    public int nextPageGymsIndex = 26;
-    public int categoriesGymsIndex = 22;
-    public int prevPageE4Index = 18;
-    public int nextPageE4Index = 26;
-    public int categoriesE4Index = 22;
+    private int prevPageGymsIndex = 18;
+    private int nextPageGymsIndex = 26;
+    private int categoriesGymsIndex = 22;
+    private int prevPageE4Index = 18;
+    private int nextPageE4Index = 26;
+    private int categoriesE4Index = 22;
 
-    public boolean takeE4BadgesOnLose = true;
-    public boolean takeE4BadgesOnLoseToChampionOverride = true;
-    public boolean forceSameTeam = true;
-    public boolean changeOnCheckpoint = false;
-    public boolean changeBeforeChampion = false;
-    public boolean championsMustUseTeamFromE4 = true;
+    private boolean takeE4BadgesOnLose = true;
+    private boolean takeE4BadgesOnLoseToChampionOverride = true;
+    private boolean forceSameTeam = true;
+    private boolean changeOnCheckpoint = false;
+    private boolean changeBeforeChampion = false;
+    private boolean championsMustUseTeamFromE4 = true;
 
-    public boolean announceGymOpenClose = true;
-    public int gymOpenCloseSpamKick = 4;
+    private boolean announceGymOpenClose = true;
+    private int gymOpenCloseSpamKick = 4;
 
-    public ConfigurableItemStack leftButtonItem = PokemonItems.pick("pixelmon:trade_holder_left", null, "minecraft:spectral_arrow");
-    public ConfigurableItemStack rightButtonItem = PokemonItems.pick("pixelmon:trade_holder_right", null, "minecraft:spectral_arrow");
-    public String leftRightButtonColour = "<light_purple>";
+    private ConfigurableItemStack leftButtonItem = PokemonItems.pick("pixelmon:trade_holder_left", null, "minecraft:spectral_arrow");
+    private ConfigurableItemStack rightButtonItem = PokemonItems.pick("pixelmon:trade_holder_right", null, "minecraft:spectral_arrow");
+    private String leftRightButtonColour = "<light_purple>";
 
-    public ConfigurableItemStack categoryButtonItem = PokemonItems.pick("pixelmon:lustrous_orb", null, "minecraft:compass");
-    public String categoryButtonColour = "<yellow>";
-    public int categoryPageGoBackIndex = -1;
+    private ConfigurableItemStack categoryButtonItem = PokemonItems.pick("pixelmon:lustrous_orb", null, "minecraft:compass");
+    private String categoryButtonColour = "<yellow>";
+    private int categoryPageGoBackIndex = -1;
 
-    public ConfigurableItemStack rulesButtonItem = ConfigurableItemStack.of("minecraft:book");
+    private ConfigurableItemStack rulesButtonItem = ConfigurableItemStack.of("minecraft:book");
 
-    public ConfigurableItemStack warpButtonItem = ConfigurableItemStack.of("minecraft:ender_eye");
-    public ConfigurableItemStack cantWarpButtonItem = ConfigurableItemStack.of("minecraft:ender_pearl");
+    private ConfigurableItemStack warpButtonItem = ConfigurableItemStack.of("minecraft:ender_eye");
+    private ConfigurableItemStack cantWarpButtonItem = ConfigurableItemStack.of("minecraft:ender_pearl");
 
-    public ConfigurableItemStack joinQueueButtonItem = PokemonItems.shared("metronome", "minecraft:lime_dye");
-    public ConfigurableItemStack noQueueButtonItem = PokemonItems.shared("hard_stone", "minecraft:gray_dye");
-    public ConfigurableItemStack leaveQueueButtonItem = PokemonItems.shared("eject_button", "minecraft:red_dye");
-    public ConfigurableItemStack alreadyDefeatedButtonItem = PokemonItems.pick("pixelmon:nugget", null, "minecraft:gold_nugget");
+    private ConfigurableItemStack joinQueueButtonItem = PokemonItems.shared("metronome", "minecraft:lime_dye");
+    private ConfigurableItemStack noQueueButtonItem = PokemonItems.shared("hard_stone", "minecraft:gray_dye");
+    private ConfigurableItemStack leaveQueueButtonItem = PokemonItems.shared("eject_button", "minecraft:red_dye");
+    private ConfigurableItemStack alreadyDefeatedButtonItem = PokemonItems.pick("pixelmon:nugget", null, "minecraft:gold_nugget");
 
-    public ConfigurableItemStack gymsButtonItem = PokemonItems.shared("revive", "minecraft:totem_of_undying");
-    public String gymsButtonColour = "<yellow>";
+    private ConfigurableItemStack gymsButtonItem = PokemonItems.shared("revive", "minecraft:totem_of_undying");
+    private String gymsButtonColour = "<yellow>";
 
-    public ConfigurableItemStack e4ButtonItem = PokemonItems.shared("max_revive", "minecraft:nether_star");
-    public String e4ButtonColour = "<gold>";
+    private ConfigurableItemStack e4ButtonItem = PokemonItems.shared("max_revive", "minecraft:nether_star");
+    private String e4ButtonColour = "<gold>";
 
-    public ConfigurableItemStack e4CheckpointButtonItem = PokemonItems.shared("sticky_barb", "minecraft:lodestone");
-    public String e4CheckpointButtonColour = "<dark_aqua>";
+    private ConfigurableItemStack e4CheckpointButtonItem = PokemonItems.shared("sticky_barb", "minecraft:lodestone");
+    private String e4CheckpointButtonColour = "<dark_aqua>";
 
-    public ConfigurableItemStack gymsOpenButtonItem = PokemonItems.pick("pixelmon:soul_dew", "cobblemon:rare_candy", "minecraft:lime_concrete");
-    public String gymsOpenButtonColour = "<gold>";
-    public ConfigurableItemStack gymsClosedButtonItem = PokemonItems.shared("iron_ball", "minecraft:red_concrete");
-    public String gymsClosedButtonColour = "<red>";
+    private ConfigurableItemStack gymsOpenButtonItem = PokemonItems.pick("pixelmon:soul_dew", "cobblemon:rare_candy", "minecraft:lime_concrete");
+    private String gymsOpenButtonColour = "<gold>";
+    private ConfigurableItemStack gymsClosedButtonItem = PokemonItems.shared("iron_ball", "minecraft:red_concrete");
+    private String gymsClosedButtonColour = "<red>";
 
-    public int queueCheckInterval = 120;
-    public int queueTeleportDelay = 2000;
-    public int championValidationInterval = 6000;
+    private int queueCheckInterval = 120;
+    private int queueTeleportDelay = 2000;
+    private int championValidationInterval = 6000;
 
-    public int challengeExpiryTime = 60;
-    public int teamSelectTime = 60;
-    public int turnTime = 60;
+    private int challengeExpiryTime = 60;
+    private int teamSelectTime = 60;
+    private int turnTime = 60;
 
-    public int championNoLoginDemoteHours = 72;
+    private int championNoLoginDemoteHours = 72;
 
-    public int rewardIntervalHours = 168;
-    public int weightedRewardsCount = 3;
-    public List<RewardCommand> highestWinPercentageRewards = new ArrayList<>();
-    public int winPercentageMatchMinimum = 5;
-    public List<RewardCommand> highestBattleCountRewards = new ArrayList<>();
-    public List<RewardCommand> winThresholdRewards = new ArrayList<>();
+    private int rewardIntervalHours = 168;
+    private int weightedRewardsCount = 3;
+    private List<RewardCommand> highestWinPercentageRewards = new ArrayList<>();
+    private int winPercentageMatchMinimum = 5;
+    private List<RewardCommand> highestBattleCountRewards = new ArrayList<>();
+    private List<RewardCommand> winThresholdRewards = new ArrayList<>();
 
-    public boolean showJoinMessages = true;
+    private boolean showJoinMessages = true;
 
-    public boolean skipToGyms = false;
-    public boolean skipToEliteFours = false;
+    private boolean skipToGyms = false;
+    private boolean skipToEliteFours = false;
 
-    public boolean showLeaderStats = true;
+    private boolean showLeaderStats = true;
 
-    public boolean challengerLoseOnEndbattle = false;
-    public boolean stalemateOnEndbattle = true;
-    public boolean challengerLoseOnDisqualify = true;
-    public boolean stalemateOnDisqualify = false;
+    private boolean challengerLoseOnEndbattle = false;
+    private boolean stalemateOnEndbattle = true;
+    private boolean challengerLoseOnDisqualify = true;
+    private boolean stalemateOnDisqualify = false;
 
-    public boolean removeCooldownLeaders = false;
-    public boolean badgesLeaders = false;
+    private boolean removeCooldownLeaders = false;
+    private boolean badgesLeaders = false;
 
-    public String command = "aquagyms";
-    public String aliases = "ag,gyms,gym";
+    private String command = "aquagyms";
+    private String aliases = "ag,gyms,gym";
 
-    public boolean resetStats = true;
-    public boolean giveLeaderRewards = true;
+    private boolean resetStats = true;
+    private boolean giveLeaderRewards = true;
 
-    public boolean challengersSkipTeamSelection = false;
+    private boolean challengersSkipTeamSelection = false;
 
-    public boolean allowIllegalStats = false;
+    private boolean allowIllegalStats = false;
 
-    public ConfigurableItemStack goBackButton = PokemonItems.shared("eject_button", "minecraft:red_dye");
+    private ConfigurableItemStack goBackButton = PokemonItems.shared("eject_button", "minecraft:red_dye");
 
-    public boolean leadersLevelInBattle = false;
-    public boolean playersLevelInBattle = true;
+    private boolean leadersLevelInBattle = false;
+    private boolean playersLevelInBattle = true;
 
-    public boolean leadersHaveGiveGymBadge = true;
-    public boolean leadersHaveTakeGymBadge = true;
+    private boolean leadersHaveGiveGymBadge = true;
+    private boolean leadersHaveTakeGymBadge = true;
 
-    public boolean allowEndBattle = true;
-    public boolean allowEndBattleChallenger = true;
+    private boolean allowEndBattle = true;
+    private boolean allowEndBattleChallenger = true;
 
-    public Map<String, String> formRemappings = new HashMap<>();
+    private Map<String, String> formRemappings = new HashMap<>();
 
     public Settings() {
         this.difficulties.add(new Difficulty("Standard", "<green>"));
@@ -569,5 +569,185 @@ public class Settings implements Configuration {
 
     public Map<String, String> formRemappings() {
         return this.formRemappings;
+    }
+
+    public String aliases() {
+        return this.aliases;
+    }
+
+    public boolean isAllowEndBattle() {
+        return this.allowEndBattle;
+    }
+
+    public void setAllowEndBattle(boolean allowEndBattle) {
+        this.allowEndBattle = allowEndBattle;
+    }
+
+    public boolean isAllowEndBattleChallenger() {
+        return this.allowEndBattleChallenger;
+    }
+
+    public void setAllowEndBattleChallenger(boolean allowEndBattleChallenger) {
+        this.allowEndBattleChallenger = allowEndBattleChallenger;
+    }
+
+    public boolean isAllowIllegalStats() {
+        return this.allowIllegalStats;
+    }
+
+    public void setAllowIllegalStats(boolean allowIllegalStats) {
+        this.allowIllegalStats = allowIllegalStats;
+    }
+
+    public void setAnnounceGymOpenClose(boolean announceGymOpenClose) {
+        this.announceGymOpenClose = announceGymOpenClose;
+    }
+
+    public void setBadgesLeaders(boolean badgesLeaders) {
+        this.badgesLeaders = badgesLeaders;
+    }
+
+    public int categoriesE4Index() {
+        return this.categoriesE4Index;
+    }
+
+    public int categoriesGymsIndex() {
+        return this.categoriesGymsIndex;
+    }
+
+    public void setChallengerLoseOnDisqualify(boolean challengerLoseOnDisqualify) {
+        this.challengerLoseOnDisqualify = challengerLoseOnDisqualify;
+    }
+
+    public void setChallengerLoseOnEndbattle(boolean challengerLoseOnEndbattle) {
+        this.challengerLoseOnEndbattle = challengerLoseOnEndbattle;
+    }
+
+    public boolean isChallengersSkipTeamSelection() {
+        return this.challengersSkipTeamSelection;
+    }
+
+    public void setChallengersSkipTeamSelection(boolean challengersSkipTeamSelection) {
+        this.challengersSkipTeamSelection = challengersSkipTeamSelection;
+    }
+
+    public void setChampionsMustUseTeamFromE4(boolean championsMustUseTeamFromE4) {
+        this.championsMustUseTeamFromE4 = championsMustUseTeamFromE4;
+    }
+
+    public void setChangeBeforeChampion(boolean changeBeforeChampion) {
+        this.changeBeforeChampion = changeBeforeChampion;
+    }
+
+    public void setChangeOnCheckpoint(boolean changeOnCheckpoint) {
+        this.changeOnCheckpoint = changeOnCheckpoint;
+    }
+
+    public String command() {
+        return this.command;
+    }
+
+    public List<Integer> e4Slots() {
+        return this.e4Slots;
+    }
+
+    public void setForceSameTeam(boolean forceSameTeam) {
+        this.forceSameTeam = forceSameTeam;
+    }
+
+    public boolean isGiveLeaderRewards() {
+        return this.giveLeaderRewards;
+    }
+
+    public void setGiveLeaderRewards(boolean giveLeaderRewards) {
+        this.giveLeaderRewards = giveLeaderRewards;
+    }
+
+    public List<Integer> gymSlots() {
+        return this.gymSlots;
+    }
+
+    public boolean isLeadersHaveGiveGymBadge() {
+        return this.leadersHaveGiveGymBadge;
+    }
+
+    public void setLeadersHaveGiveGymBadge(boolean leadersHaveGiveGymBadge) {
+        this.leadersHaveGiveGymBadge = leadersHaveGiveGymBadge;
+    }
+
+    public boolean isLeadersHaveTakeGymBadge() {
+        return this.leadersHaveTakeGymBadge;
+    }
+
+    public void setLeadersHaveTakeGymBadge(boolean leadersHaveTakeGymBadge) {
+        this.leadersHaveTakeGymBadge = leadersHaveTakeGymBadge;
+    }
+
+    public boolean isLeadersLevelInBattle() {
+        return this.leadersLevelInBattle;
+    }
+
+    public void setLeadersLevelInBattle(boolean leadersLevelInBattle) {
+        this.leadersLevelInBattle = leadersLevelInBattle;
+    }
+
+    public int nextPageE4Index() {
+        return this.nextPageE4Index;
+    }
+
+    public int nextPageGymsIndex() {
+        return this.nextPageGymsIndex;
+    }
+
+    public boolean isPlayersLevelInBattle() {
+        return this.playersLevelInBattle;
+    }
+
+    public void setPlayersLevelInBattle(boolean playersLevelInBattle) {
+        this.playersLevelInBattle = playersLevelInBattle;
+    }
+
+    public int prevPageE4Index() {
+        return this.prevPageE4Index;
+    }
+
+    public int prevPageGymsIndex() {
+        return this.prevPageGymsIndex;
+    }
+
+    public void setRemoveCooldownLeaders(boolean removeCooldownLeaders) {
+        this.removeCooldownLeaders = removeCooldownLeaders;
+    }
+
+    public boolean isResetStats() {
+        return this.resetStats;
+    }
+
+    public void setResetStats(boolean resetStats) {
+        this.resetStats = resetStats;
+    }
+
+    public void setShowJoinMessages(boolean showJoinMessages) {
+        this.showJoinMessages = showJoinMessages;
+    }
+
+    public void setShowLeaderStats(boolean showLeaderStats) {
+        this.showLeaderStats = showLeaderStats;
+    }
+
+    public void setSkipToEliteFours(boolean skipToEliteFours) {
+        this.skipToEliteFours = skipToEliteFours;
+    }
+
+    public void setSkipToGyms(boolean skipToGyms) {
+        this.skipToGyms = skipToGyms;
+    }
+
+    public void setStalemateOnDisqualify(boolean stalemateOnDisqualify) {
+        this.stalemateOnDisqualify = stalemateOnDisqualify;
+    }
+
+    public void setStalemateOnEndbattle(boolean stalemateOnEndbattle) {
+        this.stalemateOnEndbattle = stalemateOnEndbattle;
     }
 }

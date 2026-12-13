@@ -10,7 +10,6 @@ import de.waterdu.aquagyms.api.RemoveLeaderEvent;
 import de.waterdu.aquagyms.gym.EliteFour;
 import de.waterdu.aquagyms.gym.Gym;
 import de.waterdu.aquagyms.gym.rewards.Badge;
-import de.waterdu.aquagyms.gym.structures.NPCGym;
 import de.waterdu.aquagyms.gym.structures.data.Difficulty;
 import de.waterdu.aquagyms.gym.structures.data.GymData;
 import de.waterdu.aquagyms.gym.structures.data.GymDataChampion;
@@ -28,7 +27,6 @@ import de.waterdu.atlantis.file.datatypes.PlayerData;
 import de.waterdu.atlantis.mod.Mods;
 import de.waterdu.atlantis.permission.PermissionDefault;
 import de.waterdu.atlantis.permission.Permissions;
-import de.waterdu.atlantis.util.entity.PlayerReference;
 import de.waterdu.atlantis.util.level.ConfigurableLevel;
 import de.waterdu.atlantis.util.server.ServerUtils;
 import de.waterdu.atlantis.util.text.MessageUtils;
@@ -38,13 +36,12 @@ import net.minecraft.server.level.ServerPlayer;
 
 import java.util.ArrayList;
 import java.util.HashSet;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
 @FileBackedObject(mod = AquaGyms.ID, path = "players", providerClass = Settings.class, providerMethod = "playerStorage")
-public class Player implements PlayerData {
+public final class Player implements PlayerData {
 
     @DatabaseSerializable(type = DatabaseEncoders.Defaults.INT, encoder = DatabaseEncoders.Defaults.INT, autoIncrement = true, primaryKey = true)
     private transient int id;
@@ -64,7 +61,7 @@ public class Player implements PlayerData {
     private long championSince = -1;
 
     @DatabaseSerializable
-    private List<String> badgeStrings = new ArrayList<>();
+    private List<Badge> badges = new ArrayList<>();
 
     @DatabaseSerializable(type = "VARCHAR(36)", encoder = DatabaseEncoders.Defaults.UUID)
     private UUID lastFought = Util.NIL_UUID;
@@ -84,8 +81,6 @@ public class Player implements PlayerData {
     @DatabaseSerializable
     private Set<UUID> closed = new HashSet<>();
 
-    private transient List<Badge> badges = new ArrayList<>();
-
     public Player() {}
 
     public Player(ServerPlayer player) {
@@ -95,13 +90,13 @@ public class Player implements PlayerData {
 
     public void onLogin(ServerPlayer player) {
         if (!this.name.isEmpty()) {
-            AquaGyms.CONFIG.get(Player.class, this.name).whenComplete((doubleUUID, err) -> {
+            AquaGyms.CONFIG.get(Player.class, this.name).whenComplete((doubleUuid, err) -> {
                 UUID toRemove = null;
-                if (doubleUUID != null && !this.uuid().equals(doubleUUID.uuid())) {
+                if (doubleUuid != null && !this.uuid().equals(doubleUuid.uuid())) {
                     for (var gd : Gyms.everything()) {
                         var modified = false;
                         for (var leader : gd.leaders()) {
-                            if (leader.uuid().equals(doubleUUID.uuid()) || leader.name().equalsIgnoreCase(doubleUUID.name())) {
+                            if (leader.uuid().equals(doubleUuid.uuid()) || leader.name().equalsIgnoreCase(doubleUuid.name())) {
                                 leader.setUuid(this.uuid);
                                 this.leaderOf.add(gd.uuid());
                                 modified = true;
@@ -111,7 +106,7 @@ public class Player implements PlayerData {
                             gd.parent().save();
                         }
                     }
-                    toRemove = doubleUUID.uuid();
+                    toRemove = doubleUuid.uuid();
                 }
                 if (toRemove != null) {
                     AquaGyms.CONFIG.remove(Player.class, toRemove);
@@ -129,7 +124,7 @@ public class Player implements PlayerData {
         if (!leaderOf.isEmpty()) {
             Text message;
             if (leaderOf.size() == 1) {
-                message = Config.format("leaderJoin", player.getName(), leaderOf.get(0).gym().qualifiedName());
+                message = Config.format("leaderJoin", player.getName(), leaderOf.get(0).parent().qualifiedName());
             } else {
                 message = Config.format("leaderJoinMultiple", player.getName());
             }
@@ -157,19 +152,6 @@ public class Player implements PlayerData {
     public void onLogout(ServerPlayer player) {
         this.setNameAndUpdate(player.getName().getString());
         this.save();
-    }
-
-    public void parseBadges() {
-        this.badges.clear();
-        for (var iterator = this.badgeStrings.iterator(); iterator.hasNext();) {
-            var badgeString = iterator.next();
-            var b = new Badge(badgeString);
-            if (!b.deserialize()) {
-                iterator.remove();
-            } else {
-                this.badges.add(b);
-            }
-        }
     }
 
     public List<GymData> leaderOfAll() {
@@ -226,8 +208,15 @@ public class Player implements PlayerData {
         return this.isLeader() || this.isEliteFour() || this.isChampion();
     }
 
+    /**
+     * Gets the badges of the player, and removes the badges of gyms that no longer exist.
+     *
+     * @return the badges
+     */
     public List<Badge> badges() {
-        this.parseBadges();
+        if (this.badges.removeIf(badge -> badge.gymData() == null)) {
+            this.save();
+        }
         return this.badges;
     }
 
@@ -375,42 +364,20 @@ public class Player implements PlayerData {
         if (!strict && data.canRebattle()) {
             return false;
         }
-        for (var iterator = this.badgeStrings.iterator(); iterator.hasNext();) {
-            var badgeString = iterator.next();
-            var badge = new Badge(badgeString);
-            if (!badge.deserialize()) {
-                iterator.remove();
-                this.save();
-                continue;
-            }
-
-            if (badge.gymData() != null) {
-                if (badge.gymData().equals(data)) {
-                    return true;
-                }
-            } else {
-                iterator.remove();
-                this.save();
-            }
-        }
-        return false;
+        return this.badges().stream().anyMatch(badge -> badge.isFor(data));
     }
 
     public boolean removeBadge(GymData data) {
-        if (!AquaGymsEvents.post(new RemoveBadgeEvent(this, data))) {
-            var result = this.badgeStrings.removeIf(badgeString -> {
-                var badge = new Badge(badgeString);
-                badge.deserialize();
-                return badge.equals(data);
-            });
-            this.parseBadges();
-            if (result) {
-                this.send(Config.negative("badgeRemoved", data.badgeName(), data.parent().qualifiedName()));
-                this.save();
-            }
-            return result;
+        if (AquaGymsEvents.post(new RemoveBadgeEvent(this, data))) {
+            return false;
         }
-        return false;
+
+        var removed = this.badges.removeIf(badge -> badge.isFor(data));
+        if (removed) {
+            this.send(Config.negative("badgeRemoved", data.badgeName(), data.parent().qualifiedName()));
+            this.save();
+        }
+        return removed;
     }
 
     public boolean addBadge(GymData data, String grantor) {
@@ -436,21 +403,12 @@ public class Player implements PlayerData {
                 }
                 team = builder.toString();
             }
-            var badge = new Badge(data, event.grantor(), team);
-            this.badges.add(badge);
-            this.badgeStrings.add(badge.serialize());
+            this.badges.add(new Badge(data, event.grantor(), team));
 
             this.save();
             return true;
         }
         return false;
-    }
-
-    public Badge badge(int index) {
-        var badgeString = this.badgeStrings.get(index);
-        var badge = new Badge(badgeString);
-        badge.deserialize();
-        return badge;
     }
 
     public boolean hasActiveE4Challenge() {
@@ -463,7 +421,7 @@ public class Player implements PlayerData {
 
     public void setActiveE4Challenge(EliteFour eliteFour, Difficulty difficulty) {
         this.send(Config.neutral("e4ChallengeBegin", eliteFour.qualifiedName()));
-        this.send(Config.neutral(eliteFour.hasPermanentNPCs() ? "e4ChallengeBeginB2" : "e4ChallengeBeginB1"));
+        this.send(Config.neutral(eliteFour.hasPermanentNpcs() ? "e4ChallengeBeginB2" : "e4ChallengeBeginB1"));
         this.activeE4Challenge = eliteFour.uuid();
         this.activeE4Position = 0;
         this.activeE4Difficulty = difficulty.uuid();
@@ -488,7 +446,7 @@ public class Player implements PlayerData {
                     this.onWinE4Battle(grantor);
                 }
             } else {
-                this.send(Config.neutral(data.parent().hasPermanentNPCs() ? "e4ChallengeContinueB2" : "e4ChallengeContinueB1"));
+                this.send(Config.neutral(data.parent().hasPermanentNpcs() ? "e4ChallengeContinueB2" : "e4ChallengeContinueB1"));
             }
         }
         this.save();

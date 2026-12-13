@@ -4,14 +4,12 @@ import de.waterdu.atlantis.mod.impl.common.event.EventPayload;
 import de.waterdu.atlantis.util.config.Key;
 import net.minecraft.server.level.ServerPlayer;
 
-public class LeaveQueueEvent implements EventPayload {
-
-    /** The {@link ServerPlayer} that left the queue. */
-    private final ServerPlayer player;
-
-    public LeaveQueueEvent(ServerPlayer player) {
-        this.player = player;
-    }
+/**
+ * Fires when a player leaves a queue.
+ *
+ * @param player the player
+ */
+public record LeaveQueueEvent(ServerPlayer player) implements EventPayload {
 
     @Override
     public Key<?> type() {

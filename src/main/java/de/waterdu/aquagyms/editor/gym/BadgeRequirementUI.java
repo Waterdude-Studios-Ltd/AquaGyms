@@ -14,7 +14,7 @@ import de.waterdu.atlantis.util.entity.PlayerReference;
 import de.waterdu.atlantis.util.item.PokemonItems;
 import java.util.List;
 
-public class BadgeRequirementUI implements Page {
+public final class BadgeRequirementUI implements Page {
 
     private final String name;
     private final Page parent;

@@ -7,12 +7,12 @@ import de.waterdu.atlantis.util.text.Text;
 
 import java.util.UUID;
 
-public class Difficulty {
+public final class Difficulty {
 
-    public UUID uuid;
-    public Text name;
-    public String color;
-    public int winsForReward = 15;
+    private UUID uuid;
+    private Text name;
+    private String color;
+    private int winsForReward = 15;
 
     public Difficulty() {}
 

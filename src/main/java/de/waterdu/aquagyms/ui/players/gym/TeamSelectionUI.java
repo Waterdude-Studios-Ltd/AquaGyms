@@ -7,12 +7,9 @@ import de.waterdu.aquagyms.file.Player;
 import de.waterdu.aquagyms.gym.EliteFour;
 import de.waterdu.aquagyms.gym.Gym;
 import de.waterdu.aquagyms.gym.queue.Challenge;
-import de.waterdu.aquagyms.gym.structures.NPCGym;
-import de.waterdu.aquagyms.gym.structures.data.GymData;
 import de.waterdu.aquagyms.gym.structures.data.GymDataChampion;
 import de.waterdu.aquagyms.gym.structures.data.GymDataE4;
 import de.waterdu.aquagyms.gym.structures.pokemon.PokemonData;
-import de.waterdu.aquagyms.gym.structures.rules.BattleRulesAG;
 import de.waterdu.aquagyms.helper.Buttons;
 import de.waterdu.aquagyms.helper.Config;
 import de.waterdu.aquagyms.helper.PlayerHelper;
@@ -26,7 +23,6 @@ import de.waterdu.atlantis.util.concurrency.Concurrency;
 import de.waterdu.atlantis.util.entity.PlayerReference;
 import de.waterdu.atlantis.util.text.MessageUtils;
 import de.waterdu.atlantis.util.text.Text;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 
@@ -34,7 +30,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 
-public class TeamSelectionUI implements Page {
+public final class TeamSelectionUI implements Page {
 
     private int page;
     private final UPokemon<?>[] team;
@@ -70,7 +66,7 @@ public class TeamSelectionUI implements Page {
 
     @Override
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
-        AquaGyms.CONFIG.get(Decorations.class).createDecorations(buttons, 4);
+        AquaGyms.CONFIG.get(Decorations.class).addTo(buttons, Decorations.Menu.TEAM_SELECTION);
         var data = this.challenge.gymData();
         var validPokemon = this.validPokemon(player);
 
@@ -233,7 +229,7 @@ public class TeamSelectionUI implements Page {
 
     private List<UPokemon<?>> validPokemon(PlayerReference player) {
         var data = this.challenge.gymData();
-        var rules = this.npc ? data.battleRulesNPC() : data.battleRulesPlayer();
+        var rules = data.versus(this.npc).rules();
         return PlayerHelper.allPokemon(player.uuid()).stream().filter(p -> !p.isEgg() && rules.validateSingle(p).isEmpty()).toList();
     }
 

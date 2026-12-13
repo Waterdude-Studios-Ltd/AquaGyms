@@ -3,7 +3,6 @@ package de.waterdu.aquagyms.ui.leaders;
 import de.waterdu.aquagyms.AquaGyms;
 import de.waterdu.aquagyms.exceptions.PokemonImportException;
 import de.waterdu.aquagyms.file.Player;
-import de.waterdu.aquagyms.gym.structures.data.GymData;
 import de.waterdu.aquagyms.helper.Buttons;
 import de.waterdu.aquagyms.helper.Config;
 import de.waterdu.aquagyms.helper.TextHelper;
@@ -16,9 +15,7 @@ import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
 import de.waterdu.atlantis.util.text.MessageUtils;
 
-import java.util.List;
-
-public class GymManagerUI implements Page {
+public final class GymManagerUI implements Page {
 
     private int page;
     private final int count;

@@ -18,10 +18,10 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
-public class EliteFoursUI implements Page {
+public final class EliteFoursUI implements Page {
 
     private final List<EliteFour> e4s;
-    protected int page;
+    private int page;
 
     public EliteFoursUI() {
         this.e4s = new ArrayList<>(AquaGyms.CONFIG.all(EliteFour.class));
@@ -116,5 +116,9 @@ public class EliteFoursUI implements Page {
         if (i >= 0 && i < this.e4s.size()) {
             AtlantisUI.open(player, new EliteFourUI(this, this.e4s.get(i)));
         }
+    }
+
+    public int page() {
+        return this.page;
     }
 }

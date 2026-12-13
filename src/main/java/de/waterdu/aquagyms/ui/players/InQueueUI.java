@@ -2,14 +2,11 @@ package de.waterdu.aquagyms.ui.players;
 
 import de.waterdu.aquagyms.AquaGyms;
 import de.waterdu.aquagyms.file.Decorations;
-import de.waterdu.aquagyms.gym.EliteFour;
 import de.waterdu.aquagyms.gym.Gym;
 import de.waterdu.aquagyms.gym.queue.Challenge;
-import de.waterdu.aquagyms.gym.structures.NPCGym;
 import de.waterdu.aquagyms.gym.structures.data.GymData;
 import de.waterdu.aquagyms.gym.structures.data.GymDataChampion;
 import de.waterdu.aquagyms.gym.structures.data.GymDataE4;
-import de.waterdu.aquagyms.gym.structures.data.Player;
 import de.waterdu.aquagyms.helper.Config;
 import de.waterdu.atlantis.trident.TridentLogger;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
@@ -23,7 +20,7 @@ import de.waterdu.atlantis.util.text.Text;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.Blocks;
 
-public class InQueueUI implements Page {
+public final class InQueueUI implements Page {
 
     private final GymData queuingFor;
     private final Challenge challenge;
@@ -48,7 +45,7 @@ public class InQueueUI implements Page {
 
     @Override
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
-        AquaGyms.CONFIG.get(Decorations.class).createDecorations(buttons, 3);
+        AquaGyms.CONFIG.get(Decorations.class).addTo(buttons, Decorations.Menu.IN_QUEUE);
         var data = this.queuingFor != null ? this.queuingFor : this.challenge.gymData();
         var gym = data.parent();
         String typeString;

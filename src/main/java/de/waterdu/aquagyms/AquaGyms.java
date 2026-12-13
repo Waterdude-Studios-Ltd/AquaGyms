@@ -16,6 +16,7 @@ import de.waterdu.atlantis.mod.wrapper.modloader.mod.ModInfo;
 import de.waterdu.atlantis.trident.Tine;
 import de.waterdu.atlantis.trident.TridentLogger;
 import de.waterdu.atlantis.util.concurrency.AtlantisThreadPool;
+import de.waterdu.atlantis.util.java.ExceptionUtils;
 import de.waterdu.atlantis.util.placeholder.AtlantisPlaceholderProxy;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -35,7 +36,9 @@ public final class AquaGyms {
     public static Queue QUEUE;
     public static BattleWatcher BATTLE_WATCHER;
 
-    private AquaGyms() {}
+    private AquaGyms() {
+        ExceptionUtils.throwCannotInstantiateClassException();
+    }
 
     public static String version() {
         return Mods.modLoader().mods().stream().filter(mod -> mod.id().equals(AquaGyms.ID)).map(ModInfo::version).findFirst().orElse("unknown");

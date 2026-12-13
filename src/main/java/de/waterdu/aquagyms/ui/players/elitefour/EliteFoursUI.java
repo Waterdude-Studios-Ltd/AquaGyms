@@ -2,7 +2,6 @@ package de.waterdu.aquagyms.ui.players.elitefour;
 
 import de.waterdu.aquagyms.AquaGyms;
 import de.waterdu.aquagyms.file.Decorations;
-import de.waterdu.aquagyms.file.Settings;
 import de.waterdu.aquagyms.gym.EliteFour;
 import de.waterdu.aquagyms.gym.structures.data.Category;
 import de.waterdu.aquagyms.helper.Buttons;
@@ -20,7 +19,7 @@ import de.waterdu.atlantis.util.entity.PlayerReference;
 import java.util.Comparator;
 import java.util.List;
 
-public class EliteFoursUI implements Page {
+public final class EliteFoursUI implements Page {
 
     private final List<EliteFour> eliteFours;
     private final Category category;
@@ -46,17 +45,17 @@ public class EliteFoursUI implements Page {
         return PageOptions.builder()
                 .inventoryHidden(true)
                 .rows(Config.settings().e4ScreenRows())
-                .title(Config.format("e4sUI", this.category.nameNoFormatting(), this.page + 1))
+                .title(Config.format("e4sUi", this.category.nameNoFormatting(), this.page + 1))
                 .build();
     }
 
     @Override
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
-        AquaGyms.CONFIG.get(Decorations.class).createDecorations(buttons, 8);
+        AquaGyms.CONFIG.get(Decorations.class).addTo(buttons, Decorations.Menu.ELITE_FOURS);
 
         var settings = Config.settings();
 
-        var slots = settings.e4Slots;
+        var slots = settings.e4Slots();
         var size = slots.size();
         var count = this.eliteFours.size();
         var maxPage = (count - 1) / size;
@@ -85,10 +84,10 @@ public class EliteFoursUI implements Page {
             index++;
         }
 
-        buttons.collect(Buttons.previousPage(settings.prevPageE4Index).sync().onClick(click -> AtlantisUI.open(player, new EliteFoursUI(this.category, this.eliteFours, this.page - 1, player))));
-        buttons.collect(Buttons.nextPage(settings.nextPageE4Index).sync().onClick(click -> AtlantisUI.open(player, new EliteFoursUI(this.category, this.eliteFours, this.page + 1, player))));
+        buttons.collect(Buttons.previousPage(settings.prevPageE4Index()).sync().onClick(click -> AtlantisUI.open(player, new EliteFoursUI(this.category, this.eliteFours, this.page - 1, player))));
+        buttons.collect(Buttons.nextPage(settings.nextPageE4Index()).sync().onClick(click -> AtlantisUI.open(player, new EliteFoursUI(this.category, this.eliteFours, this.page + 1, player))));
         if (Config.settings().onlyCategory(true) == null) {
-            buttons.collect(Buttons.categories(settings.categoriesE4Index).sync().onClick(click -> this.openCategories(player)));
+            buttons.collect(Buttons.categories(settings.categoriesE4Index()).sync().onClick(click -> this.openCategories(player)));
         }
     }
 
@@ -99,7 +98,7 @@ public class EliteFoursUI implements Page {
     }
 
     private void openEliteFour(PlayerReference player, int index) {
-        var slots = Config.settings().e4Slots;
+        var slots = Config.settings().e4Slots();
         var slotIndex = slots.indexOf(index);
         if (slotIndex < 0) {
             return;

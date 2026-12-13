@@ -5,18 +5,13 @@ import de.waterdu.aquagyms.gym.structures.data.GymData;
 import de.waterdu.atlantis.mod.impl.common.event.EventPayload;
 import de.waterdu.atlantis.util.config.Key;
 
-public class AddLeaderEvent implements EventPayload {
-
-    /** The {@link Player} object representing the entity. */
-    private final Player player;
-
-    /** The {@link GymData} of which the player is now a leader of. */
-    private final GymData data;
-
-    public AddLeaderEvent(Player player, GymData data) {
-        this.player = player;
-        this.data = data;
-    }
+/**
+ * Fires when a player becomes a leader of a gym.
+ *
+ * @param player the player
+ * @param data the gym data that the player is now a leader of
+ */
+public record AddLeaderEvent(Player player, GymData data) implements EventPayload {
 
     @Override
     public Key<?> type() {

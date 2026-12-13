@@ -5,14 +5,10 @@ import de.waterdu.aquagyms.api.AquaGymsEvents;
 import de.waterdu.aquagyms.api.RemoveLeaderEvent;
 import de.waterdu.aquagyms.editor.GatedPage;
 import de.waterdu.aquagyms.editor.PermGates;
-import de.waterdu.aquagyms.file.Settings;
 import de.waterdu.aquagyms.gym.EliteFour;
 import de.waterdu.aquagyms.gym.Gym;
 import de.waterdu.aquagyms.gym.GymBattles;
-import de.waterdu.aquagyms.gym.rewards.RewardCommand;
 import de.waterdu.aquagyms.gym.structures.data.GymData;
-import de.waterdu.aquagyms.gym.structures.data.GymDataChampion;
-import de.waterdu.aquagyms.gym.structures.data.GymDataE4;
 import de.waterdu.aquagyms.helper.Config;
 import de.waterdu.aquagyms.helper.Gyms;
 import de.waterdu.aquagyms.helper.PlayerHelper;
@@ -27,18 +23,15 @@ import de.waterdu.atlantis.mod.impl.common.event.server.ServerLifecycleEventPayl
 import de.waterdu.atlantis.mod.impl.common.event.server.ServerTickEventPayload;
 import de.waterdu.atlantis.mod.wrapper.modloader.event.UEvent;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
-import de.waterdu.atlantis.ui.internal.AtlantisContainerMenuInternal;
-import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.util.entity.EntityUtils;
 import de.waterdu.atlantis.util.text.MessageUtils;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 
-import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
-public class Events {
+public final class Events {
 
     private static final Set<String> END_BATTLE_COMMANDS = Set.of("endbattle", "stopbattle");
 
@@ -57,7 +50,7 @@ public class Events {
      * Turns the Pokémon mod's end battle command into a forfeit during gym battles, or blocks it.
      */
     private InteractionResult onRunCommand(CommandEventPayload payload) {
-        if (Config.settings().allowEndBattle || !(payload.source().getEntity() instanceof ServerPlayer player)) {
+        if (Config.settings().isAllowEndBattle() || !(payload.source().getEntity() instanceof ServerPlayer player)) {
             return InteractionResult.PASS;
         }
         var root = payload.rootLiteral();
@@ -71,7 +64,7 @@ public class Events {
         }
         var participant = battle.participant(player);
         var challenger = context.get().challenger().equals(player.getUUID());
-        if (participant != null && (!challenger || Config.settings().allowEndBattleChallenger)) {
+        if (participant != null && (!challenger || Config.settings().isAllowEndBattleChallenger())) {
             battle.forfeit(participant);
         } else {
             MessageUtils.send(Config.negative("endBattleFailure1"), player);
@@ -114,14 +107,14 @@ public class Events {
      */
     private InteractionResult onServerStopping(ServerLifecycleEventPayload.Stopping payload) {
         for (var gym : AquaGyms.CONFIG.all(Gym.class)) {
-            if (!gym.hasPermanentNPCs()) {
-                gym.gymData().forEach(GymData::killNPC);
+            if (!gym.hasPermanentNpcs()) {
+                gym.gymData().forEach(GymData::killNpc);
             }
         }
         for (var e4 : AquaGyms.CONFIG.all(EliteFour.class)) {
-            if (!e4.hasPermanentNPCs()) {
-                e4.eliteFourData().forEach(data -> data.data().killNPC());
-                e4.championData().forEach(data -> data.data().killNPC());
+            if (!e4.hasPermanentNpcs()) {
+                e4.eliteFourData().forEach(data -> data.data().killNpc());
+                e4.championData().forEach(data -> data.data().killNpc());
             }
         }
         return InteractionResult.PASS;
@@ -145,13 +138,13 @@ public class Events {
             this.reward++;
             if (this.reward >= rewardInterval) {
                 this.reward = 0;
-                if (config.giveLeaderRewards) {
+                if (config.isGiveLeaderRewards()) {
                     MessageUtils.sendToAll(Config.neutral("rewardsDistributed"));
                     this.doWinPercentageRewards();
                     this.doBattleCountRewards();
                     this.doTotalWinsRewards();
                 }
-                if (config.resetStats) {
+                if (config.isResetStats()) {
                     Gyms.resetAllStats();
                 }
             }

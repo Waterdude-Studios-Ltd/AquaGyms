@@ -2,18 +2,14 @@ package de.waterdu.aquagyms.editor.generic;
 
 import de.waterdu.aquagyms.AquaGyms;
 import de.waterdu.aquagyms.editor.gymdata.GymDataUI;
-import de.waterdu.aquagyms.gym.EliteFour;
 import de.waterdu.aquagyms.gym.Gym;
-import de.waterdu.aquagyms.gym.structures.NPCGym;
-import de.waterdu.aquagyms.gym.structures.data.Category;
-import de.waterdu.aquagyms.gym.structures.data.Difficulty;
+import de.waterdu.aquagyms.gym.structures.data.EliteFourStage;
 import de.waterdu.aquagyms.gym.structures.data.GymData;
-import de.waterdu.aquagyms.gym.structures.data.GymDataChampion;
-import de.waterdu.aquagyms.gym.structures.data.GymDataE4;
 import de.waterdu.aquagyms.gym.structures.rules.BattleRulesAG;
 import de.waterdu.aquagyms.helper.Buttons;
 import de.waterdu.aquagyms.helper.Config;
 import de.waterdu.aquagyms.helper.Gyms;
+import de.waterdu.aquagyms.helper.Fields;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
 import de.waterdu.atlantis.ui.api.ButtonCollector;
@@ -21,14 +17,12 @@ import de.waterdu.atlantis.ui.api.Click;
 import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
-import de.waterdu.atlantis.util.java.ReflectionUtils;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 
 import java.lang.reflect.Field;
 
-public class RulesFieldUI implements Page {
+public final class RulesFieldUI implements Page {
 
     private final String name;
     private final GymDataUI parent;
@@ -218,9 +212,9 @@ public class RulesFieldUI implements Page {
 
     private void changeEnforcedCap(PlayerReference player, Click click, int sign) {
         if (click.style().isShift()) {
-            this.instance.enforcedCap += 5 * sign;
+            this.instance.setEnforcedCap(this.instance.enforcedCap() + 5 * sign);
         } else {
-            this.instance.enforcedCap += sign;
+            this.instance.setEnforcedCap(this.instance.enforcedCap() + sign);
         }
 
         AtlantisUI.open(player, new RulesFieldUI(this));
@@ -228,87 +222,35 @@ public class RulesFieldUI implements Page {
 
     private void cloneRules(Click click) {
         var parent = this.parent.data().parent();
-        var isGym = parent instanceof Gym;
-        var isE4 = parent instanceof GymDataE4;
-        var gym = isGym ? (Gym) parent : null;
-        var e4 = isE4 ? (GymDataE4) parent : null;
-        var champ = !isGym && !isE4 ? (GymDataChampion) parent : null;
-        EliteFour trueE4 = null;
-        if (!isGym) {
-            if (isE4) {
-                trueE4 = e4.parent();
-            } else {
-                trueE4 = champ.parent();
-            }
-        }
-
         if (click.button().isMiddle()) {
             var difficulty = this.parent.data().difficulty();
-            for (var gd : Gyms.everything()) {
-                if (gd.difficulty() == difficulty) {
-                    if (this.npc) {
-                        gd.setBattleRulesNPC(this.instance.clone());
-                    } else {
-                        gd.setBattleRulesPlayer(this.instance.clone());
-                    }
+            for (var data : Gyms.everything()) {
+                if (data.difficulty() == difficulty) {
+                    this.applyTo(data);
                 }
             }
         } else if (click.style().isNormal()) {
-            if (isGym) {
-                for (var data : gym.gymData()) {
-                    if (this.npc) {
-                        data.setBattleRulesNPC(this.instance.clone());
-                    } else {
-                        data.setBattleRulesPlayer(this.instance.clone());
-                    }
-                }
-            } else {
-                for (var dataE4 : trueE4.eliteFourData()) {
-                    if (this.npc) {
-                        dataE4.data().setBattleRulesNPC(this.instance.clone());
-                    } else {
-                        dataE4.data().setBattleRulesPlayer(this.instance.clone());
-                    }
-                }
-                for (var dataE4 : trueE4.championData()) {
-                    if (this.npc) {
-                        dataE4.data().setBattleRulesNPC(this.instance.clone());
-                    } else {
-                        dataE4.data().setBattleRulesPlayer(this.instance.clone());
-                    }
-                }
+            if (parent instanceof Gym gym) {
+                gym.gymData().forEach(this::applyTo);
+            } else if (parent instanceof EliteFourStage stage) {
+                stage.parent().stages().forEach(other -> this.applyTo(other.data()));
             }
         } else if (click.style().isShift()) {
             var category = parent.categoryObject();
-            for (var g : Gyms.gymsForCategory(category)) {
-                for (var data : g.gymData()) {
-                    if (this.npc) {
-                        data.setBattleRulesNPC(this.instance.clone());
-                    } else {
-                        data.setBattleRulesPlayer(this.instance.clone());
-                    }
-                }
+            for (var gym : Gyms.gymsForCategory(category)) {
+                gym.gymData().forEach(this::applyTo);
             }
-            for (var e : Gyms.eliteFoursForCategory(category)) {
-                for (var dataE4 : e.eliteFourData()) {
-                    if (this.npc) {
-                        dataE4.data().setBattleRulesNPC(this.instance.clone());
-                    } else {
-                        dataE4.data().setBattleRulesPlayer(this.instance.clone());
-                    }
-                }
-                for (var dataE4 : e.championData()) {
-                    if (this.npc) {
-                        dataE4.data().setBattleRulesNPC(this.instance.clone());
-                    } else {
-                        dataE4.data().setBattleRulesPlayer(this.instance.clone());
-                    }
-                }
+            for (var eliteFour : Gyms.eliteFoursForCategory(category)) {
+                eliteFour.stages().forEach(stage -> this.applyTo(stage.data()));
             }
         }
     }
 
+    private void applyTo(GymData data) {
+        data.versus(this.npc).setRules(this.instance.copy());
+    }
+
     private Field field(String name) {
-        return ReflectionUtils.declaredField(this.instance.getClass(), name);
+        return Fields.of(this.instance.getClass(), name);
     }
 }

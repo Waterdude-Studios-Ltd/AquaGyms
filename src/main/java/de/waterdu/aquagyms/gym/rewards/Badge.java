@@ -6,107 +6,42 @@ import de.waterdu.aquagyms.helper.TimeHelper;
 import de.waterdu.atlantis.ui.api.Button;
 import de.waterdu.atlantis.util.text.Text;
 
-public class Badge {
-
-    private String serializedBadge = null;
-    private String gymID = null;
-    private GymData gymData = null;
-    private Text leaderName = null;
-    private long obtainedAt;
-    private Text obtainedAtStr = null;
-    private Text teamUsed = Text.empty();
-
-    public Badge(String serializedBadge) {
-        this.serializedBadge = serializedBadge;
-    }
+/**
+ * A badge that a player won.
+ *
+ * @param gymId the ID of the gym data that gave the badge
+ * @param leaderName the name of the leader who gave the badge
+ * @param obtainedAt the time the player won the badge, in milliseconds since the epoch
+ * @param teamUsed the Pokémon that the player used to win the badge
+ */
+public record Badge(String gymId, String leaderName, long obtainedAt, String teamUsed) {
 
     public Badge(GymData data, String leaderName, String teamUsed) {
-        this.gymID = data.id();
-        this.gymData = data;
-        this.leaderName = Text.of(leaderName);
-        this.obtainedAt = System.currentTimeMillis();
-        this.obtainedAtStr = TimeHelper.epochTimeToString(this.obtainedAt);
-        this.teamUsed = Text.of(teamUsed);
+        this(data.id(), leaderName, System.currentTimeMillis(), teamUsed);
     }
 
-    public Badge(GymData data, String leaderName, String[] teamUsed, long obtainedAt) {
-        this.gymID = data.id();
-        this.gymData = data;
-        this.leaderName = Text.of(leaderName);
-        this.obtainedAt = obtainedAt;
-        this.obtainedAtStr = TimeHelper.epochTimeToString(this.obtainedAt);
-        var builder = new StringBuilder();
-        for (var pokemon : teamUsed) {
-            if (builder.length() != 0) {
-                builder.append("&7 - ");
-            }
-            builder.append("&f").append(pokemon);
-        }
-        this.teamUsed = Text.of(builder.toString());
+    /**
+     * @return the gym data that gave the badge, or {@code null} if it does not exist
+     */
+    public GymData gymData() {
+        return Gyms.data(this.gymId);
     }
 
-    public String serialize() {
-        if (this.gymID != null) {
-            this.serializedBadge = this.gymID + "\n" + this.leaderName + "\n" + this.obtainedAt + "\n" + this.teamUsed;
-        }
-        return this.serializedBadge;
+    public boolean isFor(GymData data) {
+        return this.gymId.equals(data.id());
     }
 
-    public boolean deserialize() {
-        try {
-            if (this.serializedBadge != null && this.gymData == null) {
-                var strs = this.serializedBadge.split("\n");
-                this.gymID = strs[0];
-                this.gymData = Gyms.data(this.gymID);
-                this.leaderName = Text.of(strs.length > 1 ? strs[1] : "?");
-                this.obtainedAt = strs.length > 2 ? Long.parseLong(strs[2]) : System.currentTimeMillis();
-                this.obtainedAtStr = TimeHelper.epochTimeToString(this.obtainedAt);
-                this.teamUsed = Text.of(strs.length > 3 ? strs[3] : "?");
-            }
-        } catch (Exception e) {
-            return false;
-        }
-        return this.gymData != null;
+    public Text obtainedAtText() {
+        return TimeHelper.epochTimeToString(this.obtainedAt);
     }
 
-    public Button badgeButton(int index) {
+    public Button button(int index) {
+        var data = this.gymData();
         return Button.builder()
-                .name(this.gymData().badgeName())
-                .lore(this.gymData().itemLore(this))
-                .item(this.gymData().generateBadge())
+                .name(data.badgeName())
+                .lore(data.itemLore(this))
+                .item(data.generateBadge())
                 .index(index)
                 .build();
-    }
-
-    @Override
-    public boolean equals(Object obj) {
-        this.deserialize();
-        if (obj instanceof Badge) {
-            var badge = (Badge) obj;
-            return this.gymID.equals(badge.gymID);
-        } else if (obj instanceof String) {
-            var string = (String) obj;
-            return this.gymID.equals(string);
-        } else if (obj instanceof GymData) {
-            var data = (GymData) obj;
-            return this.gymID.equals(data.id());
-        }
-        return false;
-    }
-
-    public GymData gymData() {
-        return this.gymData;
-    }
-
-    public Text leaderName() {
-        return this.leaderName;
-    }
-
-    public Text obtainedAtStr() {
-        return this.obtainedAtStr;
-    }
-
-    public Text teamUsed() {
-        return this.teamUsed;
     }
 }

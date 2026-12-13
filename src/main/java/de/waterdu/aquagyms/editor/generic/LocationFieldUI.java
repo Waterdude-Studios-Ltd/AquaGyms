@@ -16,7 +16,7 @@ import net.minecraft.world.level.block.Blocks;
 
 import java.lang.reflect.Field;
 
-public class LocationFieldUI implements Page {
+public final class LocationFieldUI implements Page {
 
     private final String name;
     private final Page parent;

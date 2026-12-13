@@ -6,7 +6,7 @@ import de.waterdu.atlantis.mod.impl.common.event.Cancellable;
 import de.waterdu.atlantis.mod.impl.common.event.EventPayload;
 import de.waterdu.atlantis.util.config.Key;
 
-public class RemoveBadgeEvent implements EventPayload, Cancellable {
+public final class RemoveBadgeEvent implements EventPayload, Cancellable {
 
     private boolean cancelled = false;
 

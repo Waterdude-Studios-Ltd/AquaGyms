@@ -23,7 +23,7 @@ import net.minecraft.world.level.block.Blocks;
 
 import java.util.concurrent.TimeUnit;
 
-public class EliteFourUI implements Page {
+public final class EliteFourUI implements Page {
 
     private final EliteFour eliteFour;
     private final GymData data;
@@ -48,13 +48,13 @@ public class EliteFourUI implements Page {
 
     @Override
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
-        AquaGyms.CONFIG.get(Decorations.class).createDecorations(buttons, 7);
+        AquaGyms.CONFIG.get(Decorations.class).addTo(buttons, Decorations.Menu.ELITE_FOUR);
         var gp = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
         var gymOpen = this.data.isALeaderOnline(gp);
         if (this.data.hasRequirements(gp)) {
             var cooldown = this.data.isOnCooldown(player.uuid());
             if (cooldown <= 0) {
-                if (this.eliteFour.hasPermanentNPCs()) {
+                if (this.eliteFour.hasPermanentNpcs()) {
                     buttons.collect(Button.builder()
                             .name(Config.format("joinQueue").prepend("<dark_gray>"))
                             .loreLines(TextHelper.START + Config.format("cannotQueueE41"))
@@ -77,7 +77,7 @@ public class EliteFourUI implements Page {
                                 .build()
                         );
                     } else {
-                        if (this.eliteFour.hasNPCLeaders()) {
+                        if (this.eliteFour.hasNpcLeaders()) {
                             buttons.collect(Button.builder()
                                     .name(Config.format("joinQueue").prepend("<green>"))
                                     .lore(TextHelper.START + Config.format("npcBattle"))
@@ -167,8 +167,8 @@ public class EliteFourUI implements Page {
     private void joinQueue(PlayerReference player) {
         var gp = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
         var gymOpen = this.data.isALeaderOnline(gp);
-        var canUseNPCs = this.eliteFour.hasNPCLeaders();
-        if ((gymOpen || canUseNPCs) && !this.eliteFour.hasPermanentNPCs()) {
+        var canUseNpcs = this.eliteFour.hasNpcLeaders();
+        if ((gymOpen || canUseNpcs) && !this.eliteFour.hasPermanentNpcs()) {
             if (this.data.isOnCooldown(player.uuid()) <= 0 && this.data.hasRequirements(gp)) {
                 var response = AquaGyms.QUEUE.addToQueue(player, this.data);
                 if (response.isEmpty()) {

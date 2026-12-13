@@ -4,27 +4,19 @@ import de.waterdu.aquagyms.file.Player;
 
 import java.util.UUID;
 
-public class LastFought {
-
-    public UUID player;
-    public long time;
-
-    public LastFought() {}
+/**
+ * The last battle of a player against a gym, for the cooldown.
+ *
+ * @param player the UUID of the player
+ * @param time the time of the battle, in milliseconds since the epoch
+ */
+public record LastFought(UUID player, long time) {
 
     public LastFought(Player player) {
-        this.player = player.uuid();
-        this.time = System.currentTimeMillis();
+        this(player.uuid(), System.currentTimeMillis());
     }
 
     public boolean expired(GymData data) {
         return System.currentTimeMillis() >= this.time + data.cooldown();
-    }
-
-    public UUID player() {
-        return this.player;
-    }
-
-    public long time() {
-        return this.time;
     }
 }

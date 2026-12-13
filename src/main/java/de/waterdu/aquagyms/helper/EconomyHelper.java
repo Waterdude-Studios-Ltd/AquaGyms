@@ -3,6 +3,7 @@ package de.waterdu.aquagyms.helper;
 import de.waterdu.atlantis.mod.Mods;
 import de.waterdu.atlantis.mod.proxy.delegate.EconomyDelegate;
 import de.waterdu.atlantis.util.entity.PlayerReference;
+import de.waterdu.atlantis.util.java.ExceptionUtils;
 import net.minecraft.server.level.ServerPlayer;
 
 import java.math.BigDecimal;
@@ -19,7 +20,7 @@ public final class EconomyHelper {
     private static final Map<UUID, BigDecimal> BALANCES = new ConcurrentHashMap<>();
 
     private EconomyHelper() {
-        throw new IllegalStateException("Cannot instantiate this class");
+        ExceptionUtils.throwCannotInstantiateClassException();
     }
 
     public static boolean isAvailable() {
@@ -33,6 +34,7 @@ public final class EconomyHelper {
         if (amount <= 0 || !EconomyHelper.isAvailable()) {
             return CompletableFuture.completedFuture(true);
         }
+
         return Mods.economy().withdraw(PlayerReference.get(player), BigDecimal.valueOf(amount)).thenApply(result -> {
             BALANCES.remove(player.getUUID());
             return result.successful();
@@ -43,6 +45,7 @@ public final class EconomyHelper {
         if (amount <= 0 || !EconomyHelper.isAvailable()) {
             return CompletableFuture.completedFuture(true);
         }
+
         return Mods.economy().deposit(PlayerReference.get(player), BigDecimal.valueOf(amount)).thenApply(result -> {
             BALANCES.remove(player.getUUID());
             return result.successful();
@@ -58,6 +61,7 @@ public final class EconomyHelper {
         if (amount <= 0 || !EconomyHelper.isAvailable()) {
             return true;
         }
+
         Mods.economy().balance(PlayerReference.get(player)).thenAccept(balance -> BALANCES.put(player.getUUID(), balance));
         var balance = BALANCES.get(player.getUUID());
         return balance == null || balance.compareTo(BigDecimal.valueOf(amount)) >= 0;

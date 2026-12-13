@@ -5,7 +5,7 @@ import de.waterdu.atlantis.file.auto.FileBackedObject;
 import de.waterdu.atlantis.file.datatypes.Configuration;
 
 @FileBackedObject(mod = AquaGyms.ID, path = "lang.json", i18n = true)
-public class Messages implements Configuration {
+public final class Messages implements Configuration {
 
     public String prefixNeutral = "&0[&#@55FFFF-00AAAAAquaGyms&#000000]&7 ";
     public String prefixPositive = "&0[&#@55FFFF-00AAAAAquaGyms&#000000]&a ";
@@ -42,7 +42,7 @@ public class Messages implements Configuration {
     public String difficultyWord = "Difficulty";
     public String weightWord = "Weight";
     public String dimensionWord = "Dimension";
-    public String permanentNPCs = "Permanent NPCs";
+    public String permanentNpcs = "Permanent NPCs";
     public String npcLeaders = "NPC Leaders";
     public String virtualTeams = "Virtual Teams";
     public String yes = "Yes";
@@ -234,8 +234,8 @@ public class Messages implements Configuration {
     public String owned = "(Owned)";
     public String notOwned = "(Not Owned)";
     public String goneOffline = "Your target has gone offline!";
-    public String giveBadgesUI = "Give Badges - %1";
-    public String takeBadgesUI = "Take Badges - %1";
+    public String giveBadgesUi = "Give Badges - %1";
+    public String takeBadgesUi = "Take Badges - %1";
     public String gymsOpen = "Gym Open";
     public String gymsClosed = "Gym Closed";
     public String gymsOpenDesc = "Click to close this gym";
@@ -253,7 +253,7 @@ public class Messages implements Configuration {
     public String saveTeamChampError = "&cChampions cannot edit their teams";
     public String saveTeamLockedError = "&cYour team is locked in by an administrator";
     public String saveTeamEmptyError = "&cYou have no Pokémon selected";
-    public String saveTeamOK = "&7This will update your team for %1";
+    public String saveTeamOk = "&7This will update your team for %1";
     public String typing = "&7Typing: ";
     public String selectTeam = "Select Team";
     public String viewTeam = "%1%2 %3 Team";
@@ -273,7 +273,7 @@ public class Messages implements Configuration {
     public String showE4s = "Show Elite Fours";
     public String showGyms = "Show Gyms";
     public String categories = "Show Categories";
-    public String e4sUI = "%1 Elite Fours - Page %2";
+    public String e4sUi = "%1 Elite Fours - Page %2";
     public String forfeit = "Forfeit";
     public String versus = "Versus: ";
     public String playerBattle = "&ePlayer Battle";
@@ -290,9 +290,9 @@ public class Messages implements Configuration {
     public String joinedQueueError = "Failed to join the queue! %1";
     public String joinedQueue2 = "You have joined the queue for the %1&7!";
     public String joinedQueueError2 = "Failed to join the queue! %1";
-    public String mainUI = "AquaGyms";
-    public String queueUI = "Your Queue";
-    public String gymsUI = "%1 Gyms - Page %2";
+    public String mainUi = "AquaGyms";
+    public String queueUi = "Your Queue";
+    public String gymsUi = "%1 Gyms - Page %2";
     public String leaderName = "Leader %1";
     public String available = "&9Available";
     public String inBattle = "&8In Battle";
@@ -308,7 +308,7 @@ public class Messages implements Configuration {
     public String forfeitDesc = "&7You will have to rejoin the queue to battle again";
     public String forfeitL = "%1 has forfeited their challenge while choosing a team.";
     public String forfeitC = "You have forfeited your challenge.";
-    public String badgesUI = "Badges - %1";
+    public String badgesUi = "Badges - %1";
     public String back = "Go Back";
     public String leaveQueue = "&cLeave Queue";
     public String withdrawChallenge = "&cWithdraw Challenge";

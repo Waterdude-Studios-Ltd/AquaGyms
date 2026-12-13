@@ -7,25 +7,19 @@ import de.waterdu.aquagyms.editor.generic.ItemFieldUI;
 import de.waterdu.aquagyms.editor.generic.LastEditorUI;
 import de.waterdu.aquagyms.editor.generic.NumericalFieldUI;
 import de.waterdu.aquagyms.editor.gym.DifficultiesUI;
-import de.waterdu.aquagyms.file.Settings;
 import de.waterdu.aquagyms.gym.EliteFour;
-import de.waterdu.aquagyms.gym.structures.data.Category;
-import de.waterdu.aquagyms.gym.structures.data.Difficulty;
 import de.waterdu.aquagyms.helper.Buttons;
 import de.waterdu.aquagyms.helper.Config;
+import de.waterdu.aquagyms.helper.Fields;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.ButtonCollector;
 import de.waterdu.atlantis.ui.api.Click;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
 
-import de.waterdu.atlantis.util.java.ReflectionUtils;
 import java.lang.reflect.Field;
-import java.util.List;
-import java.util.UUID;
-import net.minecraft.world.item.Item;
 
-public class EliteFourUI implements GatedPage {
+public final class EliteFourUI implements GatedPage {
 
     private final EliteFoursUI parent;
     private final EliteFour e4;
@@ -79,8 +73,8 @@ public class EliteFourUI implements GatedPage {
                 .sync()
                 .onClick(click -> AtlantisUI.open(player, new DifficultiesUI("Allowed Difficulties", this, this.e4)))
         );
-        buttons.collect(fields.toggle("Permanent NPCs", this.e4.isPermanentNPCs(), 8).sync().onClick(click -> this.togglePermanentNPCs(player)));
-        buttons.collect(fields.toggle("Leader NPCs", this.e4.isUseLeaderNPCs(), 9).sync().onClick(click -> this.toggleLeaderNPCs(player)));
+        buttons.collect(fields.toggle("Permanent NPCs", this.e4.isPermanentNpcs(), 8).sync().onClick(click -> this.togglePermanentNpcs(player)));
+        buttons.collect(fields.toggle("Leader NPCs", this.e4.isUseLeaderNpcs(), 9).sync().onClick(click -> this.toggleLeaderNpcs(player)));
         buttons.collect(fields.toggle("Virtual Pokémon", this.e4.isVirtualPokemon(), 10).sync().onClick(click -> this.toggleVirtualPokemon(player)));
         buttons.collect(fields.dataMenu("Elite Four Data", 11).sync().onClick(click -> AtlantisUI.open(player, new E4DatasUI(this.e4, this))));
 
@@ -89,25 +83,25 @@ public class EliteFourUI implements GatedPage {
     }
 
     private Field field(String name) {
-        return ReflectionUtils.declaredField(this.e4.getClass(), name);
+        return Fields.of(this.e4.getClass(), name);
     }
 
     private void cycleCategory(PlayerReference player) {
         var config = Config.settings();
-        var categories = config.categories;
+        var categories = config.categories();
         var currentIndex = categories.indexOf(this.e4.categoryObject());
         var nextIndex = currentIndex == -1 || currentIndex == categories.size() - 1 ? 0 : currentIndex + 1;
-        this.e4.setCategoryID(categories.get(nextIndex).uuid());
+        this.e4.setCategoryId(categories.get(nextIndex).uuid());
         AtlantisUI.open(player, new EliteFourUI(this));
     }
 
-    private void togglePermanentNPCs(PlayerReference player) {
-        this.e4.setPermanentNPCs(!this.e4.isPermanentNPCs());
+    private void togglePermanentNpcs(PlayerReference player) {
+        this.e4.setPermanentNpcs(!this.e4.isPermanentNpcs());
         AtlantisUI.open(player, new EliteFourUI(this));
     }
 
-    private void toggleLeaderNPCs(PlayerReference player) {
-        this.e4.setUseLeaderNPCs(!this.e4.isUseLeaderNPCs());
+    private void toggleLeaderNpcs(PlayerReference player) {
+        this.e4.setUseLeaderNpcs(!this.e4.isUseLeaderNpcs());
         AtlantisUI.open(player, new EliteFourUI(this));
     }
 
@@ -123,7 +117,7 @@ public class EliteFourUI implements GatedPage {
 
         AquaGyms.CONFIG.remove(EliteFour.class, this.e4.uuid());
         AquaGyms.CONFIG.save(EliteFour.class);
-        AtlantisUI.open(player, new EliteFoursUI(this.parent.page));
+        AtlantisUI.open(player, new EliteFoursUI(this.parent.page()));
     }
 
     private void saveAndGoBack(PlayerReference player) {
@@ -132,12 +126,12 @@ public class EliteFourUI implements GatedPage {
     }
 
     private String allowedDifficulties() {
-        if (this.e4.allowedDifficultyIDs().isEmpty()) {
+        if (this.e4.allowedDifficultyIds().isEmpty()) {
             return "All";
         }
         var config = Config.settings();
         var builder = new StringBuilder();
-        for (var uuid : this.e4.allowedDifficultyIDs()) {
+        for (var uuid : this.e4.allowedDifficultyIds()) {
             var difficulty = config.e4Difficulty(uuid);
             if (builder.length() != 0) {
                 builder.append("<gray>").append(", ");

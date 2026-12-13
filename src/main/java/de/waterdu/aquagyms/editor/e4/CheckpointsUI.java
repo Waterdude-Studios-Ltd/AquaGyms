@@ -12,7 +12,7 @@ import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
 import net.minecraft.world.level.block.Blocks;
 
-public class CheckpointsUI implements Page {
+public final class CheckpointsUI implements Page {
 
     private final Page parent;
     private final EliteFour e4;

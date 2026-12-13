@@ -5,8 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.server.level.ServerPlayer;
 
-
-public class BadgeCount extends AquaGymsExtension {
+public final class BadgeCount extends AquaGymsExtension {
 
     @Override
     public boolean matches(ServerPlayer player, String placeholder) {

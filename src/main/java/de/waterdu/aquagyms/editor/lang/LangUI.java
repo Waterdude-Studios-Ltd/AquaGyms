@@ -14,9 +14,7 @@ import de.waterdu.atlantis.util.entity.PlayerReference;
 import de.waterdu.atlantis.util.java.ReflectionUtils;
 import net.minecraft.world.level.block.Blocks;
 
-import java.lang.reflect.Field;
-
-public class LangUI implements Page {
+public final class LangUI implements Page {
 
     private int page;
 

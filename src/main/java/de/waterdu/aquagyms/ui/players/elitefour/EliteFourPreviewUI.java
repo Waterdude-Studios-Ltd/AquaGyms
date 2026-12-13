@@ -18,7 +18,7 @@ import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
 
-public class EliteFourPreviewUI implements Page {
+public final class EliteFourPreviewUI implements Page {
 
     private final EliteFoursUI parent;
     private final EliteFour eliteFour;
@@ -33,8 +33,8 @@ public class EliteFourPreviewUI implements Page {
         this.parent = parent;
         this.eliteFour = eliteFour;
         this.difficulty = difficulty;
-        if (!this.eliteFour.allowedDifficultyIDs().isEmpty()) {
-            while (!this.eliteFour.allowedDifficultyIDs().contains(this.difficulty.uuid())) {
+        if (!this.eliteFour.allowedDifficultyIds().isEmpty()) {
+            while (!this.eliteFour.allowedDifficultyIds().contains(this.difficulty.uuid())) {
                 this.difficulty = Config.settings().nextE4Difficulty(this.difficulty);
             }
         }
@@ -51,7 +51,7 @@ public class EliteFourPreviewUI implements Page {
 
     @Override
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
-        AquaGyms.CONFIG.get(Decorations.class).createDecorations(buttons, 9);
+        AquaGyms.CONFIG.get(Decorations.class).addTo(buttons, Decorations.Menu.ELITE_FOUR_PREVIEW);
         var gp = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
 
         if (gp.hasBadge(this.eliteFour.dataChampion(this.difficulty).data(), false)) {
@@ -117,7 +117,7 @@ public class EliteFourPreviewUI implements Page {
                 .index(13)
                 .sync()
                 .onClick(click -> AtlantisUI.open(player, new EliteFourPreviewUI(this.parent, this.eliteFour, Config.settings().nextE4Difficulty(this.difficulty))));
-        if (this.eliteFour.allowedDifficultyIDs().size() != 1 && Config.settings().e4Difficulties().size() != 1) {
+        if (this.eliteFour.allowedDifficultyIds().size() != 1 && Config.settings().e4Difficulties().size() != 1) {
             rules.blankLoreLine().loreLines(TextHelper.START + Config.format("difficultyCycle"));
         }
 

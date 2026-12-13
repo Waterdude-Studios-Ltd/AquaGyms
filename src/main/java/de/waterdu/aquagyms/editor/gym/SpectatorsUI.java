@@ -20,7 +20,7 @@ import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
 
-public class SpectatorsUI implements Page {
+public final class SpectatorsUI implements Page {
 
     private final String name;
     private final Page parent;

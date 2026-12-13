@@ -5,9 +5,6 @@ import de.waterdu.aquagyms.Logger;
 import de.waterdu.aquagyms.api.AquaGymsEvents;
 import de.waterdu.aquagyms.api.EndBattleEvent;
 import de.waterdu.aquagyms.file.Player;
-import de.waterdu.aquagyms.file.Settings;
-import de.waterdu.aquagyms.gym.rewards.RewardCommand;
-import de.waterdu.aquagyms.gym.structures.data.Difficulty;
 import de.waterdu.aquagyms.gym.structures.data.GymData;
 import de.waterdu.aquagyms.gym.structures.data.GymDataChampion;
 import de.waterdu.aquagyms.gym.structures.data.GymDataE4;
@@ -30,14 +27,14 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 
-public class BattleWatcher {
+public final class BattleWatcher {
 
     public BattleWatcher() {
         var loader = Mods.modLoader();
         loader.event(UEvent.PLAYER_INTERACT_ENTITY).listen(UEvent.Priority.HIGHEST, this::onInteract);
         loader.event(UEvent.POKEMON_BATTLE_START_PRE).listen(this::onBattleStartPre);
         loader.event(UEvent.POKEMON_BATTLE_START_POST).listen(this::onBattleStart);
-        loader.event(UEvent.POKEMON_EXPERIENCE_GAIN).listen(this::onGainXP);
+        loader.event(UEvent.POKEMON_EXPERIENCE_GAIN).listen(this::onGainXp);
         loader.event(UEvent.POKEMON_BATTLE_END).listen(this::onBattleEnd);
     }
 
@@ -62,15 +59,15 @@ public class BattleWatcher {
         return InteractionResult.FAIL;
     }
 
-    private boolean canChallenge(GymData data, ServerPlayer challenger, Player challengerGP) {
+    private boolean canChallenge(GymData data, ServerPlayer challenger, Player challengerGp) {
         if (Mods.pokemon().isInBattle(challenger) || GymBattles.isExpected(challenger.getUUID())) {
             return false;
         }
-        if (challengerGP.hasBadge(data, false)) {
+        if (challengerGp.hasBadge(data, false)) {
             this.send(challenger, Config.negative("alreadyDefeatedSpecific", data.parent().qualifiedName()));
             return false;
         }
-        if (!data.hasRequirements(challengerGP)) {
+        if (!data.hasRequirements(challengerGp)) {
             this.send(challenger, Config.negative("battleRequirements", data.parent().qualifiedName()));
             return false;
         }
@@ -79,7 +76,7 @@ public class BattleWatcher {
             this.send(challenger, Config.negative("battleCooldown", data.parent().qualifiedName(), TimeHelper.millisecondsToHoursAndMinutes(cooldown)));
             return false;
         }
-        var validate = data.battleRulesNPC().validate(challenger, false);
+        var validate = data.vsNpc().rules().validate(challenger, false);
         if (!validate.isEmpty()) {
             this.send(challenger, Config.negative("teamNotSuitable2", validate));
             return false;
@@ -87,46 +84,46 @@ public class BattleWatcher {
         return true;
     }
 
-    private void challengePermanentGymLeader(UTrainer<?> leader, ServerPlayer challenger, java.util.UUID gymID) {
-        var gym = AquaGyms.CONFIG.now(Gym.class, gymID);
-        var challengerGP = AquaGyms.CONFIG.now(Player.class, challenger.getUUID());
-        if (gym == null || challengerGP == null || gym.gymData().isEmpty()) {
+    private void challengePermanentGymLeader(UTrainer<?> leader, ServerPlayer challenger, java.util.UUID gymId) {
+        var gym = AquaGyms.CONFIG.now(Gym.class, gymId);
+        var challengerGp = AquaGyms.CONFIG.now(Player.class, challenger.getUUID());
+        if (gym == null || challengerGp == null || gym.gymData().isEmpty()) {
             return;
         }
         var data = gym.gymData().getFirst();
-        if (this.canChallenge(data, challenger, challengerGP)) {
+        if (this.canChallenge(data, challenger, challengerGp)) {
             this.startPermanentBattle(leader, challenger, data);
         }
     }
 
-    private void challengePermanentE4Leader(UTrainer<?> leader, ServerPlayer challenger, java.util.UUID e4ID, int ordinal) {
-        var e4 = AquaGyms.CONFIG.now(EliteFour.class, e4ID);
-        var challengerGP = AquaGyms.CONFIG.now(Player.class, challenger.getUUID());
-        if (e4 == null || challengerGP == null) {
+    private void challengePermanentE4Leader(UTrainer<?> leader, ServerPlayer challenger, java.util.UUID e4Id, int ordinal) {
+        var e4 = AquaGyms.CONFIG.now(EliteFour.class, e4Id);
+        var challengerGp = AquaGyms.CONFIG.now(Player.class, challenger.getUUID());
+        if (e4 == null || challengerGp == null) {
             return;
         }
-        var difficulty = Config.settings().e4Difficulty(e4.allowedDifficultyIDs().getFirst());
+        var difficulty = Config.settings().e4Difficulty(e4.allowedDifficultyIds().getFirst());
         var gde4 = e4.dataEliteFour(difficulty, ordinal);
         if (gde4 == null) {
             return;
         }
         var data = gde4.data();
-        if (challengerGP.hasBadge(data, false)) {
+        if (challengerGp.hasBadge(data, false)) {
             this.send(challenger, Config.negative("wrongE4MemberPast"));
             return;
         }
-        if (!e4.canFight(ordinal, challengerGP) || !this.canChallenge(data, challenger, challengerGP)) {
+        if (!e4.canFight(ordinal, challengerGp) || !this.canChallenge(data, challenger, challengerGp)) {
             return;
         }
         if (ordinal == 0) {
-            challengerGP.setActiveE4Challenge(e4, difficulty);
+            challengerGp.setActiveE4Challenge(e4, difficulty);
         }
         this.startPermanentBattle(leader, challenger, data);
     }
 
     private void startPermanentBattle(UTrainer<?> leader, ServerPlayer challenger, GymData data) {
         GymBattles.expect(challenger, leader.entity(), data, true);
-        var settings = data.battleRulesNPC().battleSettings(data, false);
+        var settings = data.vsNpc().rules().battleSettings(data, false);
         Mods.pokemon().startTrainerBattle(challenger, null, leader, data.trainerSettings(), settings).thenAccept(battle -> {
             if (battle == null) {
                 GymBattles.forget(challenger.getUUID());
@@ -162,7 +159,7 @@ public class BattleWatcher {
         return InteractionResult.PASS;
     }
 
-    private InteractionResult onGainXP(ExperienceGainEventPayload payload) {
+    private InteractionResult onGainXp(ExperienceGainEventPayload payload) {
         var player = payload.player();
         if (player == null || !payload.fromBattle()) {
             return InteractionResult.PASS;
@@ -171,7 +168,7 @@ public class BattleWatcher {
         if (context.isPresent()) {
             var settings = Config.settings();
             var leader = context.get().leader().equals(player.getUUID());
-            if (leader ? !settings.leadersLevelInBattle : !settings.playersLevelInBattle) {
+            if (leader ? !settings.isLeadersLevelInBattle() : !settings.isPlayersLevelInBattle()) {
                 payload.setExperience(0);
                 return InteractionResult.FAIL;
             }
@@ -189,7 +186,7 @@ public class BattleWatcher {
 
         data.setOnCooldown(gp);
         if (context.npc()) {
-            for (var rc : data.startCommandsNPC()) {
+            for (var rc : data.vsNpc().startCommands()) {
                 CommandExecutor.run(rc, false, gp, data, null);
             }
             if (!data.greeting().isEmpty()) {
@@ -197,7 +194,7 @@ public class BattleWatcher {
             }
         } else {
             var leader = ServerUtils.player(context.leader()).orElse(null);
-            for (var rc : data.startCommandsPlayer()) {
+            for (var rc : data.vsPlayer().startCommands()) {
                 CommandExecutor.run(rc, false, gp, data, leader);
             }
         }
@@ -288,7 +285,7 @@ public class BattleWatcher {
             this.resetLeader(context, leader, challengerResults);
             gp.teleportToLastLocation(data);
             AquaGymsEvents.post(new EndBattleEvent(challengerPlayer, challengerResults, leader, data, true));
-            data.stats().addAbnormal(npc);
+            data.versus(npc).stats().addAbnormal();
             return InteractionResult.PASS;
         }
 
@@ -311,11 +308,11 @@ public class BattleWatcher {
 
             var addedBadge = e4 != null ? gp.onWinE4Battle(leaderName.getString()) : gp.addBadge(data, leaderName.getString());
             var leaderPlayer = npc ? null : ServerUtils.player(context.leader()).orElse(null);
-            for (var rc : npc ? data.playerWinCommandsNPC() : data.playerWinCommandsPlayer()) {
+            for (var rc : data.versus(npc).challengerWinCommands()) {
                 CommandExecutor.run(rc, !addedBadge, gp, data, leaderPlayer);
             }
             gp.setLastFought(data);
-            data.stats().addLoss(npc);
+            data.versus(npc).stats().addLoss();
         } else if (challengerResults == GymResult.DEFEAT) {
             if (leader != null) {
                 this.send(leader, Config.neutral("battleVictoryL", challengerPlayer.getName()));
@@ -325,19 +322,19 @@ public class BattleWatcher {
                 this.send(challengerPlayer, Text.of(data.npcName()).append(": ").append(data.winMessage()));
             }
             var leaderPlayer = npc ? null : ServerUtils.player(context.leader()).orElse(null);
-            for (var rc : npc ? data.playerLoseCommandsNPC() : data.playerLoseCommandsPlayer()) {
+            for (var rc : data.versus(npc).challengerLoseCommands()) {
                 CommandExecutor.run(rc, false, gp, data, leaderPlayer);
             }
             if (parent instanceof GymDataChampion || parent instanceof GymDataE4) {
                 gp.onLoseE4Battle();
             }
-            data.stats().addWin(npc);
+            data.versus(npc).stats().addWin();
         } else {
             if (leader != null) {
                 this.send(leader, Config.neutral("battleDrawL", challengerPlayer.getName()));
             }
             this.send(challengerPlayer, Config.neutral("battleDrawC", leaderName, parent.qualifiedName()));
-            data.stats().addDraw(npc);
+            data.versus(npc).stats().addDraw();
         }
         this.resetLeader(context, leader, challengerResults);
         gp.teleportToLastLocation(data);
@@ -359,8 +356,8 @@ public class BattleWatcher {
                     lgp.teleportToLastLocation(data);
                 }
             }
-        } else if (!data.parent().hasPermanentNPCs()) {
-            data.killNPC();
+        } else if (!data.parent().hasPermanentNpcs()) {
+            data.killNpc();
         }
     }
 

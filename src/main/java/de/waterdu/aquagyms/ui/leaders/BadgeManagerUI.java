@@ -20,7 +20,7 @@ import net.minecraft.server.level.ServerPlayer;
 
 import java.util.List;
 
-public class BadgeManagerUI implements Page {
+public final class BadgeManagerUI implements Page {
 
     private final ServerPlayer target;
     private final Mode mode;
@@ -41,7 +41,7 @@ public class BadgeManagerUI implements Page {
         return PageOptions.builder()
                 .inventoryHidden(true)
                 .rows(Config.settings().badgeScreenRows())
-                .title(Config.format(this.mode == Mode.GIVE ? "giveBadgesUI" : "takeBadgesUI", this.target.getName()))
+                .title(Config.format(this.mode == Mode.GIVE ? "giveBadgesUi" : "takeBadgesUi", this.target.getName()))
                 .outsideScreenClick(click -> Concurrency.sync(() -> this.closeIfOffline(player)))
                 .build();
     }

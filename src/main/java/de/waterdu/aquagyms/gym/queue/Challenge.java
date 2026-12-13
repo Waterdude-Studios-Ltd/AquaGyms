@@ -12,24 +12,20 @@ import net.minecraft.server.level.ServerPlayer;
 
 import java.util.UUID;
 
-public class Challenge {
+/**
+ * A challenge that a leader accepted from the queue.
+ *
+ * @param leader the UUID of the leader, or {@code null} for an NPC leader
+ * @param leaderName the name of the leader
+ * @param gymId the ID of the gym data
+ * @param challenger the UUID of the challenger
+ * @param challengerName the name of the challenger
+ * @param createdAt the time the challenge was made, in milliseconds since the epoch
+ */
+public record Challenge(UUID leader, String leaderName, String gymId, UUID challenger, String challengerName, long createdAt) {
 
-    private UUID leader;
-    private String leaderName;
-    private String gym;
-    private UUID challenger;
-    private String challengerName;
-
-    private long createdAt = System.currentTimeMillis();
-
-    public Challenge() {}
-
-    public Challenge(UUID leader, String leaderName, String gym, UUID challenger, String challengerName) {
-        this.leader = leader;
-        this.leaderName = leaderName;
-        this.gym = gym;
-        this.challenger = challenger;
-        this.challengerName = challengerName;
+    public Challenge(UUID leader, String leaderName, String gymId, UUID challenger, String challengerName) {
+        this(leader, leaderName, gymId, challenger, challengerName, System.currentTimeMillis());
     }
 
     public ServerPlayer leaderPlayer() {
@@ -40,12 +36,8 @@ public class Challenge {
         return ServerUtils.player(this.challenger).orElse(null);
     }
 
-    public String challengerPlayerName() {
-        return this.challengerName;
-    }
-
     public GymData gymData() {
-        return Gyms.data(this.gym);
+        return Gyms.data(this.gymId);
     }
 
     public Player leaderPlayerObject() {
@@ -58,7 +50,7 @@ public class Challenge {
                 return false;
             }
         } else {
-            if (this.gymData().isNPCInBattle()) {
+            if (this.gymData().isNpcInBattle()) {
                 return false;
             }
         }
@@ -77,21 +69,5 @@ public class Challenge {
                 .loreLines(r + Config.format("declineChallengeButton").prepend("<dark_gray>"))
                 .item(AtlantisData.headItem(this.challenger))
                 .index(index);
-    }
-
-    public UUID leader() {
-        return this.leader;
-    }
-
-    public String leaderName() {
-        return this.leaderName;
-    }
-
-    public UUID challenger() {
-        return this.challenger;
-    }
-
-    public long createdAt() {
-        return this.createdAt;
     }
 }

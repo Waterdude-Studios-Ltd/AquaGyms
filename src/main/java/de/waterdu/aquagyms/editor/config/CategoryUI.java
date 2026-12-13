@@ -7,6 +7,7 @@ import de.waterdu.aquagyms.file.Settings;
 import de.waterdu.aquagyms.gym.structures.data.Category;
 import de.waterdu.aquagyms.helper.Buttons;
 import de.waterdu.aquagyms.helper.Config;
+import de.waterdu.aquagyms.helper.Fields;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
 import de.waterdu.atlantis.ui.api.ButtonCollector;
@@ -14,14 +15,10 @@ import de.waterdu.atlantis.ui.api.Click;
 import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
-import de.waterdu.atlantis.util.java.ReflectionUtils;
 import de.waterdu.atlantis.util.text.Colors;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Blocks;
 
-import java.util.List;
-
-public class CategoryUI implements Page {
+public final class CategoryUI implements Page {
 
     private final int page;
     private final Category selection;
@@ -82,11 +79,11 @@ public class CategoryUI implements Page {
                     .item(this.selection.itemField(0))
                     .index(10)
                     .sync()
-                    .onClick(click -> AquaGyms.TEXT_LISTENER.put(player, this.selection, ReflectionUtils.declaredField(this.selection.getClass(), "name"), this))
+                    .onClick(click -> AquaGyms.TEXT_LISTENER.put(player, this.selection, Fields.of(this.selection.getClass(), "name"), this))
                     .build()
             );
             buttons.collect(Buttons.colourCycle(this.selection.color(), 11).sync().onClick(click -> this.cycleColour(player)));
-            buttons.collect(Buttons.item("Display Item", this.selection.displayItem(), 12).sync().onClick(click -> AtlantisUI.open(player, new ItemFieldUI("Display Item", this, this.selection, ReflectionUtils.declaredField(this.selection.getClass(), "displayItem")))));
+            buttons.collect(Buttons.item("Display Item", this.selection.displayItem(), 12).sync().onClick(click -> AtlantisUI.open(player, new ItemFieldUI("Display Item", this, this.selection, Fields.of(this.selection.getClass(), "displayItem")))));
             buttons.collect(Button.builder()
                     .name("<yellow>Display Index: <gray>" + this.selection.displayIndex())
                     .loreLine("<dark_gray>Left click +1")
@@ -100,7 +97,7 @@ public class CategoryUI implements Page {
             buttons.collect(Buttons.toggle("Gym Category", this.selection.isGym(), 20).sync().onClick(click -> this.toggleGym(player)));
             buttons.collect(Buttons.toggle("Elite Four Category", this.selection.isE4(), 21).sync().onClick(click -> this.toggleE4(player)));
 
-            if (config.categories.size() > 1) {
+            if (config.categories().size() > 1) {
                 buttons.collect(Buttons.deleteAndGoBack(16).sync().onClick(click -> this.delete(player, click)));
             } else {
                 buttons.collect(Button.builder()
@@ -156,7 +153,7 @@ public class CategoryUI implements Page {
 
     private void delete(PlayerReference player, Click click) {
         var config = Config.settings();
-        if (config.categories.size() > 1 && click.style().isShift()) {
+        if (config.categories().size() > 1 && click.style().isShift()) {
             config.categories().remove(this.selection);
             AquaGyms.CONFIG.save(Settings.class);
             AtlantisUI.open(player, new CategoryUI(this.page, null));

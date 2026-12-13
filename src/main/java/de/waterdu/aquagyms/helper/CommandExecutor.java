@@ -3,14 +3,14 @@ package de.waterdu.aquagyms.helper;
 import de.waterdu.aquagyms.file.Player;
 import de.waterdu.aquagyms.gym.rewards.RewardCommand;
 import de.waterdu.aquagyms.gym.structures.data.GymData;
+import de.waterdu.atlantis.util.java.ExceptionUtils;
 import de.waterdu.atlantis.util.server.ServerUtils;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 
-public class CommandExecutor {
+public final class CommandExecutor {
 
     private CommandExecutor() {
-        throw new IllegalStateException("Cannot instantiate this class");
+        ExceptionUtils.throwCannotInstantiateClassException();
     }
 
     public static void run(RewardCommand rc, boolean repeat, Player player, GymData data, ServerPlayer leader) {

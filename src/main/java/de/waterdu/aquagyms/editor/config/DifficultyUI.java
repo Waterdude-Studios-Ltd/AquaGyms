@@ -6,6 +6,7 @@ import de.waterdu.aquagyms.file.Settings;
 import de.waterdu.aquagyms.gym.structures.data.Difficulty;
 import de.waterdu.aquagyms.helper.Buttons;
 import de.waterdu.aquagyms.helper.Config;
+import de.waterdu.aquagyms.helper.Fields;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
 import de.waterdu.atlantis.ui.api.ButtonCollector;
@@ -13,15 +14,11 @@ import de.waterdu.atlantis.ui.api.Click;
 import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
-import de.waterdu.atlantis.util.java.ReflectionUtils;
 import de.waterdu.atlantis.util.text.Colors;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 
-import java.util.List;
-
-public class DifficultyUI implements Page {
+public final class DifficultyUI implements Page {
 
     private final int page;
     private final boolean e4;
@@ -80,7 +77,7 @@ public class DifficultyUI implements Page {
                     .item(item)
                     .index(10)
                     .sync()
-                    .onClick(click -> AquaGyms.TEXT_LISTENER.put(player, this.selection, ReflectionUtils.declaredField(this.selection.getClass(), "name"), this))
+                    .onClick(click -> AquaGyms.TEXT_LISTENER.put(player, this.selection, Fields.of(this.selection.getClass(), "name"), this))
                     .build()
             );
             buttons.collect(Buttons.colourCycle(this.selection.color(), 11).sync().onClick(click -> this.cycleColour(player)));
@@ -94,8 +91,6 @@ public class DifficultyUI implements Page {
                     .onClick(click -> this.changeWinsForReward(player, click))
                     .build()
             );
-
-
 
             if (this.e4 ? config.e4Difficulties().size() > 1 : config.difficulties().size() > 1) {
                 buttons.collect(Buttons.deleteAndGoBack(15).sync().onClick(click -> this.delete(player, click)));

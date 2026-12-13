@@ -11,7 +11,7 @@ import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
 
-public class BadgesUI implements Page {
+public final class BadgesUI implements Page {
 
     private int page;
     private final PlayerReference player;
@@ -30,7 +30,7 @@ public class BadgesUI implements Page {
         return PageOptions.builder()
                 .inventoryHidden(true)
                 .rows(Config.settings().badgeScreenRows())
-                .title(Config.format("badgesUI",
+                .title(Config.format("badgesUi",
                         (player.is(this.player) ? "" : this.player.name() + " - ") + "Page " + (this.page + 1)))
                 .build();
     }
@@ -38,7 +38,7 @@ public class BadgesUI implements Page {
     @Override
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
         var gp = AquaGyms.CONFIG.get(Player.class, this.player.uuid()).getNow(null);
-        AquaGyms.CONFIG.get(Decorations.class).createDecorations(buttons, 2);
+        AquaGyms.CONFIG.get(Decorations.class).addTo(buttons, Decorations.Menu.BADGES);
 
         var rows = this.options(player).rows();
         var size = 9 * (rows - 1);
@@ -56,7 +56,7 @@ public class BadgesUI implements Page {
             if (index >= count) {
                 break;
             }
-            buttons.collect(gp.badge(index).badgeButton(i));
+            buttons.collect(gp.badges().get(index).button(i));
             index++;
         }
 

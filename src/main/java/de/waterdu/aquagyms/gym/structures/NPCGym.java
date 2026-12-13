@@ -19,8 +19,8 @@ public interface NPCGym {
     Text facilityName();
     Text qualifiedName();
     boolean isInUse();
-    boolean hasPermanentNPCs();
-    boolean hasNPCLeaders();
+    boolean hasPermanentNpcs();
+    boolean hasNpcLeaders();
     boolean hasVirtualPokemon();
     ServerPlayer teleportToLeaderPos(ServerPlayer player);
     ServerPlayer teleportToChallengerPos(ServerPlayer player);

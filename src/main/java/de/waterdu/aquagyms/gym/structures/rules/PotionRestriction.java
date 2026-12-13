@@ -2,12 +2,17 @@ package de.waterdu.aquagyms.gym.structures.rules;
 
 import de.waterdu.atlantis.mod.Mods;
 import de.waterdu.atlantis.util.item.ItemUtils;
-import de.waterdu.atlantis.util.item.PokemonItems;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.Set;
 
-public class PotionRestriction implements Cloneable {
+/**
+ * Limits how many of a healing item a player can carry into a battle.
+ *
+ * @param item the ID of the item, or {@code *} for every medicine
+ * @param allowed the most of the item that a player can carry
+ */
+public record PotionRestriction(String item, int allowed) {
 
     private static final Set<String> MEDICINE = Set.of(
             "potion", "super_potion", "hyper_potion", "max_potion", "full_restore", "full_heal", "revive", "max_revive",
@@ -16,31 +21,19 @@ public class PotionRestriction implements Cloneable {
             "energy_root", "heal_powder", "revival_herb", "medicinal_leek", "berry_juice", "remedy", "fine_remedy", "superb_remedy"
     );
 
-    private String item = PokemonItems.namespace() + ":potion";
-    private int allowed = 3;
-
-    public PotionRestriction() {}
-
-    public PotionRestriction(String item, int allowed) {
-        this.item = item;
-        this.allowed = allowed;
-    }
-
-    public PotionRestriction(String toParse) {
-        var split = toParse.split("x ");
-        if (split.length == 2) {
-            this.item = split[1];
-            this.allowed = Integer.parseInt(split[0]);
-        } else {
-            throw new IllegalArgumentException("Invalid PotionRestriction " + toParse);
+    /**
+     * Parses a restriction in the form {@code <allowed>x <item>}, for example {@code 3x pixelmon:potion}.
+     *
+     * @param text the text to parse
+     * @return the restriction
+     * @throws IllegalArgumentException if the text does not have that form
+     */
+    public static PotionRestriction parse(String text) {
+        var split = text.split("x ");
+        if (split.length != 2) {
+            throw new IllegalArgumentException("Invalid PotionRestriction " + text);
         }
-    }
-
-    public PotionRestriction clone() throws CloneNotSupportedException {
-        var restriction = new PotionRestriction();
-        restriction.item = this.item;
-        restriction.allowed = this.allowed;
-        return restriction;
+        return new PotionRestriction(split[1], Integer.parseInt(split[0]));
     }
 
     /**
@@ -57,13 +50,5 @@ public class PotionRestriction implements Cloneable {
 
     public boolean isBanned(ItemStack stack) {
         return this.matches(stack) && stack.getCount() > this.allowed;
-    }
-
-    public String item() {
-        return this.item;
-    }
-
-    public int allowed() {
-        return this.allowed;
     }
 }

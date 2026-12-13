@@ -13,6 +13,7 @@ import de.waterdu.atlantis.mod.wrapper.pokemon.pokemon.UPokemon;
 import de.waterdu.atlantis.ui.api.Button;
 import de.waterdu.atlantis.util.entity.PlayerReference;
 import de.waterdu.atlantis.util.item.ConfigurableItemStack;
+import de.waterdu.atlantis.util.java.ExceptionUtils;
 import de.waterdu.atlantis.util.level.LocalPosition;
 import de.waterdu.atlantis.util.text.Colors;
 import net.minecraft.world.item.Item;
@@ -31,7 +32,7 @@ public final class Buttons {
     private static final DecimalFormat ROTATION_FORMAT = new DecimalFormat("#.##");
 
     private Buttons() {
-        throw new IllegalStateException("Cannot instantiate this class");
+        ExceptionUtils.throwCannotInstantiateClassException();
     }
 
     /**

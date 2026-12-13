@@ -1,13 +1,11 @@
 package de.waterdu.aquagyms.placeholder;
 
 import de.waterdu.aquagyms.file.Player;
-import de.waterdu.aquagyms.gym.structures.data.GymData;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.server.level.ServerPlayer;
 
-
-public class LeaderOf extends AquaGymsExtension {
+public final class LeaderOf extends AquaGymsExtension {
 
     @Override
     public boolean matches(ServerPlayer player, String placeholder) {

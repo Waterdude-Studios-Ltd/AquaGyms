@@ -6,6 +6,7 @@ import de.waterdu.atlantis.mod.impl.common.event.Cancellable;
 import de.waterdu.atlantis.mod.impl.common.event.EventPayload;
 import de.waterdu.atlantis.mod.wrapper.modloader.event.UEvent;
 import de.waterdu.atlantis.util.config.Key;
+import de.waterdu.atlantis.util.java.ExceptionUtils;
 
 /**
  * AquaGyms' events. Listen with {@code Mods.modLoader().event(AquaGymsEvents.ADD_BADGE).listen(...)}; returning anything
@@ -35,6 +36,6 @@ public final class AquaGymsEvents {
     }
 
     private AquaGymsEvents() {
-        throw new IllegalStateException("Cannot instantiate this class");
+        ExceptionUtils.throwCannotInstantiateClassException();
     }
 }

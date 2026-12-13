@@ -1,12 +1,14 @@
 package de.waterdu.aquagyms.helper;
 
-public class TextHelper {
+import de.waterdu.atlantis.util.java.ExceptionUtils;
+
+public final class TextHelper {
 
     public static final String START = "<gray>";
     public static final String NEWLINE = "\n<reset><gray>";
 
     private TextHelper() {
-        throw new IllegalStateException("Cannot instantiate this class");
+        ExceptionUtils.throwCannotInstantiateClassException();
     }
 
     public static String counter(int i) {

@@ -14,7 +14,7 @@ import net.minecraft.world.level.block.Blocks;
 
 import java.util.List;
 
-public class RewardsUI implements Page {
+public final class RewardsUI implements Page {
 
     private final Page parent;
     private final List<RewardCommand> list;

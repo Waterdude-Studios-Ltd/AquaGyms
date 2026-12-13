@@ -14,7 +14,7 @@ import net.minecraft.world.level.block.Blocks;
 
 import java.lang.reflect.Field;
 
-public class NumericalFieldUI implements Page {
+public final class NumericalFieldUI implements Page {
 
     private final String name;
     private final Page parent;

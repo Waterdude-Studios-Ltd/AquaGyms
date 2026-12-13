@@ -7,26 +7,21 @@ import de.waterdu.aquagyms.editor.generic.LastEditorUI;
 import de.waterdu.aquagyms.editor.generic.LocationFieldUI;
 import de.waterdu.aquagyms.editor.generic.NumericalFieldUI;
 import de.waterdu.aquagyms.editor.gymdata.GymDatasUI;
-import de.waterdu.aquagyms.file.Settings;
 import de.waterdu.aquagyms.gym.Gym;
-import de.waterdu.aquagyms.gym.structures.data.Category;
-import de.waterdu.aquagyms.gym.structures.data.Difficulty;
 import de.waterdu.aquagyms.helper.Buttons;
 import de.waterdu.aquagyms.helper.Config;
+import de.waterdu.aquagyms.helper.Fields;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
 import de.waterdu.atlantis.ui.api.ButtonCollector;
 import de.waterdu.atlantis.ui.api.Click;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
-import de.waterdu.atlantis.util.java.ReflectionUtils;
 import net.minecraft.world.level.block.Blocks;
 
 import java.lang.reflect.Field;
-import java.util.List;
-import java.util.UUID;
 
-public class GymUI implements GatedPage {
+public final class GymUI implements GatedPage {
     
     private final GymsUI parent;
     private final Gym gym;
@@ -98,8 +93,8 @@ public class GymUI implements GatedPage {
                 .sync()
                 .onClick(click -> AtlantisUI.open(player, new DifficultiesUI("Allowed Difficulties", this, this.gym)))
         );
-        buttons.collect(fields.toggle("Permanent NPCs", this.gym.isPermanentNPCs(), 12).sync().onClick(click -> this.togglePermanentNPCs(player)));
-        buttons.collect(fields.toggle("Leader NPCs", this.gym.isUseLeaderNPCs(), 13).sync().onClick(click -> this.toggleLeaderNPCs(player)));
+        buttons.collect(fields.toggle("Permanent NPCs", this.gym.isPermanentNpcs(), 12).sync().onClick(click -> this.togglePermanentNpcs(player)));
+        buttons.collect(fields.toggle("Leader NPCs", this.gym.isUseLeaderNpcs(), 13).sync().onClick(click -> this.toggleLeaderNpcs(player)));
         buttons.collect(fields.toggle("Virtual Pokémon", this.gym.isVirtualPokemon(), 14).sync().onClick(click -> this.toggleVirtualPokemon(player)));
         buttons.collect(fields.dataMenu("Gym Data", 15).sync().onClick(click -> AtlantisUI.open(player, new GymDatasUI(this.gym, this))));
 
@@ -116,25 +111,25 @@ public class GymUI implements GatedPage {
     }
 
     private Field field(String name) {
-        return ReflectionUtils.declaredField(this.gym.getClass(), name);
+        return Fields.of(this.gym.getClass(), name);
     }
 
     private void cycleCategory(PlayerReference player) {
         var config = Config.settings();
-        var categories = config.categories;
+        var categories = config.categories();
         var currentIndex = categories.indexOf(this.gym.categoryObject());
         var nextIndex = currentIndex == -1 || currentIndex == categories.size() - 1 ? 0 : currentIndex + 1;
-        this.gym.setCategoryID(categories.get(nextIndex).uuid());
+        this.gym.setCategoryId(categories.get(nextIndex).uuid());
         AtlantisUI.open(player, new GymUI(this));
     }
 
-    private void togglePermanentNPCs(PlayerReference player) {
-        this.gym.setPermanentNPCs(!this.gym.isPermanentNPCs());
+    private void togglePermanentNpcs(PlayerReference player) {
+        this.gym.setPermanentNpcs(!this.gym.isPermanentNpcs());
         AtlantisUI.open(player, new GymUI(this));
     }
 
-    private void toggleLeaderNPCs(PlayerReference player) {
-        this.gym.setUseLeaderNPCs(!this.gym.isUseLeaderNPCs());
+    private void toggleLeaderNpcs(PlayerReference player) {
+        this.gym.setUseLeaderNpcs(!this.gym.isUseLeaderNpcs());
         AtlantisUI.open(player, new GymUI(this));
     }
 
@@ -150,7 +145,7 @@ public class GymUI implements GatedPage {
 
         AquaGyms.CONFIG.remove(Gym.class, this.gym.uuid());
         AquaGyms.CONFIG.save(Gym.class);
-        AtlantisUI.open(player, new GymsUI(this.parent.page));
+        AtlantisUI.open(player, new GymsUI(this.parent.page()));
     }
 
     private void saveAndGoBack(PlayerReference player) {
@@ -165,13 +160,13 @@ public class GymUI implements GatedPage {
     }
 
     private String allowedDifficulties() {
-        if (this.gym.allowedDifficultyIDs().isEmpty()) {
+        if (this.gym.allowedDifficultyIds().isEmpty()) {
             return "All";
         }
         var broken = false;
         var config = Config.settings();
         var builder = new StringBuilder();
-        for (var uuid : this.gym.allowedDifficultyIDs()) {
+        for (var uuid : this.gym.allowedDifficultyIds()) {
             var difficulty = config.gymDifficulty(uuid);
             if (difficulty == null) {
                 broken = true;
@@ -183,7 +178,7 @@ public class GymUI implements GatedPage {
             builder.append(difficulty.formattedName());
         }
         if (broken) {
-            this.gym.allowedDifficultyIDs().clear();
+            this.gym.allowedDifficultyIds().clear();
             return "All";
         }
         return builder.toString();

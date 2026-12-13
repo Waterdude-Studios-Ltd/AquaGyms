@@ -14,7 +14,7 @@ import net.minecraft.world.level.block.Blocks;
 
 import java.lang.reflect.Field;
 
-public class SlotFieldUI implements Page {
+public final class SlotFieldUI implements Page {
 
     private final String name;
     private final Page parent;

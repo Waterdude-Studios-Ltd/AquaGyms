@@ -3,7 +3,6 @@ package de.waterdu.aquagyms.ui.leaders;
 import de.waterdu.aquagyms.exceptions.PokemonImportException;
 import de.waterdu.aquagyms.gym.EliteFour;
 import de.waterdu.aquagyms.gym.Gym;
-import de.waterdu.aquagyms.gym.structures.NPCGym;
 import de.waterdu.aquagyms.gym.structures.data.GymData;
 import de.waterdu.aquagyms.gym.structures.data.GymDataChampion;
 import de.waterdu.aquagyms.gym.structures.data.GymDataE4;
@@ -22,7 +21,7 @@ import de.waterdu.atlantis.util.text.Text;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 
-public class ViewTeamOtherUI implements Page {
+public final class ViewTeamOtherUI implements Page {
 
     private final Team team;
     private final Player player;

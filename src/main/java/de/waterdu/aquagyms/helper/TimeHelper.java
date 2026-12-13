@@ -1,5 +1,6 @@
 package de.waterdu.aquagyms.helper;
 
+import de.waterdu.atlantis.util.java.ExceptionUtils;
 import de.waterdu.atlantis.util.text.Text;
 
 import java.time.Instant;
@@ -7,10 +8,10 @@ import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 
-public class TimeHelper {
+public final class TimeHelper {
 
     private TimeHelper() {
-        throw new IllegalStateException("Cannot instantiate this class");
+        ExceptionUtils.throwCannotInstantiateClassException();
     }
 
     public static Text millisecondsToHoursAndMinutes(long time) {

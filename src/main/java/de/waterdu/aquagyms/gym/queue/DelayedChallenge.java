@@ -4,33 +4,12 @@ import de.waterdu.atlantis.mod.wrapper.pokemon.pokemon.UPokemon;
 
 import java.util.List;
 
-public class DelayedChallenge {
-
-    private long time;
-    private Challenge challenge;
-    private List<? extends UPokemon<?>> challengerTeam;
-    private boolean npc;
-
-    public DelayedChallenge(long time, Challenge challenge, List<? extends UPokemon<?>> challengerTeam, boolean npc) {
-        this.time = time;
-        this.challenge = challenge;
-        this.challengerTeam = challengerTeam;
-        this.npc = npc;
-    }
-
-    public long time() {
-        return this.time;
-    }
-
-    public Challenge challenge() {
-        return this.challenge;
-    }
-
-    public List<? extends UPokemon<?>> challengerTeam() {
-        return this.challengerTeam;
-    }
-
-    public boolean isNpc() {
-        return this.npc;
-    }
-}
+/**
+ * A challenge that starts after a delay.
+ *
+ * @param time the time that the delay started, in milliseconds since the epoch
+ * @param challenge the challenge
+ * @param challengerTeam the team of the challenger
+ * @param npc {@code true} if the leader is an NPC
+ */
+public record DelayedChallenge(long time, Challenge challenge, List<? extends UPokemon<?>> challengerTeam, boolean npc) {}

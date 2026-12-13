@@ -8,17 +8,16 @@ import de.waterdu.atlantis.mod.wrapper.pokemon.pokemon.UPokemon;
 import de.waterdu.atlantis.trident.TridentLogger;
 import de.waterdu.atlantis.util.entity.PlayerReference;
 
-import java.io.InputStream;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
-public class Team {
+public final class Team {
 
-    public List<PokemonData> pokemon = new ArrayList<>();
-    public String pokepaste = "";
-    public boolean locked = false;
+    private List<PokemonData> pokemon = new ArrayList<>();
+    private String pokepaste = "";
+    private boolean locked = false;
 
     public Team() {}
 
@@ -41,10 +40,7 @@ public class Team {
     }
 
     public Team(Team copyTeam, Team copySettings) {
-        this.pokemon = new ArrayList<>();
-        for (var data : copyTeam.pokemon) {
-            this.pokemon.add(new PokemonData(data));
-        }
+        this.pokemon = new ArrayList<>(copyTeam.pokemon);
         this.pokepaste = "";
         this.locked = copySettings.locked;
     }
