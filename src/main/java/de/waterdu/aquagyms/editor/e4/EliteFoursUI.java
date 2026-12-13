@@ -9,6 +9,7 @@ import de.waterdu.aquagyms.helper.Buttons;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
 import de.waterdu.atlantis.ui.api.ButtonCollector;
+import de.waterdu.atlantis.ui.api.Click;
 import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
@@ -24,9 +25,7 @@ public final class EliteFoursUI implements Page {
     private int page;
 
     public EliteFoursUI() {
-        this.e4s = new ArrayList<>(AquaGyms.CONFIG.all(EliteFour.class));
-        this.e4s.sort(Comparator.comparing(EliteFour::weight));
-        this.page = 0;
+        this(0);
     }
 
     public EliteFoursUI(int page) {
@@ -35,16 +34,12 @@ public final class EliteFoursUI implements Page {
         this.page = page;
     }
 
-    public EliteFoursUI(EliteFoursUI copy, int page) {
-        this.e4s = copy.e4s;
-        this.page = page;
-    }
-
     @Override
     public PageOptions options(PlayerReference player) {
         return PageOptions.builder()
                 .rows(6)
                 .title("Elite Fours Editor")
+                .startPage(this.page)
                 .inventoryHidden(true)
                 .outsideScreenClick(LastEditorUI.saveOnOutsideClick(this))
                 .build();
@@ -52,33 +47,9 @@ public final class EliteFoursUI implements Page {
 
     @Override
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
-        var rows = this.options(player).rows();
-        var size = 9 * (rows - 1);
-        var count = this.e4s.size();
-        var maxPage = (count - 1) / size;
-        if (this.page > maxPage) {
-            this.page = maxPage;
-        }
-        if (this.page < 0) {
-            this.page = 0;
-        }
-        if (this.page != 0) {
-            buttons.collect(Buttons.editorPreviousPage(45).sync().onClick(click -> AtlantisUI.open(player, new EliteFoursUI(this, this.page - 1))));
-        }
-        if (this.page != maxPage) {
-            buttons.collect(Buttons.editorNextPage(53).sync().onClick(click -> AtlantisUI.open(player, new EliteFoursUI(this, this.page + 1))));
-        }
-
-        var index = this.page * size;
-        for (var i = 0; i < size; i++) {
-            if (index >= count) {
-                break;
-            }
-            var e4 = this.e4s.get(index);
-            var slot = i;
-            buttons.collect(e4.button(slot).sync().onClick(click -> this.openEliteFour(player, slot)));
-            index++;
-        }
+        var size = 9 * (this.options(player).rows() - 1);
+        var pages = Buttons.paged(buttons, this.e4s, size, (e4, slot) -> e4.button(slot).sync().onClick(click -> this.openEliteFour(player, e4, click)));
+        Buttons.pageButtons(buttons, pages, () -> Buttons.editorPreviousPage(45), () -> Buttons.editorNextPage(53));
 
         if (!PermGates.hasPermission(player, this, 48)) {
             buttons.collect(Buttons.noPermission(48));
@@ -106,16 +77,12 @@ public final class EliteFoursUI implements Page {
         }
 
         AquaGyms.CONFIG.put(EliteFour.class, new EliteFour("New Elite Four", player.entityDirect()));
-        AtlantisUI.open(player, new EliteFoursUI(this.page));
+        AtlantisUI.update(player, new EliteFoursUI());
     }
 
-    private void openEliteFour(PlayerReference player, int slot) {
-        var rows = this.options(player).rows();
-        var size = 9 * (rows - 1);
-        var i = (this.page * size) + slot;
-        if (i >= 0 && i < this.e4s.size()) {
-            AtlantisUI.open(player, new EliteFourUI(this, this.e4s.get(i)));
-        }
+    private void openEliteFour(PlayerReference player, EliteFour e4, Click click) {
+        this.page = click.page();
+        AtlantisUI.open(player, new EliteFourUI(this, e4));
     }
 
     public int page() {

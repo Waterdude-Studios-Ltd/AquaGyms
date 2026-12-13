@@ -8,11 +8,15 @@ import de.waterdu.aquagyms.helper.Buttons;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
 import de.waterdu.atlantis.ui.api.ButtonCollector;
+import de.waterdu.atlantis.ui.api.Click;
 import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
 import de.waterdu.atlantis.util.java.ReflectionUtils;
 import net.minecraft.world.level.block.Blocks;
+
+import java.lang.reflect.Field;
+import java.util.Arrays;
 
 public final class LangUI implements Page {
 
@@ -31,6 +35,7 @@ public final class LangUI implements Page {
         return PageOptions.builder()
                 .rows(6)
                 .title("Lang Editor")
+                .startPage(this.page)
                 .inventoryHidden(true)
                 .outsideScreenClick(LastEditorUI.saveOnOutsideClick(this))
                 .build();
@@ -42,35 +47,14 @@ public final class LangUI implements Page {
 
         buttons.collect(Buttons.goBack(49).sync().onClick(click -> AtlantisUI.open(player, new StartUI())));
 
-        var fields = messages.getClass().getDeclaredFields();
+        var fields = Arrays.asList(messages.getClass().getDeclaredFields());
 
-        var rows = this.options(player).rows();
-        var size = 9 * (rows - 1);
-        var count = fields.length - 1;
-        var maxPage = (count - 1) / size;
-        if (this.page > maxPage) {
-            this.page = maxPage;
-        }
-        if (this.page < 0) {
-            this.page = 0;
-        }
-        if (this.page != 0) {
-            buttons.collect(Buttons.editorPreviousPage(45).sync().onClick(click -> AtlantisUI.open(player, new LangUI(this.page - 1))));
-        }
-        if (this.page != maxPage) {
-            buttons.collect(Buttons.editorNextPage(53).sync().onClick(click -> AtlantisUI.open(player, new LangUI(this.page + 1))));
-        }
-
-        var index = this.page * size;
-        for (var i = 0; i < size; i++) {
-            if (index >= count) {
-                break;
-            }
-            var field = fields[index];
-            var slot = i;
-            buttons.collect(this.stringButton(field.getName(), (String) ReflectionUtils.read(field, messages), i).sync().onClick(click -> this.editField(player, size, slot)));
-            index++;
-        }
+        var size = 9 * (this.options(player).rows() - 1);
+        var pages = Buttons.paged(buttons, fields.subList(0, fields.size() - 1), size, (field, slot) -> this.stringButton(field.getName(), (String) ReflectionUtils.read(field, messages), slot)
+                .sync()
+                .onClick(click -> this.editField(player, field, click))
+        );
+        Buttons.pageButtons(buttons, pages, () -> Buttons.editorPreviousPage(45), () -> Buttons.editorNextPage(53));
     }
 
     private Button.Builder stringButton(String name, String value, int index) {
@@ -82,15 +66,8 @@ public final class LangUI implements Page {
                 .index(index);
     }
 
-    private void editField(PlayerReference player, int size, int index) {
-        var messages = AquaGyms.CONFIG.get(Messages.class);
-        var fields = messages.getClass().getDeclaredFields();
-        var i = (this.page * size) + index;
-        if (i < 0 || i >= fields.length - 1) {
-            return;
-        }
-
-        var field = fields[i];
+    private void editField(PlayerReference player, Field field, Click click) {
+        this.page = click.page();
         AquaGyms.TEXT_LISTENER.put(player, Messages.class, field, this);
     }
 }

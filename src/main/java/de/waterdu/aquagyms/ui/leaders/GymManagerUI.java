@@ -3,6 +3,7 @@ package de.waterdu.aquagyms.ui.leaders;
 import de.waterdu.aquagyms.AquaGyms;
 import de.waterdu.aquagyms.exceptions.PokemonImportException;
 import de.waterdu.aquagyms.file.Player;
+import de.waterdu.aquagyms.gym.structures.data.GymData;
 import de.waterdu.aquagyms.helper.Buttons;
 import de.waterdu.aquagyms.helper.Config;
 import de.waterdu.aquagyms.helper.TextHelper;
@@ -16,18 +17,6 @@ import de.waterdu.atlantis.util.entity.PlayerReference;
 import de.waterdu.atlantis.util.text.MessageUtils;
 
 public final class GymManagerUI implements Page {
-
-    private int page;
-    private final int count;
-
-    public GymManagerUI() {
-        this(0, 0);
-    }
-
-    public GymManagerUI(int page, int count) {
-        this.page = page;
-        this.count = count;
-    }
 
     @Override
     public PageOptions options(PlayerReference player) {
@@ -43,39 +32,20 @@ public final class GymManagerUI implements Page {
         var gp = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
         var gyms = gp.leaderOfAll();
 
-        var rows = this.options(player).rows();
-        var size = 9 * (rows - 1);
-        var count = gyms.size();
-        var maxPage = (count - 1) / size;
-        if (this.page > maxPage) {
-            this.page = 0;
-        }
-        if (this.page < 0) {
-            this.page = maxPage;
-        }
-
-        var index = this.page * size;
-        for (var i = 0; i < size; i++) {
-            if (index >= count) {
-                break;
-            }
-            var gd = gyms.get(index);
+        var size = 9 * (this.options(player).rows() - 1);
+        Buttons.paged(buttons, gyms, size, (gd, slot) -> {
             var strings = gd.itemLore().split("\n");
-            var slot = i;
-            buttons.collect(Button.builder()
+            return Button.builder()
                     .name(strings[0])
                     .lore(strings[1])
                     .item(gd.generateBadge())
                     .index(slot)
                     .sync()
-                    .onClick(click -> this.openTeamManager(player, slot))
-                    .build()
-            );
-            index++;
-        }
+                    .onClick(click -> this.openTeamManager(player, gd));
+        });
 
-        buttons.collect(Buttons.previousPage(size).sync().onClick(click -> AtlantisUI.open(player, new GymManagerUI(this.page - 1, this.count))));
-        buttons.collect(Buttons.nextPage(size + 8).sync().onClick(click -> AtlantisUI.open(player, new GymManagerUI(this.page + 1, this.count))));
+        buttons.collect(Buttons.previousPage(size).prevPage());
+        buttons.collect(Buttons.nextPage(size + 8).nextPage());
 
         buttons.collect(Button.builder()
                 .name(Config.format("gymsAllOpenClosed").prepend(Config.settings().gymsOpenButtonColour()))
@@ -106,19 +76,12 @@ public final class GymManagerUI implements Page {
         }
     }
 
-    private void openTeamManager(PlayerReference player, int slot) {
-        var rows = this.options(player).rows();
-        var size = 9 * (rows - 1);
+    private void openTeamManager(PlayerReference player, GymData gym) {
         var gp = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
-        var gyms = gp.leaderOfAll();
-        var i = (this.page * size) + slot;
-        if (i < gyms.size()) {
-            var gym = gyms.get(i);
-            try {
-                AtlantisUI.open(player, new TeamManagerUI(gym, gp));
-            } catch (PokemonImportException e) {
-                e.printStackTrace();
-            }
+        try {
+            AtlantisUI.open(player, new TeamManagerUI(gym, gp));
+        } catch (PokemonImportException e) {
+            e.printStackTrace();
         }
     }
 }

@@ -34,18 +34,12 @@ import java.util.Objects;
 
 public final class TeamManagerUI implements Page {
 
-    private int page;
     private final UPokemon<?>[] team;
     private final GymData data;
     private final boolean virtual;
 
     public TeamManagerUI(GymData data, Player player) throws PokemonImportException {
-        this(data, 0, player);
-    }
-
-    public TeamManagerUI(GymData data, int page, Player player) throws PokemonImportException {
         this.data = data;
-        this.page = page;
         this.team = new UPokemon<?>[6];
         var marked = PlayerHelper.markedTeam(player, data, true);
         for (var i = 0; i < Math.min(marked.size(), this.team.length); i++) {
@@ -56,9 +50,8 @@ public final class TeamManagerUI implements Page {
         this.virtual = this.data.parent().hasVirtualPokemon() || !canEdit;
     }
 
-    public TeamManagerUI(GymData data, int page, UPokemon<?>[] team, boolean virtual) {
+    public TeamManagerUI(GymData data, UPokemon<?>[] team, boolean virtual) {
         this.data = data;
-        this.page = page;
         this.team = team;
         this.virtual = virtual;
     }
@@ -80,31 +73,15 @@ public final class TeamManagerUI implements Page {
 
         var validPokemon = this.validPokemon(player);
 
-        var rows = this.options(player).rows();
-        var size = 9 * (rows - 3);
-        var count = validPokemon.size();
-        var maxPage = (count - 1) / size;
-        if (this.page > maxPage) {
-            this.page = 0;
-        }
-        if (this.page < 0) {
-            this.page = maxPage;
-        }
-
-        var index = this.page * size;
-        for (var i = 0; i < size; i++) {
-            if (index >= count) {
-                break;
-            }
-            var pokemon = validPokemon.get(index);
-            var slot = i;
+        var size = 9 * (this.options(player).rows() - 3);
+        Buttons.paged(buttons, validPokemon, size, (pokemon, slot) -> {
             try {
-                buttons.collect(Buttons.pokemon(pokemon, i).sync().onClick(click -> this.selectPokemon(player, slot)));
+                return Buttons.pokemon(pokemon, slot).sync().onClick(click -> this.selectPokemon(player, pokemon));
             } catch (PokemonImportException e) {
                 e.printStackTrace();
+                return null;
             }
-            index++;
-        }
+        });
 
         for (var k = 0; k < this.data.teamSize(); k++) {
             var index3 = 39 + k + (k > 2 ? 6 : 0);
@@ -189,8 +166,8 @@ public final class TeamManagerUI implements Page {
                 .build()
         );
 
-        buttons.collect(Buttons.previousPage(size).sync().onClick(click -> AtlantisUI.open(player, new TeamManagerUI(this.data, this.page - 1, this.team, this.virtual))));
-        buttons.collect(Buttons.nextPage(size + 8).sync().onClick(click -> AtlantisUI.open(player, new TeamManagerUI(this.data, this.page + 1, this.team, this.virtual))));
+        buttons.collect(Buttons.previousPage(size).prevPage());
+        buttons.collect(Buttons.nextPage(size + 8).nextPage());
 
         if (playerData.isOpen(this.data)) {
             buttons.collect(Button.builder()
@@ -283,7 +260,7 @@ public final class TeamManagerUI implements Page {
     private void toggleOpen(PlayerReference player) {
         var playerData = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
         playerData.toggleOpen(this.data, true);
-        AtlantisUI.open(player, new TeamManagerUI(this.data, this.page, this.team, this.virtual));
+        AtlantisUI.update(player, new TeamManagerUI(this.data, this.team, this.virtual));
     }
 
     private void saveTeam(PlayerReference player) {
@@ -315,26 +292,18 @@ public final class TeamManagerUI implements Page {
 
         if (index < this.data.teamSize()) {
             this.team[index] = null;
-            AtlantisUI.open(player, this);
+            AtlantisUI.update(player, this);
         }
     }
 
-    private void selectPokemon(PlayerReference player, int slot) {
+    private void selectPokemon(PlayerReference player, UPokemon<?> pokemon) {
         var playerData = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
         if (!this.canEdit(playerData)) {
             return;
         }
 
-        var size = 9 * (this.options(player).rows() - 3);
-        var i = (this.page * size) + slot;
-        var validPokemon = this.validPokemon(player);
-        if (i < validPokemon.size() && i >= 0) {
-            var pokemon = validPokemon.get(i);
-            if (pokemon != null) {
-                this.setPokemonOnTeam(pokemon);
-                AtlantisUI.open(player, this);
-            }
-        }
+        this.setPokemonOnTeam(pokemon);
+        AtlantisUI.update(player, this);
     }
 
     private void setPokemonOnTeam(UPokemon<?> pokemon) {

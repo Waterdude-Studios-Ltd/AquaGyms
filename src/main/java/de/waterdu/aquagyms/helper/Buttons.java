@@ -11,6 +11,7 @@ import de.waterdu.aquagyms.gym.structures.pokemon.PokemonData;
 import de.waterdu.atlantis.mod.Mods;
 import de.waterdu.atlantis.mod.wrapper.pokemon.pokemon.UPokemon;
 import de.waterdu.atlantis.ui.api.Button;
+import de.waterdu.atlantis.ui.api.ButtonCollector;
 import de.waterdu.atlantis.util.entity.PlayerReference;
 import de.waterdu.atlantis.util.item.ConfigurableItemStack;
 import de.waterdu.atlantis.util.java.ExceptionUtils;
@@ -19,9 +20,13 @@ import de.waterdu.atlantis.util.text.Colors;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
+import org.jspecify.annotations.Nullable;
 
 import java.text.DecimalFormat;
+import java.util.List;
+import java.util.function.BiFunction;
 import java.util.function.Supplier;
+import java.util.stream.IntStream;
 
 /**
  * Makes the buttons that more than one page uses. Each method gives a builder, so that the page can add its click
@@ -105,6 +110,62 @@ public final class Buttons {
                 .name("<blue>Prev Page")
                 .item(Blocks.BLUE_STAINED_GLASS_PANE)
                 .index(index);
+    }
+
+    /**
+     * Collects a button for each entry on the pages of group 0. The entries fill slots 0 to {@code size - 1} of page 0,
+     * then of page 1, and so on.
+     *
+     * @param buttons the collector of the page
+     * @param entries the entries
+     * @param size the number of slots on each page
+     * @param button makes the button of an entry for a slot. A {@code null} button leaves the slot empty.
+     * @return the number of pages, at least 1
+     */
+    public static <T> int paged(ButtonCollector buttons, List<T> entries, int size, BiFunction<T, Integer, Button.@Nullable Builder> button) {
+        return Buttons.paged(buttons, entries, IntStream.range(0, size).boxed().toList(), button);
+    }
+
+    /**
+     * Collects a button for each entry on the pages of group 0. The entries fill the slots of page 0 in order, then the
+     * slots of page 1, and so on.
+     *
+     * @param buttons the collector of the page
+     * @param entries the entries
+     * @param slots the slots of each page
+     * @param button makes the button of an entry for a slot. A {@code null} button leaves the slot empty.
+     * @return the number of pages, at least 1
+     */
+    public static <T> int paged(ButtonCollector buttons, List<T> entries, List<Integer> slots, BiFunction<T, Integer, Button.@Nullable Builder> button) {
+        var size = slots.size();
+        for (var i = 0; i < entries.size(); i++) {
+            var builder = button.apply(entries.get(i), slots.get(i % size));
+            if (builder != null) {
+                buttons.collect(builder.page(i / size));
+            }
+        }
+
+        return Math.max(1, (entries.size() + size - 1) / size);
+    }
+
+    /**
+     * Collects the buttons that open the previous and the next page of group 0. The first page has no previous page
+     * button, and the last page has no next page button.
+     *
+     * @param buttons the collector of the page
+     * @param pages the number of pages
+     * @param previous makes the previous page button
+     * @param next makes the next page button
+     */
+    public static void pageButtons(ButtonCollector buttons, int pages, Supplier<Button.Builder> previous, Supplier<Button.Builder> next) {
+        for (var page = 0; page < pages; page++) {
+            if (page > 0) {
+                buttons.collect(previous.get().page(page).prevPage());
+            }
+            if (page < pages - 1) {
+                buttons.collect(next.get().page(page).nextPage());
+            }
+        }
     }
 
     /**
@@ -375,7 +436,19 @@ public final class Buttons {
      * @return the editor fields of a page, behind the permission gates of its slots
      */
     public static Gated gated(PlayerReference player, GatedPage page) {
-        return new Gated(player, page);
+        return Buttons.gated(player, page, 0);
+    }
+
+    /**
+     * Gets the editor fields of a page of group 0, behind the permission gates of its slots.
+     *
+     * @param player the player that sees the page
+     * @param page the page
+     * @param pageNumber the page of group 0 that the fields are on
+     * @return the editor fields
+     */
+    public static Gated gated(PlayerReference player, GatedPage page, int pageNumber) {
+        return new Gated(player, page, pageNumber);
     }
 
     /**
@@ -386,10 +459,12 @@ public final class Buttons {
 
         private final PlayerReference player;
         private final GatedPage page;
+        private final int pageNumber;
 
-        private Gated(PlayerReference player, GatedPage page) {
+        private Gated(PlayerReference player, GatedPage page, int pageNumber) {
             this.player = player;
             this.page = page;
+            this.pageNumber = pageNumber;
         }
 
         /**
@@ -466,7 +541,7 @@ public final class Buttons {
          * @return {@code true} if the player can use the slot
          */
         public boolean allowed(int index) {
-            return PermGates.hasPermission(this.player, this.page, this.page.gatePage(), index);
+            return PermGates.hasPermission(this.player, this.page, this.page.gatePage(this.pageNumber), index);
         }
 
         private Button.Builder gate(int index, Supplier<Button.Builder> button) {

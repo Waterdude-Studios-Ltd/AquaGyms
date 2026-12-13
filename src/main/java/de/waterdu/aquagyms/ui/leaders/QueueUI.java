@@ -21,28 +21,16 @@ import de.waterdu.atlantis.util.text.MessageUtils;
 import net.minecraft.world.level.block.Blocks;
 
 import java.util.List;
+import java.util.stream.IntStream;
 
 public final class QueueUI implements Page {
-
-    private int page;
 
     private final List<QueueData> queue;
     private final Challenge challenge;
 
     public QueueUI(PlayerReference player) {
-        this(0, AquaGyms.QUEUE.queueForLeader(player.uuid()), AquaGyms.QUEUE.challengeForLeader(player.uuid()));
-    }
-
-    public QueueUI(int page, List<QueueData> queue, Challenge challenge) {
-        this.page = page;
-        this.queue = queue;
-        this.challenge = challenge;
-    }
-
-    public QueueUI(QueueUI copy, int page) {
-        this.page = page;
-        this.queue = copy.queue;
-        this.challenge = copy.challenge;
+        this.queue = AquaGyms.QUEUE.queueForLeader(player.uuid());
+        this.challenge = AquaGyms.QUEUE.challengeForLeader(player.uuid());
     }
 
     @Override
@@ -57,34 +45,13 @@ public final class QueueUI implements Page {
 
     @Override
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
-        var rows = this.options(player).rows();
-        var size = 9 * (rows - 1);
-        var count = this.queue.size();
-        var maxPage = (count - 1) / size;
-        if (this.page > maxPage) {
-            this.page = 0;
-        }
-        if (this.page < 0) {
-            this.page = maxPage;
-        }
-
-        if (this.page != 0) {
-            buttons.collect(Buttons.previousPage(size).sync().onClick(click -> AtlantisUI.open(player, new QueueUI(this, this.page - 1))));
-        }
-        if (this.page != maxPage) {
-            buttons.collect(Buttons.nextPage(size + 8).sync().onClick(click -> AtlantisUI.open(player, new QueueUI(this, this.page + 1))));
-        }
-
-        var index = this.page * size;
-        for (var i = 0; i < size; i++) {
-            if (index >= count) {
-                break;
-            }
-            var queueData = this.queue.get(index);
-            var slot = i;
-            buttons.collect(queueData.button(index, i).sync().onClick(click -> this.respondToQueueEntry(player, click, slot)));
-            index++;
-        }
+        var size = 9 * (this.options(player).rows() - 1);
+        var ordinals = IntStream.range(0, this.queue.size()).boxed().toList();
+        var pages = Buttons.paged(buttons, ordinals, size, (ordinal, slot) -> this.queue.get(ordinal).button(ordinal, slot)
+                .sync()
+                .onClick(click -> this.respondToQueueEntry(player, click, this.queue.get(ordinal)))
+        );
+        Buttons.pageButtons(buttons, pages, () -> Buttons.previousPage(size), () -> Buttons.nextPage(size + 8));
 
         if (this.challenge != null) {
             buttons.collect(this.challenge.button(13).sync().onClick(click -> this.respondToChallenge(player, click)));
@@ -118,15 +85,7 @@ public final class QueueUI implements Page {
         }
     }
 
-    private void respondToQueueEntry(PlayerReference player, Click click, int slot) {
-        var rows = this.options(player).rows();
-        var size = 9 * (rows - 1);
-        var i = (this.page * size) + slot;
-        if (i < 0 || i >= this.queue.size()) {
-            return;
-        }
-
-        var data = this.queue.get(i);
+    private void respondToQueueEntry(PlayerReference player, Click click, QueueData data) {
         if (click.style().isShift()) {
             var challenger = data.playerEntity();
             if (challenger != null) {

@@ -35,13 +35,12 @@ public record Badge(String gymId, String leaderName, long obtainedAt, String tea
         return TimeHelper.epochTimeToString(this.obtainedAt);
     }
 
-    public Button button(int index) {
+    public Button.Builder button(int index) {
         var data = this.gymData();
         return Button.builder()
                 .name(data.badgeName())
                 .lore(data.itemLore(this))
                 .item(data.generateBadge())
-                .index(index)
-                .build();
+                .index(index);
     }
 }

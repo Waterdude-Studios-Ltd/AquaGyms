@@ -11,6 +11,7 @@ import de.waterdu.aquagyms.helper.TypeHelper;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
 import de.waterdu.atlantis.ui.api.ButtonCollector;
+import de.waterdu.atlantis.ui.api.Click;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
 import net.minecraft.world.level.block.Blocks;
@@ -25,9 +26,7 @@ public final class GymsUI implements GatedPage {
     private int page;
 
     public GymsUI() {
-        this.gyms = new ArrayList<>(AquaGyms.CONFIG.all(Gym.class));
-        this.gyms.sort(Comparator.comparing(Gym::weight));
-        this.page = 0;
+        this(0);
     }
 
     public GymsUI(int page) {
@@ -36,16 +35,12 @@ public final class GymsUI implements GatedPage {
         this.page = page;
     }
 
-    public GymsUI(GymsUI copy, int page) {
-        this.gyms = copy.gyms;
-        this.page = page;
-    }
-
     @Override
     public PageOptions options(PlayerReference player) {
         return PageOptions.builder()
                 .rows(6)
                 .title("Gyms Editor")
+                .startPage(this.page)
                 .inventoryHidden(true)
                 .outsideScreenClick(LastEditorUI.saveOnOutsideClick(this))
                 .build();
@@ -53,33 +48,9 @@ public final class GymsUI implements GatedPage {
 
     @Override
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
-        var rows = this.options(player).rows();
-        var size = 9 * (rows - 1);
-        var count = this.gyms.size();
-        var maxPage = (count - 1) / size;
-        if (this.page > maxPage) {
-            this.page = maxPage;
-        }
-        if (this.page < 0) {
-            this.page = 0;
-        }
-        if (this.page != 0) {
-            buttons.collect(Buttons.editorPreviousPage(45).sync().onClick(click -> AtlantisUI.open(player, new GymsUI(this, this.page - 1))));
-        }
-        if (this.page != maxPage) {
-            buttons.collect(Buttons.editorNextPage(53).sync().onClick(click -> AtlantisUI.open(player, new GymsUI(this, this.page + 1))));
-        }
-
-        var index = this.page * size;
-        for (var i = 0; i < size; i++) {
-            if (index >= count) {
-                break;
-            }
-            var gym = this.gyms.get(index);
-            var slot = i;
-            buttons.collect(gym.button(slot).sync().onClick(click -> this.openGym(player, slot)));
-            index++;
-        }
+        var size = 9 * (this.options(player).rows() - 1);
+        var pages = Buttons.paged(buttons, this.gyms, size, (gym, slot) -> gym.button(slot).sync().onClick(click -> this.openGym(player, gym, click)));
+        Buttons.pageButtons(buttons, pages, () -> Buttons.editorPreviousPage(45), () -> Buttons.editorNextPage(53));
 
         if (!PermGates.hasPermission(player, this, 48)) {
             buttons.collect(Buttons.noPermission(48));
@@ -103,16 +74,12 @@ public final class GymsUI implements GatedPage {
 
     private void createGym(PlayerReference player) {
         AquaGyms.CONFIG.put(Gym.class, new Gym("New Gym", TypeHelper.Normal, player.entityDirect()));
-        AtlantisUI.open(player, new GymsUI(this.page));
+        AtlantisUI.update(player, new GymsUI());
     }
 
-    private void openGym(PlayerReference player, int slot) {
-        var rows = this.options(player).rows();
-        var size = 9 * (rows - 1);
-        var i = (this.page * size) + slot;
-        if (i >= 0 && i < this.gyms.size()) {
-            AtlantisUI.open(player, new GymUI(this, this.gyms.get(i)));
-        }
+    private void openGym(PlayerReference player, Gym gym, Click click) {
+        this.page = click.page();
+        AtlantisUI.open(player, new GymUI(this, gym));
     }
 
     public int page() {

@@ -11,6 +11,7 @@ import de.waterdu.atlantis.permission.Permissions;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
 import de.waterdu.atlantis.ui.api.ButtonCollector;
+import de.waterdu.atlantis.ui.api.Click;
 import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.concurrency.Concurrency;
@@ -24,16 +25,10 @@ public final class BadgeManagerUI implements Page {
 
     private final ServerPlayer target;
     private final Mode mode;
-    private int page;
 
     public BadgeManagerUI(ServerPlayer target, Mode mode) {
-        this(target, mode, 0);
-    }
-
-    public BadgeManagerUI(ServerPlayer target, Mode mode, int page) {
         this.target = target;
         this.mode = mode;
-        this.page = page;
     }
 
     @Override
@@ -58,50 +53,22 @@ public final class BadgeManagerUI implements Page {
             badges = leader.leaderOfAll();
         }
 
-        var rows = this.options(player).rows();
-        var size = 9 * (rows - 1);
-        var count = badges.size();
-        var maxPage = (count - 1) / size;
-        if (this.page > maxPage) {
-            this.page = 0;
-        }
-        if (this.page < 0) {
-            this.page = maxPage;
-        }
+        var size = 9 * (this.options(player).rows() - 1);
+        Buttons.paged(buttons, badges, size, (gd, slot) -> {
+            var owned = target.hasBadge(gd, true);
+            var good = owned == (this.mode == Mode.TAKE);
+            var status = owned ? Config.format("owned") : Config.format("notOwned");
+            return Button.builder()
+                    .name(gd.badgeName() + " " + status.prepend(good ? "<green>" : "<red>"))
+                    .lore(gd.itemLore())
+                    .item(gd.generateBadge())
+                    .index(slot)
+                    .sync()
+                    .onClick(click -> this.toggleBadge(player, gd));
+        });
 
-        var index = this.page * size;
-        for (var i = 0; i < size; i++) {
-            if (index >= count) {
-                break;
-            }
-            var gd = badges.get(index);
-            var slot = i;
-            if (this.mode == Mode.GIVE) {
-                buttons.collect(Button.builder()
-                        .name(gd.badgeName() + " " + (target.hasBadge(gd, true) ? Config.format("owned").prepend("<red>") : Config.format("notOwned").prepend("<green>")))
-                        .lore(gd.itemLore())
-                        .item(gd.generateBadge())
-                        .index(i)
-                        .sync()
-                        .onClick(click -> this.toggleBadge(player, slot))
-                        .build()
-                );
-            } else {
-                buttons.collect(Button.builder()
-                        .name(gd.badgeName() + " " + (target.hasBadge(gd, true) ? Config.format("owned").prepend("<green>") : Config.format("notOwned").prepend("<red>")))
-                        .lore(gd.itemLore())
-                        .item(gd.generateBadge())
-                        .index(i)
-                        .sync()
-                        .onClick(click -> this.toggleBadge(player, slot))
-                        .build()
-                );
-            }
-            index++;
-        }
-
-        buttons.collect(Buttons.previousPage(size).sync().onClick(click -> this.changePage(player, -1)));
-        buttons.collect(Buttons.nextPage(size + 8).sync().onClick(click -> this.changePage(player, 1)));
+        buttons.collect(Buttons.previousPage(size).sync().onClick(click -> this.changePage(player, click, -1)));
+        buttons.collect(Buttons.nextPage(size + 8).sync().onClick(click -> this.changePage(player, click, 1)));
     }
 
     private boolean closeIfOffline(PlayerReference player) {
@@ -125,36 +92,18 @@ public final class BadgeManagerUI implements Page {
         return false;
     }
 
-    private void changePage(PlayerReference player, int change) {
-        if (this.closeIfOffline(player)) {
-            return;
+    private void changePage(PlayerReference player, Click click, int change) {
+        if (!this.closeIfOffline(player)) {
+            click.change(click.group(), change);
         }
-
-        AtlantisUI.open(player, new BadgeManagerUI(this.target, this.mode, this.page + change));
     }
 
-    private void toggleBadge(PlayerReference player, int slot) {
+    private void toggleBadge(PlayerReference player, GymData badge) {
         if (this.closeIfOffline(player)) {
             return;
         }
 
-        var leader = AquaGyms.CONFIG.get(Player.class, player.uuid()).getNow(null);
         var target = AquaGyms.CONFIG.get(Player.class, this.target.getUUID()).getNow(null);
-        List<GymData> badges;
-        if (Permissions.check(player, "aquagyms.admin", PermissionDefault.GAMEMASTER)) {
-            badges = Gyms.everything();
-        } else {
-            badges = leader.leaderOfAll();
-        }
-
-        var rows = this.options(player).rows();
-        var size = 9 * (rows - 1);
-        var i = (this.page * size) + slot;
-        if (i >= badges.size()) {
-            return;
-        }
-
-        var badge = badges.get(i);
         if (this.mode == Mode.GIVE) {
             if (target.addBadge(badge, player.name())) {
                 MessageUtils.send(Config.positive("giveGymBadge", badge.badgeName(), this.target.getName()), player);
@@ -169,7 +118,7 @@ public final class BadgeManagerUI implements Page {
             }
         }
 
-        AtlantisUI.open(player, this);
+        AtlantisUI.update(player, this);
     }
 
     public enum Mode {

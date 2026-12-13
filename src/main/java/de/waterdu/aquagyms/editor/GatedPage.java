@@ -8,9 +8,13 @@ import de.waterdu.atlantis.ui.api.Page;
 public interface GatedPage extends Page {
 
     /**
-     * @return the page number that the gates of this page use
+     * Gets the page number that the gates of a page of group 0 use. All pages use the gates of page 0, unless the page
+     * changes this.
+     *
+     * @param page the page of group 0
+     * @return the page number of the gates
      */
-    default int gatePage() {
+    default int gatePage(int page) {
         return 0;
     }
 }

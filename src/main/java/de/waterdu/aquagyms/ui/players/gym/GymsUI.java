@@ -12,6 +12,7 @@ import de.waterdu.aquagyms.ui.players.CategoriesUI;
 import de.waterdu.atlantis.ui.api.AtlantisUI;
 import de.waterdu.atlantis.ui.api.Button;
 import de.waterdu.atlantis.ui.api.ButtonCollector;
+import de.waterdu.atlantis.ui.api.Click;
 import de.waterdu.atlantis.ui.api.Page;
 import de.waterdu.atlantis.ui.api.PageOptions;
 import de.waterdu.atlantis.util.entity.PlayerReference;
@@ -26,24 +27,16 @@ public final class GymsUI implements Page {
     private int page;
 
     public GymsUI(Category category, PlayerReference player) {
-        this(category, 0, player);
-    }
-
-    public GymsUI(Category category, int page, PlayerReference player) {
-        this(category, Gyms.gymsForCategory(category), page, player);
-    }
-
-    public GymsUI(Category category, List<Gym> gyms, int page, PlayerReference player) {
         this.category = category;
-        this.gyms = gyms;
-        this.page = page;
+        this.gyms = Gyms.gymsForCategory(category);
         this.gyms.sort(Comparator.comparing(Gym::weight));
     }
 
     @Override
     public PageOptions options(PlayerReference player) {
         return PageOptions.builder()
-                .title(Config.format("gymsUi", this.category.nameNoFormatting(), this.page + 1))
+                .pageTitle(page -> Config.format("gymsUi", this.category.nameNoFormatting(), page + 1))
+                .startPage(this.page)
                 .inventoryHidden(true)
                 .rows(Config.settings().gymScreenRows())
                 .build();
@@ -51,61 +44,25 @@ public final class GymsUI implements Page {
 
     @Override
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
-        AquaGyms.CONFIG.get(Decorations.class).addTo(buttons, Decorations.Menu.GYMS);
-
         var settings = Config.settings();
-
-        var slots = settings.gymSlots();
-        var size = slots.size();
-        var count = this.gyms.size();
-        var maxPage = (count - 1) / size;
-        if (this.page > maxPage) {
-            this.page = 0;
-        }
-        if (this.page < 0) {
-            this.page = maxPage;
-        }
-
-        var index = this.page * size;
-        for (int slot : slots) {
-            if (index >= count) {
-                break;
-            }
-            var gym = this.gyms.get(index);
-            buttons.collect(Button.builder()
-                    .name(gym.qualifiedName())
-                    .loreLines(TextHelper.START + Config.format("typing") + gym.typeString())
-                    .blankLoreLine()
-                    .loreLines(TextHelper.START + (gym.isOpen() ? Config.format("open").prepend("<green>").get() : Config.format("closed").prepend("<red>").get()))
-                    .item(gym.firstData().generateBadge())
-                    .index(slot)
-                    .sync()
-                    .onClick(click -> this.openGym(player, slot))
-                    .build()
-            );
-
-            index++;
-        }
-
-        buttons.collect(Button.builder()
-                .name(Config.format("prevPage").prepend(Config.settings().leftRightButtonColour()))
-                .item(Config.settings().leftButtonItem().newStack())
-                .index(settings.prevPageGymsIndex())
+        Buttons.paged(buttons, this.gyms, settings.gymSlots(), (gym, slot) -> Button.builder()
+                .name(gym.qualifiedName())
+                .loreLines(TextHelper.START + Config.format("typing") + gym.typeString())
+                .blankLoreLine()
+                .loreLines(TextHelper.START + (gym.isOpen() ? Config.format("open").prepend("<green>").get() : Config.format("closed").prepend("<red>").get()))
+                .item(gym.firstData().generateBadge())
+                .index(slot)
                 .sync()
-                .onClick(click -> AtlantisUI.open(player, new GymsUI(this.category, this.gyms, this.page - 1, player)))
-                .build()
+                .onClick(click -> this.openGym(player, gym, click))
         );
-        buttons.collect(Button.builder()
-                .name(Config.format("nextPage").prepend(Config.settings().leftRightButtonColour()))
-                .item(Config.settings().rightButtonItem().newStack())
-                .index(settings.nextPageGymsIndex())
-                .sync()
-                .onClick(click -> AtlantisUI.open(player, new GymsUI(this.category, this.gyms, this.page + 1, player)))
-                .build()
-        );
+
+        buttons.collect(Buttons.previousPage(settings.prevPageGymsIndex()).prevPage());
+        buttons.collect(Buttons.nextPage(settings.nextPageGymsIndex()).nextPage());
         if (Config.settings().onlyCategory(false) == null) {
             buttons.collect(Buttons.categories(settings.categoriesGymsIndex()).sync().onClick(click -> this.openCategories(player)));
         }
+
+        AquaGyms.CONFIG.get(Decorations.class).addTo(buttons, Decorations.Menu.GYMS);
     }
 
     private void openCategories(PlayerReference player) {
@@ -114,19 +71,8 @@ public final class GymsUI implements Page {
         }
     }
 
-    private void openGym(PlayerReference player, int index) {
-        var slots = Config.settings().gymSlots();
-        var slotIndex = slots.indexOf(index);
-        if (slotIndex < 0) {
-            return;
-        }
-
-        var i = (this.page * slots.size()) + slotIndex;
-        if (i < 0 || i >= this.gyms.size()) {
-            return;
-        }
-
-        var gym = this.gyms.get(i);
+    private void openGym(PlayerReference player, Gym gym, Click click) {
+        this.page = click.page();
         AtlantisUI.open(player, new LeadersUI(this, gym));
     }
 }

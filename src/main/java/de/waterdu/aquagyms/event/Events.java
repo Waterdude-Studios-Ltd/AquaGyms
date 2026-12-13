@@ -304,7 +304,7 @@ public final class Events {
      * Stops a click on a slot of a {@link GatedPage} that {@link PermGates} locks for the player.
      */
     private InteractionResult onPressPage(PageEventPayload.Press payload) {
-        if (payload.page() instanceof GatedPage page && !PermGates.hasPermission(payload.player(), page, page.gatePage(), payload.click().index())) {
+        if (payload.page() instanceof GatedPage page && !PermGates.hasPermission(payload.player(), page, page.gatePage(payload.click().page()), payload.click().index())) {
             return InteractionResult.FAIL;
         }
 

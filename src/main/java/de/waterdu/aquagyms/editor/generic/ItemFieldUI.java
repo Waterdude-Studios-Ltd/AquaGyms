@@ -25,7 +25,6 @@ public final class ItemFieldUI implements Page {
     private final Class<? extends Configuration> clazz;
     private final Object instance;
     private final Field field;
-    private int page;
 
     public ItemFieldUI(String name, Page parent, Class<? extends Configuration> clazz, Field field) {
         this.name = name;
@@ -33,7 +32,6 @@ public final class ItemFieldUI implements Page {
         this.clazz = clazz;
         this.instance = null;
         this.field = field;
-        this.page = 0;
     }
 
     public ItemFieldUI(String name, Page parent, Object instance, Field field) {
@@ -42,16 +40,6 @@ public final class ItemFieldUI implements Page {
         this.clazz = null;
         this.instance = instance;
         this.field = field;
-        this.page = 0;
-    }
-
-    public ItemFieldUI(ItemFieldUI copy, int page) {
-        this.name = copy.name;
-        this.parent = copy.parent;
-        this.clazz = copy.clazz;
-        this.instance = copy.instance;
-        this.field = copy.field;
-        this.page = page;
     }
 
     @Override
@@ -80,38 +68,18 @@ public final class ItemFieldUI implements Page {
         );
         buttons.collect(Buttons.saveAndGoBack(32).sync().onClick(click -> this.save(player)));
 
-        buttons.collect(Buttons.editorNextPage(35).sync().onClick(click -> AtlantisUI.open(player, new ItemFieldUI(this, this.page + 1))));
-        buttons.collect(Buttons.editorPreviousPage(27).sync().onClick(click -> AtlantisUI.open(player, new ItemFieldUI(this, this.page - 1))));
+        buttons.collect(Buttons.editorNextPage(35).nextPage());
+        buttons.collect(Buttons.editorPreviousPage(27).prevPage());
 
         List<Item> allItems = ImmutableList.copyOf(BuiltInRegistries.ITEM);
-
-        var rows = this.options(player).rows();
-        var size = 9 * (rows - 1);
-        var count = allItems.size() - 1;
-        var maxPage = (count - 1) / size;
-        if (this.page > maxPage) {
-            this.page = 0;
-        }
-        if (this.page < 0) {
-            this.page = maxPage;
-        }
-
-        var index = this.page * size;
-        for (var i = 0; i < size; i++) {
-            if (index >= count) {
-                break;
-            }
-            var slot = i;
-            buttons.collect(Button.builder()
-                    .item(allItems.get(index + 1))
-                    .stackOverride(true)
-                    .index(slot)
-                    .sync()
-                    .onClick(click -> this.selectItem(player, slot))
-                    .build()
-            );
-            index++;
-        }
+        var size = 9 * (this.options(player).rows() - 1);
+        Buttons.paged(buttons, allItems.subList(1, allItems.size()), size, (choice, slot) -> Button.builder()
+                .item(choice)
+                .stackOverride(true)
+                .index(slot)
+                .sync()
+                .onClick(click -> this.selectItem(player, choice))
+        );
     }
 
     private void save(PlayerReference player) {
@@ -121,16 +89,9 @@ public final class ItemFieldUI implements Page {
         }
     }
 
-    private void selectItem(PlayerReference player, int slot) {
-        var rows = this.options(player).rows();
-        var size = 9 * (rows - 1);
-        List<Item> allItems = ImmutableList.copyOf(BuiltInRegistries.ITEM);
-        var i = (this.page * size) + slot;
-        if (i >= 0 && i < allItems.size() - 1) {
-            var item = allItems.get(i + 1);
-            var o = this.instance != null ? this.instance : AquaGyms.CONFIG.get(this.clazz);
-            ReflectionUtils.write(this.field, o, ConfigurableItemStack.of(item));
-            AtlantisUI.open(player, new ItemFieldUI(this, this.page));
-        }
+    private void selectItem(PlayerReference player, Item item) {
+        var o = this.instance != null ? this.instance : AquaGyms.CONFIG.get(this.clazz);
+        ReflectionUtils.write(this.field, o, ConfigurableItemStack.of(item));
+        AtlantisUI.update(player, this);
     }
 }

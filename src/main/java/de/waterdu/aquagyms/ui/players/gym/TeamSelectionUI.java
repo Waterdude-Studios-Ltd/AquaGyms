@@ -32,7 +32,6 @@ import java.util.Objects;
 
 public final class TeamSelectionUI implements Page {
 
-    private int page;
     private final UPokemon<?>[] team;
     private final Challenge challenge;
     private final boolean npc;
@@ -40,13 +39,12 @@ public final class TeamSelectionUI implements Page {
     private boolean start = false;
 
     public TeamSelectionUI(Challenge challenge, boolean npc) {
-        this(challenge, npc, 0, null);
+        this(challenge, npc, null);
     }
 
-    public TeamSelectionUI(Challenge challenge, boolean npc, int page, UPokemon<?>[] team) {
+    public TeamSelectionUI(Challenge challenge, boolean npc, UPokemon<?>[] team) {
         this.challenge = challenge;
         this.npc = npc;
-        this.page = page;
         if (team == null) {
             this.team = new UPokemon<?>[challenge.gymData().teamSize()];
             Arrays.fill(this.team, null);
@@ -66,35 +64,18 @@ public final class TeamSelectionUI implements Page {
 
     @Override
     public void addButtons(PlayerReference player, ButtonCollector buttons) {
-        AquaGyms.CONFIG.get(Decorations.class).addTo(buttons, Decorations.Menu.TEAM_SELECTION);
         var data = this.challenge.gymData();
         var validPokemon = this.validPokemon(player);
 
-        var rows = this.options(player).rows();
-        var size = 9 * (rows - 3);
-        var count = validPokemon.size();
-        var maxPage = (count - 1) / size;
-        if (this.page > maxPage) {
-            this.page = 0;
-        }
-        if (this.page < 0) {
-            this.page = maxPage;
-        }
-
-        var index = this.page * size;
-        for (var i = 0; i < size; i++) {
-            if (index >= count) {
-                break;
-            }
-            var pokemon = validPokemon.get(index);
-            var slot = i;
+        var size = 9 * (this.options(player).rows() - 3);
+        Buttons.paged(buttons, validPokemon, size, (pokemon, slot) -> {
             try {
-                buttons.collect(Buttons.pokemon(pokemon, i).sync().onClick(click -> this.selectPokemon(player, slot)));
+                return Buttons.pokemon(pokemon, slot).sync().onClick(click -> this.selectPokemon(player, pokemon));
             } catch (PokemonImportException e) {
                 e.printStackTrace();
+                return null;
             }
-            index++;
-        }
+        });
 
         for (var k = 0; k < data.teamSize(); k++) {
             var index3 = 39 + k + (k > 2 ? 6 : 0);
@@ -176,8 +157,10 @@ public final class TeamSelectionUI implements Page {
                 .build()
         );
 
-        buttons.collect(Buttons.previousPage(size).sync().onClick(click -> this.refresh(player, -1)));
-        buttons.collect(Buttons.nextPage(size + 8).sync().onClick(click -> this.refresh(player, 1)));
+        buttons.collect(Buttons.previousPage(size).prevPage());
+        buttons.collect(Buttons.nextPage(size + 8).nextPage());
+
+        AquaGyms.CONFIG.get(Decorations.class).addTo(buttons, Decorations.Menu.TEAM_SELECTION);
     }
 
     private void startBattle(PlayerReference player) {
@@ -214,17 +197,9 @@ public final class TeamSelectionUI implements Page {
         }
     }
 
-    private void selectPokemon(PlayerReference player, int slot) {
-        var size = 9 * (this.options(player).rows() - 3);
-        var i = (this.page * size) + slot;
-        var validPokemon = this.validPokemon(player);
-        if (i < validPokemon.size() && i >= 0) {
-            var pokemon = validPokemon.get(i);
-            if (pokemon != null) {
-                this.setPokemonOnTeam(pokemon);
-                this.refresh(player);
-            }
-        }
+    private void selectPokemon(PlayerReference player, UPokemon<?> pokemon) {
+        this.setPokemonOnTeam(pokemon);
+        this.refresh(player);
     }
 
     private List<UPokemon<?>> validPokemon(PlayerReference player) {
@@ -268,18 +243,14 @@ public final class TeamSelectionUI implements Page {
         }
     }
 
-    private void refresh(PlayerReference player, int pageChange) {
+    private void refresh(PlayerReference player) {
         this.ok = true;
-        player.open(new TeamSelectionUI(this.challenge, this.npc, this.page + pageChange, this.team));
+        AtlantisUI.update(player, new TeamSelectionUI(this.challenge, this.npc, this.team));
     }
 
     private void close(PlayerReference player) {
         this.ok = true;
         AtlantisUI.open(player, null);
-    }
-
-    private void refresh(PlayerReference player) {
-        this.refresh(player, 0);
     }
 
     @Override
