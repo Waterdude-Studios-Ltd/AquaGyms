@@ -17,6 +17,7 @@ import de.waterdu.atlantis.trident.Tine;
 import de.waterdu.atlantis.trident.TridentLogger;
 import de.waterdu.atlantis.util.concurrency.AtlantisThreadPool;
 import de.waterdu.atlantis.util.java.ExceptionUtils;
+import de.waterdu.atlantis.util.java.interfaces.Lazy;
 import de.waterdu.atlantis.util.placeholder.AtlantisPlaceholderProxy;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -27,6 +28,8 @@ public final class AquaGyms {
 
     public static final String ID = "aquagyms";
     public static final String NAME = "AquaGyms";
+
+    public static final Lazy<String> VERSION = Lazy.of(() -> Mods.modLoader().mods().stream().filter(mod -> mod.id().equals(AquaGyms.ID)).map(ModInfo::version).findFirst().orElse("unknown"));
 
     public static final AtlantisConfigProxy.Impl CONFIG = AtlantisConfigProxy.of(AquaGyms.ID);
     public static final AtlantisThreadPool THREAD_POOL = AtlantisThreadPool.createNewThreadPool(AquaGyms.NAME, 2, true);
@@ -41,7 +44,7 @@ public final class AquaGyms {
     }
 
     public static String version() {
-        return Mods.modLoader().mods().stream().filter(mod -> mod.id().equals(AquaGyms.ID)).map(ModInfo::version).findFirst().orElse("unknown");
+        return VERSION.get();
     }
 
     @Tine.Barb
